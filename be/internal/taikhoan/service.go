@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 type Mailer interface {
@@ -73,6 +74,9 @@ type Account struct {
 	CreatedAt   time.Time `json:"created_at"`
 
 	GoogleLinked bool `json:"google_linked"`
+
+	// Chỉ cửa danh sách của chủ quán trả lý do; null khi không bị từ chối hoặc bị từ chối trước khi có cột (ADR-183 điểm 10).
+	RejectionReason *string `json:"rejection_reason"`
 }
 
 func fail(c apierr.Code) error                             { return apierr.Error{Code: c} }
@@ -107,7 +111,7 @@ func (s *Service) register(ctx context.Context, in ChuQuanMoi, owner bool) (KetQ
 			if err = actor(ctx, tx, person); err != nil {
 				return err
 			}
-			if err = vongdoi.CoVet(ctx, tx, door.Code, func() error { return r.state(ctx, id, "hoat_dong", person, "owner", person) }); err != nil {
+			if err = vongdoi.CoVet(ctx, tx, door.Code, func() error { return r.state(ctx, id, "hoat_dong", person, "owner", person, "") }); err != nil {
 				return err
 			}
 			out.Status = "hoat_dong"
@@ -410,13 +414,31 @@ func (s *Service) list(ctx context.Context, person int64, status string) ([]Acco
 				v := a.RoleCode.String
 				role = &v
 			}
-			out = append(out, Account{AccountID: a.ID, Username: a.Username.String, Email: textPointer(a.Email), Phone: textPointer(a.Phone), DisplayName: a.RequestedDisplayName, Status: a.Status, RoleCode: role, PersonID: p, CreatedAt: a.CreatedAt.Time, GoogleLinked: a.GoogleLinked})
+			out = append(out, Account{AccountID: a.ID, Username: a.Username.String, Email: textPointer(a.Email), Phone: textPointer(a.Phone), DisplayName: a.RequestedDisplayName, Status: a.Status, RoleCode: role, PersonID: p, CreatedAt: a.CreatedAt.Time, GoogleLinked: a.GoogleLinked, RejectionReason: textPointer(a.RejectionReason)})
 		}
 		return nil
 	})
 	return out, err
 }
-func (s *Service) decide(ctx context.Context, person, id int64, action, role string, link int64, password, token string) (KetQua, error) {
+
+// rejectionReason: lý do bắt buộc, gọt khoảng trắng hai đầu, tối đa 500 chữ (QD-62). Ký tự NUL thì PostgreSQL không cất được.
+func rejectionReason(raw string) (string, error) {
+	reason := strings.TrimSpace(raw)
+	if reason == "" || utf8.RuneCountInString(reason) > 500 || strings.ContainsRune(reason, 0) {
+		return "", apierr.Error{Code: apierr.CodeInvalidRequest, Field: "reason"}
+	}
+	return reason, nil
+}
+
+// decision là thân của bốn cửa quyết định; mỗi cửa chỉ đọc ô của mình.
+type decision struct {
+	Role     string `json:"role_code"`
+	PersonID int64  `json:"person_id"`
+	Password string `json:"temporary_password"`
+	Reason   string `json:"reason"`
+}
+
+func (s *Service) decide(ctx context.Context, person, id int64, action string, in decision, token string) (KetQua, error) {
 	var out KetQua
 	doors := map[string]authz.Door{"approval": Duyet, "rejection": TuChoi, "lock": Khoa, "unlock": MoKhoa}
 	door := doors[action]
@@ -439,13 +461,14 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 		if err != nil {
 			return err
 		}
-		if a.Status != expected {
+		// Cửa duyệt nhận cả tài khoản đã bị từ chối: duyệt lại là cùng một lần duyệt (ADR-183 điểm 10).
+		if a.Status != expected && (action != "approval" || a.Status != "tu_choi") {
 			return fail(code)
 		}
-		status, target, targetRole := a.Status, a.PersonID.Int64, a.RoleCode.String
+		status, target, targetRole, reason := a.Status, a.PersonID.Int64, a.RoleCode.String, ""
 		switch action {
 		case "approval":
-			switch role {
+			switch in.Role {
 			case "quay", "trang_banh", "gap_banh", "canh_don_ban":
 			default:
 				return fail(apierr.CodeInvalidRequest)
@@ -453,7 +476,7 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 			if err = r.conLoiVao(ctx, id); err != nil {
 				return err
 			}
-			target = link
+			target = in.PersonID
 			if target < 0 {
 				return fail(apierr.CodeInvalidRequest)
 			}
@@ -472,13 +495,16 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 					return err
 				}
 			}
-			status, targetRole = "hoat_dong", role
+			status, targetRole = "hoat_dong", in.Role
 		case "rejection":
+			if reason, err = rejectionReason(in.Reason); err != nil {
+				return err
+			}
 			status = "tu_choi"
 		case "lock":
 			status = "khoa"
 		case "unlock":
-			hash, err := hashPassword(password)
+			hash, err := hashPassword(in.Password)
 			if err != nil {
 				return err
 			}
@@ -487,7 +513,7 @@ func (s *Service) decide(ctx context.Context, person, id int64, action, role str
 			}
 			status = "hoat_dong"
 		}
-		if err = vongdoi.CoVet(ctx, tx, door.Code, func() error { return r.state(ctx, id, status, target, targetRole, person) }); err != nil {
+		if err = vongdoi.CoVet(ctx, tx, door.Code, func() error { return r.state(ctx, id, status, target, targetRole, person, reason) }); err != nil {
 			return err
 		}
 		if action == "lock" {

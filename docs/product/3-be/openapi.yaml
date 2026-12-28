@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.140.0
+  version: 0.141.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3970,6 +3970,10 @@ paths:
       operationId: approveAccount
       tags: [taikhoan]
       summary: approveAccount — ADR-109
+      description: >-
+        Lớp chu_quan. Nhận tài khoản cho_duyet và tu_choi (duyệt lại, ADR-183 điểm 10), cùng luật; trạng thái khác trả
+        account_not_pending. Không còn mật khẩu lẫn Google trả account_no_login_way. Duyệt lại thì lý do từ chối cũ rời
+        tài khoản và chỉ còn trong vết.
       parameters:
         - in: path
           name: account_id
@@ -4008,6 +4012,10 @@ paths:
       operationId: rejectAccount
       tags: [taikhoan]
       summary: rejectAccount — ADR-109
+      description: >-
+        Lớp chu_quan. Chỉ nhận tài khoản cho_duyet, trạng thái khác trả account_not_pending. Lý do bắt buộc: thiếu, chỉ có
+        khoảng trắng hay quá 500 chữ trả invalid_request field reason. Chỉ GET /accounts của chủ quán trả lý do ra
+        (ADR-183 điểm 10).
       parameters:
         - in: path
           name: account_id
@@ -4016,6 +4024,18 @@ paths:
             type: integer
             format: int64
             minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
       responses:
         '200':
           description: Thành công theo ADR-109.
@@ -12252,7 +12272,7 @@ components:
           type: array
           items:
             type: object
-            required: [account_id, username, phone, email, display_name, status, role_code, person_id, created_at, google_linked]
+            required: [account_id, username, phone, email, display_name, status, role_code, person_id, created_at, google_linked, rejection_reason]
             properties:
               account_id:
                 type: integer
@@ -12276,6 +12296,11 @@ components:
               google_linked:
                 type: boolean
                 description: Tài khoản đang gắn một Google (T-567, ADR-183).
+              rejection_reason:
+                type: [string, "null"]
+                description: >-
+                  Lý do chủ quán đã ghi lúc từ chối (T-583, ADR-183 điểm 10). null khi tài khoản không bị từ chối, hoặc bị
+                  từ chối từ trước khi máy giữ lý do.
     Person:
       type: object
       additionalProperties: false
@@ -15186,6 +15211,9 @@ x-constraint-errors:
   # T-432 (ADR-155): trần độ dài chữ người gõ.
   account_email_length_check: invalid_request
   account_requested_display_name_length_check: invalid_request
+  account_rejection_reason_check: invalid_request
+  account_rejection_reason_length_check: invalid_request
+  account_rejection_reason_status_check: internal
   assigned_task_content_length_check: invalid_request
   assigned_task_guide_body_length_check: invalid_request
   attendance_day_cancel_note_length_check: invalid_request

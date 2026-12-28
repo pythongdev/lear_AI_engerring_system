@@ -17,7 +17,7 @@ beforeEach(() => { nav.search = ""; nav.replace.mockReset(); vi.useFakeTimers({ 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const tk = (account_id: number, display_name: string, status: K["Accounts"]["accounts"][number]["status"], person_id: number | null = null): K["Accounts"]["accounts"][number] =>
-  ({ account_id, display_name, status, person_id, role_code: person_id ? "quay" : null, username: display_name, phone: null, email: null, created_at: "2026-12-01T00:00:00Z", google_linked: false });
+  ({ account_id, display_name, status, person_id, role_code: person_id ? "quay" : null, username: display_name, phone: null, email: null, created_at: "2026-12-01T00:00:00Z", google_linked: false, rejection_reason: null });
 const viec = (assigned_task_id: number, assignee_person_id: number, due_at: string | null, extra = {}) => ({
   assigned_task_id, assignee_person_id, assignee_name: "Người làm", content: `Việc ${assigned_task_id}`, due_at, done: false,
   person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T00:00:00Z", hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, ...extra,
@@ -64,6 +64,7 @@ describe("NV2-08 — Cần xử lý", () => {
       "/accounts": (n) => ok({ accounts: [tk(5, "Bình", n === 1 ? "cho_duyet" : "tu_choi")] }) });
     bam(await nut(/^1 tài khoản chờ duyệt/));
     bam(await screen.findByRole("button", { name: "Từ chối Bình" }));
+    fireEvent.change(screen.getByLabelText("Lý do từ chối"), { target: { value: "Không phải người của quán" } });
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận từ chối" }));
     await screen.findByText("Đã từ chối Bình.");
     fireEvent.click(await screen.findByRole("button", { name: "Đóng" }));

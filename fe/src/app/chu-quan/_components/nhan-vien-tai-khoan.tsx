@@ -15,11 +15,12 @@ import { GoogleCuaToi, coGoogleCuaToi } from "@/components/tai-khoan/google-cua-
 import { usePhien } from "@/lib/auth/session";
 import type { ApiResult } from "@/lib/api/client";
 import {
-  useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, useGoGoogleCua, loiNhanVien, oLoiNhanVien, tenVai, vaiTram, nhomTaiKhoan,
-  type TaiKhoan, type Nguoi, type Duyet, type MoLai,
+  useTaiKhoan, useNguoi, useDuyet, useTuChoi, useKhoa, useMoLai, useGoGoogleCua, loiNhanVien, loiDuyetLai, oLoiNhanVien, tenVai, vaiTram, nhomTaiKhoan,
+  type TaiKhoan, type Nguoi, type Duyet, type MoLai, type TuChoi,
 } from "./du-lieu-nhan-vien";
 import { FormMenu } from "./form-menu";
 import { leChu, theSatMep } from "./khung-trang";
+import { OChuNhanVien } from "./nhan-vien-danh-gia-chung";
 import { vungCham } from "./nhan-vien-hien-thi";
 
 type Bao = (message: string | null) => void;
@@ -32,6 +33,7 @@ const duyetSchema = z.object({
   role_code: z.string().refine((v) => vaiTram.some((vai) => vai.ma === v), "Chọn vai."),
   person_id: z.number().int().positive().optional(),
 });
+const tuChoiSchema = z.object({ reason: z.string().trim().min(1, "Ghi lý do từ chối.").refine((v) => [...v].length <= 500, "Lý do nhiều nhất 500 chữ.") });
 const moLaiSchema = z.object({ temporary_password: z.string().min(8, "Mật khẩu tạm cần ít nhất 8 ký tự.") });
 const gioVN = { timeZone: "Asia/Ho_Chi_Minh" };
 const ngay = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", gioVN);
@@ -56,8 +58,10 @@ function OChon<T extends FieldValues>({ form, o, nhan, dau, options, so = false 
 
 function FormDuyet({ t, nguoiTrong, gui, dong, bao }: { t: TaiKhoan; nguoiTrong?: Nguoi[]; gui: Gui<Duyet>; dong: () => void; bao: Bao }) {
   const form = useForm<Duyet>({ resolver: zodResolver(duyetSchema), defaultValues: { role_code: "", person_id: undefined } });
-  return <FormMenu form={form} ten={`Duyệt ${t.display_name}`} nut="Xác nhận duyệt" gui={gui} {...loi}
-    cacO={["role_code", "person_id"]} dong={dong} daLuu={() => { bao(`Đã duyệt ${t.display_name}.`); dong(); }}>
+  const lai = t.status === "tu_choi"; // Duyệt lại sau khi từ chối đi cùng form, cùng cửa (ADR-183 điểm 10).
+  const viec = lai ? "duyệt lại" : "duyệt";
+  return <FormMenu form={form} ten={`${lai ? "Duyệt lại" : "Duyệt"} ${t.display_name}`} nut={`Xác nhận ${viec}`} gui={gui} {...loi} loi={lai ? loiDuyetLai : loiNhanVien}
+    cacO={["role_code", "person_id"]} dong={dong} daLuu={() => { bao(`Đã ${viec} ${t.display_name}.`); dong(); }}>
     <OChon form={form} o="role_code" nhan="Vai" dau="Chọn vai" options={vaiTram.map((v) => ({ gt: v.ma, ten: v.ten }))} />
     <OChon form={form} o="person_id" nhan="Người trong quán" so dau={`Tạo người mới: ${t.display_name}`}
       options={(nguoiTrong ?? []).map((p) => ({ gt: String(p.person_id), ten: p.display_name }))} />
@@ -69,6 +73,13 @@ function FormXacNhan({ ten, nut, gui, dong, daLuu }: {
 }) {
   const form = useForm<Record<string, never>>({ defaultValues: {} });
   return <FormMenu form={form} ten={ten} nut={nut} nutDong="Giữ lại" gui={() => gui()} cacO={[]} dong={dong} daLuu={daLuu} {...loi}>{null}</FormMenu>;
+}
+function FormTuChoi({ t, gui, dong, bao }: { t: TaiKhoan; gui: Gui<TuChoi>; dong: () => void; bao: Bao }) {
+  const form = useForm<TuChoi>({ resolver: zodResolver(tuChoiSchema), defaultValues: { reason: "" } });
+  return <FormMenu form={form} ten={`Từ chối ${t.display_name}`} nut="Xác nhận từ chối" nutDong="Giữ lại" gui={gui} {...loi}
+    cacO={["reason"]} dong={dong} daLuu={() => { bao(`Đã từ chối ${t.display_name}.`); dong(); }}>
+    <OChuNhanVien form={form} o="reason" nhan="Lý do từ chối" />
+  </FormMenu>;
 }
 function FormMoLai({ t, gui, dong, bao }: { t: TaiKhoan; gui: Gui<MoLai>; dong: () => void; bao: Bao }) {
   const id = useId();
@@ -121,20 +132,21 @@ function DongTaiKhoan({ t, chinhMinh, nguoiTrong, bao, veDau }: {
       <p className="text-sm break-words text-muted-foreground">
         Số điện thoại: {t.phone ?? "Chưa có"} · Gmail: {t.email ?? "Chưa có"}{t.role_code && ` · Vai: ${tenVai(t.role_code)}`}{t.google_linked && " · Đã gắn Google"} · Đăng ký ngày {ngay(t.created_at)}
       </p>
+      {t.status === "tu_choi" && <p className="text-sm break-words">{t.rejection_reason ? `Lý do từ chối: ${t.rejection_reason}` : "Không có lý do"}</p>}
     </div>
     <div className="ml-auto flex flex-wrap justify-end gap-2 empty:hidden">
       {t.status === "cho_duyet" && <>{nut("tu-choi", "Từ chối")}{nut("duyet", "Duyệt", true)}</>}
+      {t.status === "tu_choi" && nut("duyet", "Duyệt lại")}
       {(t.status === "hoat_dong" || t.status === "khoa") && t.google_linked && !chinhMinh && nut("go-google", "Gỡ Google")}
       {chinhMinh && coGoogleCuaToi(t.google_linked) && nut("google-toi", "Google của tôi")}
       {t.status === "hoat_dong" && !chinhMinh && nut("khoa", "Khoá")}
       {t.status === "khoa" && nut("mo-lai", "Mở lại")}
     </div>
-    <NganViec ten={`Duyệt ${ten}`} mo={sua === "duyet"} {...ngan}>
+    <NganViec ten={`${t.status === "tu_choi" ? "Duyệt lại" : "Duyệt"} ${ten}`} mo={sua === "duyet"} {...ngan}>
       <FormDuyet t={t} nguoiTrong={nguoiTrong} gui={kiemTra(duyet.mutateAsync)} dong={dong} bao={bao} /></NganViec>
     <NganViec ten={`Từ chối ${ten}`} mo={sua === "tu-choi"} {...ngan}
-      hoi={`${ten} sẽ không đăng nhập được; lần đăng ký vẫn được giữ trong danh sách.`}>
-      <FormXacNhan ten={`Từ chối ${ten}`} nut="Xác nhận từ chối" gui={() => kiemTra<void>(tuChoi.mutateAsync)()} dong={dong}
-        daLuu={() => { bao(`Đã từ chối ${ten}.`); dong(); }} /></NganViec>
+      hoi={`${ten} sẽ không đăng nhập được; lần đăng ký vẫn được giữ trong danh sách và duyệt lại được. Chỉ chủ quán đọc được lý do.`}>
+      <FormTuChoi t={t} gui={kiemTra(tuChoi.mutateAsync)} dong={dong} bao={bao} /></NganViec>
     <NganViec ten={`Khoá ${ten}`} mo={sua === "khoa"} {...ngan}
       hoi={`Mọi phiên đăng nhập của ${ten} kết thúc ngay; tài khoản vẫn ở danh sách và mở lại được.`}>
       <FormXacNhan ten={`Khoá ${ten}`} nut="Xác nhận khoá" gui={() => kiemTra<void>(khoa.mutateAsync)()} dong={dong}

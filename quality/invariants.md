@@ -1606,7 +1606,7 @@ hơn 0.
 
 **Invariant:**
 Mệnh đề của tài khoản đăng nhập (`master_plan/shop-facts.md` §8.8, lời đóng `U-083` · `U-088`,
-2026-10-14; thiết kế `docs/decisions.md` **ADR-109**, chủ repo duyệt cùng ngày). Chín vế (hai vế cuối thêm 2026-12-25 và 2026-10-19):
+2026-10-14; thiết kế `docs/decisions.md` **ADR-109**, chủ repo duyệt cùng ngày). Mười vế (ba vế cuối thêm 2026-12-25, 2026-12-28 và 2026-10-19):
 
 - **Một tài khoản, nhiều nhất một người; một người, nhiều nhất một tài khoản.** Tài khoản *chờ duyệt*
   hay *bị từ chối* chưa gắn người nào; tài khoản *hoạt động* hay *khoá* gắn đúng một người thuộc tập
@@ -1627,6 +1627,8 @@ Mệnh đề của tài khoản đăng nhập (`master_plan/shop-facts.md` §8.8
   hoạt động, để lại vết theo `I-018`; mỗi liên kết nhả một lần, và khỏi tài khoản đã duyệt thì chỉ chính chủ hoặc
   chủ quán gỡ được, để lại vết. Tài khoản hoạt động có ít
   nhất một lối vào: mật khẩu hoặc Google còn hiệu lực. *(Thêm 2026-12-25, Claude Code, `T-566`, từ **ADR-183**.)*
+- **Lý do từ chối chỉ đứng ở tài khoản đang bị từ chối.** Mỗi lần từ chối từ 2026-12-28 mang lý do của chủ quán; duyệt lại thì lý do
+  rời tài khoản và còn trong vết theo `I-018`. *(Thêm 2026-12-28, Claude Code, `T-583`, từ **ADR-183** điểm 10.)*
 - **Duyệt không trao cờ chủ quán.** Một lần chủ quán duyệt không gắn tài khoản vào người mang cờ chủ quán; tài khoản của
   chủ quán chỉ ra đời qua đường khởi tạo trên máy chủ. *(Thêm 2026-10-19, Claude Code, `T-203` — từ **ADR-109** điểm 3
   chủ repo đã duyệt 2026-10-14; lộ ở **F-071**.)*
@@ -1681,6 +1683,11 @@ nhả khỏi yêu cầu bấm nhầm rồi tự gắn, đủ vết. Test hồi q
 *Thêm 2026-12-25 (T-567, Claude Code, **ADR-183**):* kịch bản ở cửa, `be/internal/taikhoan/google_test.go`: Google lạ thành đúng một yêu cầu kể cả khi bấm hai lần cùng lúc;
 chờ duyệt, bị từ chối, bị khoá không có phiên; Gmail trùng không tự nối; tự gắn và gỡ phải đúng mật khẩu, sai thì đếm chung với đăng nhập; gỡ kết thúc mọi phiên;
 khoá, duyệt, gắn, gỡ tranh nhau một tài khoản ra đúng trạng thái theo thứ tự khoá.
+
+*Thêm 2026-12-28 (T-583, Claude Code, **ADR-183** điểm 10):* từ chối thiếu lý do, chỉ có khoảng trắng hay quá 500 chữ; lý do ở tài khoản không bị từ
+chối ⇒ **bị từ chối**. Dương: dòng bị từ chối cũ không lý do; duyệt lại vào được bằng mật khẩu và bằng Google, vết giữ lý do cũ; hai lần duyệt lại cùng lúc chỉ
+một lần thành; duyệt lại chen với tự gắn cùng Google không để một Google ở hai tài khoản; lý do chỉ ở `GET /accounts` của chủ quán. Test hồi quy
+`db/tests/i033_rejection_reason.sql` và `be/internal/taikhoan/tu_choi_test.go`.
 
 *Viết ở P2A-14, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-083` · `U-088` và thiết kế
 **ADR-109** chủ repo duyệt. Chỗ suy ra ghi ở mục Why. Kịch bản đường Google thêm 2026-11-01, Claude

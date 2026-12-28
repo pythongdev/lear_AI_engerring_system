@@ -27,7 +27,7 @@ function tk(account_id: number, display_name: string, status: TaiKhoan["status"]
   role_code: string | null = null): TaiKhoan {
   return {
     account_id, phone: account_id === 3 ? "0912345678" : null, username: display_name.toLowerCase().replace(/\s+/g, ""), email: account_id === 4 ? null : `tk${account_id}@gmail.com`,
-    display_name, status, role_code, person_id, created_at: "2026-10-18T02:00:00Z", google_linked: false,
+    display_name, status, role_code, person_id, created_at: "2026-10-18T02:00:00Z", google_linked: false, rejection_reason: null,
   };
 }
 
@@ -88,7 +88,7 @@ async function nhom(ten: string) {
   bam(within(await moNgan()).getByRole("button", { name: new RegExp(`^${ten} `) }));
   return screen.getByRole("region", { name: ten });
 }
-const nhomCuaNut: Record<string, string> = { "Duyệt": "Chờ duyệt", "Từ chối": "Chờ duyệt", "Khoá": "Đang làm", "Mở lại": "Đã khoá" };
+const nhomCuaNut: Record<string, string> = { "Duyệt": "Chờ duyệt", "Từ chối": "Chờ duyệt", "Khoá": "Đang làm", "Mở lại": "Đã khoá", "Duyệt lại": "Đã từ chối" };
 async function mo(nhanNut: string) {
   await nhom(nhomCuaNut[nhanNut.replace(/ \S+$/, "")]);
   bam(await screen.findByRole("button", { name: nhanNut }));
@@ -125,13 +125,13 @@ describe("trang nhân viên — danh sách", () => {
     expect(document.body.textContent ?? "").not.toMatch(/mật khẩu/i);
   });
 
-  it("không có nút xoá, sửa tên, đổi vai hay đặt lại mật khẩu; tài khoản từ chối không có nút nào", async () => {
+  it("không có nút xoá, sửa tên, đổi vai hay đặt lại mật khẩu; tài khoản từ chối chỉ có Duyệt lại", async () => {
     moTrang();
     for (const ten of ["Chờ duyệt", "Đang làm", "Đã khoá", "Đã từ chối"]) {
       await nhom(ten); expect(screen.queryByRole("button", { name: /xoá|xóa|sửa|đổi vai|đặt lại/i })).toBeNull();
     }
     const tuChoi = await nhom("Đã từ chối");
-    expect(within(tuChoi).queryByRole("button")).toBeNull();
+    expect(within(tuChoi).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Duyệt lại Nam"]);
   });
 
   it("nút đúng theo trạng thái; không có nút khoá chính tài khoản đang đăng nhập", async () => {
@@ -311,10 +311,61 @@ describe("trang nhân viên — từ chối, khoá, mở lại", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(ghi(goi)).toEqual([]);
     f = await mo("Từ chối Bình");
+    go(f, "Lý do từ chối", "  Không phải người của quán ");
     fireEvent.click(within(f).getByRole("button", { name: "Xác nhận từ chối" }));
     expect(await screen.findByText("Đã từ chối Bình.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/5/rejection", body: undefined }]);
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/5/rejection", body: { reason: "Không phải người của quán" } }]);
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+
+  // T-583 (ADR-183 điểm 10): lý do bắt buộc, chỉ chủ quán đọc; từ chối rồi vẫn duyệt lại được bằng đúng form duyệt.
+  it.each([["bỏ trống", ""], ["chỉ có khoảng trắng", "   "], ["quá 500 chữ", "a".repeat(501)]])("từ chối với lý do %s: không gửi, đánh dấu ô", async (_, gt) => {
+    const goi = moTrang();
+    const f = await mo("Từ chối Bình");
+    go(f, "Lý do từ chối", gt);
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận từ chối" }));
+    await waitFor(() => expect(oSai(f, "Lý do từ chối")).toBe("true"));
+    expect(ghi(goi)).toEqual([]);
+  });
+
+  it("backend từ chối lý do (400, field reason): gắn đúng ô, không báo chuyện người đã chọn", async () => {
+    moTrang({ ghi: () => ({ status: 400, body: { code: "invalid_request", field: "reason" } }) });
+    const f = await mo("Từ chối Bình");
+    go(f, "Lý do từ chối", "x");
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận từ chối" }));
+    await waitFor(() => expect(oSai(f, "Lý do từ chối")).toBe("true"));
+    expect(f.textContent).toMatch(/Ghi lý do/);
+    expect(f.textContent).not.toMatch(/người đã chọn/);
+  });
+
+  it("nhóm Đã từ chối hiện lý do; dòng cũ ghi Không có lý do; nhóm khác không nói gì về lý do", async () => {
+    moTrang({ doc: () => ({ status: 200, body: { accounts: [
+      { ...tk(6, "Nam", "tu_choi"), rejection_reason: "Nhầm người" }, tk(7, "Tí", "tu_choi"), tk(2, "Minh", "cho_duyet")] } }) });
+    const [nam, ti] = within(await nhom("Đã từ chối")).getAllByRole("listitem");
+    expect(nam.textContent).toContain("Lý do từ chối: Nhầm người");
+    expect(ti.textContent).toContain("Không có lý do");
+    expect((await nhom("Chờ duyệt")).textContent).not.toMatch(/lý do/i);
+  });
+
+  it("duyệt lại: mở đúng form duyệt, gửi cửa duyệt, báo và đọc lại", async () => {
+    const goi = moTrang({ ghi: () => ketQua(6, "hoat_dong", 9) });
+    const f = await mo("Duyệt lại Nam");
+    await waitFor(() => expect((within(f).getByLabelText("Người trong quán") as HTMLSelectElement).options.length).toBe(2));
+    go(f, "Vai", "quay");
+    go(f, "Người trong quán", "9");
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận duyệt lại" }));
+    expect(await screen.findByText("Đã duyệt lại Nam.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/accounts/6/approval", body: { role_code: "quay", person_id: 9 } }]);
+    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+
+  it("duyệt lại yêu cầu không còn lối vào: nói lý do, không bảo từ chối lần nữa", async () => {
+    moTrang({ ghi: () => ({ status: 409, body: { code: "account_no_login_way" } }) });
+    const f = await mo("Duyệt lại Nam");
+    go(f, "Vai", "quay");
+    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận duyệt lại" }));
+    await waitFor(() => expect(f.textContent).toMatch(/không ai vào được/));
+    expect(f.textContent).not.toMatch(/Hãy từ chối/);
   });
 
   it("khoá: nói mọi phiên kết thúc ngay; gửi đúng tài khoản, báo, đọc lại", async () => {

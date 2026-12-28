@@ -60,6 +60,9 @@ func (k khung) quyet(t *testing.T, chu string, acc int64, viec string) traVe {
 	if viec == "approval" {
 		than = map[string]any{"role_code": "quay"}
 	}
+	if viec == "rejection" {
+		than = map[string]any{"reason": "không phải người của quán"}
+	}
 	return k.goi(t, "POST", fmt.Sprintf("/accounts/%d/%s", acc, viec), chu, than)
 }
 

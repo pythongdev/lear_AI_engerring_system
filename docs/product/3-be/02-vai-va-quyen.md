@@ -139,7 +139,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `taikhoan/dat_lai` | `cong_khai` | Phiếu T-190, ADR-109; cửa dat_lai |
 | `taikhoan/doi_mat_khau` | `nguoi_quan` | Phiếu T-190, ADR-109; cửa doi_mat_khau |
 | `taikhoan/doi_trang_thai` | `theo_cua_goi` | Phiếu T-190, ADR-109; cửa doi_trang_thai |
-| `taikhoan/duyet` | `chu_quan` | Phiếu T-190, ADR-109; cửa duyet |
+| `taikhoan/duyet` | `chu_quan` | Phiếu T-190, ADR-109; cửa duyet; nhận cả tài khoản đã bị từ chối (ADR-183 điểm 10, T-583) |
 | `taikhoan/google` | `cong_khai` | ADR-183 điểm 3, 4; T-567; kiểm ID token trước giao dịch, tài khoản hoạt động mới có phiên |
 | `taikhoan/gan_google` | `nguoi_quan` | ADR-183 điểm 5; T-567; gõ lại mật khẩu, chỉ tài khoản của phiên đang mở |
 | `taikhoan/go_google` | `nguoi_quan` | ADR-183 điểm 9, `U-157`; T-567; gõ lại mật khẩu |
@@ -150,7 +150,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `taikhoan/khoa` | `chu_quan` | Phiếu T-190, ADR-109; cửa khoa |
 | `taikhoan/khoi_tao` | `cong_khai` | Phiếu T-190, ADR-109; cửa khoi_tao |
 | `taikhoan/mo_khoa` | `chu_quan` | Phiếu T-190, ADR-109; cửa mo_khoa |
-| `taikhoan/tu_choi` | `chu_quan` | Phiếu T-190, ADR-109; cửa tu_choi |
+| `taikhoan/tu_choi` | `chu_quan` | Phiếu T-190, ADR-109; cửa tu_choi; lý do bắt buộc, chỉ `GET /accounts` trả ra (ADR-183 điểm 10, T-583) |
 | `taikhoan/yeu_cau_dat_lai` | `cong_khai` | Phiếu T-190, ADR-109; cửa yeu_cau_dat_lai |
 | `nguoi/tao_nguoi` | `theo_cua_goi` | ADR-109 — duyệt hoặc khởi tạo gọi trong giao dịch |
 | `baonghi/bao` | `nguoi_quan` | ADR-138 điểm 3 · 6; CHAT-31; chỉ báo cho người của phiên |

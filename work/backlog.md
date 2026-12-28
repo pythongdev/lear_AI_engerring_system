@@ -138,7 +138,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
-- [ ] T-583 **Chủ quán từ chối nhầm người đăng ký thì không duyệt lại được, và không biết vì sao đã từ chối** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-183 điểm 10, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-583)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
@@ -147,6 +146,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] VDB-01 **Ô Mộc nhĩ của trang Vận hành ghi 0 trong khi thiếu 12 cái, giờ ghi *19070 phút trước*** — L1 · Sonnet medium (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-01); **xong 2026-12-29** (Claude): Bàn 03 ra 22/76, ô Mộc nhĩ 12, giờ và tiền theo A3, A4; phiên khác chưa duyệt (L1, không bắt buộc)
+- [x] T-583 **Chủ quán từ chối nhầm người đăng ký thì không duyệt lại được, và không biết vì sao đã từ chối** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-183 điểm 10, chủ repo yêu cầu 2026-12-28; **xong 2026-12-28**: từ chối bắt buộc lý do, nhóm *Đã từ chối* có lý do và nút *Duyệt lại* · [chi tiết](#t-583)
 - [x] T-582 **U-158 đã có lời mà sổ còn ghi chưa rõ** — L0, Claude, chủ repo trả lời 2026-12-28; **xong 2026-12-28**: lời ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6, thiết kế ở ADR-183 điểm 10, mở T-583
 - [x] T-584 **Bản thiết kế vòng đời một bàn đã duyệt nhưng chưa có backlog để dựng trang thật** — L1 · Opus xhigh (chia lane, ADR), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-584); **xong 2026-12-28**: ADR-188, sổ `work/backlog-vong-doi-ban.md`, hai mươi bước VDB-01…VDB-20 ở Ready, đóng U-165, U-168, U-169, mở U-170
 - [x] T-581 **Thẻ bàn không cho thấy bàn đang ở bước nào; khách mới và khách cũ gọi thêm chưa phân biệt được** — L1 · Opus max (thiết kế), Claude, chủ repo yêu cầu 2026-12-28 · [chi tiết](#t-581); **xong 2026-12-28**: tài liệu và hai bản bấm thử, bàn xếp theo năm bước, có nút *Cộng thử*; chủ repo trả lời cùng ngày; backlog dựng trang thật ở T-584
@@ -320,6 +320,13 @@ ba vế chủ repo đã xác nhận ở `master_plan/shop-facts.md` §8.8 lượ
 - E6 — Ngăn *Tài khoản đăng nhập*: *Từ chối* có ô lý do bắt buộc; nhóm *Đã từ chối* hiện lý do, dòng cũ ghi *Không có lý do*, và có nút *Duyệt lại* mở đúng form duyệt đang có. Test FE; ảnh
   390 px sáng và tối, không cuộn ngang, nút ≥ 44 px.
 - E7 — I-033 có câu đối chiếu cho lý do nằm sai trạng thái, kèm file lỗi cài. `./scripts/gate.sh --full` xanh; người không viết đã duyệt diff (L2).
+
+**Bằng chứng** (2026-12-28, Claude Code, worktree `T-583`):
+- E1, E2, E3, E4, E5: `be/internal/taikhoan/tu_choi_test.go`, lần lượt `TestI033_TuChoiPhaiCoLyDo`, `TestI033_DuyetLaiSauKhiTuChoi`, `TestI033_DuyetLaiCanLoiVaoVaDungTrangThai`,
+  `TestI033_DuyetLaiCungLuc`, `TestI033_LyDoTuChoiChiChuQuanDoc`; đỏ trước khi có code. Phần database của E1 và ca lùi: `db/tests/i033_rejection_reason.sql`, bước T-583 của `scripts/db-check.sh`.
+  Ở E5, `account_not_active` là của cửa Google; cửa mật khẩu vẫn trả `login_failed` như trước.
+- E6: `nhan-vien.test.tsx`, bảy ca mới. Chạy app thật bằng Playwright ở 390 px, năm màn sáng và tối: không cuộn ngang, không điều khiển nào dưới 44 px, không lỗi trang; mười ảnh ở `../lean_wt/_claude_logs/T-583/`.
+- E7: `I-033/20` và `db/reconcile/proof/i033_20.sql`. Agent `duyet` đọc diff: không lỗi chặn, cài thử 10 lỗi thì test đỏ cả 10.
 
 **Chưa rõ:** không có câu nào chặn. Ba vế áp cho mọi yêu cầu, lý do bắt buộc, chỉ chủ quán đọc đã được chủ repo xác nhận 2026-12-28.
 

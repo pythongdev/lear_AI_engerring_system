@@ -2051,7 +2051,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** approveAccount — ADR-109 */
+        /**
+         * approveAccount — ADR-109
+         * @description Lớp chu_quan. Nhận tài khoản cho_duyet và tu_choi (duyệt lại, ADR-183 điểm 10), cùng luật; trạng thái khác trả account_not_pending. Không còn mật khẩu lẫn Google trả account_no_login_way. Duyệt lại thì lý do từ chối cũ rời tài khoản và chỉ còn trong vết.
+         */
         post: operations["approveAccount"];
         delete?: never;
         options?: never;
@@ -2068,7 +2071,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** rejectAccount — ADR-109 */
+        /**
+         * rejectAccount — ADR-109
+         * @description Lớp chu_quan. Chỉ nhận tài khoản cho_duyet, trạng thái khác trả account_not_pending. Lý do bắt buộc: thiếu, chỉ có khoảng trắng hay quá 500 chữ trả invalid_request field reason. Chỉ GET /accounts của chủ quán trả lý do ra (ADR-183 điểm 10).
+         */
         post: operations["rejectAccount"];
         delete?: never;
         options?: never;
@@ -6559,6 +6565,8 @@ export interface components {
                 created_at: string;
                 /** @description Tài khoản đang gắn một Google (T-567, ADR-183). */
                 google_linked: boolean;
+                /** @description Lý do chủ quán đã ghi lúc từ chối (T-583, ADR-183 điểm 10). null khi tài khoản không bị từ chối, hoặc bị từ chối từ trước khi máy giữ lý do. */
+                rejection_reason: string | null;
             }[];
         };
         Person: {
@@ -12006,7 +12014,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
         responses: {
             /** @description Thành công theo ADR-109. */
             200: {

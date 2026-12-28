@@ -12,7 +12,7 @@ import (
 )
 
 const doiTrangThai = `-- name: DoiTrangThai :exec
-UPDATE account SET status=$2, person_id=$3, role_code=$4, decided_at=now(), decided_by_person_id=$5 WHERE id=$1
+UPDATE account SET status=$2, person_id=$3, role_code=$4, decided_at=now(), decided_by_person_id=$5, rejection_reason=$6 WHERE id=$1
 `
 
 type DoiTrangThaiParams struct {
@@ -21,6 +21,7 @@ type DoiTrangThaiParams struct {
 	PersonID          pgtype.Int8
 	RoleCode          pgtype.Text
 	DecidedByPersonID pgtype.Int8
+	RejectionReason   pgtype.Text
 }
 
 func (q *Queries) DoiTrangThai(ctx context.Context, arg DoiTrangThaiParams) error {
@@ -30,6 +31,7 @@ func (q *Queries) DoiTrangThai(ctx context.Context, arg DoiTrangThaiParams) erro
 		arg.PersonID,
 		arg.RoleCode,
 		arg.DecidedByPersonID,
+		arg.RejectionReason,
 	)
 	return err
 }

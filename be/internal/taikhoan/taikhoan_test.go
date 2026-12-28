@@ -447,7 +447,7 @@ func TestI033_TuChoiGiuVetKhongMoPhien(t *testing.T) {
 	_, chu := k.chuQuan(t, "chu")
 	user := tenDangNhap(t, "la")
 	dk := k.dangKy(t, user, user+"@quan.test", "Người lạ · "+t.Name(), "mat-khau-la")
-	if ra := k.goi(t, "POST", fmt.Sprintf("/accounts/%d/rejection", dk.so("account_id")), chu, nil); ra.status != http.StatusOK || ra.chu("status") != "tu_choi" {
+	if ra := k.goi(t, "POST", fmt.Sprintf("/accounts/%d/rejection", dk.so("account_id")), chu, map[string]any{"reason": "người lạ"}); ra.status != http.StatusOK || ra.chu("status") != "tu_choi" {
 		t.Fatal("từ chối: muốn 200 tu_choi")
 	}
 	if ra := k.dangNhap(t, user, "mat-khau-la", false); ra.status != http.StatusUnauthorized {

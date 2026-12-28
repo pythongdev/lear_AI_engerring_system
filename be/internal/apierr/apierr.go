@@ -421,6 +421,8 @@ var constraintCodes = map[string]Code{
 	// T-432 (ADR-155): trần độ dài chữ người gõ.
 	"account_email_length_check":                       CodeInvalidRequest,
 	"account_requested_display_name_length_check":      CodeInvalidRequest,
+	"account_rejection_reason_check":                   CodeInvalidRequest,
+	"account_rejection_reason_length_check":            CodeInvalidRequest,
 	"assigned_task_content_length_check":               CodeInvalidRequest,
 	"assigned_task_guide_body_length_check":            CodeInvalidRequest,
 	"attendance_day_cancel_note_length_check":          CodeInvalidRequest,

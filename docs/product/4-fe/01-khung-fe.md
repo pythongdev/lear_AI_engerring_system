@@ -135,6 +135,8 @@ Bổ sung §2 cho `/chu-quan/nhan-vien` (2026-12-25, T-563, Claude; ADR-182 đi�
 
 Bổ sung §2 cho `/chu-quan/nhan-vien` (2026-12-25, T-568, Claude; ADR-183 điểm 9): dòng tài khoản *Đang làm* hay *Đã khoá* có `google_linked` thì thêm nút *Gỡ Google*, hỏi lại rồi gửi `POST /accounts/{account_id}/google-link/release`, xong đọc lại danh sách. Dòng của chính mình không có nút ấy mà có *Google của tôi*, mở `GoogleCuaToi` và phải gõ mật khẩu.
 
+Bổ sung §2 cho `/chu-quan/nhan-vien` (2026-12-28, T-583, Claude; ADR-183 điểm 10): ngăn *Từ chối* có ô *Lý do từ chối* bắt buộc, nhiều nhất 500 chữ, lỗi `field: reason` gắn đúng ô. Nhóm *Đã từ chối* bày lý do (`rejection_reason`), dòng cũ ghi *Không có lý do*, và có nút *Duyệt lại* mở đúng form duyệt, gửi cùng `POST /accounts/{account_id}/approval`. `account_no_login_way` lúc duyệt lại có lời riêng, không khuyên từ chối lần nữa.
+
 ## 3. Lớp gọi API
 
 ### 3.1 Một lớp, sinh từ hợp đồng

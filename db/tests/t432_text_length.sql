@@ -2,11 +2,13 @@
 -- định nghĩa đúng char_length(<cột>) <= N. Viết trước migration (Claude Code, 2026-12-10): đỏ cho tới khi có bước 58.
 -- 43 cột lấy từ phép kiểm QD-62 trên database dev 2026-12-10; con số theo năm nhóm chủ repo chọn + thư điện tử 254.
 -- TKK-04 (2026-12-21): bỏ ba dòng delivery_* của customer_account vì cột đã bỏ (ADR-156 điểm 10).
+-- T-583 (2026-12-28): thêm account.rejection_reason.
 DO $$
 DECLARE r record; def text; actor bigint; item bigint; rejected_name text; thieu int := 0;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
     ('account', 'email', 254),
+    ('account', 'rejection_reason', 500),
     ('account', 'requested_display_name', 100),
     ('assigned_task', 'content', 500),
     ('assigned_task_guide', 'body', 5000),

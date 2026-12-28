@@ -53,7 +53,7 @@ Ba trigger nghiệp vụ: một xét tài khoản và người trực; một ch�
 một chặn mọi UPDATE lên mã đã dùng. Tên từ chối ánh xạ `unreviewed` trong hợp đồng 0.22.0,
 khoá chính là `internal`; chưa có cửa để xét mã công khai.
 
-Vai ứng dụng chỉ sửa năm cột quyết định của tài khoản, hai cột kết thúc phiên, và lúc dùng mã.
+Vai ứng dụng chỉ sửa sáu cột quyết định của tài khoản (cột thứ sáu là lý do từ chối, [49](49-luoc-do-ly-do-tu-choi.md)), hai cột kết thúc phiên, và lúc dùng mã.
 Không sửa tên đăng nhập, email, hạn phiên hay bản mật khẩu. Quyền SELECT/INSERT theo mặc định QC-03.
 Bốn trigger vết vẫn chụp sửa tay của chủ lược đồ; các trigger nghiệp vụ có tên không thay trigger vết.
 

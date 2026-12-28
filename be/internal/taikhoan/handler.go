@@ -191,17 +191,13 @@ func (h handler) decide(c *gin.Context, action string) {
 	if !ok {
 		return
 	}
-	var in struct {
-		Role     string `json:"role_code"`
-		PersonID int64  `json:"person_id"`
-		Password string `json:"temporary_password"`
-	}
-	if action == "approval" || action == "unlock" {
+	var in decision
+	if action != "lock" {
 		if !apierr.ReadJSON(c.Writer, c.Request, &in) {
 			return
 		}
 	}
 	person, _ := middleware.Nguoi(c)
-	out, err := h.s.decide(c.Request.Context(), person, id, action, in.Role, in.PersonID, in.Password, cookie(c))
+	out, err := h.s.decide(c.Request.Context(), person, id, action, in, cookie(c))
 	result(c, 200, out, err)
 }

@@ -20,6 +20,7 @@ type Account struct {
 	DecidedByPersonID    pgtype.Int8
 	CreatedAt            pgtype.Timestamptz
 	Phone                pgtype.Text
+	RejectionReason      pgtype.Text
 }
 
 type AccountGoogleIdentity struct {

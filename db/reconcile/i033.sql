@@ -132,3 +132,8 @@ WHERE v.target_table_code = 'account_google_identity'
 SELECT s.id FROM login_session s JOIN account_google_identity g ON g.account_id = s.account_id
 WHERE g.released_at IS NOT NULL AND s.created_at < g.released_at
   AND (s.ended_at IS NULL OR s.ended_at > g.released_at)
+
+-- @@ I-033/20 — lý do từ chối nằm ở tài khoản không phải bị từ chối, hoặc rỗng, hoặc quá 500 chữ
+-- T-583, ADR-183 điểm 10. Bị từ chối mà không có lý do là dòng có trước cột, hợp lệ.
+SELECT id FROM account WHERE rejection_reason IS NOT NULL
+  AND (status IS DISTINCT FROM 'tu_choi' OR btrim(rejection_reason) = '' OR char_length(rejection_reason) > 500)

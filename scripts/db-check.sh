@@ -28,7 +28,7 @@
 # trước §8 và ở §9, trừ danh sách YC chưa có lát của file cổng §9.3). Không có Docker, hay database
 # không lên ⇒ FAIL, không bỏ qua: một bộ kiểm im lặng khi thiếu máy là một bộ
 # kiểm không ai biết đã không chạy.
-# F-082: tám bước CHAT12/CHAT30/CHAT35/T146/T175/T267/T270/T566 dùng chung phép chấm
+# F-082: chín bước CHAT12/CHAT30/CHAT35/T146/T175/T267/T270/T566/T583 dùng chung phép chấm
 # dấu *_TEST_GREEN ở cuối dòng, đứng đầu dòng hoặc ngay sau dấu hai chấm.
 # Output compose exec vẫn gộp stdout/stderr để kiểm lời từ chối và in khi đỏ;
 # nhận cả psql:<stdin>:<dấu> khi NOTICE bị xen, không nhận đuôi của chữ khác.
@@ -397,6 +397,24 @@ if [ "$n_mig" -gt 0 ]; then
         echo "PASS T-566 test Google người làm xanh; đường lùi từ chối liên kết đã ghi"
       else
         fail "T-566 test Google người làm hoặc khoá chặn — lỗi khác điều cần chứng minh:"
+        printf '%s\n' "$out" | tail -12
+      fi
+    fi
+    if [ "$v" = 20261228130000 ]; then
+      # T-583: test lý do từ chối xanh rồi lùi có lý do phải bị chặn; giao dịch không giữ dữ liệu.
+      if out="$({ echo 'BEGIN; SET search_path = shop;';
+                  cat db/migrations/20261228130000_ly_do_tu_choi.up.sql;
+                  cat db/tests/i033_rejection_reason.sql;
+                  echo 'RESET ROLE;';
+                  echo '\echo T583_TEST_GREEN';
+                  cat db/migrations/20261228130000_ly_do_tu_choi.down.sql;
+                  echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
+        fail "T-583 đường lùi — không từ chối lý do từ chối đã ghi"
+      elif db_check_test_green T583 "$out" &&
+           printf '%s\n' "$out" | grep -q 'account đang giữ lý do từ chối'; then
+        echo "PASS T-583 test lý do từ chối xanh; đường lùi từ chối lý do đã ghi"
+      else
+        fail "T-583 test lý do từ chối hoặc khoá chặn — lỗi khác điều cần chứng minh:"
         printf '%s\n' "$out" | tail -12
       fi
     fi

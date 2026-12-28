@@ -11,6 +11,7 @@ import type { components } from "@/lib/api/schema";
 export type TaiKhoan = components["schemas"]["Accounts"]["accounts"][number];
 export type Nguoi = components["schemas"]["Person"];
 export type Duyet = { role_code: string; person_id?: number };
+export type TuChoi = { reason: string };
 export type MoLai = { temporary_password: string };
 export const nhomTaiKhoan = [
   { status: "cho_duyet", ten: "Chờ duyệt" },
@@ -67,7 +68,7 @@ export function useDuyet(account_id: number) {
 }
 export function useTuChoi(account_id: number) {
   const api = useApi();
-  return useGhiTaiKhoan(() => call(api.POST("/accounts/{account_id}/rejection", duong(account_id))));
+  return useGhiTaiKhoan((body: TuChoi) => call(api.POST("/accounts/{account_id}/rejection", { ...duong(account_id), body })));
 }
 export function useKhoa(account_id: number) {
   const api = useApi();
@@ -96,11 +97,17 @@ export function loiNhanVien(failure: ApiFailure, doc = false) {
     case "google_not_linked": return "Google của người này đã được gỡ trước đó. Đã đọc lại danh sách.";
     case "google_last_login_way": return "Người này chưa có mật khẩu, gỡ Google là không vào được nữa. Nhờ họ đặt bằng Quên mật khẩu trước, hoặc khoá rồi mở lại kèm mật khẩu tạm.";
     case "password_too_short": return "Mật khẩu tạm cần ít nhất 8 ký tự.";
-    case "invalid_request": return "Dữ liệu chưa hợp lệ — người đã chọn có thể vừa có tài khoản. Đã đọc lại danh sách.";
+    case "invalid_request": return failure.field === "reason" ? "Ghi lý do từ chối, nhiều nhất 500 chữ." : "Dữ liệu chưa hợp lệ — người đã chọn có thể vừa có tài khoản. Đã đọc lại danh sách.";
     case "unauthenticated": return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
     case "owner_only": return "Chỉ chủ quán được thực hiện thao tác này.";
     default: return "Không lưu được. Mã: " + failure.code;
   }
+}
+/** Duyệt lại một yêu cầu đã bị từ chối: như duyệt, trừ lời khuyên *hãy từ chối* đã thừa (ADR-183 điểm 10). */
+export function loiDuyetLai(failure: ApiFailure) {
+  return failure.kind === "rejected" && failure.code === "account_no_login_way"
+    ? "Không duyệt lại được: yêu cầu này không còn Google lẫn mật khẩu, duyệt xong cũng không ai vào được. Google ấy đã chuyển sang tài khoản khác."
+    : loiNhanVien(failure);
 }
 export function oLoiNhanVien(failure: ApiFailure) {
   if (failure.kind !== "rejected") return undefined;

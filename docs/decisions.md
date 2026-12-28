@@ -11089,7 +11089,8 @@ người ta tự gõ và chưa xác nhận; *chủ quán chọn Gmail trong danh
 gắn hộ trên máy mình* (ADR-135) — chủ repo chọn tự gắn.
 
 **Consequences:** nhân viên phải lưu lại địa chỉ mới. Yêu cầu thừa đã mất Google nằm lại chờ chủ quán từ chối; cửa duyệt không nhận tài khoản không còn lối vào.
-Người bị từ chối không gửi lại yêu cầu bằng Google ấy được; chủ quán duyệt lại yêu cầu cũ (điểm 10). Mệnh đề của bảng mới vào
+Người bị từ chối không gửi lại yêu cầu bằng Google ấy được; chủ quán duyệt lại yêu cầu cũ (điểm 10). Trang chưa đọc lại mà bấm *Duyệt* thì duyệt được cả
+yêu cầu máy khác vừa từ chối, vì cửa duyệt nhận `tu_choi`; vết còn đủ hai lần quyết (T-583, 2026-12-28, suy ra của phiên). Mệnh đề của bảng mới vào
 `quality/invariants.md` cùng lát DB; mã `account_google_identity` ở hai đoạn *T-278* của I-033 và I-035 được sửa lại lúc ấy.
 
 **Sửa 2026-12-25 (T-566, phiên phụ `duyet` đọc phản biện, Claude Code chốt):** bản đầu để `sub` duy nhất vĩnh viễn. Người đã có tài khoản mật

@@ -145,6 +145,9 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-583 (2026-12-28, Claude Code, ADR-183 điểm 10):** tăng MINOR `0.140.0` → `0.141.0`. `POST /accounts/{account_id}/rejection` nay có thân bắt buộc `{reason}`; bản FE cũ gọi không thân nhận
+`invalid_request`, FE và backend đi cùng lượt. `POST /accounts/{account_id}/approval` nhận thêm tài khoản `tu_choi`. `Accounts` thêm `rejection_reason`, null được. Không mã lỗi mới; ba tên ràng buộc của cột mới đã duyệt.
+
 **T-567 (2026-12-25, Claude Code, ADR-183):** tăng MINOR `0.139.0` → `0.140.0`. Thêm bốn đường của người làm: `POST /sessions/google`, `POST /accounts/current/google-link`,
 `POST /accounts/current/google-link/release`, `POST /accounts/{account_id}/google-link/release`; sáu mã `account_pending`, `account_no_login_way`, `password_not_set`,
 `google_identity_taken`, `google_last_login_way`, `google_not_linked`; ô `google_linked` ở `Session` và `Accounts` cho trang tự gắn và trang duyệt tài khoản. `POST /accounts/current/password` nay trả

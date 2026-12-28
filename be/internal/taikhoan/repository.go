@@ -31,8 +31,10 @@ func nullableText(s string) pgtype.Text { return pgtype.Text{String: s, Valid: s
 func (r repository) password(ctx context.Context, id int64, hash string, setter int64) error {
 	return r.GhiMatKhau(ctx, sqlcgen.GhiMatKhauParams{AccountID: id, PasswordHash: hash, SetByPersonID: nullableID(setter), MustChangePassword: setter != 0})
 }
-func (r repository) state(ctx context.Context, id int64, status string, person int64, role string, actor int64) error {
-	return r.DoiTrangThai(ctx, sqlcgen.DoiTrangThaiParams{ID: id, Status: status, PersonID: nullableID(person), RoleCode: nullableText(role), DecidedByPersonID: nullableID(actor)})
+
+// state ghi cả lý do từ chối: mọi trạng thái khác tu_choi truyền rỗng, nên duyệt lại là gỡ lý do cũ khỏi dòng (ADR-183 điểm 10).
+func (r repository) state(ctx context.Context, id int64, status string, person int64, role string, actor int64, rejection string) error {
+	return r.DoiTrangThai(ctx, sqlcgen.DoiTrangThaiParams{ID: id, Status: status, PersonID: nullableID(person), RoleCode: nullableText(role), DecidedByPersonID: nullableID(actor), RejectionReason: nullableText(rejection)})
 }
 
 // actor khai người thao tác của giao dịch cho vết sửa (I-018) khi cửa chưa có người lúc mở.

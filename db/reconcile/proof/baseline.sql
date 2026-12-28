@@ -757,3 +757,23 @@ BEGIN
   PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
   PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
 END $$;
+
+-- T-583 (ADR-183 điểm 10): ba ca hợp lệ — bị từ chối có lý do, bị từ chối từ trước khi có cột, và từ chối rồi duyệt lại.
+DO $$
+DECLARE chu bigint := pg_temp.bc_nguoi('Chủ quán'); p bigint; a bigint;
+        old_actor text := current_setting('shop.actor_person_id', true);
+        old_reason text := current_setting('shop.revision_reason', true);
+BEGIN
+  PERFORM set_config('shop.actor_person_id', chu::text, true);
+  PERFORM set_config('shop.revision_reason', 'từ chối tài khoản', true);
+  INSERT INTO account (phone, requested_display_name) VALUES ('0911000587', 'Mẫu từ chối cũ'), ('0911000588', 'Mẫu từ chối có lý do'), ('0911000589', 'Mẫu duyệt lại');
+  UPDATE account SET status = 'tu_choi', decided_at = now(), decided_by_person_id = chu WHERE phone = '0911000587';
+  UPDATE account SET status = 'tu_choi', decided_at = now(), decided_by_person_id = chu, rejection_reason = 'Không phải người của quán'
+  WHERE phone IN ('0911000588', '0911000589');
+  INSERT INTO person (display_name) VALUES ('Mẫu duyệt lại') RETURNING id INTO p;
+  SELECT id INTO a FROM account WHERE phone = '0911000589';
+  INSERT INTO account_password (account_id, password_hash) VALUES (a, '$argon2id$mau-t583');
+  UPDATE account SET status = 'hoat_dong', person_id = p, role_code = 'quay', rejection_reason = NULL, decided_at = now() WHERE id = a;
+  PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
+  PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
+END $$;
