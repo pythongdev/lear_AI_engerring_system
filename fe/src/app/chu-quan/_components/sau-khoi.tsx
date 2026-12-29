@@ -1,9 +1,8 @@
 "use client";
-// HNG-01 (ADR-184 điểm 4): sáu khối của Quản lý hôm nay với nhãn và dòng tóm tắt. Khối đang ẩn vẫn phải báo việc của nó, nên nhãn và tóm tắt
+// HNG-01 (ADR-184 điểm 4): năm khối gập được của Quản lý hôm nay với nhãn và dòng tóm tắt. Khối đang ẩn vẫn phải báo việc của nó, nên nhãn và tóm tắt
 // đọc thẳng nguồn, không chờ thân khối dựng. Màn chỉ đếm dòng và đếm cái backend trả; nguồn chưa đọc được thì nói đúng nguồn ấy, không thành 0.
 
-import { useSearchParams } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { KhoiLon, useNgayTrang } from "./an-hien";
 import { cauKenhGiam, DoanhThuNgay } from "./doanh-thu-ngay";
@@ -22,8 +21,6 @@ import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
 import { demThieu, BanBoQuen, LucNay, useBanBoQuen, soDoBan } from "./luc-nay";
 import { nhomMua } from "./nguyen-lieu-ngay";
 import { GioCoKhach } from "./nhip-ngay";
-import { chuPhanTram, phanTramDoi } from "./phan-tram-doi";
-import { kyTheoUrl, tenKy } from "./tong-ket-ky";
 import { useDiLam, useViecCuoiBuoi } from "./viec-cuoi-buoi";
 import { laViecMai, useViecNgayMai } from "./viec-ngay-mai";
 
@@ -143,17 +140,4 @@ export function KhoiCuoiBuoi({ children }: { children: ReactNode }) {
     pha === "cuoi" && mua > 0 && `Mua ${mua} thứ cho ngày mai`,
     pha === "cuoi" && coLoi("thứ cần mua cho ngày mai", ky),
   ]} />}>{children}</KhoiLon>;
-}
-
-function TomKy() {
-  const period = kyTheoUrl(useSearchParams().get("ky"));
-  const q = useTongKetKy(period), x = q.data;
-  if (!x) return <Tom so={chuaDoc("tổng kết kỳ", q)} />;
-  const nay = x.current.revenue.total_vnd, truoc = x.previous.revenue.total_vnd, chua = x.unreconciled_dates.length;
-  // Đổi kỳ mà bản mới chưa tới thì tên kỳ theo bản đang giữ.
-  return <Tom so={`${tenKy(x.period.code)} ${tien(nay)}${phanTramDoi(nay, truoc) === null ? "" : `, ${chuPhanTram(nay, truoc)}`}`}
-    co={[chua > 0 && `${chua} ngày chưa đối soát`, x.proposals.length > 0 && `${x.proposals.length} đề xuất`]} />;
-}
-export function KhoiKy({ children }: { children: ReactNode }) {
-  return <KhoiLon ma="ky" cn="TongKetKy" ten="Tuần này, tháng này" tomKhiAn tom={<Suspense fallback={<p>Đang đọc tổng kết kỳ…</p>}><TomKy /></Suspense>}>{children}</KhoiLon>;
 }

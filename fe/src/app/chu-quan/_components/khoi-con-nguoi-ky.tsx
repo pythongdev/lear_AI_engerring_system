@@ -11,6 +11,7 @@ import { doiPhanTram, ngayGon, tienGon, type MaKyDai } from "./du-lieu-tong-ket-
 import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { KhoiKy, useCuaKy } from "./khoi-ky";
 import { DongSo, NhanKhoi } from "./khoi-ngay";
+import { SoNguoiTungNgay } from "./khoi-nguoi-lam-ky";
 import { TEN_TRAM } from "./nhan-vien-tram";
 
 type K = components["schemas"];
@@ -35,7 +36,7 @@ export const useConNguoiKy = (period: MaKyDai, ngay: string | undefined) =>
 export function KhoiConNguoiKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
   const q = useConNguoiKy(period, ngay);
   return <KhoiKy ma="nk" cn="ConNguoiKy" ten="Con người" chuKhoi="giờ công và người làm" q={q} ngay={ngay} tom={tom}
-    nhan={(d) => d.current.uncounted_cells > 0 && <NhanKhoi kieu="info">Thiếu {so(d.current.uncounted_cells)} ô giờ</NhanKhoi>}>
+    nhan={(d) => d.current.uncounted_cells > 0 && <NhanKhoi kieu="info">Thiếu {so(d.current.uncounted_cells)} ô giờ</NhanKhoi>} luon={(d) => <SoNguoiTungNgay ky={d.period} />}>
     {(d) => <><GioVaTien d={d} /><MotGioCong d={d} /><DenVaNghi d={d} /><AiThayDuocAi d={d} /><ViecVaDanhGia d={d} /></>}
   </KhoiKy>;
 }

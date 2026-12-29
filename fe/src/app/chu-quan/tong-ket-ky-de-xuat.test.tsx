@@ -1,129 +1,100 @@
-// TQ-12, bày lại ở TQ3-05: đề xuất R1–R6 ghép câu từ rule_code + params, không mang người, mỗi câu
-// bấm được tới khối chứa con số căn cứ (ADR-149 điểm 9 và Sửa đổi 2026-12-03).
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+// TQ-12, dời ở TKY-16: đề xuất R1–R6 ở khối *Nhìn chung* của Tổng kết. Câu ghép từ rule_code + params, không mang người, mỗi câu tới chỗ có căn cứ.
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { KhoiDeXuatKy, tomDeXuat } from "./_components/khoi-de-xuat-ky";
-import { KhoiDoanhThuKy, KhoiDoiSoatKy, KhoiKenhKy } from "./_components/khoi-doanh-thu-ky";
-import { KhoiNguoiLamKy } from "./_components/khoi-nguoi-lam-ky";
-import { NguyenLieuNgay } from "./_components/nguyen-lieu-ngay";
-import { KhoiNguyenLieu } from "./_components/sau-khoi";
-import { ApiProvider } from "@/lib/api/provider";
+import { CAN_CU, tomDeXuat } from "./_components/khoi-de-xuat-ky";
+import { PHAN_CUA_KHOI, CAC_KHOI } from "./_components/mo-san";
+import { conNguoiTrong, dauKy, moKy, vungKhoi } from "./tong-ket/khoi-ky.test-utils";
+import { nhanSu, nhinChung, soKy, tongKet as mau } from "./tong-quan.test-utils";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
-type So = TongKet["current"];
 type DeXuat = TongKet["proposals"][number];
 
+let thamSo = "";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/chu-quan/tong-ket", useSearchParams: () => new URLSearchParams(thamSo) }));
+beforeEach(() => { thamSo = "ky=tuan&ngay=2026-10-16"; });
 afterEach(cleanup);
 
-function so(p: Partial<So> = {}): So {
-  return {
-    revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 0 }, order_count: 0,
-    by_channel: [
-      { group_code: "table_session", total_vnd: 0 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
-      { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
-    ],
-    sold_components: [], best_sellers: { items: [], combos: [] }, staff: [], people: 0, work_days: 0,
-    revenue_per_work_day_vnd: null, orders_per_person: null, ...p,
-  };
-}
-const rong = { group_codes: [], supply_item_ids: [], dates: [] };
-const dx = (rule_code: DeXuat["rule_code"], p: Partial<DeXuat["params"]> = {}): DeXuat => ({ rule_code, params: { ...rong, ...p } });
-
-function tongKet(p: Partial<TongKet> = {}): TongKet {
-  return {
-    period: { code: "week", from: "2024-02-05", to: "2024-02-07", days: 3, previous_from: "2024-01-29", previous_to: "2024-01-31" },
-    current: so({
-      revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 900000 }, order_count: 30, people: 3, work_days: 8,
-      staff: [{ person_id: 4, display_name: "Chị Hoa", worked: true, work_days: 3, counter_orders: 9, deliveries: 1, cancellations: 0, refunds: 0 }],
-    }),
-    previous: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1000000 } }),
-    unreconciled_dates: [], uncounted_dates: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [],
-    supply: [{
-      supply_item_id: 7, name: "Thịt heo", purchase_unit: "kg", purchased_in_period: "0", used_in_period: "0", balance: "1",
-      check_reminder: false, usage_estimate: { status: "ready", usage_days: 7, used_in_window: "7", days_left: "1.0" },
-      target_days: 3, target_days_is_default: true, suggested_quantity: "2", unit_price_vnd: 100000, estimated_cost_vnd: 200000,
-    }],
-    ...p,
-  };
-}
-
-function bayCaTrang(data: TongKet) {
-  render(<ApiProvider fetch={async (r: Request) => new Response(JSON.stringify(data), { status: r.url.includes("/owner-period-summary") ? 200 : 500, headers: { "content-type": "application/json" } })}>
-    <KhoiDoanhThuKy data={data} /><KhoiKenhKy data={data} /><KhoiNguyenLieu><NguyenLieuNgay /></KhoiNguyenLieu>
-    <KhoiNguoiLamKy data={data} moSoNguoi={() => {}} /><KhoiDoiSoatKy data={data} /><KhoiDeXuatKy data={data} />
-  </ApiProvider>);
-}
+const dx = (rule_code: DeXuat["rule_code"], p: Partial<DeXuat["params"]> = {}): DeXuat => ({ rule_code, params: { group_codes: [], supply_item_ids: [], dates: [], ...p } });
+const tien = (total_vnd: number) => ({ table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd });
+const tongKet = (proposals: DeXuat[]) => mau({ proposals, current: soKy({ revenue: tien(900_000), staff: [nhanSu(4, { display_name: "Chị Hoa" })] }), previous: soKy({ revenue: tien(1_000_000) }),
+  supply: [{ supply_item_id: 7, name: "Thịt heo" }] as TongKet["supply"] });
+const SAU = [dx("R1"), dx("R2", { group_codes: ["table_session", "pickup"] }), dx("R3", { supply_item_ids: [7, 99] }), dx("R4", { dates: ["2026-10-12"] }), dx("R5", { dates: ["2026-10-13", "2026-10-14"] }), dx("R6", { dates: ["2026-10-12", "2026-10-13"] })];
+const tuan = (ky = {}) => nhinChung({}, dauKy(ky));
+const phan = async () => { const k = await vungKhoi("Nhìn chung"); fireEvent.click(await k.findByRole("button", { name: "Hiện Đề xuất" })); return within(k.getByRole("region", { name: "Đề xuất" })); };
 
 describe("đề xuất trong kỳ", () => {
-  it("không luật nào bật ⇒ có chữ, vẫn có nhãn gợi ý", () => {
-    render(<KhoiDeXuatKy data={tongKet()} />);
-    const khoi = within(screen.getByRole("region", { name: /^Đề xuất · / }));
-    expect(khoi.getByText("Không có đề xuất nào trong kỳ này.")).toBeTruthy();
-    expect(khoi.getByText("Gợi ý, chủ quán quyết.")).toBeTruthy();
+  it("sáu luật: câu theo thứ tự backend, ngày nào cũng tới sổ của nó, không nhắc người", async () => {
+    moKy({ overview: tuan(), "/owner-period-summary": tongKet(SAU) });
+    expect(await (await vungKhoi("Nhìn chung")).findByText("6 đề xuất")).toBeTruthy();
+    const p = await phan(), muc = within(p.getByRole("list", { name: "Đề xuất trong kỳ" })).getAllByRole("listitem");
+    expect(muc.map((li) => li.textContent!.replace(/\u00a0/g, " "))).toEqual([
+      "Cộng cả kỳ, tiền bán giảm 10% so với kỳ trước (1.000.000 đ).Xem từng ngày",
+      "Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web đến lấy.Xem bán qua đâu",
+      "Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99.Mở Nguyên liệu hôm nay",
+      "1 ngày số người POS khai ít hơn số tối thiểu: 12/10.Xem số người từng ngày",
+      "2 ngày chưa nhập số tối thiểu: 13/10, 14/10.Xem số người từng ngày",
+      "2 ngày trước hôm nay chưa đối soát: 12/10, 13/10.Xem két",
+    ]);
+    expect(within(muc[5]).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/chu-quan/tong-ket?ngay=2026-10-12", "/chu-quan/tong-ket?ngay=2026-10-13", "#kt-ket"]);
+    expect(p.getByText("Gợi ý, chủ quán quyết.")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Chị Hoa");
   });
 
-  it("sáu luật: câu ghép từ params theo thứ tự backend, mỗi câu trỏ tới khối căn cứ có thật, không nhắc người", () => {
-    bayCaTrang(tongKet({ proposals: [
-      dx("R1"),
-      dx("R2", { group_codes: ["table_session", "pickup"] }),
-      dx("R3", { supply_item_ids: [7, 99] }),
-      dx("R4", { dates: ["2024-02-05"] }),
-      dx("R5", { dates: ["2024-02-06", "2024-02-07"] }),
-      dx("R6", { dates: ["2024-02-05", "2024-02-06"] }),
-    ] }));
-    const khoi = screen.getByRole("region", { name: /^Đề xuất · / });
-    const muc = within(khoi).getAllByRole("listitem");
-    expect(muc.map((li) => li.textContent)).toEqual([
-      "Doanh thu kỳ này giảm 10% so với kỳ trước.Xem tiền bán",
-      "Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web đến lấy.Xem theo kênh",
-      "Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99.Xem nguyên liệu",
-      "1 ngày số người POS khai ít hơn số tối thiểu: 05/02/2024.Xem người làm",
-      "2 ngày chưa nhập số tối thiểu: 06/02/2024, 07/02/2024.Xem người làm",
-      "2 ngày trước hôm nay chưa đối soát: 05/02/2024, 06/02/2024.Xem ngày chưa đối soát",
-    ]);
-    muc.forEach((li) => {
-      const href = within(li).getByRole("link").getAttribute("href") ?? "";
-      expect(href.startsWith("#")).toBe(true);
-      expect(document.getElementById(href.slice(1))).not.toBeNull();
-    });
-    expect(khoi.textContent).not.toContain("Chị Hoa");
+  it("chạm lối của R4 thì mở khối Con người, mở phần Số người từng ngày và đưa focus tới đó", async () => {
+    moKy({ overview: tuan(), people: conNguoiTrong({ sale_days: 0 }), "/owner-period-summary": tongKet([dx("R4", { dates: ["2026-10-12"] })]) });
+    await (await vungKhoi("Con người")).findByText("Số người từng ngày");
+    fireEvent.click((await phan()).getByRole("link", { name: "Xem số người từng ngày" }));
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector("#nk-ngay h3")));
+    expect(screen.getByRole("button", { name: "Ẩn Số người từng ngày" })).toBeTruthy();
+  });
+
+  it("chạm lối của R1 thì tới phần Từng ngày; lối của R3 tới khối có thật ở Quản lý hôm nay", async () => {
+    moKy({ overview: { ...tuan(), daily: [{ sale_date: "2026-10-12", total_vnd: 5, order_count: 1, weather_codes: [] }] }, "/owner-period-summary": tongKet([dx("R1")]) });
+    fireEvent.click((await phan()).getByRole("link", { name: "Xem từng ngày" }));
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector("#nhin-nhip h3")));
+    const [duong, neo] = CAN_CU.R3.toi.split("#");
+    expect(duong).toBe("/chu-quan/hom-nay");
+    expect([...CAC_KHOI, ...Object.values(PHAN_CUA_KHOI).flat()]).toContain(neo);
+  });
+
+  it("không luật nào bật thì có chữ, không nhãn; kỳ chưa có hoá đơn vẫn có phần này", async () => {
+    moKy({ overview: tuan({ sale_days: 0 }), "/owner-period-summary": tongKet([]) });
+    const p = await phan();
+    expect(await p.findByText("Không có đề xuất nào trong kỳ này.")).toBeTruthy();
+    expect(p.queryByText(/\d đề xuất/)).toBeNull();
+  });
+
+  it("cửa ấy lỗi thì chỉ phần này báo, phần khác của khối còn nguyên", async () => {
+    moKy({ overview: tuan() });
+    const k = await vungKhoi("Nhìn chung");
+    expect(await k.findByText("Chưa đọc được đề xuất")).toBeTruthy();
+    expect(k.getByText(/^7\.600\.000/)).toBeTruthy();
+    expect((await phan()).getByRole("alert").textContent).toContain("Chưa đọc được đề xuất.");
+  });
+
+  it.each([["tuan", "2026-10-07", { from: "2026-10-05", to: "2026-10-11", end: "2026-10-11" }], ["nam", "2026-10-16", { code: "year" as const, from: "2026-01-01", end: "2026-12-31" }]])("kỳ %s ngày %s không phải tuần, tháng đang chạy: không bày, không gọi", async (ky, ngay, dau) => {
+    thamSo = `ky=${ky}&ngay=${ngay}`;
+    const goi = moKy({ overview: tuan(dau), "/owner-period-summary": tongKet(SAU) });
+    await (await vungKhoi("Nhìn chung")).findByText(/^7\.600\.000/);
+    expect(screen.queryByText("Đề xuất")).toBeNull();
+    expect(goi.some((g) => g.startsWith("/owner-period-summary"))).toBe(false);
+  });
+
+  it("tháng đang chạy đọc period=month", async () => {
+    thamSo = "ky=thang&ngay=2026-10-16";
+    const goi = moKy({ overview: tuan({ code: "month", from: "2026-10-01", end: "2026-10-31" }), "/owner-period-summary": tongKet(SAU) });
+    await (await vungKhoi("Nhìn chung")).findByText("6 đề xuất");
+    expect(goi.filter((g) => g.startsWith("/owner-period-summary"))).toEqual(["/owner-period-summary?period=month"]);
   });
 
   it.each([
     [[dx("R3", { supply_item_ids: [7, 99] }), dx("R1")], "2 thứ còn dùng ít hơn số ngày muốn đủ, và 1 đề xuất khác"],
     [[dx("R2", { group_codes: ["pickup"] })], "Doanh thu giảm từ 20% trở lên ở 1 kênh"],
-    [[dx("R1")], "Doanh thu kỳ này giảm 10% so với kỳ trước"],
+    [[dx("R6", { dates: ["2026-10-12"] })], "1 ngày trước hôm nay chưa đối soát"],
   ])("HNG-09: tóm tắt khi gập đếm chứ không liệt kê %#", (proposals, chu) => {
-    expect(tomDeXuat(proposals, tongKet({ proposals }))).toBe(chu);
-  });
-
-  it("khối đích của liên kết chứa con số căn cứ (R1, R2, R3, R4, R6); cả trang không nói đã đối soát khi còn ngày", async () => {
-    bayCaTrang(tongKet({
-      unreconciled_dates: ["2024-02-05", "2024-02-06"],
-      current: so({ revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 900000 },
-        by_channel: [
-          { group_code: "table_session", total_vnd: 100 , order_count: 0}, { group_code: "delivery", total_vnd: 0 , order_count: 0},
-          { group_code: "pickup", total_vnd: 0 , order_count: 0}, { group_code: "phone_preorder", total_vnd: 0 , order_count: 0},
-        ] }),
-      proposals: [dx("R1"), dx("R2", { group_codes: ["table_session"] }), dx("R3", { supply_item_ids: [7] }),
-        dx("R4", { dates: ["2024-02-04"] }), dx("R6", { dates: ["2024-02-05", "2024-02-06"] })],
-    }));
-    const dich = (loi: string) => {
-      const li = within(screen.getByRole("region", { name: /^Đề xuất · / })).getAllByRole("listitem")
-        .find((x) => x.textContent?.includes(loi));
-      const href = within(li as HTMLElement).getByRole("link").getAttribute("href") ?? "";
-      return document.getElementById(href.slice(1))?.textContent ?? "";
-    };
-    expect(dich("Xem tiền bán")).toContain("900.000 đ");
-    expect(dich("Xem tiền bán")).toContain("kỳ trước (1.000.000 đ)");
-    expect(dich("Xem theo kênh")).toContain("Tại bàn (quét QR và nhân viên đặt hộ)");
-    await waitFor(() => expect(dich("Xem nguyên liệu")).toContain("Mua thêm · 1 thứ"));
-    expect(dich("Xem người làm")).toContain("04/02/2024");
-    expect(dich("Xem ngày chưa đối soát")).toContain("05/02/2024");
-    expect(dich("Xem ngày chưa đối soát")).toContain("06/02/2024");
-    expect(document.body.textContent?.toLowerCase()).not.toContain("đã đối soát");
+    expect(tomDeXuat(proposals, tongKet(proposals))).toBe(chu);
   });
 });

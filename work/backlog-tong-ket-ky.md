@@ -400,7 +400,39 @@ Câu *chưa trừ khoản tháng nào* sai khi có khoản mà hụt tháng, và
 - A2 — `?ky=tuan|thang` cũ và mọi liên kết trong app dẫn tới đúng chỗ mới. `canh-bao.test.tsx` xanh, không cờ nào mất.
 - A3 — Component chết được gỡ; `/owner-period-summary` còn ai gọi thì ghi rõ. ADR-184 điểm 1, 6 và ADR-149 điểm 1 thêm dòng *Sửa đổi*. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high, sau `HNG-10`, TKY-15. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau `HNG-10`, TKY-15. **Nhận việc.** Claude (Opus 5.6), 2026-12-29, worktree `../lean_wt/TKY`, gốc `3ec48b64`.
+
+**Đã làm 2026-12-29.** Khối thứ sáu của Quản lý hôm nay thành một thẻ không gập (`tong-ket-ky.tsx`). Ba thứ trang Tổng kết chưa có thì thêm trước khi gỡ. Chỗ mới của từng thứ trong khối cũ:
+
+| Thứ ở khối cũ | Chỗ mới |
+|---|---|
+| Hai nút kỳ, khoảng ngày | Thanh chọn kỳ và đầu trang Tổng kết |
+| Tổng tiền, so kỳ trước | Thẻ một dòng (tuần); khối *Nhìn chung* |
+| Số đơn; đơn và tiền của kỳ trước | *Nhìn chung*; câu *Kỳ trước bán …* ở cuối *Bán qua đâu*, **thêm mới** |
+| Người, ngày công, tiền mỗi công, đơn mỗi người | Cuối phần *Số người từng ngày* của khối *Con người*, **thêm mới** |
+| Tiền theo kênh | *Bán qua đâu* (`#nhin-kenh`) |
+| Món bán chạy | Khối *Món khách thích* |
+| *Số người từng ngày* (số tối thiểu, số POS khai, dấu R4, R5) | `#nk-ngay`, khối *Con người*, **thêm mới** |
+| Số máy đếm của từng người trong kỳ | Hồ sơ ở trang Nhân viên, *Số máy đếm*, thêm nút Tuần này, Tháng này. Không để ở *Con người* vì ADR-187 điểm 8 |
+| *Đã nhập, đã dùng* | *Mua so với dùng* (`#nl-mua`) của Tổng kết |
+| Số còn, dùng được mấy ngày, nhắc kiểm tra | Khối *Nguyên liệu* của Quản lý hôm nay, vì là số của lúc này |
+| Ngày chưa đối soát | Số ngày ở thẻ một dòng; *Két khớp hay lệch* (`#kt-ket`); đủ từng ngày trước hôm nay ở câu R6 |
+| R1 tiền giảm | `#nhin-dx`, dẫn tới *Từng ngày* |
+| R2 kênh giảm | `#nhin-dx`, dẫn tới *Bán qua đâu* |
+| R3 nguyên liệu sắp thiếu | `#nhin-dx`, dẫn tới *Nguyên liệu* của Quản lý hôm nay |
+| R4 thiếu người, R5 chưa đặt số tối thiểu | `#nhin-dx`, dẫn tới *Số người từng ngày*; mỗi ngày tới sổ của nó |
+| R6 ngày trước chưa đối soát | `#nhin-dx`, dẫn tới *Két khớp hay lệch*; mỗi ngày tới sổ của nó |
+
+**Chọn của Claude:** đề xuất và số người từng ngày chỉ có ở tuần, tháng đang chạy, vì `/owner-period-summary` không nhận ngày cũ; câu R1 ghi *Cộng cả kỳ*, vì *Nhìn chung* có lúc so tiền mỗi ngày bán.
+
+- A1 → `tong-ket-ky.test.tsx`, `tong-ket-ky-de-xuat.test.tsx`, `tong-ket-ky-doanh-thu.test.tsx`, `tong-ket-ky-nguyen-lieu.test.tsx`, `nhan-vien-so-dem.test.tsx`. Trang thật: tuần 1.444.000 đ bằng API và bằng 704.000 + 740.000 của hai ngày.
+- A2 → `chuyen-huong.test.tsx`; trang thật cả bốn đường chuyển đúng. `canh-bao.test.tsx` xanh, cờ của tuần thành liên kết trên thẻ.
+- A3 → Đã gỡ `KhoiDoanhThuKy`, `KhoiKenhKy`, `KhoiMonKy`, `KhoiDoiSoatKy`, `PhanKy`, `KhoiNguoiLamKy`, `NganSoNguoiKy`, `KhoiNguyenLieuKy`, `NganNguyenLieuKy`, `KhoiDeXuatKy`, `BoChonKy`; không file nào rỗng.
+  `/owner-period-summary` còn được gọi: `day` ở dải số, *Nguyên liệu*, *Bán hàng*, *Người và việc*, *Cuối buổi* và hồ sơ nhân viên; `week` ở thẻ một dòng; `week`, `month` ở `#nhin-dx`, `#nk-ngay` và hồ sơ nhân viên.
+- Ax-3 → Backend thật, dữ liệu bán thử, 320 · 390 · 1280 px (390 và 1280 cả sáng, tối): không cuộn ngang, nút mới từ 44 px, chữ 14 · 16 · 20 · 24 · 30 px, không lỗi JavaScript. Ảnh ở `../lean_wt/_claude_logs/TKY16/anh/`. Bản mẫu không vẽ thẻ này nên không có gì để so cạnh.
+  Còn dưới 44 px bề ngang ở 320 px: cột của biểu đồ *Từng ngày* (39–42 px, cao từ 56 px), có từ trước; `TKY-17` xét.
+- Ax-1 → `./scripts/gate.sh --full` xanh sau khi rebase. Chưa có người khác duyệt diff (L1, không bắt buộc); `TKY-17` là phiên khác đọc lại.
+- **Lỗi chạm phải và sửa ở đây:** dải số của Tổng kết tràn ngang 2–17 px ở 320 px khi có ô *Sao*; nay câu dưới số xuống dòng. Đo lại bốn kỳ đều đúng 320 px.
 
 <a id="tky-17"></a>
 ## TKY-17 — Nghiệm thu so với bản mẫu, đóng lane

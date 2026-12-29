@@ -1,28 +1,36 @@
 "use client";
-// TQ-12, bày lại ở TQ3-05: đề xuất trong kỳ. Backend trả rule_code + params (ADR-149 điểm 9 và Sửa đổi 2026-12-03); câu chữ ghép ở đây,
-// không mang người, mỗi câu có lối tới chỗ chứa con số căn cứ và mở phần ấy ra (HNG-09). Gợi ý, chủ quán quyết.
+// TQ-12, dời sang khối *Nhìn chung* của Tổng kết ở TKY-16: đề xuất R1–R6 của tuần hay tháng đang chạy. Backend trả rule_code + params (ADR-149 điểm 9 và
+// Sửa đổi 2026-12-03) và chỉ tính tới hôm nay, nên kỳ cũ và năm không có phần này. Câu chữ ghép ở đây, không mang người; mỗi câu có lối tới căn cứ.
 
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
-import type { TongKetKyData } from "./du-lieu-tong-ket-ky";
-import { dsKy, khoiCuaLuat, PhanKy, ngayBanKy, tenKenh } from "./khoi-doanh-thu-ky";
+import { PhanGap } from "./an-hien";
+import { ngayGon, type DauKy } from "./du-lieu-tong-ket-dai";
+import { loiTongKetKy, useTongKetKy, type TongKetKyData } from "./du-lieu-tong-ket-ky";
+import { dinhDangTien, duongSoNgay, KHOI_NGUYEN_LIEU, ngayBanKy, tenKenh } from "./khoi-doanh-thu-ky";
+import { NhanKhoi } from "./khoi-ngay";
 import { chuPhanTram } from "./phan-tram-doi";
 
-type TongKet = TongKetKyData;
-type DeXuat = TongKet["proposals"][number];
+type DeXuat = TongKetKyData["proposals"][number];
+type MaLuat = DeXuat["rule_code"];
 
 function dsNgay(ngay: string[]) { return ngay.map(ngayBanKy).join(", "); }
 
-const tenCanCu: Record<DeXuat["rule_code"], string> = {
-  R1: "Xem tiền bán", R2: "Xem theo kênh", R3: "Xem nguyên liệu", R4: "Xem người làm", R5: "Xem người làm", R6: "Xem ngày chưa đối soát",
+/** Nơi có con số căn cứ của từng luật. R3 nói số còn của lúc này nên ở Quản lý hôm nay; các luật khác ở ngay trang Tổng kết. */
+export const CAN_CU: Record<MaLuat, { toi: string; chu: string }> = {
+  R1: { toi: "#nhin-nhip", chu: "Xem từng ngày" }, R2: { toi: "#nhin-kenh", chu: "Xem bán qua đâu" },
+  R3: { toi: `/chu-quan/hom-nay#${KHOI_NGUYEN_LIEU}`, chu: "Mở Nguyên liệu hôm nay" }, R4: { toi: "#nk-ngay", chu: "Xem số người từng ngày" }, R5: { toi: "#nk-ngay", chu: "Xem số người từng ngày" },
+  R6: { toi: "#kt-ket", chu: "Xem két" },
 };
 
-export function cauDeXuat(d: DeXuat, data: TongKet): string {
+export function cauDeXuat(d: DeXuat, data: TongKetKyData): string {
   const p = d.params;
   switch (d.rule_code) {
-    case "R1": return `Doanh thu kỳ này ${chuPhanTram(data.current.revenue.total_vnd, data.previous.revenue.total_vnd)} so với kỳ trước.`;
+    // Khối *Nhìn chung* so tiền mỗi ngày bán khi hai kỳ lệch số ngày; luật này so tổng, nên câu nói rõ là cộng cả kỳ.
+    case "R1": return `Cộng cả kỳ, tiền bán ${chuPhanTram(data.current.revenue.total_vnd, data.previous.revenue.total_vnd)} so với kỳ trước (${dinhDangTien(data.previous.revenue.total_vnd)}).`;
     case "R2": return `Doanh thu giảm từ 20% trở lên ở: ${p.group_codes.map((m) => tenKenh[m as keyof typeof tenKenh] ?? m).join(", ")}.`;
     case "R3": {
       const ten = new Map(data.supply.map((t) => [t.supply_item_id, t.name]));
@@ -35,7 +43,7 @@ export function cauDeXuat(d: DeXuat, data: TongKet): string {
 }
 
 /** Dòng tóm tắt khi gập: đếm thứ, kênh, ngày; tên và ngày cụ thể ở trong phần. */
-export function tomDeXuat(ds: DeXuat[], data: TongKet): string {
+export function tomDeXuat(ds: DeXuat[], data: TongKetKyData): string {
   if (ds.length === 0) return "Không có đề xuất nào trong kỳ này";
   const [d] = ds, p = d.params;
   const dau = d.rule_code === "R2" ? `Doanh thu giảm từ 20% trở lên ở ${p.group_codes.length} kênh`
@@ -44,16 +52,27 @@ export function tomDeXuat(ds: DeXuat[], data: TongKet): string {
   return ds.length === 1 ? dau : `${dau}, và ${ds.length - 1} đề xuất khác`;
 }
 
-const lopLoi = "min-h-11 w-fit gap-1 px-0 text-sm font-semibold text-brand underline-offset-4 hover:bg-transparent hover:underline";
+const lopLoi = "inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold underline underline-offset-4";
+/** Câu có ngày thì mỗi ngày là một lối tới sổ của đúng ngày ấy. */
+function Cau({ d, data }: { d: DeXuat; data: TongKetKyData }) {
+  const cau = cauDeXuat(d, data), { dates } = d.params;
+  if (dates.length === 0) return <p>{cau}</p>;
+  return <p>{cau.split(": ")[0]}: {dates.map((x, i) => <span key={x}>{i > 0 && ", "}<Link href={duongSoNgay(x)} className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4">{ngayGon(x)}</Link></span>)}.</p>;
+}
 
-export function KhoiDeXuatKy({ data }: { data: TongKet }) {
-  const ds = data.proposals;
-  return <PhanKy id="ky-dx" ma="DeXuatKy" ten={`Đề xuất · ${ds.length}`} tom={tomDeXuat(ds, data)}>
-    {ds.length === 0 ? <p className="text-sm">Không có đề xuất nào trong kỳ này.</p> : <ul aria-label="Đề xuất trong kỳ" className={dsKy}>
-      {ds.map((d) => <li key={d.rule_code} className="pt-2 [overflow-wrap:anywhere]"><p>{cauDeXuat(d, data)}</p>
-        <Button asChild variant="ghost" className={lopLoi}><a href={`#${khoiCuaLuat[d.rule_code]}`}>{tenCanCu[d.rule_code]}<ChevronRight aria-hidden="true" className="size-4" /></a></Button>
-      </li>)}
-    </ul>}
+export const kyDangChay = (k: DauKy) => k.code !== "year" && k.to === k.today;
+
+export function DeXuatKy({ ky }: { ky: DauKy }) {
+  const chay = kyDangChay(ky), q = useTongKetKy(ky.code === "month" ? "month" : "week", chay), x = q.data, ds = x?.proposals;
+  if (!chay) return null;
+  return <PhanGap id="nhin-dx" ma="DeXuatKy" ten="Đề xuất" nhan={!!ds?.length && <NhanKhoi kieu="info">{ds.length} đề xuất</NhanKhoi>}
+    tom={x ? tomDeXuat(x.proposals, x) : q.isError ? "Chưa đọc được đề xuất" : "Đang đọc đề xuất…"}><div className="space-y-2 px-3 pb-3 tabular-nums">
+    <KhoiTrangThaiDoc dangTaiLanDau={q.isPending} chuTai="Đang đọc đề xuất…" loi={q.isError ? `${x ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được đề xuất."} ${loiTongKetKy(q.error)}` : undefined}
+      docLai={() => void q.refetch()} chuDocLai="Đọc lại" dangDocLai={q.isFetching} />
+    {ds?.length === 0 && <p>Không có đề xuất nào trong kỳ này.</p>}
+    {!!ds?.length && <ul aria-label="Đề xuất trong kỳ" className="divide-y">{ds.map((d) => { const { toi, chu } = CAN_CU[d.rule_code], trong = <>{chu}<ChevronRight aria-hidden="true" className="size-4" /></>;
+      return <li key={d.rule_code} className="pt-2 [overflow-wrap:anywhere]"><Cau d={d} data={x!} />
+        {toi.startsWith("#") ? <a href={toi} className={lopLoi}>{trong}</a> : <Link href={toi} className={lopLoi}>{trong}</Link>}</li>; })}</ul>}
     <p className="text-sm text-muted-foreground">Gợi ý, chủ quán quyết.</p>
-  </PhanKy>;
+  </div></PhanGap>;
 }

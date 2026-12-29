@@ -13,11 +13,11 @@ import { Button } from "@/components/ui/button";
 
 import type { Pha } from "./du-lieu-hom-nay";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./mo-san";
+import { MO_SAN, PHAN_CUA_KHOI, CAC_KHOI } from "./mo-san";
 
-/** Các khối của một trang theo thứ tự đọc, và phần gập của từng khối. Không truyền thì là sáu khối của Quản lý hôm nay; trang Tổng kết theo kỳ có bộ riêng (TKY-03). */
+/** Các khối của một trang theo thứ tự đọc, và phần gập của từng khối. Không truyền thì là năm khối của Quản lý hôm nay; trang Tổng kết theo kỳ có bộ riêng (TKY-03). */
 export type BoKhoi = { khoi: readonly string[]; phan: Readonly<Record<string, readonly string[]>> };
-const BO_HOM_NAY: BoKhoi = { khoi: SAU_KHOI, phan: PHAN_CUA_KHOI };
+const BO_HOM_NAY: BoKhoi = { khoi: CAC_KHOI, phan: PHAN_CUA_KHOI };
 type Khung = { bo: BoKhoi; dangMo: (ma: string) => boolean; doi: (ma: string, mo: boolean) => void; toi: (ma: string, o?: string) => void; ngay: string | undefined; laChuQuan: boolean | undefined };
 const KhungCtx = createContext<Khung | null>(null);
 /** Khối lớn đang bọc quanh, và nó có đang hiện không. */
@@ -38,14 +38,13 @@ export function useNgayBan() {
 const HINH: Record<string, LucideIcon> = {
   "nl-gap": ShoppingCart, "nl-them": Plus, "nl-du": CircleCheck, "nl-tien": Coins, "ng-mat": User, "ng-viec": ListChecks, "ng-cong": Coins, "ng-nhac": Send, "ng-hq": ChartNoAxesColumn,
   "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-dinhky": RotateCcw, "cuoi-ghi": Pencil,
-  "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
-  "nhin-nhip": ChartNoAxesColumn, "nhin-kenh": Store, "nhin-lai": Coins,
+  "nhin-nhip": ChartNoAxesColumn, "nhin-kenh": Store, "nhin-lai": Coins, "nhin-dx": Lightbulb,
   "mon-ban": List, "mon-doi": ArrowUpDown, "mon-ngon": Heart,
   "kh-nhom": User, "kh-can": Lightbulb, "kh-quen": RotateCcw, "kh-sao": Star, "kh-hoi": Pencil,
   "tt-troi": Sun, "tt-thu": ChartNoAxesColumn, "tt-gio": Clock,
   "nl-dung": Box, "nl-gia": ArrowUpDown, "nl-mua": Coins,
   "vh-vuong": Settings, "vh-khau": Flame, "vh-ban": Armchair, "vh-giao": Truck, "vh-may": ShieldCheck, "vh-so": History, "vh-nep": CircleCheck,
-  "nk-cong": Coins, "nk-suat": ChartNoAxesColumn, "nk-den": Clock, "nk-thay": ArrowUpDown, "nk-viec": ListChecks,
+  "nk-cong": Coins, "nk-suat": ChartNoAxesColumn, "nk-den": Clock, "nk-thay": ArrowUpDown, "nk-viec": ListChecks, "nk-ngay": User,
   "tc-hv": Coins, "tc-chi": Box, "tc-nhip": ChartNoAxesColumn, "tc-dong": ArrowUpDown, "tc-du": Clock, "tc-thu": Settings,
   "bh-rui": CircleAlert,
   "kt-du": CircleCheck, "kt-ket": ShieldCheck, "kt-tra": Coins, "kt-chi": List, "kt-no": History, "kt-thue": BookOpen,
@@ -121,7 +120,7 @@ export function KhungAnHien({ bo = BO_HOM_NAY, moSan, pha = null, daDoc, ngay, l
     // eslint-disable-next-line react-hooks/exhaustive-deps -- bộ khối của một trang không đổi, và chỉ tới neo một lần
   }, [daDoc]);
   // Khối phía trên đọc xong sau thì đẩy chỗ ấy đi, nên cuộn lại mỗi lần trang đổi chiều cao, tới khi người dùng chạm vào trang. Nghe chiều cao chứ
-  // không nghe lượt đọc, vì lượt đọc báo xong trước khi khối kịp vẽ. Phần chỉ dựng sau khi đọc xong (#ky-ds) cũng tới lúc này mới nhận focus (HNG-10).
+  // không nghe lượt đọc, vì lượt đọc báo xong trước khi khối kịp vẽ. Phần chỉ dựng sau khi đọc xong (#nhin-dx) cũng tới lúc này mới nhận focus (HNG-10).
   const neoCho = useRef<string | null>(null), than = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (typeof ResizeObserver === "undefined") return;
@@ -190,7 +189,7 @@ function HangDau({ cap, Hinh, idTen, ten, nhan, tom, mo, doi, vung }: {
   </div>;
 }
 
-/** Một trong sáu khối. `tomKhiAn`: tóm tắt nói lại điều thân đã có, nên chỉ hiện khi khối đang ẩn. */
+/** Một khối lớn của trang. `tomKhiAn`: tóm tắt nói lại điều thân đã có, nên chỉ hiện khi khối đang ẩn. */
 export function KhoiLon({ ma, cn: ten0, ten, nhan, tom, tomKhiAn = false, bao, children }: {
   ma: string; /** Tên component ở bản mẫu. */ cn: string; ten: string; nhan?: ReactNode; tom?: ReactNode; tomKhiAn?: boolean; /** Dòng báo thấy cả khi khối gập. */ bao?: ReactNode; children: ReactNode;
 }) {

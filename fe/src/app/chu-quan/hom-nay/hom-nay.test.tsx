@@ -3,25 +3,25 @@ import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { congNgay } from "@/components/shared/du-lieu-bao-nghi";
 import { ApiProvider } from "@/lib/api/provider";
-import Page from "./page";
+import { TrangHomNay } from "../_components/hom-nay";
 import { mucDu, nhomViec } from "../_components/du-lieu-hom-nay";
 import { duLieuMau, soKy, tongKet as tongKetMau, loiLai } from "../tong-quan.test-utils";
 
-const dieuHuong = vi.hoisted(() => ({ ky: "", replace: vi.fn() }));
+const dieuHuong = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: dieuHuong.replace }), usePathname: () => "/chu-quan/hom-nay",
-  useSearchParams: () => new URLSearchParams(dieuHuong.ky) }));
+  useSearchParams: () => new URLSearchParams() }));
 
 // HNG-01: các ca ở đây nói về nội dung từng khối nên mọi khối, mọi phần mở sẵn; mở sẵn theo lúc của ngày kiểm ở sau-khoi.test.tsx.
 vi.mock("../_components/mo-san", async (goc) => {
   const m = await goc<typeof import("../_components/mo-san")>();
-  const het = [...m.SAU_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
+  const het = [...m.CAC_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
   return { ...m, MO_SAN: { truoc: het, dang: het, cuoi: het } };
 });
 
 // QLN-10 (work/backlog_done/backlog-quan-ly-ngay.md): trang Quản lý hôm nay, chỉ khối dùng cửa đã có.
 type Reply = { status: number; body: unknown };
 type Goi = { method: string; path: string; url: URL; body: unknown };
-afterEach(() => { cleanup(); dieuHuong.ky = ""; dieuHuong.replace.mockClear(); window.localStorage.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
+afterEach(() => { cleanup(); dieuHuong.replace.mockClear(); window.localStorage.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
 
 const NGAY = "2026-12-12";
 // Giờ Việt Nam = UTC + 7.
@@ -147,7 +147,7 @@ function mo(opts: { lucDoc?: string; ngayBan?: string; doc?: (g: Goi, lan: numbe
       }
     }
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
-  }}><Page /></ApiProvider>);
+  }}><TrangHomNay /></ApiProvider>);
   return calls;
 }
 const ghi = (calls: Goi[]) => calls.filter((g) => g.method !== "GET");
@@ -165,7 +165,7 @@ const chuanBi = async () => within(await screen.findByRole("region", { name: "Ch
 const thuTuTieuDe = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
 
 describe("QLN-10 — Quản lý hôm nay", () => {
-  it.each(["truoc", "dang", "cuoi"] as const)("HNG-01 A1: pha %s — đúng sáu khối theo thứ tự cố định, không còn khối nhắc chung (HNG-08)", async (pha) => {
+  it.each(["truoc", "dang", "cuoi"] as const)("HNG-01 A1: pha %s — đúng thứ tự cố định, tuần và tháng cuối cùng, không còn khối nhắc chung (HNG-08)", async (pha) => {
     mo({ lucDoc: LUC[pha] });
     await screen.findByText(/, đọc lúc /);
     expect(thuTuTieuDe()).toEqual(["Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"]);
@@ -177,16 +177,6 @@ describe("QLN-10 — Quản lý hôm nay", () => {
     const neo = screen.getAllByRole("link").map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("#"));
     expect(neo.length).toBeGreaterThan(4);
     for (const h of neo) expect(document.getElementById(h.slice(1)), h).toBeTruthy();
-  });
-
-  it.each([["", "week"], ["ky=ngay", "week"], ["ky=thang", "month"]])("T-551: phần kỳ với ?%s đọc %s, chỉ hai nút, đổi kỳ ở lại trang này", async (url, period) => {
-    dieuHuong.ky = url;
-    const calls = mo();
-    const nhom = within(await screen.findByRole("group", { name: "Chọn kỳ tổng kết" }));
-    expect(nhom.getAllByRole("button").map((n) => n.textContent)).toEqual(["Tuần này", "Tháng này"]);
-    await waitFor(() => expect(doc(calls, "/owner-period-summary").map((g) => g.url.searchParams.get("period")).sort()).toEqual(["day", period].sort()));
-    fireEvent.click(nhom.getByRole("button", { name: "Tháng này" }));
-    expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/hom-nay?ky=thang", { scroll: false });
   });
 
   it("T-551: nút đọc lại đọc lại cả nguồn riêng của trang, bấm liền hai lần chỉ một lượt", async () => {

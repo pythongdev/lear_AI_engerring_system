@@ -14,6 +14,14 @@ export const dauKy = (p: Partial<Dau> = {}): Dau => ({ code: "week", date: "2026
   previous_from: "2026-10-05", previous_to: "2026-10-09", previous_days: 5, previous_sale_days: 5, previous_comparable: true, first_sale_date: "2026-08-01", ...p });
 export const MOC = "2026-10-16T01:40:00Z";
 
+/** Cửa *Con người* khi chưa ai được tick công và chưa có gì để nói: đủ trường nên khối *Quán nhìn từ sáu góc* cũng đọc được. */
+export const conNguoiTrong = (ky: Partial<Dau> = {}): components["schemas"]["OwnerPeriodPeople"] => {
+  const gio = { wages: null, cells: 0, work_minutes: 0, uncounted_cells: 0, provisional_cells: 0, overtime_minutes: 0, timed_cells: 0, late_cells: 0, revenue_per_hour_vnd: null, hour_days: 0, uncounted_days: 0 };
+  return { period: dauKy(ky), staffing: { days: 0, short_handed_days: 0, unrecorded_days: 0 }, angle: "not_enough", read_at: MOC, rules: { late_minutes: 5, min_weekday_days: 3, uneven_percent: 12, min_days_for_no_break: 7 },
+    current: gio, previous: gio, revenue_per_hour_percent: null, rhythm: { from: "2026-09-18", to: "2026-10-15", status: "not_enough", weekdays: [], heavy_weekday: null, light_weekday: null, gap_percent: null },
+    leave: { notices: 0, notice_days: 0, no_break_people: null }, stations: { recorded: false, thin_stations: 0, items: [] }, tasks: { assigned: 0, done: 0, done_percent: null }, reviews: { good: 0, ok: 0, needs_work: 0 } };
+};
+
 type Tra = { status: number; body: unknown };
 /** `cua` là đoạn cuối của `/owner-periods/…`; hàm thì gọi mỗi lần đọc. Cửa khác thì khai cả đường, ví dụ "/quick-notes". */
 export function moKy(cua: Record<string, unknown | ((req: Request) => Tra | Promise<Tra>)>) {

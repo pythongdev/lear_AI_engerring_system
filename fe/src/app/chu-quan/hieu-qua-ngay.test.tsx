@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import Page from "./hom-nay/page";
+import { TrangHomNay } from "./_components/hom-nay";
 import { DANG_BAN, dem, LOI, mo, NGAY, soKy, tongKet, viec } from "./tong-quan.test-utils";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => "/chu-quan/hom-nay", useSearchParams: () => new URLSearchParams() }));
@@ -15,7 +15,7 @@ const luat = (rule_code: DeXuat["rule_code"], p: Partial<DeXuat["params"]> = {})
   usual_orders: null, worker_count: null, minimum_workers: null, quiet_from: null, ...p } });
 const deXuat = (...proposals: DeXuat[]) => ({ "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals } });
 const nhip = { sale_date: NGAY, sample_dates: [], days_counted: 0, slots: [], peak_from: null, peak_to: null, quiet_from: null, day_peak_from: null, day_peak_to: null, day_quiet_from: null, read_at: DANG_BAN };
-const trang = (doi: Record<string, unknown> = {}) => mo(<Page />, { "/day-rhythm": nhip, ...deXuat(), ...doi });
+const trang = (doi: Record<string, unknown> = {}) => mo(<TrangHomNay />, { "/day-rhythm": nhip, ...deXuat(), ...doi });
 /** Phần *Kết quả từng người* gập sẵn trong khối đang ẩn lúc đang bán: mở khối rồi mở phần. */
 const phanHieuQua = async () => {
   const an = screen.queryByRole("button", { name: "Hiện Người và việc" });

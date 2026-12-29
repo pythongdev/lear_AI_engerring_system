@@ -41,8 +41,8 @@ import { DanNguyenLieu, KhoiChuyenNgay, KhoiLaiNgay, KhoiNguoiLam, KhoiTienBan, 
 
 /** Bốn kỳ trên một trang (TKY-03, ADR-186 điểm 1): `?ky=` thiếu là kỳ ngày, giữ nguyên sổ một ngày đang có. Khung Ẩn/Hiện bọc ngoài cả bốn kỳ nên
  * đổi kỳ thì khối đang mở vẫn mở. Khối mới của lane TKY thêm vào `BO_KY`. */
-const BO_KY: BoKhoi = { khoi: ["nhin", "goc", "mon", "kh", "tt", "nl", "vh", "nk", "tc", "kt", "bh", "mr"], phan: { nhin: ["nhin-nhip", "nhin-kenh", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"], kh: ["kh-nhom", "kh-can", "kh-quen", "kh-sao", "kh-hoi"],
-  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-khau", "vh-ban", "vh-giao", "vh-may", "vh-so", "vh-nep"], nk: ["nk-cong", "nk-suat", "nk-den", "nk-thay", "nk-viec"], tc: ["tc-hv", "tc-chi", "tc-nhip", "tc-dong", "tc-du", "tc-thu"], kt: ["kt-du", "kt-ket", "kt-tra", "kt-chi", "kt-no", "kt-thue"], bh: ["bh-sua", "bh-rui", "bh-bai", "bh-ghi"],
+const BO_KY: BoKhoi = { khoi: ["nhin", "goc", "mon", "kh", "tt", "nl", "vh", "nk", "tc", "kt", "bh", "mr"], phan: { nhin: ["nhin-nhip", "nhin-kenh", "nhin-lai", "nhin-dx"], mon: ["mon-ban", "mon-doi", "mon-ngon"], kh: ["kh-nhom", "kh-can", "kh-quen", "kh-sao", "kh-hoi"],
+  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-khau", "vh-ban", "vh-giao", "vh-may", "vh-so", "vh-nep"], nk: ["nk-cong", "nk-suat", "nk-den", "nk-thay", "nk-viec", "nk-ngay"], tc: ["tc-hv", "tc-chi", "tc-nhip", "tc-dong", "tc-du", "tc-thu"], kt: ["kt-du", "kt-ket", "kt-tra", "kt-chi", "kt-no", "kt-thue"], bh: ["bh-sua", "bh-rui", "bh-bai", "bh-ghi"],
   mr: ["mr-dk", "mr-giao", "mr-mon", "mr-gio", "mr-hai"] } };
 const BO_NGAY: BoKhoi = { khoi: ["ban", "lai", "ng", "ch"], phan: { ban: ["ban-mon", "ban-gio"], ng: ["ng-cong"], lai: ["nl-tien"], ch: ["ch-troi", "ch-sao", "ch-ghi"] } };
 const MO_SAN = ["nhin", "nhin-nhip", "goc", "ban", "ban-mon", "lai", "ng", "ch", "ch-troi"];
@@ -87,7 +87,7 @@ function DauKyDai({ ky, period, ngay }: { ky: MaKy; period: MaKyDai; ngay: strin
   const q = useNhinChungKy(period, ngay), d = laNgaySai(q.error) ? undefined : q.data, k = d?.period, khach = useKhachKy(period, ngay).data, vanHanh = useVanHanhKy(period, ngay).data;
   return <DauTrangKy ky={ky} chu={k ? tenKyDai(k) : q.isError ? "Chưa đọc được kỳ" : "Đang đọc…"}
     truoc={k?.first_sale_date && k.first_sale_date < k.from ? ngayKe(k.from, -1) : null} sau={k && k.end < k.today ? ngayKe(k.end, 1) : null}
-    dai={d && <DaiSo nhan="Số chính của kỳ, chạm để tới khối" ma="DaiSoKy" cacO={[...oNhinChung(d), ...(vanHanh && d.period.sale_days > 0 ? [oCho(vanHanh)] : []), ...(khach && d.period.sale_days > 0 ? [oSao(khach)] : [])]} />} />;
+    dai={d && <DaiSo nhan="Số chính của kỳ, chạm để tới khối" ma="DaiSoKy" hep cacO={[...oNhinChung(d), ...(vanHanh && d.period.sale_days > 0 ? [oCho(vanHanh)] : []), ...(khach && d.period.sale_days > 0 ? [oSao(khach)] : [])]} />} />;
 }
 function DongKyDai({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
   const k = useNhinChungKy(period, ngay).data?.period, dau = k?.first_sale_date;

@@ -32,9 +32,10 @@ export function useCuaKy<T>(khoi: string, period: MaKyDai, ngay: string | undefi
 
 /** `ten` là tên khối, `chuKhoi` là tên viết trong câu ("món khách thích"). Ngày sai trên URL thì khối *Nhìn chung* đã báo, khối này đứng im. `coSo` là lúc
  * khối có gì để bày; mặc định là kỳ có hoá đơn, khối lấy số từ khoảng rộng hơn kỳ thì khai riêng. */
-export function KhoiKy<T extends { period: DauKy }>({ ma, cn: tenMa, ten, chuKhoi, q, ngay, tom, nhan, coSo = (d) => d.period.sale_days > 0, children }: {
+export function KhoiKy<T extends { period: DauKy }>({ ma, cn: tenMa, ten, chuKhoi, q, ngay, tom, nhan, coSo = (d) => d.period.sale_days > 0, luon, children }: {
   ma: string; cn: string; ten: string; chuKhoi: string; q: UseQueryResult<T, ApiFailure>; ngay: string | undefined;
   tom: (d: T) => ReactNode; nhan?: (d: T) => ReactNode; coSo?: (d: T) => boolean; children: (d: T) => ReactNode;
+  /** Phần cuối khối, có cả khi kỳ chưa có hoá đơn. */ luon?: (d: T) => ReactNode;
 }) {
   if (laNgaySai(q.error)) return null;
   const d = q.data, coBan = !!d && coSo(d);
@@ -44,5 +45,6 @@ export function KhoiKy<T extends { period: DauKy }>({ ma, cn: tenMa, ten, chuKho
       docLai={() => void q.refetch()} chuDocLai="Đọc lại" dangDocLai={q.isFetching} />
     {d && !coBan && <p className="p-3">Kỳ này chưa có hoá đơn nào.</p>}
     {coBan && children(d)}
+    {d && luon?.(d)}
   </KhoiLon>;
 }

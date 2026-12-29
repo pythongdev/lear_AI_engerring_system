@@ -1,6 +1,6 @@
 "use client";
-// TQ-11: nguyên liệu đã nhập, đã dùng trong kỳ và hộp thoại số ngày muốn đủ (gợi ý mua ở nguyen-lieu-ngay.tsx, TQ3-03). Mọi con số (lượng, số còn, ước tính, lượng gợi ý, đơn giá, ước tiền) là số
-// backend trả (ADR-149 điểm 6–8, I-025): trình duyệt không tính, không cộng tiền các dòng. Gợi ý luôn kèm nhãn *gợi ý, chủ quán
+// TQ-11: hộp thoại số ngày muốn đủ của một nguyên liệu, và cách viết lượng (gợi ý mua ở nguyen-lieu-ngay.tsx, TQ3-03; đã nhập, đã dùng của kỳ ở khối
+// *Nguyên liệu* của Tổng kết từ TKY-16). Lượng gợi ý là số backend trả (ADR-149 điểm 6–8, I-025), luôn kèm nhãn *gợi ý, chủ quán
 // quyết*; null ⇒ chưa tính được / chưa có giá, không đoán. Ô số ngày muốn đủ ghi qua một hộp thoại có lý do (khuôn P4-05).
 
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -9,57 +9,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NganDay } from "@/components/shared/ngan-day";
 import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
 import type { components } from "@/lib/api/schema";
 
 import { loiDatSoNgay, useDatSoNgay } from "./du-lieu-tong-ket-ky";
-import { PhanKy, soThapPhan } from "./khoi-doanh-thu-ky";
-import { DongSo, NutMoNgan } from "./khoi-ngay";
+import { soThapPhan } from "./khoi-doanh-thu-ky";
 
 type TongKet = components["schemas"]["OwnerPeriodSummary"];
 type Thu = TongKet["supply"][number];
 
 export function luong(chuoi: string, donVi: string | null) { return donVi ? `${soThapPhan(chuoi)} ${donVi}` : soThapPhan(chuoi); }
-
-// TQG-08: ước tính còn dùng viết ngắn để vừa một dòng chữ phụ.
-function uocTinh(thu: Thu): string {
-  switch (thu.usage_estimate.status) {
-    case "ready": return `còn ~${soThapPhan(thu.usage_estimate.days_left ?? "")} ngày`;
-    case "out_by_ledger": return "hết theo sổ";
-    case "no_usage": return "chưa ghi ngày dùng";
-    case "zero_usage": return "chưa tính được (dùng 0)";
-  }
-}
-
-const co = (luongKy: string) => Number(luongKy) !== 0;
-/** Phần *Nguyên liệu nhập và dùng* (HNG-09): chỉ đếm thứ, vì kỳ không có tiền nguyên liệu. Tám dòng đầu theo thứ tự backend, đủ ở ngăn. */
-export function KhoiNguyenLieuKy({ data, moNgan }: { data: TongKet; moNgan: () => void }) {
-  const nhap = data.supply.filter((t) => co(t.purchased_in_period)).length, dung = data.supply.filter((t) => co(t.used_in_period)).length;
-  const ds = data.supply.filter((t) => co(t.purchased_in_period) || co(t.used_in_period)).slice(0, 8);
-  return <PhanKy id="ky-nl" ma="NguyenLieuKy" ten="Nguyên liệu nhập và dùng" tom={`${nhap} thứ đã nhập, ${dung} thứ đã dùng`}>
-    {ds.length === 0 ? <p className="text-sm">Trong kỳ chưa ghi nhập hay dùng thứ nào.</p>
-      : <ul aria-label="Nguyên liệu nhập và dùng trong kỳ" className="divide-y">{ds.map((t) => <DongSo key={t.supply_item_id} ten={t.name} phu={`Đã nhập ${luong(t.purchased_in_period, t.purchase_unit)}`}
-        so={<><b className="block">{luong(t.used_in_period, t.purchase_unit)}</b><span className="text-sm text-muted-foreground">đã dùng</span></>} />)}</ul>}
-    <div className="-mx-3 -mb-3 border-t"><NutMoNgan onClick={moNgan}>Mọi thứ đã nhập, đã dùng</NutMoNgan></div>
-  </PhanKy>;
-}
-
-/** Ngăn *Đã nhập, đã dùng* của kỳ đang xem (TQ3-05). */
-export function NganNguyenLieuKy({ data, khoang, dong }: { data: TongKet; khoang: string; dong: () => void }) {
-  return <NganDay open onOpenChange={(o) => { if (!o) dong(); }} tieuDe="Đã nhập, đã dùng" className="sm:max-w-lg"
-    moTa={`${khoang}. Số còn và ước tính tính tới hôm nay, không đổi theo kỳ đang xem.`}>
-    {data.supply.length === 0 ? <p className="text-sm">Chưa có nguyên liệu nào đang dùng.</p>
-      : <ul aria-label="Nguyên liệu đã nhập và đã dùng" className="divide-y">{data.supply.map((thu) => <DongSo key={thu.supply_item_id} ten={thu.name}
-        phu={<>{`Số còn ${luong(thu.balance, thu.purchase_unit)} · ${uocTinh(thu)}`}{thu.check_reminder && <> <Badge variant="destructive">Nhắc POS kiểm tra</Badge></>}</>}
-        so={<><span className="block">Nhập {luong(thu.purchased_in_period, thu.purchase_unit)}</span><span className="block">Dùng {luong(thu.used_in_period, thu.purchase_unit)}</span></>} />)}</ul>}
-  </NganDay>;
-}
 
 const schema = z.object({
   so: z.string(),

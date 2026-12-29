@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }), use
 // HNG-01: các ca ở đây nói về nội dung từng khối nên mọi khối, mọi phần mở sẵn; mở sẵn theo lúc của ngày kiểm ở sau-khoi.test.tsx.
 vi.mock("./_components/mo-san", async (goc) => {
   const m = await goc<typeof import("./_components/mo-san")>();
-  const het = [...m.SAU_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
+  const het = [...m.CAC_KHOI, ...Object.values(m.PHAN_CUA_KHOI).flat()];
   return { ...m, MO_SAN: { truoc: het, dang: het, cuoi: het } };
 });
 afterEach(cleanup);
@@ -124,7 +124,7 @@ describe("T-555 — cờ của ngày có chỗ báo trên mặt trang", () => {
 });
 
 // HNG-08 A4: mỗi dòng của bảng cờ (work/backlog_done/backlog-quan-ly-hom-nay-gon.md#bang-co) một ca. Khối ẩn thì chỉ còn hàng đầu của nó: tên, nhãn, tóm tắt.
-describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
+describe("HNG-08 — ẩn cả năm khối mà vẫn thấy cờ", () => {
   const MAI = "2026-10-20", TRUOC = "2026-10-18T22:20:00Z";
   const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false } };
   const ghi = (...body: string[]) => ({ "/quick-notes/end-of-day": { sale_date: NGAY, read_at: HET_GIO, notes: body.map((b, i) => ({ quick_note_id: i + 1, sale_date: NGAY, body: b, created_by_person_id: 1,
@@ -141,9 +141,10 @@ describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
     [`/weather-days/${MAI}`]: troi(MAI, ["nang"]), [`/daily-minimums/${MAI}`]: { sale_date: MAI, daily_minimum: { minimum_banh: 1, minimum_workers: 1 }, read_at: DANG_BAN } };
   const anHet = async () => {
     await screen.findByText(/, đọc lúc /);
-    fireEvent.click(screen.getByText("Ẩn cả 6 khối"));
+    fireEvent.click(screen.getByText("Ẩn cả 5 khối"));
   };
-  const mat = (id: string) => chu(document.getElementById(id)!.firstElementChild!)!;
+  /** Khối gập thì chỉ hàng đầu còn thấy; dòng tuần, tháng không gập nên thấy cả. */
+  const mat = (id: string) => chu(id === "ky" ? document.getElementById(id)! : document.getElementById(id)!.firstElementChild!)!;
   const cuoiNgay = ngay({ read_at: HET_GIO });
   const ca: [string, string, string, Record<string, unknown>][] = [
     ["N thứ phải mua ngay", "nl", "Phải mua 1 thứBột gạo", { "/owner-period-summary": tongKet({ supply: [gapHet(thu(1, "Bột gạo", false))] }) }],
@@ -177,7 +178,7 @@ describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
     mo(<TrangHomNay />, { ...yen, ...doi });
     await anHet();
     await waitFor(() => expect(mat(khoi)).toContain(cau));
-    expect(document.querySelectorAll("[data-khoi] > [hidden]")).toHaveLength(6);
+    expect(document.querySelectorAll("[data-khoi] > [hidden]")).toHaveLength(5);
   });
 
   it("HNG-10: tóm tắt đếm đúng bốn bước của phần Đóng ngày; việc của ngày mai đếm riêng, không vào hai chỗ", async () => {
@@ -190,14 +191,14 @@ describe("HNG-08 — ẩn cả sáu khối mà vẫn thấy cờ", () => {
   it("ngày yên: không khối nào có câu cờ, không nhãn đỏ nào", async () => {
     mo(<TrangHomNay />, yen);
     await anHet();
-    for (const [id, c] of [["ng", "Đủ 5 người"], ["lai", "Lãi 1.499.998 đ"], ["cuoi", "Đóng ngày xong"], ["ky", "0 đ"]] as const) await waitFor(() => expect(mat(id)).toContain(c));
-    expect([...document.querySelectorAll("[data-tom] [data-co]")].map((e) => e.textContent)).toEqual([]);
+    for (const [id, c] of [["ng", "Đủ 5 người"], ["lai", "Lãi 1.499.998 đ"], ["cuoi", "Đóng ngày xong"], ["ky", "Tuần này 7.600.000 đ, tiền bán tăng 9%."]] as const) await waitFor(() => expect(mat(id)).toContain(c));
+    expect([...document.querySelectorAll("[data-co]")].map((e) => e.textContent)).toEqual([]);
     expect(["nl", "ng", "ban", "lai", "cuoi", "ky"].map(mat).join(" ")).not.toMatch(/Phải mua|Thiếu \d|Chưa tick|chưa xác nhận|đợi lâu|chưa đối soát|chưa xem|chưa xong/);
   });
 });
 
 // HNG-10 A2: nguồn của một cờ đọc lỗi thì khối đang ẩn nói đúng nguồn ấy; im lặng thì đọc thành không có việc.
-describe("HNG-10 — ẩn cả sáu khối, nguồn lỗi vẫn được gọi tên", () => {
+describe("HNG-10 — ẩn cả năm khối, nguồn lỗi vẫn được gọi tên", () => {
   const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false } };
   const cuoi = { ...PHIEN, "/owner-overview": tongQuan(hetGio) };
   it.each([
@@ -226,14 +227,12 @@ describe("HNG-10 — ẩn cả sáu khối, nguồn lỗi vẫn được gọi t
   });
 });
 
-describe("T-555 — cờ của tuần và tháng báo ở phần kỳ", () => {
-  it("ngày chưa đối soát đếm ở đầu mục; mỗi đề xuất một câu, R4 và R5 kèm ngày", async () => {
-    mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ unreconciled_dates: ["2026-10-18", NGAY], uncounted_dates: [], supply: [thu(1, "Bột gạo", false)],
-      proposals: [luat("R3", { supply_item_ids: [1] }), luat("R4", { dates: ["2026-10-18"] }), luat("R5", { dates: ["2026-10-17"] })] }) });
-    const k = await vung("Tuần này, tháng này");
-    expect(await within(k).findByRole("region", { name: /^Chưa đối soát 2 ngày/ })).toBeTruthy();
-    expect(chu(k)).toContain("Còn dùng ít hơn số ngày muốn đủ: Bột gạo.");
-    expect(chu(k)).toContain("1 ngày số người POS khai ít hơn số tối thiểu: 18/10/2026.");
-    expect(chu(k)).toContain("1 ngày chưa nhập số tối thiểu: 17/10/2026.");
+// TKY-16: dòng tuần đếm cờ và dẫn tới chỗ có đủ; nội dung từng câu R1–R6 kiểm ở tong-ket-ky-de-xuat.test.tsx.
+describe("TKY-16 — cờ của tuần báo ở một dòng, chạm thì tới chỗ có đủ", () => {
+  it("mỗi cờ một lối, đúng neo của trang Tổng kết", async () => {
+    mo(<TrangHomNay />, { "/owner-period-summary": tongKet({ unreconciled_dates: ["2026-10-18", NGAY], proposals: [luat("R3", { supply_item_ids: [1] }), luat("R4", { dates: ["2026-10-18"] })] }) });
+    const k = within(await vung("Tuần này, tháng này"));
+    expect((await k.findByRole("link", { name: "2 ngày chưa đối soát" })).getAttribute("href")).toBe("/chu-quan/tong-ket?ky=tuan#kt-ket");
+    expect(k.getByRole("link", { name: "2 đề xuất" }).getAttribute("href")).toBe("/chu-quan/tong-ket?ky=tuan#nhin-dx");
   });
 });

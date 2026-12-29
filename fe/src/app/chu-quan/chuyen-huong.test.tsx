@@ -1,22 +1,25 @@
-// T-555: trang Tổng quan cũ đã bỏ, `/chu-quan` chuyển phía server sang Quản lý hôm nay và chỉ giữ kỳ tuần, tháng.
+// T-555, TKY-16: `/chu-quan` chuyển sang Quản lý hôm nay; `?ky=tuan|thang` cũ, ở cả hai đường, tới đúng kỳ của trang Tổng kết.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import HomNay from "./hom-nay/page";
 import Page from "./page";
 
-const redirect = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ redirect }));
-beforeEach(() => redirect.mockClear());
+// Như `redirect` thật: ném ra để phần sau không chạy.
+const redirect = vi.hoisted(() => vi.fn((duong: string) => { throw new Error(duong); }));
+vi.mock("next/navigation", () => ({ redirect, useRouter: vi.fn(), useSearchParams: vi.fn(), usePathname: vi.fn() }));
+beforeEach(() => { redirect.mockClear(); });
 
-const mo = (searchParams: { ky?: string | string[]; khac?: string }) => Page({ searchParams: Promise.resolve(searchParams) });
+type Tham = { ky?: string | string[]; khac?: string };
+const la = [undefined, "", "ngay", "nam", "THANG", "thang&x=1", ["tuan", "thang"]];
 
-describe("route Tổng quan cũ", () => {
-  it.each(["tuan", "thang"])("giữ ky=%s và bỏ tham số khác", async (ky) => {
-    await mo({ ky, khac: "khong-giu" });
-    expect(redirect).toHaveBeenCalledExactlyOnceWith(`/chu-quan/hom-nay?ky=${ky}`);
+describe.each([["/chu-quan", Page], ["/chu-quan/hom-nay", HomNay]] as const)("%s", (duong, Trang) => {
+  const mo = (searchParams: Tham) => Trang({ searchParams: Promise.resolve(searchParams) });
+  it.each(["tuan", "thang"])("ky=%s tới đúng kỳ của Tổng kết, bỏ tham số khác", async (ky) => {
+    await expect(mo({ ky, khac: "khong-giu" })).rejects.toThrow();
+    expect(redirect).toHaveBeenCalledExactlyOnceWith(`/chu-quan/tong-ket?ky=${ky}`);
   });
-
-  it.each([undefined, "", "ngay", "nam", "THANG", "thang&x=1", ["tuan", "thang"]])("bỏ ky=%s và mọi tham số khác", async (ky) => {
-    await mo({ ky, khac: "khong-giu" });
-    expect(redirect).toHaveBeenCalledExactlyOnceWith("/chu-quan/hom-nay");
+  it.each(la)("ky=%s thì ở Quản lý hôm nay", async (ky) => {
+    if (duong === "/chu-quan") { await expect(mo({ ky, khac: "khong-giu" })).rejects.toThrow(); expect(redirect).toHaveBeenCalledExactlyOnceWith("/chu-quan/hom-nay"); }
+    else { expect(await mo({ ky })).toBeTruthy(); expect(redirect).not.toHaveBeenCalled(); }
   });
 });

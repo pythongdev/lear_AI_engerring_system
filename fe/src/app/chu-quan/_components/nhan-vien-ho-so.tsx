@@ -59,7 +59,7 @@ function TomTatDem({ nguoi }: { nguoi: number }) {
     if (!t) return "Hôm nay máy chưa đếm gì";
     const phan = ([["đơn đứng quầy", t.counter_orders], ["đi giao", t.deliveries], ["huỷ", t.cancellations], ["hoàn", t.refunds]] as const)
       .filter(([, n]) => n).map(([ten, n]) => `${n} ${ten}`);
-    return phan.length ? phan.join(" · ") : "Chưa có số nào hôm nay";
+    return phan.length ? `Hôm nay ${phan.join(" · ")}` : "Chưa có số nào hôm nay";
   })}</>;
 }
 function TomTatGhiChu({ nguoi }: { nguoi: number }) {
@@ -98,7 +98,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
     { ma: "viec", ten: "Việc được giao", tom: <TomTatViec nguoi={id} />, noiDung: <ViecDuocGiao nguoi={id} /> },
     { ma: "daotao", ten: "Đào tạo", tom: <TomTatDaoTao nguoi={id} />, noiDung: <DaoTaoNguoi nguoi={id} /> },
     { ma: "tien", ten: "Tiền công", tom: "Nhịp trả, mức mỗi giờ, sổ tiền công, thưởng", noiDung: <TienCong nguoi={id} ten={nguoi.display_name} /> },
-    { ma: "dem", ten: "Số máy đếm hôm nay", tom: <TomTatDem nguoi={id} />, noiDung: <SoMayDem worker_person_id={id} /> },
+    { ma: "dem", ten: "Số máy đếm", tom: <TomTatDem nguoi={id} />, noiDung: <SoMayDem worker_person_id={id} /> },
     { ma: "tram", ten: "Làm được việc gì", tom: <TomTatTram nguoi={id} />, noiDung: <TramNhanVien nguoi={nguoi} /> },
     { ma: "ghichu", ten: "Ghi chú của chủ quán", tom: <TomTatGhiChu nguoi={id} />, noiDung: <GhiChuChuQuan worker_person_id={id} /> },
     { ma: "thongtin", ten: "Thông tin", tom: nguoi.start_date ? `Bắt đầu ${ngayHien(nguoi.start_date)} · đã làm ${daLamBaoLau(nguoi.start_date, homNay)}` : "Ngày bắt đầu: chưa nhập",

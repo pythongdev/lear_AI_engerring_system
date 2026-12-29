@@ -44,8 +44,9 @@ export function DaiNamSo() {
   return <DaiSo nhan="Năm số hôm nay, chạm để tới khối" ma="DaiNamSo" cacO={useNamO().map((o) => ({ ...o, doc: o.ma === "ban" && o.can ? "đơn, " : "" }))} />;
 }
 
-/** Dải số chung (TKY-03 dùng lại cho trang Tổng kết): mỗi ô một số, chạm thì tới `ma`. `doc`: chữ thêm cho trình đọc màn hình. */
-export function DaiSo({ nhan, ma, cacO }: { nhan: string; ma: string; cacO: (O & { doc?: string })[] }) {
+/** Dải số chung (TKY-03 dùng lại cho trang Tổng kết): mỗi ô một số, chạm thì tới `ma`. `doc`: chữ thêm cho trình đọc màn hình. `hep`: dưới 350 px câu
+ * dưới số được xuống dòng, cho dải có nhiều câu dài hơn bề ngang ấy (TKY-16). */
+export function DaiSo({ nhan, ma, cacO, hep }: { nhan: string; ma: string; hep?: boolean; cacO: (O & { doc?: string })[] }) {
   const toi = useToi();
   // Cột đều nhau, cột nào chữ dài hơn thì tự nới: ở 320 px không ô nào có số phải xuống dòng, chỉ câu *chưa đọc được* mới hai dòng.
   return <nav aria-label={nhan} data-component={ma} style={{ gridTemplateColumns: `repeat(${cacO.length},minmax(min-content,1fr))` }}
@@ -56,7 +57,7 @@ export function DaiSo({ nhan, ma, cacO }: { nhan: string; ma: string; cacO: (O &
         o.can ? "border-transparent bg-brand-soft text-brand-soft-foreground" : "bg-card active:bg-muted")}>
       <span className="block whitespace-nowrap">{o.ten}</span>
       <strong className="block text-xl font-bold whitespace-nowrap">{o.so}</strong>
-      <span className={cn("block", !/đọc/.test(o.duoi) && "whitespace-nowrap")}>{o.duoi}</span>
+      <span className={cn("block", !/đọc/.test(o.duoi) && "whitespace-nowrap", hep && "max-[349px]:whitespace-normal")}>{o.duoi}</span>
     </button>)}
   </nav>;
 }

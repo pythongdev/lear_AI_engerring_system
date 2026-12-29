@@ -89,6 +89,14 @@ export const tongKet = (p: Partial<K["OwnerPeriodSummary"]> = {}): K["OwnerPerio
   current: soKy(), previous: soKy(), unreconciled_dates: [], uncounted_dates: [], supply: [], proposals: [], purchase_total: { item_count: 0, total_vnd: 0, unpriced_count: 0, uncomputed_count: 0 }, staffing_days: [], ...p,
 });
 
+/** Cửa *Nhìn chung* của tuần 19/10 tới 25/10/2026, đọc hôm thứ Hai. Tiền và phần trăm cố ý không khớp phép chia. */
+export const nhinChung = (p: Partial<K["OwnerPeriodOverview"]> = {}, ky: Partial<K["OwnerPeriodHead"]> = {}): K["OwnerPeriodOverview"] => {
+  const so: K["OwnerPeriodNumbers"] = { revenue: { table_session_vnd: 0, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1_520_000, revenue_per_order_vnd: 41_000, orders_per_sale_day: 37, by_channel: [] };
+  return { period: { code: "week", date: NGAY, today: NGAY, from: NGAY, to: NGAY, end: "2026-10-25", days: 1, sale_days: 1, previous_from: "2026-10-12", previous_to: "2026-10-12", previous_days: 1,
+    previous_sale_days: 1, previous_comparable: true, first_sale_date: "2026-08-01", ...ky }, current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] },
+    profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", angle_basis: { to: NGAY, percent: 9, missing_costs: false }, read_at: HET_GIO, ...p };
+};
+
 export const cong = (id: number, arrived_at: string | null, p: Partial<K["AttendanceDay"]> = {}): K["AttendanceDay"] => ({
   attendance_day_id: id, worker_person_id: id, worker_name: "", work_date: NGAY, arrived_at, left_at: null, person_id: 1, person_name: "Chủ Lan",
   created_at: "2026-10-18T23:00:00Z", cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null, ...p });
@@ -139,7 +147,7 @@ export const khoanThang = (date: string, items: KhoanThang[], p: Partial<K["Mont
   days_in_month: 31, items, month_total_vnd: 3_100_001, day_total_vnd: 100_002, missing_count: 0, ...p });
 
 export const duLieuMau = (): Record<string, unknown> => ({
-  "/owner-overview": tongQuan(), "/service-board": bang(), "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals: [] }, "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(),
+  "/owner-overview": tongQuan(), "/service-board": bang(), "/owner-day-proposals": { sale_date: NGAY, read_at: DANG_BAN, proposals: [] }, "/counter/queue": hang([donHen(31)]), "/owner-period-summary": tongKet(), "/owner-periods/overview": nhinChung(),
   "/staff-profiles": { staff_profiles: nguoiMau.map(([person_id, display_name]) => ({ person_id, display_name, start_date: null })) },
   "/accounts": { accounts: nguoiMau.map(([person_id, display_name, role_code]) => ({ account_id: person_id, person_id, display_name, role_code, status: "hoat_dong" })) },
   "/attendance-days": { attendance_days: [cong(2, "2026-10-18T22:24:00Z"), cong(3, null)] },

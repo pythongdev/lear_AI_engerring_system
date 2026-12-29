@@ -18,6 +18,7 @@ import {
 } from "./du-lieu-tong-ket-dai";
 import { dinhDangSo as so, dinhDangTien as tien, tenKenh } from "./khoi-doanh-thu-ky";
 import { dieuVanHanh, useVanHanhKy } from "./khoi-van-hanh-ky";
+import { DeXuatKy } from "./khoi-de-xuat-ky";
 import { gioPhut, leTrong, ngayDu, NhanKhoi } from "./khoi-ngay";
 
 const vienNo = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
@@ -37,6 +38,7 @@ export function KhoiNhinChungKy({ period, ngay }: { period: MaKyDai; ngay: strin
     {d && coBan && <Nhip key={`${d.period.code}${d.period.from}`} d={d} />}
     {d && coBan && <QuaDau d={d} />}
     {d?.profit && coBan && <TienDiDau x={d.profit} truoc={d.period.previous_comparable ? d.previous_profit : null} />}
+    {d && <DeXuatKy ky={d.period} />}
   </KhoiLon>;
 }
 
@@ -227,7 +229,7 @@ function QuaDau({ d }: { d: NhinChungKy }) {
         <span className="block text-sm text-muted-foreground">{k.order_count === 0 ? "Chưa có đơn nào" : [`${so(k.order_count)} đơn`, k.per_order_vnd !== null && `mỗi đơn ${tien(k.per_order_vnd)}`, k.change_percent !== null && doiPhanTram(k.change_percent)].filter(Boolean).join(", ")}</span>
         <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-brand" style={{ width: `${k.percent ?? 0}%` }} /></span>
       <span className="shrink-0 text-right"><b className="block">{k.percent === null ? "–" : `${k.percent}%`}</b><span className="block text-sm text-muted-foreground">{tienGon(k.total_vnd)}</span></span></li>)}</ul>
-    {d.period.previous_comparable && <p className="text-sm text-muted-foreground">{d.change.basis === "total" ? "Tăng giảm so với cả kỳ trước." : "Tăng giảm tính theo tiền bán mỗi ngày."}</p>}
+    {d.period.previous_comparable && <p className="text-sm text-muted-foreground">Kỳ trước bán {so(d.previous.order_count)} đơn, {tien(d.previous.revenue.total_vnd)}. {d.change.basis === "total" ? "Tăng giảm so với cả kỳ trước." : "Tăng giảm tính theo tiền bán mỗi ngày."}</p>}
   </div></PhanGap>;
 }
 const truocDo = (pt: number | null | undefined) => pt === null || pt === undefined ? null : `kỳ trước ${pt}%`;

@@ -31,7 +31,7 @@ import { HieuQuaNgay } from "./hieu-qua-ngay";
 import { KhoiNgay, NhanKhoi, TheKhoi } from "./khoi-ngay";
 import { LoiLaiNgay } from "./loi-lai-ngay";
 import { NguyenLieuNgay } from "./nguyen-lieu-ngay";
-import { KhoiBanHang, KhoiCuoiBuoi, KhoiKy, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
+import { KhoiBanHang, KhoiCuoiBuoi, KhoiLoiLai, KhoiNguoiViec, KhoiNguyenLieu } from "./sau-khoi";
 import { TienCongNgay } from "./tien-cong-ngay";
 import { TongKetKy } from "./tong-ket-ky";
 import { ViecDinhKyNgay } from "./viec-dinh-ky";
@@ -80,7 +80,7 @@ export function TrangHomNay() {
   const viecNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngayBan) : [];
   const viecXong = viecNgay.filter((v) => v.done).length;
 
-  // Sáu khối theo ADR-184; hai cột là hai khối DOM nên trình đọc màn hình vẫn đọc đúng thứ tự của điện thoại.
+  // Năm khối theo ADR-184 và một dòng tuần, tháng (TKY-16); hai cột là hai khối DOM nên trình đọc màn hình vẫn đọc đúng thứ tự của điện thoại.
   return <main className={`${voTrang} @container max-w-6xl space-y-4`}>
     <KhungAnHien pha={d ? pha : null} daDoc={!tongQuan.isPending} ngay={ngay} laChuQuan={vai}>
     <DauTrang ten="Quản lý hôm nay" />
@@ -128,7 +128,7 @@ export function TrangHomNay() {
           <ViecDinhKyNgay />
           <GhiNhanhNgay />
         </KhoiCuoiBuoi>
-        <KhoiKy><TongKetKy /></KhoiKy>
+        <TongKetKy />
       </div>
     </div>
 

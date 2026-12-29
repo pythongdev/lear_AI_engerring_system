@@ -17,7 +17,7 @@ import { gioPhut, ngayDu } from "./khoi-ngay";
 import { leChu } from "./khung-trang";
 
 // Mọi nguồn trang đọc; nút đọc lại làm mất hiệu lực đúng các khoá ấy (TQ3-01), không đụng phiên đăng nhập.
-const NGUON_TRANG = new Set(["owner-overview", "owner-period-summary", "service-board", "counter/queue", "supply-items", "expense-categories",
+const NGUON_TRANG = new Set(["owner-overview", "owner-period-summary", "owner-periods", "service-board", "counter/queue", "supply-items", "expense-categories",
   "staff-profiles", "accounts", "attendance-days", "arrival-notices", "leave-notices", "assigned-tasks", "weather-days",
   "day-rhythm", "daily-minimums", "next-day-prep", "owner-day-proposals", "quick-notes", "quick-reminders", "wage-book", "day-wages", "day-profit", "monthly-expenses", "staff-reviews", "recurring-tasks"]);
 

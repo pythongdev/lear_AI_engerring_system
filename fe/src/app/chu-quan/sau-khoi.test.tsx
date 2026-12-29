@@ -1,11 +1,11 @@
-// HNG-01 (ADR-184, work/backlog_done/backlog-quan-ly-hom-nay-gon.md): sáu khối có Ẩn/Hiện của Quản lý hôm nay.
+// HNG-01 (ADR-184, work/backlog_done/backlog-quan-ly-hom-nay-gon.md): các khối có Ẩn/Hiện của Quản lý hôm nay.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
 import { TrangHomNay } from "./_components/hom-nay";
-import { MO_SAN, PHAN_CUA_KHOI, SAU_KHOI } from "./_components/mo-san";
+import { MO_SAN, PHAN_CUA_KHOI, CAC_KHOI } from "./_components/mo-san";
 import { bang, cong, DANG_BAN, dem, dongLai, hen, HET_GIO, loiLai, LOI, mo, nghi, nhanSu, phien, soKy, thu, tongKet, tongQuan } from "./tong-quan.test-utils";
 
 type K = components["schemas"];
@@ -21,7 +21,7 @@ const LUC = { truoc: TRUOC, dang: DANG_BAN, cuoi: HET_GIO } as const;
 const PHIEN = { "/sessions/current": { person_id: 1, display_name: "Chủ", role_code: "owner", is_owner: true, must_change_password: false } };
 const SO_GHI = { "/quick-notes": { sale_date: "2026-10-19", notes: [], read_at: DANG_BAN }, "/quick-notes/end-of-day": { sale_date: "2026-10-19", notes: [], read_at: DANG_BAN } };
 const luc = (read_at: string, doi: Record<string, unknown> = {}) => mo(<TrangHomNay />, { ...PHIEN, ...SO_GHI, "/owner-overview": tongQuan({ read_at }), ...doi });
-const TEN = ["Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai", "Tuần này, tháng này"];
+const TEN = ["Nguyên liệu", "Người và việc", "Bán hàng", "Lời lãi", "Cuối buổi, ngày mai"];
 const nut = (ten: string) => screen.getByLabelText(new RegExp(`^(Ẩn|Hiện) ${ten}$`), { selector: "button[aria-expanded]" });
 const dangMo = (ten: string) => nut(ten).getAttribute("aria-expanded") === "true";
 const khoi = (ten: string) => screen.getByRole("region", { name: ten });
@@ -33,14 +33,15 @@ const chu = (e: Element | null) => e?.textContent?.replace(/\u00a0/g, " ") ?? ""
 /** Phần chữ của khối còn thấy khi khối ẩn: tên, nhãn, tóm tắt. */
 const matNgoai = (ten: string) => chu(khoi(ten).firstElementChild);
 
-describe("A1, A2 — sáu khối, mỗi khối và mỗi phần một nút", () => {
-  it("đúng sáu khối theo thứ tự; mười bốn khối cũ ở đúng khối của nó", async () => {
+describe("A1, A2 — năm khối, mỗi khối và mỗi phần một nút", () => {
+  it("đúng năm khối gập được theo thứ tự, rồi một dòng tuần, tháng không gập (TKY-16)", async () => {
     luc(DANG_BAN);
     await daDoc();
     const ds = [...document.querySelectorAll<HTMLElement>("[data-khoi]")];
     expect(ds.map((e) => e.querySelector("h2")!.textContent)).toEqual(TEN);
-    expect(ds.map((e) => [...e.querySelectorAll("[data-phan]")].map((p) => p.id))).toEqual(SAU_KHOI.map((k) => [...PHAN_CUA_KHOI[k]]));
-    expect(document.querySelectorAll("h2")).toHaveLength(6);
+    expect(ds.map((e) => [...e.querySelectorAll("[data-phan]")].map((p) => p.id))).toEqual(CAC_KHOI.map((k) => [...PHAN_CUA_KHOI[k]]));
+    expect([...document.querySelectorAll("h2")].map((e) => e.textContent)).toEqual([...TEN, "Tuần này, tháng này"]);
+    expect(khoi("Tuần này, tháng này").querySelector("[aria-expanded]")).toBeNull();
   });
 
   it("nút đổi chữ, tên đọc và aria; chạm chỗ trống ở hàng đầu cũng đổi, chạm liên kết thì không", async () => {
@@ -56,12 +57,12 @@ describe("A1, A2 — sáu khối, mỗi khối và mỗi phần một nút", () 
     expect(than.hidden).toBe(false);
   });
 
-  it("một nút cho cả sáu khối", async () => {
+  it("một nút cho cả năm khối", async () => {
     luc(DANG_BAN);
     await daDoc();
-    fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hiện cả 5 khối" }));
     expect(TEN.every(dangMo)).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 6 khối" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 5 khối" }));
     expect(TEN.some(dangMo)).toBe(false);
   });
 
@@ -129,9 +130,9 @@ describe("HNG-10 A5 — ẩn khi con trỏ đang ở trong", () => {
     const o = await vaoO(); o.blur(); fireEvent.click(document.getElementById("cuoi")!.firstElementChild!);
     expect(dangMo("Cuối buổi, ngày mai")).toBe(false); expect(document.activeElement).toBe(nut("Cuối buổi, ngày mai"));
   });
-  it("Ẩn cả 6 khối: focus về nút của cả sáu khối", async () => {
-    const o = await vaoO(); fireEvent.click(screen.getByText("Hiện cả 6 khối")); expect(document.activeElement).toBe(o);
-    fireEvent.click(screen.getByText("Ẩn cả 6 khối")); expect(document.activeElement).toBe(screen.getByText("Hiện cả 6 khối"));
+  it("Ẩn cả 5 khối: focus về nút của cả năm khối", async () => {
+    const o = await vaoO(); fireEvent.click(screen.getByText("Hiện cả 5 khối")); expect(document.activeElement).toBe(o);
+    fireEvent.click(screen.getByText("Ẩn cả 5 khối")); expect(document.activeElement).toBe(screen.getByText("Hiện cả 5 khối"));
   });
   it("con trỏ ở khối khác thì ẩn khối này không giành focus", async () => {
     const o = await vaoO(); fireEvent.click(nut("Lời lãi")); expect(document.activeElement).toBe(o);
@@ -182,7 +183,7 @@ describe("HNG-06 — khối Lời lãi", () => {
   it.each([["Nguyên liệu dùng cả ngày", "nl-tien"], ["Tiền công", "ng-cong"]])("A2: Xem ở dòng %s mở khối, mở phần %s và đưa focus vào tiêu đề", async (dong, id) => {
     luc(HET_GIO, { "/sale-days/2026-10-19/profit": loiLai({ read_at: HET_GIO }) });
     await screen.findByText("Lãi hôm nay");
-    fireEvent.click(screen.getByText("Hiện cả 6 khối")); fireEvent.click(screen.getByText("Ẩn cả 6 khối"));
+    fireEvent.click(screen.getByText("Hiện cả 5 khối")); fireEvent.click(screen.getByText("Ẩn cả 5 khối"));
     fireEvent.click(nut("Lời lãi"));
     fireEvent.click(await screen.findByRole("link", { name: new RegExp(`^${dong}`) }));
     await waitFor(() => expect(document.getElementById(id)!.contains(document.activeElement)).toBe(true));
@@ -212,7 +213,7 @@ describe("HNG-05 — khối Bán hàng", () => {
       await waitFor(() => expect(thuTu()).toEqual(mong));
     });
 
-  it("A5: không có bàn đợi lâu thì nhãn là lúc của ngày, có thì là số bàn; lúc của ngày vẫn ở cạnh nút Hiện cả 6 khối", async () => {
+  it("A5: không có bàn đợi lâu thì nhãn là lúc của ngày, có thì là số bàn; lúc của ngày vẫn ở cạnh nút Hiện cả 5 khối", async () => {
     const N7 = { rule_code: "N7", params: { people: [], tables: [{ table_session_id: 1, table_labels: ["5"], waiting_minutes: 14 }], dates: [], order_count: null, usual_orders: null, worker_count: null, minimum_workers: null, quiet_from: null } };
     luc(DANG_BAN);
     await daDoc();
@@ -222,7 +223,7 @@ describe("HNG-05 — khối Bán hàng", () => {
     await daDoc();
     await waitFor(() => expect(matNgoai("Bán hàng")).toContain("1 bàn đợi lâu"));
     expect(matNgoai("Bán hàng")).not.toContain("Đang bán");
-    expect(screen.getByText("Đang bán").parentElement!.parentElement!.textContent).toBe("Đang bánHiện cả 6 khối");
+    expect(screen.getByText("Đang bán").parentElement!.parentElement!.textContent).toBe("Đang bánHiện cả 5 khối");
   });
 
   it("A4: ẩn phần giờ đông rồi hiện lại thì cột đang chọn còn nguyên", async () => {
@@ -263,8 +264,8 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
     expect(neo.length).toBeGreaterThan(1);
     for (const h of neo) {
       // Tìm theo chữ, không theo vai: tính tên của mọi nút trên trang đầy đủ rất chậm, lặp theo từng neo thì hết giờ.
-      if (!screen.queryByText("Ẩn cả 6 khối")) fireEvent.click(screen.getByText("Hiện cả 6 khối"));
-      fireEvent.click(screen.getByText("Ẩn cả 6 khối"));
+      if (!screen.queryByText("Ẩn cả 5 khối")) fireEvent.click(screen.getByText("Hiện cả 5 khối"));
+      fireEvent.click(screen.getByText("Ẩn cả 5 khối"));
       cuon.mockClear();
       fireEvent.click(document.querySelector(`a[href="${h}"]`)!);
       const cho = document.getElementById(h.slice(1))!;
@@ -282,29 +283,10 @@ describe("A6 — lối nhảy dẫn tới chỗ đang hiện", () => {
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Mua thêm/));
     expect(dangMo("Nguyên liệu")).toBe(true);
   });
-
-  it("mở trang kèm #ky-ds: phần ấy chỉ dựng khi tổng kết kỳ đọc được, trang dài ra lúc đó thì nó nhận focus; đã chạm vào trang thì thôi", async () => {
-    let doiCao = () => {};
-    vi.stubGlobal("ResizeObserver", class { constructor(private f: () => void) {} observe(e: Element) { if (!e.classList.contains("sticky")) doiCao = this.f; } unobserve() {} disconnect() {} });
-    try {
-      window.history.replaceState(null, "", "/chu-quan/hom-nay#ky-ds");
-      let hong = true;
-      luc(HET_GIO, { "/owner-period-summary": () => hong ? LOI : { status: 200, body: tongKet() } });
-      await screen.findByText(/Không đọc được tổng kết kỳ/);
-      expect(document.getElementById("ky-ds")).toBeNull();
-      hong = false;
-      fireEvent.click(screen.getByRole("button", { name: "Đọc lại số liệu" }));
-      await waitFor(() => expect(document.getElementById("ky-ds")).toBeTruthy());
-      doiCao();
-      expect(document.activeElement?.closest("[data-phan]")?.id).toBe("ky-ds");
-      cuon.mockClear(); fireEvent.pointerDown(document.body); doiCao();
-      expect(cuon).not.toHaveBeenCalled();
-    } finally { vi.unstubAllGlobals(); }
-  });
 });
 
-describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
-  const anHet = async () => { await daDoc(); fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" })); fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 6 khối" })); };
+describe("A8 — ẩn cả năm khối vẫn thấy cờ", () => {
+  const anHet = async () => { await daDoc(); fireEvent.click(screen.getByRole("button", { name: "Hiện cả 5 khối" })); fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 5 khối" })); };
   const phan = (group: "in_store" | "online", component_name: string, quantity: number) => ({ group, station_code: "banh", menu_component_id: 2, component_name, filling_option_ids: [], quantity });
   const thu = (id: number, name: string, days_left: string, check_reminder: boolean) => ({ supply_item_id: id, name, purchase_unit: "kg", purchased_in_period: "0", used_in_period: "3", balance: "1", check_reminder,
     usage_estimate: { status: "ready", usage_days: 1, used_in_window: "3", days_left }, target_days: 3, target_days_is_default: true, suggested_quantity: "5", unit_price_vnd: null, estimated_cost_vnd: null }) as K["OwnerPeriodSummary"]["supply"][number];
@@ -373,7 +355,7 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
     cleanup();
     luc(DANG_BAN, ky);
     await anHet();
-    await waitFor(() => expect(matNgoai("Tuần này, tháng này")).toContain("1 đề xuất"));
+    await waitFor(() => expect(chu(khoi("Tuần này, tháng này"))).toContain("1 đề xuất"));
     expect(matNgoai("Bán hàng")).not.toContain("giảm từ 20%");
   });
 
@@ -382,12 +364,6 @@ describe("A8 — ẩn cả sáu khối vẫn thấy cờ", () => {
       supplies: { ...loiLai().supplies, unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 40_000 }] } as K["DayProfit"]["supplies"] }) });
     await anHet();
     await waitFor(() => expect(matNgoai("Lời lãi")).toContain("Còn thiếu sốLỗ 200.000 đChưa trừ được Mộc nhĩCó khoản mua chưa ghi là thứ gì"));
-  });
-
-  it("kỳ: ngày chưa đối soát và số đề xuất", async () => {
-    luc(DANG_BAN, { "/owner-period-summary": tongKet({ period: { ...tongKet().period, code: "week" }, unreconciled_dates: ["2026-10-17", "2026-10-18"], proposals: [{ rule_code: "R6", params: { group_codes: [], supply_item_ids: [], dates: ["2026-10-17"] } } as unknown as K["OwnerPeriodSummary"]["proposals"][number]] }) });
-    await anHet();
-    await waitFor(() => expect(matNgoai("Tuần này, tháng này")).toContain("Tuần này 0 đ2 ngày chưa đối soát1 đề xuất"));
   });
 
   it.each([["đang bán", DANG_BAN, false], ["hết giờ", HET_GIO, true]] as const)("HNG-07: %s — báo nghỉ chưa xem, N1 mọi lúc; mua cho ngày mai chỉ từ 11:00", async (_ten, read_at, coMua) => {

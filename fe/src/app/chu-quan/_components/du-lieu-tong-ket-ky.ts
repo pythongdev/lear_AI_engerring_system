@@ -10,10 +10,11 @@ import type { components } from "@/lib/api/schema";
 export type TongKetKyData = components["schemas"]["OwnerPeriodSummary"];
 export type SummaryPeriodCode = components["schemas"]["SummaryPeriodCode"];
 
-export function useTongKetKy(period: SummaryPeriodCode) {
+/** `bat`: cửa chỉ tính tới hôm nay, nên trang Tổng kết tắt nó khi xem kỳ cũ hay năm. */
+export function useTongKetKy(period: SummaryPeriodCode, bat = true) {
   const api = useApi();
   return useQuery<TongKetKyData, ApiFailure>({
-    queryKey: ["owner-period-summary", period],
+    queryKey: ["owner-period-summary", period], enabled: bat,
     queryFn: async () => {
       const r = await call(api.GET("/owner-period-summary", { params: { query: { period } } }));
       // Ném failure để Query giữ bản đọc thành công trước đó của cùng kỳ.

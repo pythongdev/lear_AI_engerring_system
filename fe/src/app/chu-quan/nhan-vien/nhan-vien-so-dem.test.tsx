@@ -52,4 +52,12 @@ describe("NV-11 — số máy đếm", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("bản đọc trước, lúc"));
     expect(screen.getByText("Đơn đứng quầy").nextElementSibling?.textContent).toBe("12");
   });
+  it("TKY-16: Tuần này, Tháng này đọc đúng kỳ, tiêu đề ghi khoảng ngày backend trả; người không có dòng nói đúng kỳ", async () => {
+    const { calls } = moUi(<SoMayDem worker_person_id={3} />, (g) => ok(g.query.get("period") === "week" ? { ...data, period: { ...data.period, code: "week", from: "2026-11-30" }, current: { ...numbers, staff: [{ ...staff[0], work_days: 4 }] } }
+      : g.query.get("period") === "month" ? { ...data, current: { ...numbers, staff: [] } } : data));
+    await screen.findByText("Ngày công"); fireEvent.click(screen.getByRole("button", { name: "Tuần này" }));
+    await screen.findByRole("heading", { name: "Số máy đếm · Tuần này 30/11/2026 tới 03/12/2026" }); expect(screen.getByText("Ngày công").nextElementSibling?.textContent).toBe("4");
+    fireEvent.click(screen.getByRole("button", { name: "Tháng này" })); await screen.findByText("Tháng này máy chưa đếm gì cho người này.");
+    expect(daDoc(calls, "/owner-period-summary").map((g) => g.query.get("period"))).toEqual(["day", "week", "month"]);
+  });
 });

@@ -1,95 +1,38 @@
 "use client";
+// TKY-16 (ADR-186 điểm 10, shop-facts §8.6 điểm 22): Quản lý hôm nay chỉ còn một dòng về tuần, chi tiết và tháng ở trang Tổng kết. Tiền và phần trăm
+// đọc cùng cửa với khối *Nhìn chung* của trang ấy nên hai trang không nói hai số; cờ đọc `/owner-period-summary`. Không gập, nên cờ luôn thấy.
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useId } from "react";
 
-import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
-
-import { ChonLienDoan } from "./chon-lien-doan";
+import { useNgayTrang } from "./an-hien";
 import { phaTu } from "./du-lieu-hom-nay";
-import { loiTongKetKy, useTongKetKy, type SummaryPeriodCode } from "./du-lieu-tong-ket-ky";
-import { useTongQuan } from "./du-lieu-tong-quan";
-import { KhoiDeXuatKy } from "./khoi-de-xuat-ky";
-import { KhoiDoanhThuKy, KhoiDoiSoatKy, KhoiKenhKy, KhoiMonKy } from "./khoi-doanh-thu-ky";
-import { KhoiNgay, leTrong, TheKhoi } from "./khoi-ngay";
-import { KhoiNguoiLamKy, NganSoNguoiKy } from "./khoi-nguoi-lam-ky";
-import { KhoiNguyenLieuKy, NganNguyenLieuKy } from "./khoi-nguyen-lieu-ky";
+import { duongKy, soKyTruoc, useNhinChungKy, type NhinChungKy } from "./du-lieu-tong-ket-dai";
+import { useTongKetKy } from "./du-lieu-tong-ket-ky";
+import { dinhDangTien } from "./khoi-doanh-thu-ky";
+import { gioPhut } from "./khoi-ngay";
 
-// Kỳ một ngày không ở đây: trang có khối riêng cho ngày bán (T-551, T-555).
-const cacKy = [
-  { ky: "tuan", period: "week", ten: "Tuần này" },
-  { ky: "thang", period: "month", ten: "Tháng này" },
-] as const;
+const TUAN = duongKy("tuan", undefined), THANG = duongKy("thang", undefined);
+const nut = "inline-flex min-h-11 items-center justify-center rounded-lg border px-3 text-sm font-semibold hover:bg-muted";
+const co = "inline-flex min-h-11 items-center font-medium underline underline-offset-4";
 
-// Kỳ đang xem đọc từ `?ky=` — thiếu hay lạ ⇒ tuần.
-export const tenKy = (code: string) => cacKy.find((muc) => muc.period === code)?.ten ?? "Kỳ này";
-export function kyTheoUrl(ky: string | null): SummaryPeriodCode {
-  return cacKy.find((muc) => muc.ky === ky)?.period ?? "week";
+function cauTien(d: NhinChungKy) {
+  if (d.period.sale_days === 0) return "Tuần này chưa có hoá đơn nào.";
+  const { ve } = soKyTruoc(d), dangBan = d.period.to === d.period.today && phaTu(d.read_at) === "dang";
+  return `Tuần này ${dinhDangTien(d.current.revenue.total_vnd)}${ve ? `, ${ve}` : ""}.${dangBan ? ` Hôm nay mới tính tới ${gioPhut(d.read_at)}.` : ""}`;
 }
 
-// SaleDate đã là ngày bán của quán: chỉ đổi cách viết, không tính khoảng ngày. Thứ trong tuần đọc theo UTC của chính
-// chuỗi ngày (không theo đồng hồ máy), nên không lệch ngày dù máy ở múi giờ nào (TQG-06).
-function ngayBan(ngay: string) { return ngay.split("-").reverse().join("/"); }
-const thuTrongTuan = new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: "UTC" });
-function thu(ngay: string) { return thuTrongTuan.format(new Date(`${ngay}T00:00:00Z`)); }
-function khoang(tu: string, den: string) { return tu === den ? ngayBan(tu) : `${ngayBan(tu)} – ${ngayBan(den)}`; }
-
-// TQG-06: một dòng kỳ — kỳ một ngày ghi thứ + ngày, kỳ dài ghi khoảng + số ngày backend trả; nối kỳ trước.
-export function dongKy(ky: { from: string; to: string; days: number; previous_from: string; previous_to: string }) {
-  const nay = ky.from === ky.to ? `${thu(ky.from)} ${ngayBan(ky.from)}` : `${khoang(ky.from, ky.to)} (${ky.days} ngày)`;
-  return `${nay} · so với ${khoang(ky.previous_from, ky.previous_to)}`;
-}
-
-// Phần kỳ ở cuối trang nên đổi kỳ không cuộn lên đầu.
-function BoChonKy({ period }: { period: SummaryPeriodCode }) {
-  const router = useRouter();
-  return <ChonLienDoan nhan="Chọn kỳ tổng kết" cacMuc={cacKy.map((m) => ({ ma: m.ky, ten: m.ten }))} dangChon={cacKy.find((m) => m.period === period)!.ky}
-    chon={(ky) => router.replace(`/chu-quan/hom-nay?ky=${ky}`, { scroll: false })} />;
-}
-
-function NoiDungTongKetKy() {
-  const period = kyTheoUrl(useSearchParams().get("ky"));
-  const query = useTongKetKy(period);
-  const tongQuan = useTongQuan().data;
-  const [ngan, setNgan] = useState<"nguoi" | "nl" | null>(null);
-  const data = query.data;
-  const ky = data?.period;
-  // Kỳ còn gồm hôm nay và quán đang bán ⇒ ghi giờ đọc backend. Ngày và giờ lấy từ tổng quan, không từ đồng hồ máy.
-  const tinhToi = tongQuan && ky && ky.from <= tongQuan.sale_date && tongQuan.sale_date <= ky.to && phaTu(tongQuan.read_at) === "dang" ? tongQuan.read_at : null;
-
-  return <div className="space-y-3 pt-3">
-    <div className={leTrong}><BoChonKy period={period} /></div>
-    <KhoiTrangThaiDoc dangTaiLanDau={query.isPending} chuTai="Đang đọc tổng kết kỳ…"
-      dangCapNhat={!!data && query.isFetching} chuCapNhat="Đang cập nhật…"
-      className={leTrong} classNameCapNhat="text-sm text-muted-foreground"
-      loi={query.isError ? <>
-        <p>{ky
-          ? `Không đọc được tổng kết kỳ mới. Đang hiện kỳ ${ngayBan(ky.from)} – ${ngayBan(ky.to)}.`
-          : "Không đọc được tổng kết kỳ."}</p>
-        <p>{loiTongKetKy(query.error)}</p>
-      </> : undefined}
-      docLai={() => void query.refetch()} chuDocLai="Đọc lại" dangDocLai={query.isFetching} />
-    <div aria-live="polite" aria-atomic="true" className={leTrong}>
-      {ky && <p className="text-sm text-muted-foreground">{dongKy(ky)}</p>}
-    </div>
-    {data && <TheKhoi>
-      {data.current.order_count === 0 && <p className="p-3">Kỳ này chưa có đơn nào.</p>}
-      <KhoiDoanhThuKy data={data} tinhToi={tinhToi} />
-      <KhoiKenhKy data={data} />
-      <KhoiMonKy data={data} />
-      <KhoiNguoiLamKy data={data} moSoNguoi={() => setNgan("nguoi")} />
-      <KhoiNguyenLieuKy data={data} moNgan={() => setNgan("nl")} />
-      <KhoiDoiSoatKy data={data} />
-      <KhoiDeXuatKy data={data} />
-    </TheKhoi>}
-    {data && ngan === "nguoi" && <NganSoNguoiKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
-    {data && ngan === "nl" && <NganNguyenLieuKy data={data} khoang={khoang(data.period.from, data.period.to)} dong={() => setNgan(null)} />}
-  </div>;
-}
-
-// HNG-09 (ADR-184 điểm 6): số chính luôn hiện, chi tiết ở sáu phần gập; hai bảng dài nằm trong ngăn. Phần đang mở do khung giữ nên đổi kỳ không đóng nó.
 export function TongKetKy() {
-  return <KhoiNgay id="ky" ma="TongKetKy" ten="Tuần này, tháng này">
-    <Suspense fallback={<p role="status" className={leTrong}>Đang đọc tổng kết kỳ…</p>}><NoiDungTongKetKy /></Suspense>
-  </KhoiNgay>;
+  const id = useId(), { ngay } = useNgayTrang(), tien = useNhinChungKy("week", ngay), q = useTongKetKy("week"), x = q.data;
+  const chua = x?.unreconciled_dates.length ?? 0, dx = x?.proposals.length ?? 0;
+  return <section id="ky" data-component="TongKetKy" aria-labelledby={id} className="min-w-0 scroll-mt-2 border-y bg-card p-3 text-card-foreground sm:rounded-xl sm:border-x">
+    <h2 id={id} className="text-xl font-semibold">Tuần này, tháng này</h2>
+    <p className="tabular-nums text-muted-foreground [overflow-wrap:anywhere]">{tien.data ? cauTien(tien.data) : tien.isError ? "Chưa đọc được tiền bán tuần này." : "Đang đọc tiền bán tuần này…"}</p>
+    {!x && q.isError && <p data-co className="font-medium">Chưa đọc được đề xuất và ngày chưa đối soát của tuần.</p>}
+    {(chua > 0 || dx > 0) && <div className="flex flex-wrap gap-x-4">
+      {chua > 0 && <Link data-co href={`${TUAN}#kt-ket`} className={co}>{chua} ngày chưa đối soát</Link>}
+      {dx > 0 && <Link data-co href={`${TUAN}#nhin-dx`} className={co}>{dx} đề xuất</Link>}
+    </div>}
+    <div className="mt-2 grid grid-cols-2 gap-2"><Link href={TUAN} className={nut}>Mở Tổng kết tuần</Link><Link href={THANG} className={nut}>Mở Tổng kết tháng</Link></div>
+  </section>;
 }

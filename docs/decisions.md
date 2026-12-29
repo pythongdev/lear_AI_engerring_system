@@ -9253,7 +9253,7 @@ trước, hợp đồng sau.
 ## ADR-149 — Tổng kết theo kỳ của chủ quán: một cửa đọc cộng trên khoảng ngày bán bằng chính truy vấn tổng kết một ngày, gợi ý mua tính lúc đọc, sáu luật đề xuất cố định
 
 **Status:** **Đã chốt** 2026-12-01 — Claude Code thiết kế ở `TQ-01` (mức **L3**, lane `work/backlog_done/backlog_TQ.md`). Chỗ bày tuần, tháng
-đổi theo **ADR-186** khi `TKY-16` xong; cách tính đứng nguyên. Bốn lời nền là
+đổi theo **ADR-186** từ 2026-12-29 (`TKY-16`); cách tính đứng nguyên. Bốn lời nền là
 lời chủ repo ở `master_plan/shop-facts.md` §8.6 *Lượt 2026-12-01*; số ngày muốn đủ (U-127) và danh sách luật (U-128) chủ repo
 chọn cùng ngày trong câu hỏi có sẵn phương án. Cách tính (điểm 2–8) là thiết kế của Claude, chưa phải lời chủ quán.
 
@@ -9399,6 +9399,9 @@ Ngoài `staff_review_period_taken` thêm bốn mã theo khuôn `training_record_
 (`true|false`, mặc định chỉ dòng sống). Đánh giá xếp `period_start_date` giảm dần rồi id giảm dần; ghi chú mới nhất trước.
 Người được đánh giá hay ghi chú là chủ quán ⇒ `invalid_request`, `field = worker_person_id`. Sửa và ẩn đặt lý do vết cố định
 do backend (QD-52).
+
+**Sửa đổi 2026-12-29** (Claude Code, `TKY-16`, theo ADR-186 điểm 10): làm rõ điểm 1. Cửa và cách tính đứng nguyên, chỉ đổi nơi bày: tuần, tháng không còn khối riêng ở Quản lý hôm nay.
+Đề xuất R1–R6 và *Số người từng ngày* ở trang Tổng kết, chỉ khi xem tuần hay tháng đang chạy, vì cửa này không nhận ngày lịch sử. Số máy đếm của từng người theo tuần, tháng ở hồ sơ trên trang Nhân viên.
 
 ---
 
@@ -11113,7 +11116,7 @@ I-018 · I-033 · I-035.
 **Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-571`, mức **L1**, chỉ FE). Chủ repo xem bản mẫu
 `docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html` (commit `c00942cb`) rồi nói: *"duyệt bản này, làm backlog làm trang thật
 đi"* (`master_plan/shop-facts.md` §8.6 điểm 20, 21). Bản mẫu quyết bố cục; các vế không có trong bản mẫu là thiết kế của Claude. Sửa **ADR-175**
-điểm 1 và điểm 4. Khối *Tuần này, tháng này* thu còn một dòng theo **ADR-186**, khi `TKY-16` xong.
+điểm 1 và điểm 4. Khối *Tuần này, tháng này* thu còn một dòng theo **ADR-186** từ 2026-12-29 (`TKY-16`).
 
 **Context:** Trang dựng theo v3 có mười bốn khối mở hết, dài 11.953 px ở 390 px với dữ liệu máy dev. Một chuyện nhắc ở nhiều nơi: *phải mua
 nguyên liệu* ở bốn khối, *tick có đi làm* ở ba khối mà muốn làm lại phải mở ngăn. Trang Vận hành (ADR-176) đã có Ẩn/Hiện và chủ repo muốn cùng cách ấy.
@@ -11144,6 +11147,10 @@ nguyên liệu* ở bốn khối, *tick có đi làm* ở ba khối mà muốn l
 
 **Consequences:** mười bước `HNG`, làm tuần tự vì cùng sửa một file. Ngăn *Đã dùng và cần mua*, *Người làm hôm nay*, *Người làm ngày mai*, *Thời tiết ngày
 mai* không còn. `fe/src/app/chu-quan/canh-bao.test.tsx` thành phép kiểm cho điểm 4. Tới khi lane xong, trang đang chạy còn theo ADR-175.
+
+**Sửa đổi 2026-12-29** (Claude Code, `TKY-16`, theo ADR-186 điểm 10; lời chủ repo ở `master_plan/shop-facts.md` §8.6 điểm 22). Điểm 1: còn **năm khối** gập được, *Tuần này, tháng này* là một thẻ không
+gập ở cuối cột phải. Điểm 6 không còn: thẻ ấy chỉ có tiền tuần, phần trăm đổi, số ngày chưa đối soát, số đề xuất và hai nút mở Tổng kết. Điểm 4 vẫn đúng: thẻ không ẩn được nên cờ luôn thấy, và
+nguồn cờ lỗi thì gọi tên. Chỗ mới của từng thứ: `work/backlog-tong-ket-ky.md`, mục `TKY-16`.
 
 **Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog_done/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
 §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
@@ -11182,7 +11189,7 @@ Như với `--apply`, commit chỉ còn trong reflog của một `HEAD` rời ha
 
 **Status:** **Đã chốt** 2026-12-25 (Claude Code viết ở `T-575`, mức **L3**: thêm cửa đọc và một bảng). Chủ repo nhận bốn đề xuất: *"làm theo đề xuất của
 bạn"* (`master_plan/shop-facts.md` §8.6 điểm 22–25). Bản mẫu: `docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html`. Mốc ở điểm 23, 24 của
-§8.6 là số đã nhận; các vế còn lại dưới đây là thiết kế của Claude. Sửa **ADR-184** điểm 1, 6 và **ADR-149** điểm 1, **chỉ từ khi `TKY-16` xong**.
+§8.6 là số đã nhận; các vế còn lại dưới đây là thiết kế của Claude. Sửa **ADR-184** điểm 1, 6 và **ADR-149** điểm 1, có hiệu lực từ 2026-12-29 (`TKY-16`).
 Thêm sáu góc nhìn, cách đóng ngày không đếm két và tám bước `TKY-18`…`TKY-25`: **ADR-187**.
 
 **Context:** Chủ repo muốn nhìn cả quán theo tuần, tháng, năm: món, thời tiết, nguyên liệu, khách, vận hành, bài học, có nên mở rộng. `/owner-period-summary` chỉ

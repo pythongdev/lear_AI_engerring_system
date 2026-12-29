@@ -155,8 +155,8 @@ describe("A3, A4 — chạm ô và nút Ghi nhanh", () => {
   it.each([["Mua ngay", "nl-gap"], ["Người", "ng"], ["Bán", "ban"], ["Lãi", "lai"], ["Cuối buổi", "cuoi"]])("chạm %s: khối đang ẩn thì mở, cuộn tới, tiêu đề nhận focus", async (ten, id) => {
     trang();
     await screen.findByText(/, đọc lúc /);
-    fireEvent.click(screen.getByRole("button", { name: "Hiện cả 6 khối" }));
-    fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 6 khối" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hiện cả 5 khối" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ẩn cả 5 khối" }));
     fireEvent.click(o(ten));
     const cho = document.getElementById(id)!;
     expect(cho.querySelector("button[aria-expanded]")!.getAttribute("aria-expanded")).toBe("true");

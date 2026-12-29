@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 // Nút liền đoạn chọn một trong nhiều (bản thiết kế `BoChonKy`, TQG-06); vẫn `role="group"` + `aria-pressed` như BoChonLocCham. Tách từ
-// tong-ket-ky.tsx ở TKY-03 khi trang Tổng kết cũng dùng. Chỉ bày.
+// khối tuần, tháng cũ ở TKY-03 khi trang Tổng kết cũng dùng. Chỉ bày.
 export function ChonLienDoan<M extends string>({ nhan, cacMuc, dangChon, chon, className = "" }: {
   nhan: string; cacMuc: readonly { ma: M; ten: string }[]; dangChon: M; chon: (ma: M) => void; className?: string;
 }) {

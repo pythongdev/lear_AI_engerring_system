@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
-- [ ] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16)
 - [ ] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-17)
 - [ ] VDB-07 **Trang quán và điện thoại khách xếp hàng chờ hai kiểu, chưa tách được từng lượt gọi** — L2 · Opus high (BE + hợp đồng), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-07)
 - [ ] VDB-08 **Một việc của bàn có hai chỗ bấm, không biết nên làm bàn nào trước** — L2 · Opus high (FE), sau VDB-05, VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-08)
@@ -117,6 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16); **xong 2026-12-29**: Quản lý hôm nay còn một dòng về tuần và hai nút mở Tổng kết; đề xuất và *Số người từng ngày* dời sang Tổng kết, số từng người của tuần, tháng sang hồ sơ Nhân viên
 - [x] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết); quyền nhả đơn hẹn nới sang chủ quán còn chờ chủ repo xác nhận
 - [x] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết), sửa một lỗi: khách trả trước dư thì nói số phải trả lại
 - [x] VDB-04 **Bàn bỏ quên từ hôm trước không ai thấy, còn cộng vào số bếp phải làm** — L2 · Opus high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-04); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết), sửa một lỗi: hàng chờ đọc lại bị lỗi thì vẫn phải hỏi trước khi tính tiền
