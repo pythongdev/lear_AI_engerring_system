@@ -276,7 +276,7 @@ if [ "$n_mig" -gt 0 ]; then
     if [ "$v" = 20261013120000 ]; then
       if out="$({ echo 'BEGIN;'; cat db/tests/i015_bill_discount.sql; echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-175 đỏ bước 22 — test giảm giá đi qua trước bước 23"
-      elif printf '%s\n' "$out" | grep -q 'discount_vnd.*does not exist'; then
+      elif grep -q 'discount_vnd.*does not exist' <<<"$out"; then
         echo "PASS T-175 đỏ bước 22 — chưa có discount_vnd"
       else
         fail "T-175 đỏ bước 22 — lỗi khác điều cần chứng minh: $out"
@@ -285,7 +285,7 @@ if [ "$n_mig" -gt 0 ]; then
     if [ "$v" = 20261012120000 ]; then
       if out="$({ echo 'BEGIN;'; cat db/tests/i021_reopened_day.sql; echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-146 đỏ bước 21 — test mở lại đã đi qua khi chưa có bước 22"
-      elif printf '%s\n' "$out" | grep -q 'previous_reconciled_day_id.*does not exist'; then
+      elif grep -q 'previous_reconciled_day_id.*does not exist' <<<"$out"; then
         echo "PASS T-146 đỏ bước 21 — chưa có previous_reconciled_day_id"
       else
         fail "T-146 đỏ bước 21 — lỗi khác điều cần chứng minh:"
@@ -302,8 +302,8 @@ if [ "$n_mig" -gt 0 ]; then
                   cat db/migrations/20261027120000_tai_khoan_khach.down.sql;
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-263 đường lùi — không từ chối khi đã có khách"
-      elif printf '%s\n' "$out" | grep -q 'T263_UP_GREEN' &&
-           printf '%s\n' "$out" | grep -q 'customer_account đang giữ dữ liệu'; then
+      elif grep -q 'T263_UP_GREEN' <<<"$out" &&
+           grep -q 'customer_account đang giữ dữ liệu' <<<"$out"; then
         echo "PASS T-263 lên được trên tài khoản cũ; đường lùi từ chối khi đã có khách"
       else
         fail "T-263 lên trên dữ liệu cũ hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -320,7 +320,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-12 đường lùi — không từ chối khi đã có tin"
       elif db_check_test_green CHAT12 "$out" &&
-           printf '%s\n' "$out" | grep -q 'đường lùi từ chối: station_message đang giữ tin đã gửi'; then
+           grep -q 'đường lùi từ chối: station_message đang giữ tin đã gửi' <<<"$out"; then
         echo "PASS CHAT-12 test I-038 xanh; đường lùi từ chối tin đã gửi"
       else
         fail "CHAT-12 test I-038 hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -337,7 +337,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-30 đường lùi — không từ chối khi đã có báo nghỉ"
       elif db_check_test_green CHAT30 "$out" &&
-           printf '%s\n' "$out" | grep -q 'đường lùi từ chối: leave_notice đang giữ báo nghỉ'; then
+           grep -q 'đường lùi từ chối: leave_notice đang giữ báo nghỉ' <<<"$out"; then
         echo "PASS CHAT-30 test I-039 xanh; đường lùi từ chối báo nghỉ đã ghi"
       else
         fail "CHAT-30 test I-039 hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -354,7 +354,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "CHAT-35 đường lùi — không từ chối khi đã có lần gọi"
       elif db_check_test_green CHAT35 "$out" &&
-           printf '%s\n' "$out" | grep -q 'đường lùi từ chối: model_call đang giữ lần gọi đã ghi'; then
+           grep -q 'đường lùi từ chối: model_call đang giữ lần gọi đã ghi' <<<"$out"; then
         echo "PASS CHAT-35 test I-040 xanh; đường lùi từ chối lần gọi đã ghi"
       else
         fail "CHAT-35 test I-040 hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -375,7 +375,7 @@ if [ "$n_mig" -gt 0 ]; then
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-270 đường lùi — không từ chối $kind"
         elif db_check_test_green T270 "$out" &&
-             printf '%s\n' "$out" | grep -q 'còn mã xác nhận hoặc Gmail chờ'; then
+             grep -q 'còn mã xác nhận hoặc Gmail chờ' <<<"$out"; then
           echo "PASS T-270 test $kind xanh; đường lùi từ chối dữ liệu đã ghi"
         else
           fail "T-270 test $kind hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -393,7 +393,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-566 đường lùi — không từ chối liên kết Google của người làm đã ghi"
       elif db_check_test_green T566 "$out" &&
-           printf '%s\n' "$out" | grep -q 'account_google_identity đang giữ dữ liệu'; then
+           grep -q 'account_google_identity đang giữ dữ liệu' <<<"$out"; then
         echo "PASS T-566 test Google người làm xanh; đường lùi từ chối liên kết đã ghi"
       else
         fail "T-566 test Google người làm hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -411,7 +411,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-583 đường lùi — không từ chối lý do từ chối đã ghi"
       elif db_check_test_green T583 "$out" &&
-           printf '%s\n' "$out" | grep -q 'account đang giữ lý do từ chối'; then
+           grep -q 'account đang giữ lý do từ chối' <<<"$out"; then
         echo "PASS T-583 test lý do từ chối xanh; đường lùi từ chối lý do đã ghi"
       else
         fail "T-583 test lý do từ chối hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -427,7 +427,7 @@ if [ "$n_mig" -gt 0 ]; then
                   echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
         fail "T-267 đường lùi — không từ chối liên kết Google đã ghi"
       elif db_check_test_green T267 "$out" &&
-           printf '%s\n' "$out" | grep -q 'customer_google_identity đang giữ dữ liệu'; then
+           grep -q 'customer_google_identity đang giữ dữ liệu' <<<"$out"; then
         echo "PASS T-267 test Google xanh; đường lùi từ chối liên kết đã ghi"
       else
         fail "T-267 test Google hoặc khoá chặn — lỗi khác điều cần chứng minh:"
@@ -444,7 +444,7 @@ if [ "$n_mig" -gt 0 ]; then
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-175 đường lùi — không từ chối giảm dương"
         elif db_check_test_green T175 "$out" &&
-             printf '%s\n' "$out" | grep -q 'đường lùi từ chối: đang giữ giảm giá dương'; then
+             grep -q 'đường lùi từ chối: đang giữ giảm giá dương' <<<"$out"; then
           if d="$(diff "$snap/$v" <(schema_dump))"; then
             echo "PASS T-175 xanh bước 23; đường lùi từ chối giảm dương, lược đồ không đổi"
           else
@@ -463,7 +463,7 @@ if [ "$n_mig" -gt 0 ]; then
                     echo 'ROLLBACK;'; } | psql_f -f - 2>&1)"; then
           fail "T-146 đường lùi — không từ chối lịch sử mở lại"
         elif db_check_test_green T146 "$out" &&
-             printf '%s\n' "$out" | grep -q 'đường lùi từ chối: đang giữ dòng mở lại'; then
+             grep -q 'đường lùi từ chối: đang giữ dòng mở lại' <<<"$out"; then
           if d="$(diff "$snap/$v" <(schema_dump))"; then
             echo "PASS T-146 xanh bước 22; đường lùi từ chối lịch sử mở lại, lược đồ không đổi"
           else
@@ -752,7 +752,7 @@ FROM jsonb_each_text(current_setting('shop.trial_counts')::jsonb);
 ROLLBACK;
 SQL
   } | psql_f -f - 2>&1)"; then
-    if printf '%s\n' "$out" | grep -q 'seed-thu: đã có danh mục — bỏ qua'; then
+    if grep -q 'seed-thu: đã có danh mục — bỏ qua' <<<"$out"; then
       echo "PASS dữ liệu thử — $(printf '%s\n' "$out" | grep '^assigned_task=')"
       echo "PASS dữ liệu thử lượt hai — báo bỏ qua, số dòng không đổi"
     else
@@ -788,7 +788,7 @@ if [ "$n_mig" -gt 0 ] && [ "${top:-0}" != 0 ]; then
         printf '%s\n' "$d" | head -20 | sed 's/^/     /'
         guard_ok=0; break
       fi
-    elif ! printf '%s\n' "$out" | grep -q 'đường lùi từ chối'; then
+    elif ! grep -q 'đường lùi từ chối' <<<"$out"; then
       fail "khoá chặn — lùi hỏng vì lý do khác:"; printf '%s\n' "$out" | tail -5 | sed 's/^/     /'
       guard_ok=0; break
     elif ! d="$(diff <(db_check_relax_order $relaxed < "$snap/$v") <(schema_dump | db_check_relax_order $relaxed))"; then

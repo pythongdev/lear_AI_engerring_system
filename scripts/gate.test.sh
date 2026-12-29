@@ -91,10 +91,10 @@ run() { # run <repo> [--hook|--full] — gom stdout+stderr vào $OUT, exit vào 
 
 ok()   { echo "  ok   $1"; }
 bad()  { echo "  FAIL $1"; printf '%s\n' "$OUT" | sed 's/^/       | /'; fails=$((fails + 1)); }
-has()  { if printf '%s\n' "$OUT" | grep -qF -- "$2"; then ok "$1"; else bad "$1 — thiếu: $2"; fi; }
-hasnt(){ if printf '%s\n' "$OUT" | grep -qF -- "$2"; then bad "$1 — không được có: $2"; else ok "$1"; fi; }
-haserr(){ if printf '%s\n' "$ERR" | grep -qF -- "$2"; then ok "$1"; else bad "$1 — thiếu trên stderr: $2"; fi; }
-matches(){ if printf '%s\n' "$OUT" | grep -Eq -- "$2"; then ok "$1"; else bad "$1 — thiếu mẫu: $2"; fi; }
+has()  { if grep -qF -- "$2" <<<"$OUT"; then ok "$1"; else bad "$1 — thiếu: $2"; fi; }
+hasnt(){ if grep -qF -- "$2" <<<"$OUT"; then bad "$1 — không được có: $2"; else ok "$1"; fi; }
+haserr(){ if grep -qF -- "$2" <<<"$ERR"; then ok "$1"; else bad "$1 — thiếu trên stderr: $2"; fi; }
+matches(){ if grep -Eq -- "$2" <<<"$OUT"; then ok "$1"; else bad "$1 — thiếu mẫu: $2"; fi; }
 rc()   { if [ "$RC" = "$2" ]; then ok "$1 (exit $RC)"; else bad "$1 — mong exit $2, nhận $RC"; fi; }
 
 # Mọi dòng ở cột 0 mang ĐÚNG MỘT nhãn; không dòng nào mở đầu bằng chữ trạng

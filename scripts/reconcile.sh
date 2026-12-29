@@ -287,7 +287,7 @@ failed=0
 check_codes || failed=1
 
 prelude="$(emit_prelude)"
-if printf '%s\n' "$prelude" | grep -q "reconcile: FAIL"; then
+if grep -q "reconcile: FAIL" <<<"$prelude"; then
   printf '%s\n' "$prelude" | grep -o "reconcile: FAIL.*" | tr -d "'"; failed=1
 fi
 queries="$(emit_queries)"

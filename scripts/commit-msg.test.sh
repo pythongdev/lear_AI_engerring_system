@@ -128,7 +128,7 @@ msg 0 "toàn comment" "# nothing here"
 long="T-025: chặn subject rỗng nghĩa bằng một commit-msg hook của git, cài qua core.hooksPath"
 n=$((n + 1)); f="$TMPROOT/msg.long"; printf '%s\n' "$long" > "$f"
 out="$("$HOOK" "$f" 2>&1)"; rc=$?
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'nhắc, KHÔNG chặn'; then
+if [ "$rc" = 0 ] && grep -q 'nhắc, KHÔNG chặn' <<<"$out"; then
   echo "  ok   subject dài chỉ bị nhắc (exit 0)"
 else
   echo "  FAIL subject dài — mong đợi exit 0 + lời nhắc, nhận exit $rc: $out"
@@ -138,7 +138,7 @@ fi
 # Thông báo lỗi PHẢI nói ra đường thoát, nếu không hook bị gỡ chứ không được sửa.
 n=$((n + 1)); f="$TMPROOT/msg.esc"; printf 'adg\n' > "$f"
 out="$("$HOOK" "$f" 2>&1)"
-if printf '%s' "$out" | grep -q -- '--no-verify' && printf '%s' "$out" | grep -q 'F-011'; then
+if grep -q -- '--no-verify' <<<"$out" && grep -q 'F-011' <<<"$out"; then
   echo "  ok   thông báo lỗi nêu --no-verify và F-011"
 else
   echo "  FAIL thông báo lỗi thiếu --no-verify hoặc F-011: $out"
@@ -172,8 +172,8 @@ msg 0 "revert của chính commit ấy ⇒ không so"  "Revert \"T-030: thêm m�
 n=$((n + 1)); f="$TMPROOT/msg.dup"; printf 'T-020: đơn mang đi được trả trước\n' > "$f"
 out="$(cd "$hist" && "$HOOK" "$f" 2>&1)"
 want_hash="$(git -C "$hist" log --format=%h --reverse | head -1)"
-if printf '%s' "$out" | grep -q "$want_hash" && printf '%s' "$out" | grep -q 'F-031' \
-   && printf '%s' "$out" | grep -q -- '--no-verify'; then
+if grep -q "$want_hash" <<<"$out" && grep -q 'F-031' <<<"$out" \
+   && grep -q -- '--no-verify' <<<"$out"; then
   echo "  ok   lời từ chối nêu hash commit cũ, F-031 và --no-verify"
 else
   echo "  FAIL lời từ chối thiếu hash cũ ($want_hash), F-031 hoặc --no-verify: $out"
@@ -449,6 +449,13 @@ if [ -d "$r6/.git/rebase-merge" ]; then
   c6 0 "git commit giữa lúc rebase không bị hỏi" -m "việc ở nhánh ba"
   GIT_EDITOR=true git -C "$r6" rebase --continue >/dev/null 2>&1 || git -C "$r6" rebase --abort
 else echo "  FAIL ca rebase không dựng được xung đột"; fails=$((fails + 1)); fi
+# T-569 (F-095): danh sách file dài hơn bộ đệm của ống lệnh. Hook cũ hỏi bằng `git diff | grep -q` dưới pipefail: ống gãy
+# thì đọc thành "không có code" và cho qua.
+mkdir -p "$r6/be/nhieu"
+( cd "$r6/be/nhieu" && for i in $(seq 1 3000); do : > "mot_ten_file_kha_dai_de_day_ong_lenh_$i.go"; done )
+git -C "$r6" add -A
+c6 1 "3000 file code chưa kiểm vẫn bị chặn" -m "Thêm rất nhiều file code một lượt"
+git -C "$r6" reset -q --hard
 printf '#!/usr/bin/env bash\necho hong >&2; exit 2\n' > "$r6/scripts/gate-stamp.sh"
 echo '// bốn' >> "$r6/be/a.go"; git -C "$r6" add be/a.go
 c6 0 "script dấu hỏng thì không khoá mọi commit" -m "Sửa tiếp cửa ghi ở quầy"

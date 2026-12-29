@@ -120,6 +120,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-569 **Test của script đỏ ngẫu nhiên khi máy tải nặng, và hook cho lọt commit rất nhiều file code chưa kiểm** — L1 · Sonnet medium, Claude làm, chủ repo giao 2026-12-25 · [chi tiết](#t-569); **xong 2026-12-25**: hết chỗ hỏi bằng ống lệnh dễ gãy, commit nhiều file code chưa kiểm bị chặn
 - [x] VDB-03 **Phải kéo cả trang mới nhìn được tình hình mọi bàn** — L1 · Sonnet high (FE), sau VDB-02, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-03); **xong 2026-12-29** (Claude): nút tròn mở sơ đồ bốn nhóm, đủ mọi bàn trong một màn 390 × 844
 - [x] VDB-02 **Thẻ bàn không cho thấy bàn đang ở bước nào, đợi bao lâu** — L1 · Sonnet high (FE), sau VDB-01, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-02); **xong 2026-12-29** (Claude): năm nhóm, thanh năm bước, báo vàng và đỏ, *Cộng thử* ở thẻ; bàn đã ra một phần chưa báo được vì thiếu mốc, chờ VDB-07
 - [x] VDB-01 **Ô Mộc nhĩ của trang Vận hành ghi 0 trong khi thiếu 12 cái, giờ ghi *19070 phút trước*** — L1 · Sonnet medium (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-01); **xong 2026-12-29** (Claude): Bàn 03 ra 22/76, ô Mộc nhĩ 12, giờ và tiền theo A3, A4; phiên khác chưa duyệt (L1, không bắt buộc)
@@ -644,6 +645,25 @@ A1 và A2 cần chủ repo đẩy code: phiên AI không đẩy được.
 - Nguyên nhân: `length()` của gawk ở locale UTF-8 đếm ký tự, của awk macOS và mawk đếm byte. Tái hiện bằng gawk 5.3.2 trên code chưa sửa: đúng 286 byte.
 - Sửa: ba chỗ cắt chữ tiếng Việt (`short_lines` và mục Unknowns ở `brief.sh`, `short` ở `check-doc-status.sh`) chạy awk với `LC_ALL=C`. Hai lỗi cùng gốc sửa kèm: câu trích
   bị cắt giữa chữ; `[-—:]` ăn hai byte đầu của dấu “. Ca mới U4b, 15. Ba awk ra cùng số byte: 196, 104, 143.
+
+<a id="t-569"></a>
+### T-569 — Không để ống lệnh gãy sớm đổi kết luận của script
+
+**Vì sao.** Dưới `pipefail`, `printf … | grep -q` trả *hỏng* khi `grep` thấy chữ rồi thoát trong lúc bên trái còn đang ghi. 2026-12-25 (T-549) hai file test đỏ vì thế, chạy lại thì
+xanh. Cùng khuôn ở `scripts/hooks/commit-msg`: commit 3000 file code chưa kiểm lọt cả 5/5 lần thử, 5 file và 200 file thì bị chặn đúng. Chi tiết: F-095.
+
+**Được sửa:** `scripts/`. **Không đụng:** luật của cổng, điều mỗi ca test chấm.
+
+**Acceptance** (viết 2026-12-25, trước khi sửa):
+- A1 — Không còn `| grep -q` ở script nào chạy với `pipefail`; chuỗi lệnh trong `sh -c` (không có `pipefail`) thì để nguyên.
+- A2 — Commit 3000 file code chưa kiểm bị hook từ chối; có ca test, đỏ trên hook cũ.
+- A3 — Phần `test` xanh ba lượt liền khi máy đang tải nặng; `./scripts/gate.sh --full` xanh.
+
+**Đã kiểm 2026-12-25** (Claude Opus làm, chưa có người thứ hai đọc).
+- A1 — `git grep -nE '\| *grep .*-[a-zA-Z]*q' -- scripts` chỉ còn bảy dòng `sh -c`, một chú thích, và một dòng ở `clean-up.sh` (đếm bằng `grep -c`, không thoát sớm).
+- A2 — ca "3000 file code chưa kiểm vẫn bị chặn" ở `commit-msg.test.sh`: hook cũ đỏ (thoát 0), hook mới xanh.
+- A3 — 11 file test có đụng tới, chạy cùng lúc, ba lượt liền trong khi `db-check` đang chạy: xanh cả, tải 42–46 trên máy 8 nhân.
+- Đưa lên nền mới 2026-12-29 (Claude): sửa thêm năm chỗ cùng khuôn viết sau 25/12, hai ở `db-check.sh`, ba ở `pre-commit.test.sh`; lệnh ở A1 lại chỉ còn các dòng `sh -c`, một chú thích và chỗ đếm `grep -c` của `clean-up.sh`. `./scripts/gate.sh --full` xanh trên nền `c014887c`: be, db và 27 file test chạy thật.
 
 <a id="t-549"></a>
 ### T-549 — Backend viết mọi mốc giờ theo múi giờ quán, máy đặt ở đâu cũng vậy

@@ -127,7 +127,7 @@ cat > "$d/docs/product/0-ba/ban-hang/06-ngoai-le.md" <<'EOF'
 EOF
 got="$(run "$d")"
 check "4. §6.2 — câu KHÔNG MANG MÃ vẫn bị bắt" 1 "HỢP LỆ: Hoàn thành → Huỷ" "$got"
-if printf '%s' "${got#*|}" | grep -q 'U-0'; then
+if grep -q 'U-0' <<<"${got#*|}"; then
   echo "  FAIL 4b. ca này lẽ ra không được bắt bằng mã U-XXX"
   fails=$((fails + 1))
 else

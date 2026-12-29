@@ -163,7 +163,7 @@ if [[ "$subject" =~ ^([A-Z][A-Z0-9]*-[0-9]+): ]]; then
   root="$(git rev-parse --show-toplevel 2>/dev/null)" || root=""
   sf="$root/work/scope/$id.txt"
   if [ -n "$root" ] && [ -x "$root/scripts/check-scope.sh" ] && [ -f "$sf" ] \
-     && sed 's/#.*//' "$sf" | grep -q '[^[:space:]]'; then
+     && grep -qE '^[^#]*[^#[:space:]]' "$sf"; then
     staged=()
     while IFS= read -r f; do
       [ -n "$f" ] && staged+=("$f")
@@ -183,7 +183,7 @@ if [[ "$subject" =~ ^([A-Z][A-Z0-9]*-[0-9]+): ]]; then
             for s2 in "$root"/work/scope/*.txt; do
               o="$(basename "$s2" .txt)"
               [ "$o" = "$id" ] && continue
-              sed 's/#.*//' "$s2" | grep -q '[^[:space:]]' || continue
+              grep -qE '^[^#]*[^#[:space:]]' "$s2" || continue
               [ -z "$(cd "$root" && ./scripts/check-scope.sh --match --task "$o" "$f")" ] && owners+=("$o")
             done
             if [ "${#owners[@]}" -gt 5 ]; then
@@ -216,13 +216,13 @@ root="$(git rev-parse --show-toplevel 2>/dev/null)" || root=""
 if [ -n "$root" ] && [ -f "$root/scripts/gate-stamp.sh" ] \
    && ! git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 \
    && [ ! -d "$(git rev-parse --git-path rebase-merge)" ] && [ ! -d "$(git rev-parse --git-path rebase-apply)" ] \
-   && git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -qvE '^"?(docs|work|quality)/|\.md"?$'; then
+   && [ -n "$(git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -vE '^"?(docs|work|quality)/|\.md"?$')" ]; then
   if ! missing="$(cd "$root" && bash ./scripts/gate-stamp.sh missing index 2>/dev/null)"; then
     printf '\nGate 8 — nhắc, KHÔNG chặn: không tra được dấu đã kiểm (chạy thử ./scripts/gate-stamp.sh missing index).\n\n' >&2
   elif [ -n "$missing" ]; then
     parts="$(printf '%s\n' "$missing" | paste -sd, - | sed 's/,/, /g')"
     # Chấp cả bản không dấu, vì bàn phím ở terminal có thể gõ chữ Việt thành dạng tách dấu.
-    if grep -vE '^[[:space:]]*#' "$MSG_FILE" | grep -qE '^(Chưa kiểm|Chua kiem):[[:space:]]*[^[:space:]].{7,}'; then
+    if grep -qE '^(Chưa kiểm|Chua kiem):[[:space:]]*[^[:space:]].{7,}' "$MSG_FILE"; then
       printf '\nGate 8 — nhắc, KHÔNG chặn: commit này được ghi là chưa kiểm: %s.\n\n' "$parts" >&2
     else
       cat >&2 <<EOF

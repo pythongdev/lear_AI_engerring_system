@@ -35,7 +35,7 @@ commit_case() {
     fails=$((fails + 1))
   fi
 }
-contains() { printf '%s\n' "$output" | grep -Fq -- "$1"; }
+contains() { grep -Fq -- "$1" <<<"$output"; }
 silent() { [ -z "$output" ]; }
 
 printf '%s\n' '- [x] T-11 đã xong' > work/backlog.md

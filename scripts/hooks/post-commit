@@ -26,7 +26,7 @@ hint_l0_scope() {
   [ "${#files[@]}" -gt 0 ] || return 0
   for scope in work/scope/*.txt; do
     [ -f "$scope" ] || continue
-    sed 's/#.*//' "$scope" | grep -q '[^[:space:]]' || continue
+    grep -qE '^[^#]*[^#[:space:]]' "$scope" || continue
     name="${scope#work/scope/}"
     name="${name%.txt}"
     if awk -v id="$name" '

@@ -695,7 +695,7 @@ case "$second" in
     echo '  ok   E8 dòng thứ hai nêu đúng byte và trần' ;;
   *) echo "  FAIL E8 dòng thứ hai: $second"; fails=$((fails + 1)) ;;
 esac
-if head -c 400 "$BOUT" | grep -qF '→ CẢNH BÁO: brief dài'; then
+if grep -qF '→ CẢNH BÁO: brief dài' <<<"$(head -c 400 "$BOUT")"; then
   echo '  ok   E8 cảnh báo trong 400 byte đầu'
 else echo '  FAIL E8 cảnh báo ngoài 400 byte đầu'; fails=$((fails + 1)); fi
 exit0 "E8 vượt trần" "$rc"

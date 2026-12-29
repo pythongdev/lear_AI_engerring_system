@@ -61,7 +61,7 @@ ids=()
 while IFS= read -r s; do
   [ -f "$s" ] || continue
   # Đếm pattern đúng một phép với Gate 3: bỏ phần từ #, cắt khoảng trắng, còn khác rỗng.
-  if sed 's/#.*//' "$s" | grep -q '[^[:space:]]'; then
+  if grep -qE '^[^#]*[^#[:space:]]' "$s"; then
     ids+=("$(basename "$s" .txt)")
   fi
 done < <(ls -t work/scope/*.txt 2>/dev/null)

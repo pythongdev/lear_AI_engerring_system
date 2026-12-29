@@ -104,7 +104,7 @@ check() {
   if "$@"; then printf '  ok   %s\n' "$name"
   else printf '  FAIL %s\n' "$name"; fails=$((fails + 1)); fi
 }
-has() { printf '%s\n' "$output" | grep -Fq -- "$1"; }
+has() { grep -Fq -- "$1" <<<"$output"; }
 
 output="$(./scripts/archive-done.sh)"; rc=$?
 check 'dry-run: thoát 0' test "$rc" -eq 0

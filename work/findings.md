@@ -5646,3 +5646,23 @@ kết nối, `testhelper` gọi nó trước ca test đầu tiên. `be-check.sh`
 
 **Status:**
 Fixed
+
+### F-095 — `… | grep -q` dưới `pipefail` trả sai khi bên trái còn đang ghi
+
+**Problem:**
+2026-12-25 (Claude Code, T-549 rồi T-569). `grep -q` thoát ngay khi thấy chữ cần tìm; bên trái còn ghi thì gãy ống, và `pipefail` lấy mã lỗi ấy làm kết quả cả ống. Có khớp mà đọc thành
+không khớp. Chuỗi ngắn gần như không gặp; chuỗi dài hay máy tải nặng thì gặp.
+
+**Impact:**
+Hai chiều. Test đỏ ngẫu nhiên: `commit-msg.test.sh`, `gate.test.sh` đỏ một lượt, chạy lại xanh. Cổng cho qua: `scripts/hooks/commit-msg` hỏi "có file code không" bằng ống này, nên
+commit 3000 file code chưa kiểm lọt 5/5 lần thử.
+
+**Decision / Fix:**
+Hỏi một biến thì viết `grep -q mẫu <<<"$biến"`; hỏi đầu ra của lệnh thì `[ -n "$(lệnh | grep mẫu)" ]`. Đừng thay bằng `grep mẫu >/dev/null`: grep của GNU cũng thoát sớm khi đầu ra là
+`/dev/null`. Đã đổi mọi chỗ trong `scripts/` ở T-569, có ca test cho hook.
+
+**Related task:**
+`T-569`; liên quan `T-549`
+
+**Status:**
+Fixed

@@ -66,7 +66,7 @@ esac
 input=""
 if [ "$mode" = "--hook" ] && [ ! -t 0 ]; then
   input="$(cat)"
-  if printf '%s' "$input" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+  if grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true' <<<"$input"; then
     exit 0
   fi
 fi

@@ -154,7 +154,7 @@ else
   echo "  FAIL mong exit 0 và 3 lệnh go test, nhận exit $rc và $ntest lệnh: $(printf '%s' "$out" | tail -3 | tr '\n' ' ')"
   fails=$((fails + 1))
 fi
-if printf '%s\n' "$log" | grep '^gotest ' | grep -q 'pkg=\./\.\.\.'; then
+if grep -q '^gotest .*pkg=\./\.\.\.' <<<"$log"; then
   echo "  FAIL vẫn còn lệnh go test ./... trên một database chung"; fails=$((fails + 1))
 else
   echo "  ok   không còn lệnh go test ./..."
@@ -166,10 +166,10 @@ while IFS= read -r line; do
   own="$(printf '%s' "$line" | sed -E 's/^.* owner=([^ ]*) .*/\1/' | dbname)"
   [ "$app" = "$own" ] || bad_pair=1
   names="$names$app"$'\n'
-  printf '%s\n' "$log" | grep '^docker ' | grep 'CREATE DATABASE' | grep -F -- "$app" | grep -q 'TEMPLATE banhcuon' || missing_create=1
+  [ -n "$(grep '^docker .*CREATE DATABASE' <<<"$log" | grep -F -- "$app" | grep 'TEMPLATE banhcuon')" ] || missing_create=1
 done < <(printf '%s\n' "$log" | grep '^gotest ')
 uniq_n="$(printf '%s' "$names" | grep -v '^$' | sort -u | grep -c .)"
-if [ "$uniq_n" = 3 ] && ! printf '%s' "$names" | grep -qx 'banhcuon'; then
+if [ "$uniq_n" = 3 ] && ! grep -qx 'banhcuon' <<<"$names"; then
   echo "  ok   ba gói ba database khác nhau, không gói nào dùng database mẫu"
 else
   echo "  FAIL database của các gói: $(printf '%s' "$names" | tr '\n' ' ')"; fails=$((fails + 1))
@@ -189,11 +189,11 @@ fi
 d="$TMPROOT/goido"; mkrepo_goi "$d" "banhcuon/be/internal/b"
 out="$(run_goi "$d")"; rc=$?
 log="$(cat "$d/fake.log" 2>/dev/null)"
-if [ "$rc" != 0 ] && printf '%s\n' "$log" | grep -q '^gotest .*pkg=banhcuon/be/internal/c$' &&
+if [ "$rc" != 0 ] && grep -q '^gotest .*pkg=banhcuon/be/internal/c$' <<<"$log" &&
    [[ "$out" == *"be-check: FAIL"* ]] && [[ "$out" == *"banhcuon/be/internal/b"* ]]; then
   echo "  ok   một gói đỏ ⇒ gói sau vẫn chạy, be-check đỏ và nêu tên gói (exit $rc)"
 else
-  echo "  FAIL gói đỏ — exit $rc; gói c $(printf '%s\n' "$log" | grep -q 'pkg=banhcuon/be/internal/c$' && echo 'có chạy' || echo 'KHÔNG chạy'); output: $(printf '%s' "$out" | tail -3 | tr '\n' ' ')"
+  echo "  FAIL gói đỏ — exit $rc; gói c $(grep -q 'pkg=banhcuon/be/internal/c$' <<<"$log" && echo 'có chạy' || echo 'KHÔNG chạy'); output: $(printf '%s' "$out" | tail -3 | tr '\n' ' ')"
   fails=$((fails + 1))
 fi
 
