@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.169.0
+  version: 0.170.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3169,7 +3169,7 @@ paths:
       operationId: createTrainingRecord
       tags: [daotao]
       summary: Ghi nhận đào tạo về một người.
-      description: Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Trainee_person_id thiếu/không dương trả field=trainee_person_id. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Người không có trả person_not_found. Người ghi và lúc ghi do database cấp.
+      description: Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Trainee_person_id thiếu/không dương trả field=trainee_person_id. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Người không có trả person_not_found. Người ghi và lúc ghi do database cấp. Có training_lesson_id (DTN-02) thì buộc có rating (field=rating), not_yet buộc có remark (field=remark), và buộc có submission_code (field=submission_code); bài không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden. Có submission_code mà người là chủ quán thì trả field=trainee_person_id. Cùng submission_code thì trả 200 ghi nhận đã có; khác người, khác bài, hoặc khác nội dung khi ghi nhận chưa sửa lần nào thì trả submission_code_conflict. Bài ngoài lộ trình vẫn ghi được.
       requestBody:
         required: true
         content:
@@ -3177,6 +3177,12 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateTrainingRecord'
       responses:
+        '200':
+          description: Gửi lại cùng dấu, trả ghi nhận đang có.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingRecord'
         '201':
           description: Thành công.
           content:
@@ -3194,7 +3200,7 @@ paths:
       operationId: updateTrainingRecord
       tags: [daotao]
       summary: Thay nhận xét và đánh giá, có lý do.
-      description: Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Kiểm reason trước hai trường còn lại; cắt khoảng trắng, thiếu/rỗng trả field=reason. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Thay cả hai trường, vắng nghĩa là không còn. Khoá dòng; không có trả training_record_not_found, đã ẩn trả training_record_hidden. Giữ người được ghi nhận, người ghi và lúc ghi; sửa có vết.
+      description: Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Kiểm reason trước hai trường còn lại; cắt khoảng trắng, thiếu/rỗng trả field=reason. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Thay cả hai trường, vắng nghĩa là không còn. Khoá dòng; không có trả training_record_not_found, đã ẩn trả training_record_hidden. Giữ người được ghi nhận, bài, người ghi và lúc ghi; sửa có vết. Ghi nhận gắn bài giữ cùng luật lúc ghi mới, buộc có rating, not_yet buộc có remark.
       parameters:
         - name: training_record_id
           in: path
@@ -3379,6 +3385,152 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainingLesson'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-lessons/{training_lesson_id}/view:
+    post:
+      operationId: markTrainingLessonViewed
+      tags: [daotao]
+      summary: Người học bấm đã xem một bài của mình.
+      description: >-
+        Lớp nguoi_quan. Không thân; người bấm là người của phiên nên không bấm hộ được. Bài không có, đã ẩn hoặc ngoài lộ trình của người ấy đều trả
+        training_lesson_not_found. Bấm lại không ghi thêm. Đã xem không đổi trạng thái của bài đã có lần ghi.
+      parameters:
+        - name: training_lesson_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Lộ trình của người ấy sau khi bấm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTrainingPath'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-progress:
+    get:
+      operationId: listTrainingProgress
+      tags: [daotao]
+      summary: Lộ trình và trạng thái từng bài của mọi người học.
+      description: >-
+        Lớp quay_hoac_chu_quan. Người học là mọi người của quán trừ chủ quán, theo tên. Trạng thái suy lúc đọc: lần ghi chưa ẩn gần nhất gắn bài ấy
+        quyết định passed hoặc needs_coaching; chưa ghi mà đã xem là viewed; còn lại not_started. Bài đã ẩn không có trong lộ trình.
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingProgressList'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-progress/current:
+    get:
+      operationId: getMyTrainingPath
+      tags: [daotao]
+      summary: Bài học, trạng thái và lời ghi của chính người đang đăng nhập.
+      description: >-
+        Lớp nguoi_quan. Chỉ bài trong lộ trình của người ấy, kèm lời ghi gần nhất của từng bài (U-172). Không trả đánh giá theo kỳ, ghi chú riêng,
+        ghi nhận không gắn bài, tên người ghi hay bài ngoài lộ trình. Chủ quán nhận lộ trình rỗng.
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTrainingPath'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /people/{person_id}/training-sections/{section}:
+    put:
+      operationId: setTrainingSection
+      tags: [daotao]
+      summary: Chủ quán chọn thêm hoặc bỏ một phần học của một người.
+      description: >-
+        Lớp chu_quan. Section là chung hoặc ngoài TrainingSection trả field=section vì ai cũng học phần chung. Người không có trả person_not_found, là chủ
+        quán trả field=person_id. Gửi lại cùng giá trị không đổi gì. Bỏ phần đã có theo vai không làm phần ấy rời lộ trình. Bỏ là ẩn, có vết.
+      parameters:
+        - name: person_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: section
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/TrainingSection'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetTrainingSection'
+      responses:
+        '200':
+          description: Lộ trình của người ấy sau khi đổi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingProgress'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /people/{person_id}/training-sections/{section}/quick-pass:
+    post:
+      operationId: quickPassTrainingSection
+      tags: [daotao]
+      summary: Chủ quán ghi làm được cho mọi bài chưa ghi của một phần.
+      description: >-
+        Lớp chu_quan. Không thân. Trong một giao dịch, ghi pass cho mọi bài đang dùng của phần mà người ấy chưa có lần ghi chưa ẩn nào; bài đang
+        needs_coaching giữ nguyên. Gửi lại không ghi đôi. Phần ngoài lộ trình trả field=section, người không có trả person_not_found, là chủ quán trả
+        field=person_id.
+      parameters:
+        - name: person_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: section
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/TrainingSection'
+      responses:
+        '200':
+          description: Lộ trình của người ấy sau khi ghi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingProgress'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -15121,7 +15273,7 @@ components:
           description: Cắt khoảng trắng và không rỗng.
     TrainingRecord:
       type: object
-      required: [training_record_id, trainee_person_id, trainee_name, remark, rating, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
+      required: [training_record_id, trainee_person_id, trainee_name, remark, rating, training_lesson_id, training_lesson_name, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
       properties:
         training_record_id:
           type: integer
@@ -15138,6 +15290,13 @@ components:
         rating:
           type: [string, 'null']
           enum: [pass, not_yet, null]
+        training_lesson_id:
+          type: [integer, 'null']
+          format: int64
+          description: Bài được ghi; null là ghi nhận không gắn bài.
+        training_lesson_name:
+          type: [string, 'null']
+          description: Tên bài hiện nay, kể cả bài đã ẩn.
         person_id:
           type: integer
           format: int64
@@ -15154,6 +15313,163 @@ components:
           format: int64
         hidden_by_name:
           type: [string, 'null']
+    TrainingLessonStatus:
+      type: string
+      description: passed là làm được, needs_coaching là cần kèm thêm, viewed là đã xem chờ kèm, not_started là chưa học.
+      enum: [passed, needs_coaching, viewed, not_started]
+    TrainingPathSection:
+      type: object
+      required: [section, added]
+      properties:
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        added:
+          type: boolean
+          description: True là phần chủ quán chọn thêm; phần có sẵn theo vai luôn false.
+    TrainingLastRecord:
+      type: object
+      required: [training_record_id, rating, remark, person_name, created_at]
+      properties:
+        training_record_id:
+          type: integer
+          format: int64
+          minimum: 1
+        rating:
+          type: string
+          enum: [pass, not_yet]
+        remark:
+          type: [string, 'null']
+        person_name:
+          type: string
+          description: Người ghi.
+        created_at:
+          $ref: '#/components/schemas/Instant'
+    TrainingLessonProgress:
+      type: object
+      required: [training_lesson_id, status, last_record, viewed_at]
+      properties:
+        training_lesson_id:
+          type: integer
+          format: int64
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/TrainingLessonStatus'
+        last_record:
+          oneOf:
+            - $ref: '#/components/schemas/TrainingLastRecord'
+            - type: 'null'
+        viewed_at:
+          type: [string, 'null']
+          format: date-time
+    TrainingProgress:
+      type: object
+      required: [person_id, display_name, role, sections, lessons, passed_count, lesson_count, next_training_lesson_id]
+      properties:
+        person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        display_name:
+          type: string
+        role:
+          type: [string, 'null']
+          enum: [quay, trang_banh, gap_banh, canh_don_ban, null]
+          description: Vai của tài khoản; null là chưa có tài khoản hay chưa có vai.
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingPathSection'
+        lessons:
+          type: array
+          description: Thứ tự như GET /training-lessons.
+          items:
+            $ref: '#/components/schemas/TrainingLessonProgress'
+        passed_count:
+          type: integer
+          format: int64
+        lesson_count:
+          type: integer
+          format: int64
+        next_training_lesson_id:
+          type: [integer, 'null']
+          format: int64
+          description: Bài dạy tiếp — bài đang cần kèm trước, rồi bài đã xem, rồi bài chưa học; null là không còn bài nào.
+    TrainingProgressList:
+      type: object
+      required: [people]
+      properties:
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingProgress'
+    MyTrainingRecord:
+      type: object
+      required: [rating, remark, created_at]
+      properties:
+        rating:
+          type: string
+          enum: [pass, not_yet]
+        remark:
+          type: [string, 'null']
+        created_at:
+          $ref: '#/components/schemas/Instant'
+    MyTrainingLesson:
+      type: object
+      required: [training_lesson_id, section, name, steps, pass_criteria, common_mistakes, youtube_code, status, last_record, viewed_at]
+      properties:
+        training_lesson_id:
+          type: integer
+          format: int64
+          minimum: 1
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        name:
+          type: string
+        steps:
+          type: string
+          description: Mỗi dòng một bước.
+        pass_criteria:
+          type: string
+        common_mistakes:
+          type: [string, 'null']
+        youtube_code:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/TrainingLessonStatus'
+        last_record:
+          oneOf:
+            - $ref: '#/components/schemas/MyTrainingRecord'
+            - type: 'null'
+        viewed_at:
+          type: [string, 'null']
+          format: date-time
+    MyTrainingPath:
+      type: object
+      required: [sections, lessons, passed_count, lesson_count, next_training_lesson_id]
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingPathSection'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyTrainingLesson'
+        passed_count:
+          type: integer
+          format: int64
+        lesson_count:
+          type: integer
+          format: int64
+        next_training_lesson_id:
+          type: [integer, 'null']
+          format: int64
+    SetTrainingSection:
+      type: object
+      required: [added]
+      properties:
+        added:
+          type: boolean
     TrainingSection:
       type: string
       description: Ai phải học bài — chung là ai cũng học, năm trạm của quán, di_giao là đi giao.
@@ -15450,6 +15766,13 @@ components:
         rating:
           type: [string, 'null']
           enum: [pass, not_yet, null]
+        training_lesson_id:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Bài được ghi; vắng hoặc null là ghi nhận không gắn bài.
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
     UpdateTrainingRecord:
       type: object
       description: Thay cả hai trường; ít nhất remark hoặc rating khác null.
@@ -20283,16 +20606,33 @@ x-constraint-errors:
   training_lesson_submission_code_check: invalid_request
   training_lesson_submission_code_key: submission_code_conflict
   training_lesson_version_check: internal
+  training_lesson_view_person_fkey: internal
+  training_lesson_view_person_lesson_key: internal
+  training_lesson_view_pkey: internal
+  training_lesson_view_training_lesson_fkey: internal
   training_lesson_youtube_code_check: invalid_request
   training_record_hidden_after_created_check: internal
   training_record_hidden_by_iff_hidden_check: internal
   training_record_hidden_by_person_fkey: internal
+  training_record_lesson_has_rating_check: invalid_request
+  training_record_lesson_not_yet_has_remark_check: invalid_request
   training_record_not_empty_check: internal
   training_record_person_fkey: internal
   training_record_pkey: internal
   training_record_rating_code_check: internal
   training_record_remark_check: internal
+  training_record_submission_code_check: invalid_request
+  training_record_submission_code_key: submission_code_conflict
   training_record_trainee_person_fkey: person_not_found
+  training_record_training_lesson_fkey: training_lesson_not_found
+  training_section_choice_hidden_after_created_check: internal
+  training_section_choice_hidden_by_person_fkey: internal
+  training_section_choice_hidden_pair_check: internal
+  training_section_choice_one_live_key: internal
+  training_section_choice_person_fkey: internal
+  training_section_choice_pkey: internal
+  training_section_choice_section_code_check: invalid_request
+  training_section_choice_worker_person_fkey: internal
 
   # P2A-13 — P3A-05 đã xét danh mục và xếp món; combo chờ P3A-06.
   # CHECK hình/người do handler, authz và database cấp; khoá món chặn xếp trùng. Khoá chính là nội bộ.

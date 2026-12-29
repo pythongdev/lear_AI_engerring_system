@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**DTN-02 (2026-12-29, Claude Code, ADR-189 điểm 4, 5, 6, 9):** tăng MINOR `0.169.0` → `0.170.0`. `POST /training-records` nhận thêm `training_lesson_id`, `submission_code` và có thể trả 200 khi gửi lại; `TrainingRecord` thêm `training_lesson_id`, `training_lesson_name`. Thêm `GET /training-progress` lớp `quay_hoac_chu_quan`, `GET /training-progress/current` và `POST /training-lessons/{training_lesson_id}/view` lớp `nguoi_quan`, `PUT /people/{person_id}/training-sections/{section}` và `POST …/quick-pass` lớp `chu_quan`. Không có mã lỗi mới.
+
 **VDB-08 (2026-12-29, Claude Code, ADR-090 điểm 4 sửa đổi, ADR-188 điểm 2):** tăng MINOR `0.168.0` → `0.169.0`, hình không đổi. `POST /served-marks` với `sales_order_id` nhận cả đơn có bàn, nghĩa là đem ra đúng một lượt của bàn;
 trước đó trả `invalid_request`. Lời từ chối còn lại giữ nguyên; màn cũ gửi theo bàn không đổi.
 

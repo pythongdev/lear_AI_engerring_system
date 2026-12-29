@@ -45,7 +45,7 @@ const attendance: K["AttendanceDays"] = { attendance_days: [
   cong(1, 3, "2026-12-05T17:15:00Z"), cong(2, 9, null), cong(3, 4, null, "2026-12-05T18:00:00Z"),
 ] };
 const ghiNhan = (id: number, person: number, rating: K["TrainingRecord"]["rating"], hidden = false): K["TrainingRecord"] => ({
-  training_record_id: id, trainee_person_id: person, trainee_name: "Người làm", rating, remark: null,
+  training_record_id: id, training_lesson_id: null, training_lesson_name: null, trainee_person_id: person, trainee_name: "Người làm", rating, remark: null,
   person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T00:00:00Z",
   hidden_at: hidden ? "2026-12-02T00:00:00Z" : null, hidden_by_person_id: hidden ? 1 : null, hidden_by_name: hidden ? "Chủ Lan" : null,
 });

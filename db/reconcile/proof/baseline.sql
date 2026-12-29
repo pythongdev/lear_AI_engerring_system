@@ -586,6 +586,15 @@ BEGIN
           '00000000-0000-0000-0000-000000000561', pg_temp.bc_luc('06:08')),
          ('chung', 'Mẫu bài bỏ', 'Rửa tay', 'Không cần nhắc', NULL, '00000000-0000-0000-0000-000000000562', pg_temp.bc_luc('06:09'));
   UPDATE training_lesson SET name = 'Mẫu bài đã bỏ', hidden_at = pg_temp.bc_luc('08:10'), hidden_by_person_id = chu WHERE name = 'Mẫu bài bỏ';
+  -- DTN-02: người gấp bánh đã xem bài tráng bánh, được ghi cần kèm, học thêm tráng bánh và đã bỏ phần quầy.
+  INSERT INTO training_lesson_view (training_lesson_id, person_id, created_at)
+  SELECT id, pg_temp.bc_nguoi('Người gấp bánh'), pg_temp.bc_luc('08:11') FROM training_lesson WHERE name = 'Mẫu tráng bánh mỏng';
+  INSERT INTO training_record (trainee_person_id, training_lesson_id, remark, rating_code, submission_code, created_at)
+  SELECT pg_temp.bc_nguoi('Người gấp bánh'), id, 'Múc còn dày tay', 'not_yet', '00000000-0000-0000-0000-000000000571', pg_temp.bc_luc('08:12')
+  FROM training_lesson WHERE name = 'Mẫu tráng bánh mỏng';
+  INSERT INTO training_section_choice (worker_person_id, section_code, created_at)
+  VALUES (pg_temp.bc_nguoi('Người gấp bánh'), 'trang_banh', pg_temp.bc_luc('08:13')), (pg_temp.bc_nguoi('Người gấp bánh'), 'quay', pg_temp.bc_luc('08:13'));
+  UPDATE training_section_choice SET hidden_at = pg_temp.bc_luc('08:14'), hidden_by_person_id = chu WHERE section_code = 'quay';
   PERFORM set_config('shop.actor_person_id', coalesce(actor_truoc, ''), true);
   PERFORM set_config('shop.revision_reason', coalesce(ly_do_truoc, ''), true);
 END $$;

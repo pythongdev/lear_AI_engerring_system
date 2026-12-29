@@ -7,6 +7,7 @@ import (
 	"errors"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"time"
 )
 
 type repository struct{ q *sqlcgen.Queries }
@@ -57,9 +58,11 @@ func (r repository) khoaHuongDan(ctx context.Context, id int64, sua bool) error 
 	}
 	return nil
 }
-func (r repository) khoaGhiNhan(ctx context.Context, id int64) error {
+
+// khoaGhiNhan trả ghi nhận ấy có gắn bài không.
+func (r repository) khoaGhiNhan(ctx context.Context, id int64) (bool, error) {
 	h, e := r.q.KhoaGhiNhan(ctx, id)
-	return locked(e, h, apierr.CodeTrainingRecordNotFound, apierr.CodeTrainingRecordHidden)
+	return h.TrainingLessonID.Valid, locked(e, h.HiddenAt, apierr.CodeTrainingRecordNotFound, apierr.CodeTrainingRecordHidden)
 }
 func (r repository) gan(ctx context.Context, task int64, kind string, body, key *string) (int64, error) {
 	return r.q.GanHuongDan(ctx, sqlcgen.GanHuongDanParams{AssignedTaskID: task, GuideKindCode: kind, Body: text(body), FileCode: text(key)})
@@ -69,7 +72,7 @@ func (r repository) suaHuongDan(ctx context.Context, id int64, body string) erro
 }
 func (r repository) anHuongDan(ctx context.Context, id int64) error { return r.q.AnHuongDan(ctx, id) }
 func (r repository) ghi(ctx context.Context, p YeuCau) (int64, error) {
-	return r.q.GhiNhan(ctx, sqlcgen.GhiNhanParams{TraineePersonID: p.TraineeID, Remark: text(p.Remark), RatingCode: text(p.Rating)})
+	return r.q.GhiNhan(ctx, sqlcgen.GhiNhanParams{TraineePersonID: p.TraineeID, Remark: text(p.Remark), RatingCode: text(p.Rating), TrainingLessonID: so(p.LessonID), SubmissionCode: text(p.Dau)})
 }
 func (r repository) suaGhiNhan(ctx context.Context, id int64, p YeuCau) error {
 	return r.q.SuaGhiNhan(ctx, sqlcgen.SuaGhiNhanParams{ID: id, Remark: text(p.Remark), RatingCode: text(p.Rating)})
@@ -110,7 +113,7 @@ func (r repository) docGhiNhan(ctx context.Context, id, trainee int64, hidden bo
 	}
 	out := make([]GhiNhanDaoTao, 0, len(rows))
 	for _, v := range rows {
-		x := GhiNhanDaoTao{ID: v.ID, TraineeID: v.TraineePersonID, TraineeName: v.TraineeName, Remark: textPtr(v.Remark), Rating: textPtr(v.RatingCode), PersonID: v.PersonID, PersonName: v.PersonName, CreatedAt: v.CreatedAt.Time, HiddenByName: textPtr(v.HiddenByName)}
+		x := GhiNhanDaoTao{ID: v.ID, TraineeID: v.TraineePersonID, TraineeName: v.TraineeName, Remark: textPtr(v.Remark), Rating: textPtr(v.RatingCode), LessonID: soPtr(v.TrainingLessonID), LessonName: textPtr(v.LessonName), PersonID: v.PersonID, PersonName: v.PersonName, CreatedAt: v.CreatedAt.Time, HiddenByName: textPtr(v.HiddenByName)}
 		if v.HiddenAt.Valid {
 			x.HiddenAt = &v.HiddenAt.Time
 		}
@@ -176,4 +179,85 @@ func (r repository) bai(ctx context.Context, id int64) (BaiHoc, error) {
 		return BaiHoc{}, apierr.Error{Code: apierr.CodeTrainingLessonNotFound}
 	}
 	return rows[0], nil
+}
+func so(p *int64) pgtype.Int8 {
+	if p == nil {
+		return pgtype.Int8{}
+	}
+	return pgtype.Int8{Int64: *p, Valid: true}
+}
+func soPtr(p pgtype.Int8) *int64 {
+	if !p.Valid {
+		return nil
+	}
+	return &p.Int64
+}
+
+// khoaNguoiHoc: chủ quán không phải người học.
+func (r repository) khoaNguoiHoc(ctx context.Context, id int64, field string) error {
+	owner, e := r.q.KhoaNguoiHoc(ctx, id)
+	if e != nil {
+		return missing(e, apierr.CodePersonNotFound)
+	}
+	if owner {
+		return saiO(field)
+	}
+	return nil
+}
+
+// ghiNhanCungDau trả 0 khi dấu chưa dùng; dấu đã dùng cho nội dung khác thì từ chối. Lần ghi đã sửa sau đó thì chỉ so người và bài.
+func (r repository) ghiNhanCungDau(ctx context.Context, p YeuCau) (int64, error) {
+	v, e := r.q.GhiNhanTheoDau(ctx, text(p.Dau))
+	if errors.Is(e, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	if e != nil {
+		return 0, e
+	}
+	if v.TraineePersonID != p.TraineeID || v.TrainingLessonID != so(p.LessonID) || !v.DaSua && (v.Remark != text(p.Remark) || v.RatingCode != text(p.Rating)) {
+		return 0, apierr.Error{Code: apierr.CodeSubmissionCodeConflict}
+	}
+	return v.ID, nil
+}
+func (r repository) nguoiHoc(ctx context.Context, id int64) ([]nguoiHoc, error) {
+	rows, e := r.q.NguoiHoc(ctx, id)
+	out := make([]nguoiHoc, 0, len(rows))
+	for _, v := range rows {
+		out = append(out, nguoiHoc{v.ID, v.DisplayName, v.RoleCode})
+	}
+	return out, e
+}
+func (r repository) phanChon(ctx context.Context, id int64) (map[int64][]string, error) {
+	rows, e := r.q.PhanChon(ctx, id)
+	out := map[int64][]string{}
+	for _, v := range rows {
+		out[v.WorkerPersonID] = append(out[v.WorkerPersonID], v.SectionCode)
+	}
+	return out, e
+}
+func (r repository) lanGhiCuoi(ctx context.Context, id int64) (map[oBai]*LanGhi, error) {
+	rows, e := r.q.LanGhiCuoi(ctx, id)
+	out := map[oBai]*LanGhi{}
+	for _, v := range rows {
+		out[oBai{v.TraineePersonID, v.TrainingLessonID.Int64}] = &LanGhi{v.ID, v.RatingCode.String, textPtr(v.Remark), v.PersonName, v.CreatedAt.Time}
+	}
+	return out, e
+}
+func (r repository) dauXem(ctx context.Context, id int64) (map[oBai]*time.Time, error) {
+	rows, e := r.q.DauXem(ctx, id)
+	out := map[oBai]*time.Time{}
+	for _, v := range rows {
+		out[oBai{v.PersonID, v.TrainingLessonID}] = &v.CreatedAt.Time
+	}
+	return out, e
+}
+func (r repository) daXem(ctx context.Context, bai int64) error { return r.q.DaXem(ctx, bai) }
+func (r repository) themPhan(ctx context.Context, nguoi int64, phan string) error {
+	return r.q.ThemPhan(ctx, sqlcgen.ThemPhanParams{WorkerPersonID: nguoi, SectionCode: phan})
+}
+func (r repository) boPhan(ctx context.Context, nguoi int64, phan string) error {
+	return r.q.BoPhan(ctx, sqlcgen.BoPhanParams{WorkerPersonID: nguoi, SectionCode: phan})
+}
+func (r repository) danhDauNhanh(ctx context.Context, nguoi int64, phan string) error {
+	return r.q.DanhDauNhanh(ctx, sqlcgen.DanhDauNhanhParams{Column1: nguoi, SectionCode: phan})
 }

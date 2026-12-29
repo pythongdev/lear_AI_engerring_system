@@ -1538,7 +1538,10 @@ Mệnh đề của hướng dẫn công việc và theo dõi đào tạo (`maste
 người ấy làm được việc hay chưa*, về **người**, nên ghi nhận đứng trên người; nó không nói đánh giá
 mới nhất có thay đánh giá cũ không — mọi ghi nhận đều ở lại, đọc theo lúc ghi. Nó không nói người
 làm có xem được ghi nhận về mình không: đó là quyền xem, việc của pha 3.
-Có lời 2026-12-29 (`U-172`, **ADR-189** điểm 9): người học đọc lời ghi của bài mình học, có hiệu lực khi `DTN-02` xong.
+Có lời 2026-12-29 (`U-172`, **ADR-189** điểm 9): người học đọc lời ghi của bài mình học; giữ ở `I-057`.
+
+**Thêm ở DTN-02, 2026-12-29** (**ADR-189** điểm 4): ghi nhận có thể gắn một bài học. Gắn bài thì buộc có đánh giá, và đánh giá *chưa* buộc có lời nói vướng ở đâu; bài của một ghi nhận không đổi được. Ghi nhận không gắn bài giữ
+nguyên năm vế trên. Đối chiếu `I-031/7`, test `be/internal/daotao/dtn02_test.go`.
 
 **Why:**
 Một đánh giá *đạt · chưa* không có tên người đánh giá là một lời không ai chịu. Giữ hai giá trị là
@@ -2265,3 +2268,25 @@ Bốn dạng link của một video cho cùng một mã; kênh, danh sách phát
 `be/internal/daotao/dtn01_test.go`, `db/tests/i056_training_lesson.sql`; đối chiếu `db/reconcile/i056.sql` (`I-056/1…3`).
 
 *Viết ở DTN-01, 2026-12-29, Claude Code — từ lời §8.7 lượt 2026-12-29 và thiết kế **ADR-189**.*
+
+### I-057 — Trạng thái một bài của một người SUY TỪ lần ghi chưa ẩn GẦN NHẤT, không cất; *đã xem* không bao giờ thành *làm được*; người học chỉ bấm cho mình và chỉ đọc lộ trình của mình
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.7 lượt 2026-12-29 (đóng `U-172`); cách giữ là thiết kế **ADR-189** điểm 4, 5, 6, 9 *(chọn của Claude ở các chỗ ADR ghi)*. Năm vế:
+
+- Có lần ghi chưa ẩn gắn bài thì lần gần nhất quyết định: *làm được* hoặc *cần kèm thêm*. Chưa có mà đã xem thì *chờ kèm*; còn lại *chưa học*. Ẩn lần cuối thì lùi về lần trước. Không cột nào cất trạng thái.
+- Mỗi người có nhiều nhất một dấu *đã xem* ở một bài, do chính người ấy bấm, chỉ ở bài trong lộ trình của mình.
+- Lộ trình gồm phần *ai cũng học*, phần của vai, *đi giao* trừ người đứng quầy, và phần chủ quán chọn thêm. Người chưa có vai học *ai cũng học* và phần chủ quán chọn. Chủ quán không phải người học.
+- *Đánh dấu nhanh* chỉ ghi vào bài chưa có lần ghi nào còn tính, nên không đè *cần kèm thêm* và gửi lại không ghi đôi.
+- Người học đọc được lời ghi gần nhất của bài trong lộ trình của mình; không đọc được của người khác, đánh giá theo kỳ, ghi chú riêng hay ghi nhận không gắn bài.
+
+**Mệnh đề không nói** người *làm được* thì được đứng trạm một mình: dấu *tự làm được* của trạm do chủ quán tick riêng, không suy từ bài.
+
+**Why:**
+Cất trạng thái thì ẩn một lần ghi nhầm sẽ để lại trạng thái sai. Xem video xong không chứng minh tay nghề, nên chỉ người kèm mới ghi được *làm được*.
+
+**Verification:**
+Đi một bài qua bốn trạng thái rồi ẩn lần lượt hai lần ghi ⇒ lùi đúng về *cần kèm thêm*, rồi *chờ kèm*. Hai lần đánh dấu nhanh cùng đứng trước câu ghi ⇒ mỗi bài đúng một lần ghi. Dựng đủ ba thứ riêng tư rồi đọc bằng phiên người học ⇒ không chữ nào lọt.
+Test hồi quy `be/internal/daotao/dtn02_test.go`, `db/tests/i057_training_by_lesson.sql`; đối chiếu `db/reconcile/i057.sql` (`I-057/1…2`).
+
+*Viết ở DTN-02, 2026-12-29, Claude Code — từ lời §8.7 lượt 2026-12-29 và thiết kế **ADR-189**.*

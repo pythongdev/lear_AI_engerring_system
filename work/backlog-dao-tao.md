@@ -99,7 +99,19 @@ Bước cùng sửa một trang thì làm **tuần tự**, mỗi bước nhập 
   nhận không gắn bài. Test chứng minh ba thứ sau không lọt ra.
 - A6 — *Đánh dấu nhanh* ghi *Làm được* cho mọi bài chưa ghi của một phần trong một giao dịch, bỏ qua bài đang *cần kèm thêm*. Gửi lại không ghi đôi. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng), sau DTN-01. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng), sau DTN-01. **Nhận việc:** 2026-12-29, Claude Opus medium, `../lean_wt/DTN`, nhánh `DTN`, từ `a01a688f`.
+
+**Chọn khi thi công (2026-12-29, Claude):** người chưa có vai vẫn học phần *ai cũng học*, ngoài ra chỉ phần chủ quán chọn, đúng bản mẫu `nhomHoc`; A4 viết *dùng riêng phần chủ quán chọn* nên đây là cách đọc của phiên.
+Chủ quán không phải người học. Ghi được cho bài ngoài lộ trình, nhưng người học không đọc được bài ấy. *Đánh dấu nhanh* dùng câu ghi của cửa `daotao/ghi_nhan` (QC-13), chỉ chủ quán bấm được. Trợ lý chat chưa gắn được bài.
+
+**Bằng chứng** (`be/internal/daotao/dtn02_test.go`, `db/tests/i057_training_by_lesson.sql`):
+- A1 → `TestI031_GhiNhanGanBaiBuocCoDanhGia`; `TestI024_GuiLaiGhiNhanTheoBaiKhongGhiDoi`; cửa chat: test sẵn có của `be/internal/troly`, không sửa.
+- A2, A3 → `TestI057_BonTrangThaiSuyTuLanGhiCuoi`; bấm hộ: `TestI057_CuaNguoiHocKhongLoThuKhac`.
+- A4 → `TestI057_LoTrinhTheoVaiVaPhanChonThem`.
+- A5 → `TestI057_CuaNguoiHocKhongLoThuKhac`, `TestI057_QuyenCuaCacCuaLoTrinh`.
+- A6 → `TestI057_DanhDauNhanhBoQuaBaiDaGhi`, `TestI057_DanhDauNhanhCungLucKhongGhiDoi`.
+- Ax-1, Ax-2 → `verify.sh --only be`, `db`, `fe`, `test` xanh 2026-12-29 trên nền `5cc7a36c`; `db-check`: 85 bước, 221 lỗi cài.
+- **Duyệt:** phiên phụ `duyet` (Opus high) đọc `6ab93d11`, không thấy lỗi quyền hay dữ liệu. Đã sửa: test bấm cùng lúc không đỏ được, hai lời hứa của hợp đồng thiếu test, ký tự NUL và lời quá dài ở nhận xét, *lần gần nhất* xếp theo thứ tự ghi thật.
 
 <a id="dtn-03"></a>
 ## DTN-03 — Trang Đào tạo bày bài học

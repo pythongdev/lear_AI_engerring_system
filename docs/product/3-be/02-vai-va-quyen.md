@@ -299,6 +299,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `daotao/sua_bai` | `chu_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 điểm 3 (lời đóng `U-173`); ADR-189 điểm 3, 7; DTN-01; thay cả bài, có vết, không đè bản mới hơn |
 | `daotao/an_bai` | `chu_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 điểm 3 (lời đóng `U-173`); ADR-189 điểm 3, 7; DTN-01; ẩn có lý do, có vết |
 | `GET /training-lessons` | `quay_hoac_chu_quan` | ADR-189 điểm 3; DTN-01; chỉ đọc, `authz.Read` với `authz.NeedCounterOrOwner`; người làm đọc bài của mình là cửa khác, `DTN-02` |
+| `daotao/da_xem` | `nguoi_quan` | ADR-189 điểm 5; DTN-02; chỉ bài trong lộ trình của chính người của phiên, bấm lại không ghi thêm |
+| `daotao/chon_phan` | `chu_quan` | ADR-189 điểm 6; DTN-02; chọn thêm hoặc bỏ một phần học, bỏ là ẩn có vết |
+| `POST /people/{person_id}/training-sections/{section}/quick-pass` | `chu_quan` | ADR-189 điểm 6; DTN-02; dùng câu ghi của cửa `daotao/ghi_nhan` nhưng hẹp hơn về vai; ghi làm được cho mọi bài chưa ghi của một phần, trong một giao dịch |
+| `GET /training-progress` | `quay_hoac_chu_quan` | ADR-189 điểm 4, 5; DTN-02; chỉ đọc, `authz.Read` với `authz.NeedCounterOrOwner` |
+| `GET /training-progress/current` | `nguoi_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 (lời đóng `U-172`); ADR-189 điểm 9; DTN-02; chỉ đọc, `authz.Read` với `authz.NeedPerson`, chỉ của mình |
 | `daotao/gan_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/sua_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/an_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |

@@ -43,7 +43,7 @@ function voiBackend(traLoi: (g: GoiDen) => Tra) {
 }
 const an = { hidden_at: null, hidden_by_person_id: null, hidden_by_name: null };
 const gn = (id: number, remark: string | null, rating: K["TrainingRecord"]["rating"], extra: Partial<K["TrainingRecord"]> = {}): K["TrainingRecord"] => ({
-  training_record_id: id, trainee_person_id: 2, trainee_name: "Mai", remark, rating, person_id: 1, person_name: "Chủ Lan",
+  training_record_id: id, training_lesson_id: null, training_lesson_name: null, trainee_person_id: 2, trainee_name: "Mai", remark, rating, person_id: 1, person_name: "Chủ Lan",
   created_at: "2026-10-19T02:00:00Z", ...an, ...extra,
 });
 const ghiNhan = [gn(5, "Cuốn đều tay", "pass"), gn(3, null, "not_yet"), gn(4, "Mới vào", null)];

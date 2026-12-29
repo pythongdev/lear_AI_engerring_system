@@ -1615,7 +1615,7 @@ export interface paths {
         put?: never;
         /**
          * Ghi nhận đào tạo về một người.
-         * @description Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Trainee_person_id thiếu/không dương trả field=trainee_person_id. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Người không có trả person_not_found. Người ghi và lúc ghi do database cấp.
+         * @description Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Trainee_person_id thiếu/không dương trả field=trainee_person_id. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Người không có trả person_not_found. Người ghi và lúc ghi do database cấp. Có training_lesson_id (DTN-02) thì buộc có rating (field=rating), not_yet buộc có remark (field=remark), và buộc có submission_code (field=submission_code); bài không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden. Có submission_code mà người là chủ quán thì trả field=trainee_person_id. Cùng submission_code thì trả 200 ghi nhận đã có; khác người, khác bài, hoặc khác nội dung khi ghi nhận chưa sửa lần nào thì trả submission_code_conflict. Bài ngoài lộ trình vẫn ghi được.
          */
         post: operations["createTrainingRecord"];
         delete?: never;
@@ -1634,7 +1634,7 @@ export interface paths {
         get?: never;
         /**
          * Thay nhận xét và đánh giá, có lý do.
-         * @description Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Kiểm reason trước hai trường còn lại; cắt khoảng trắng, thiếu/rỗng trả field=reason. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Thay cả hai trường, vắng nghĩa là không còn. Khoá dòng; không có trả training_record_not_found, đã ẩn trả training_record_hidden. Giữ người được ghi nhận, người ghi và lúc ghi; sửa có vết.
+         * @description Lớp quay_hoac_chu_quan. Mọi lỗi hình được kiểm trước quyền và database; path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. Kiểm reason trước hai trường còn lại; cắt khoảng trắng, thiếu/rỗng trả field=reason. Remark vắng/null là không nhận xét, có thì cắt khoảng trắng và không rỗng (field=remark). Rating vắng/null là không đánh giá; chỉ nhận pass hoặc not_yet, sai kể cả chuỗi rỗng/số trả field=rating. Cả hai vắng/null trả field=remark. Thay cả hai trường, vắng nghĩa là không còn. Khoá dòng; không có trả training_record_not_found, đã ẩn trả training_record_hidden. Giữ người được ghi nhận, bài, người ghi và lúc ghi; sửa có vết. Ghi nhận gắn bài giữ cùng luật lúc ghi mới, buộc có rating, not_yet buộc có remark.
          */
         put: operations["updateTrainingRecord"];
         post?: never;
@@ -1722,6 +1722,106 @@ export interface paths {
          * @description Lớp chu_quan. Reason cắt khoảng trắng, thiếu/rỗng trả field=reason. Không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden. Ghi người và mốc ẩn, có vết; không xoá, không bỏ ẩn.
          */
         post: operations["hideTrainingLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/training-lessons/{training_lesson_id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Người học bấm đã xem một bài của mình.
+         * @description Lớp nguoi_quan. Không thân; người bấm là người của phiên nên không bấm hộ được. Bài không có, đã ẩn hoặc ngoài lộ trình của người ấy đều trả training_lesson_not_found. Bấm lại không ghi thêm. Đã xem không đổi trạng thái của bài đã có lần ghi.
+         */
+        post: operations["markTrainingLessonViewed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/training-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lộ trình và trạng thái từng bài của mọi người học.
+         * @description Lớp quay_hoac_chu_quan. Người học là mọi người của quán trừ chủ quán, theo tên. Trạng thái suy lúc đọc: lần ghi chưa ẩn gần nhất gắn bài ấy quyết định passed hoặc needs_coaching; chưa ghi mà đã xem là viewed; còn lại not_started. Bài đã ẩn không có trong lộ trình.
+         */
+        get: operations["listTrainingProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/training-progress/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bài học, trạng thái và lời ghi của chính người đang đăng nhập.
+         * @description Lớp nguoi_quan. Chỉ bài trong lộ trình của người ấy, kèm lời ghi gần nhất của từng bài (U-172). Không trả đánh giá theo kỳ, ghi chú riêng, ghi nhận không gắn bài, tên người ghi hay bài ngoài lộ trình. Chủ quán nhận lộ trình rỗng.
+         */
+        get: operations["getMyTrainingPath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/{person_id}/training-sections/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Chủ quán chọn thêm hoặc bỏ một phần học của một người.
+         * @description Lớp chu_quan. Section là chung hoặc ngoài TrainingSection trả field=section vì ai cũng học phần chung. Người không có trả person_not_found, là chủ quán trả field=person_id. Gửi lại cùng giá trị không đổi gì. Bỏ phần đã có theo vai không làm phần ấy rời lộ trình. Bỏ là ẩn, có vết.
+         */
+        put: operations["setTrainingSection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/{person_id}/training-sections/{section}/quick-pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chủ quán ghi làm được cho mọi bài chưa ghi của một phần.
+         * @description Lớp chu_quan. Không thân. Trong một giao dịch, ghi pass cho mọi bài đang dùng của phần mà người ấy chưa có lần ghi chưa ẩn nào; bài đang needs_coaching giữ nguyên. Gửi lại không ghi đôi. Phần ngoài lộ trình trả field=section, người không có trả person_not_found, là chủ quán trả field=person_id.
+         */
+        post: operations["quickPassTrainingSection"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8562,6 +8662,13 @@ export interface components {
             remark: string | null;
             /** @enum {string|null} */
             rating: "pass" | "not_yet" | null;
+            /**
+             * Format: int64
+             * @description Bài được ghi; null là ghi nhận không gắn bài.
+             */
+            training_lesson_id: number | null;
+            /** @description Tên bài hiện nay, kể cả bài đã ẩn. */
+            training_lesson_name: string | null;
             /** Format: int64 */
             person_id: number;
             person_name: string;
@@ -8571,6 +8678,93 @@ export interface components {
             /** Format: int64 */
             hidden_by_person_id: number | null;
             hidden_by_name: string | null;
+        };
+        /**
+         * @description passed là làm được, needs_coaching là cần kèm thêm, viewed là đã xem chờ kèm, not_started là chưa học.
+         * @enum {string}
+         */
+        TrainingLessonStatus: "passed" | "needs_coaching" | "viewed" | "not_started";
+        TrainingPathSection: {
+            section: components["schemas"]["TrainingSection"];
+            /** @description True là phần chủ quán chọn thêm; phần có sẵn theo vai luôn false. */
+            added: boolean;
+        };
+        TrainingLastRecord: {
+            /** Format: int64 */
+            training_record_id: number;
+            /** @enum {string} */
+            rating: "pass" | "not_yet";
+            remark: string | null;
+            /** @description Người ghi. */
+            person_name: string;
+            created_at: components["schemas"]["Instant"];
+        };
+        TrainingLessonProgress: {
+            /** Format: int64 */
+            training_lesson_id: number;
+            status: components["schemas"]["TrainingLessonStatus"];
+            last_record: components["schemas"]["TrainingLastRecord"] | null;
+            /** Format: date-time */
+            viewed_at: string | null;
+        };
+        TrainingProgress: {
+            /** Format: int64 */
+            person_id: number;
+            display_name: string;
+            /**
+             * @description Vai của tài khoản; null là chưa có tài khoản hay chưa có vai.
+             * @enum {string|null}
+             */
+            role: "quay" | "trang_banh" | "gap_banh" | "canh_don_ban" | null;
+            sections: components["schemas"]["TrainingPathSection"][];
+            /** @description Thứ tự như GET /training-lessons. */
+            lessons: components["schemas"]["TrainingLessonProgress"][];
+            /** Format: int64 */
+            passed_count: number;
+            /** Format: int64 */
+            lesson_count: number;
+            /**
+             * Format: int64
+             * @description Bài dạy tiếp — bài đang cần kèm trước, rồi bài đã xem, rồi bài chưa học; null là không còn bài nào.
+             */
+            next_training_lesson_id: number | null;
+        };
+        TrainingProgressList: {
+            people: components["schemas"]["TrainingProgress"][];
+        };
+        MyTrainingRecord: {
+            /** @enum {string} */
+            rating: "pass" | "not_yet";
+            remark: string | null;
+            created_at: components["schemas"]["Instant"];
+        };
+        MyTrainingLesson: {
+            /** Format: int64 */
+            training_lesson_id: number;
+            section: components["schemas"]["TrainingSection"];
+            name: string;
+            /** @description Mỗi dòng một bước. */
+            steps: string;
+            pass_criteria: string;
+            common_mistakes: string | null;
+            youtube_code: string | null;
+            status: components["schemas"]["TrainingLessonStatus"];
+            last_record: components["schemas"]["MyTrainingRecord"] | null;
+            /** Format: date-time */
+            viewed_at: string | null;
+        };
+        MyTrainingPath: {
+            sections: components["schemas"]["TrainingPathSection"][];
+            lessons: components["schemas"]["MyTrainingLesson"][];
+            /** Format: int64 */
+            passed_count: number;
+            /** Format: int64 */
+            lesson_count: number;
+            /** Format: int64 */
+            next_training_lesson_id: number | null;
+        };
+        SetTrainingSection: {
+            added: boolean;
         };
         /**
          * @description Ai phải học bài — chung là ai cũng học, năm trạm của quán, di_giao là đi giao.
@@ -8711,6 +8905,12 @@ export interface components {
             remark?: string | null;
             /** @enum {string|null} */
             rating?: "pass" | "not_yet" | null;
+            /**
+             * Format: int64
+             * @description Bài được ghi; vắng hoặc null là ghi nhận không gắn bài.
+             */
+            training_lesson_id?: number | null;
+            submission_code?: components["schemas"]["SubmissionCode"];
         };
         /** @description Thay cả hai trường; ít nhất remark hoặc rating khác null. */
         UpdateTrainingRecord: {
@@ -13907,6 +14107,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Gửi lại cùng dấu, trả ghi nhận đang có. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingRecord"];
+                };
+            };
             /** @description Thành công. */
             201: {
                 headers: {
@@ -14127,6 +14336,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainingLesson"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markTrainingLessonViewed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                training_lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lộ trình của người ấy sau khi bấm. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTrainingPath"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listTrainingProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingProgressList"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMyTrainingPath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTrainingPath"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setTrainingSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+                section: components["schemas"]["TrainingSection"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTrainingSection"];
+            };
+        };
+        responses: {
+            /** @description Lộ trình của người ấy sau khi đổi. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingProgress"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    quickPassTrainingSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+                section: components["schemas"]["TrainingSection"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lộ trình của người ấy sau khi ghi. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingProgress"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -20861,6 +21227,9 @@ export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeep
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];
 export const assignedTaskGuideKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AssignedTaskGuide"]["kind"]> = ["text", "image", "video"];
+export const trainingLessonStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingLessonStatus"]> = ["passed", "needs_coaching", "viewed", "not_started"];
+export const trainingLastRecordRatingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingLastRecord"]["rating"]> = ["pass", "not_yet"];
+export const myTrainingRecordRatingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MyTrainingRecord"]["rating"]> = ["pass", "not_yet"];
 export const trainingSectionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingSection"]> = ["chung", "quay", "trang_banh", "gap_banh", "canh", "don_ban", "di_giao"];
 export const createAssignedTaskGuideKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateAssignedTaskGuide"]["kind"]> = ["text", "image", "video"];
 export const assignedTaskMarkMarkValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AssignedTaskMark"]["mark"]> = ["done", "undone"];

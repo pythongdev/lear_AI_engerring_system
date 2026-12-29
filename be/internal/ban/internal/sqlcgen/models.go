@@ -993,11 +993,30 @@ type TrainingLesson struct {
 	HiddenByPersonID pgtype.Int8
 }
 
+type TrainingLessonView struct {
+	ID               int64
+	TrainingLessonID int64
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+}
+
 type TrainingRecord struct {
 	ID               int64
 	TraineePersonID  int64
 	Remark           pgtype.Text
 	RatingCode       pgtype.Text
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+	TrainingLessonID pgtype.Int8
+	SubmissionCode   pgtype.Text
+}
+
+type TrainingSectionChoice struct {
+	ID               int64
+	WorkerPersonID   int64
+	SectionCode      string
 	PersonID         int64
 	CreatedAt        pgtype.Timestamptz
 	HiddenAt         pgtype.Timestamptz

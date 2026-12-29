@@ -12,12 +12,17 @@ import (
 )
 
 const khoaGhiNhan = `-- name: KhoaGhiNhan :one
-SELECT hidden_at FROM training_record WHERE id = $1 FOR UPDATE
+SELECT hidden_at, training_lesson_id FROM training_record WHERE id = $1 FOR UPDATE
 `
 
-func (q *Queries) KhoaGhiNhan(ctx context.Context, id int64) (pgtype.Timestamptz, error) {
+type KhoaGhiNhanRow struct {
+	HiddenAt         pgtype.Timestamptz
+	TrainingLessonID pgtype.Int8
+}
+
+func (q *Queries) KhoaGhiNhan(ctx context.Context, id int64) (KhoaGhiNhanRow, error) {
 	row := q.db.QueryRow(ctx, khoaGhiNhan, id)
-	var hidden_at pgtype.Timestamptz
-	err := row.Scan(&hidden_at)
-	return hidden_at, err
+	var i KhoaGhiNhanRow
+	err := row.Scan(&i.HiddenAt, &i.TrainingLessonID)
+	return i, err
 }

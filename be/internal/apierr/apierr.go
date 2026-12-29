@@ -614,6 +614,13 @@ var constraintCodes = map[string]Code{
 	"training_lesson_youtube_code_check":              CodeInvalidRequest,
 	"training_lesson_submission_code_check":           CodeInvalidRequest,
 	"training_lesson_submission_code_key":             CodeSubmissionCodeConflict,
+	// DTN-02: ghi nhận gắn bài, phần chọn thêm — cửa kiểm trước.
+	"training_record_lesson_has_rating_check":         CodeInvalidRequest,
+	"training_record_lesson_not_yet_has_remark_check": CodeInvalidRequest,
+	"training_record_submission_code_check":           CodeInvalidRequest,
+	"training_record_submission_code_key":             CodeSubmissionCodeConflict,
+	"training_record_training_lesson_fkey":            CodeTrainingLessonNotFound,
+	"training_section_choice_section_code_check":      CodeInvalidRequest,
 	"assigned_task_assignee_person_fkey":              CodePersonNotFound,
 	"assigned_task_mark_assigned_task_fkey":           CodeAssignedTaskNotFound,
 	"supply_item_reminder_ratio_range_check":          CodeInvalidRequest,

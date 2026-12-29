@@ -481,6 +481,16 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	// Bỏ một phần học đã chọn thêm (DTN-02, ADR-189 điểm 6).
+	{"daotao/chon_phan", func(t *testing.T, c canh) dichVet {
+		duongBaiHoc(t, &c)
+		nguoi := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.training_section_choice(worker_person_id,section_code) VALUES ($1,'canh') RETURNING id", nguoi)
+		return dichVet{"training_section_choice", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/people/%d/training-sections/canh", nguoi), c.chu, map[string]any{"added": false})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"giaoviec/sua", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -29,6 +30,11 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/training-lessons", h.themBai)
 	r.PUT("/training-lessons/:training_lesson_id", h.suaBai)
 	r.POST("/training-lessons/:training_lesson_id/hiding", h.anBai)
+	r.POST("/training-lessons/:training_lesson_id/view", h.daXem)
+	r.GET("/training-progress", h.docTienDo)
+	r.GET("/training-progress/current", h.cuaToi)
+	r.PUT("/people/:person_id/training-sections/:section", h.chonPhan)
+	r.POST("/people/:person_id/training-sections/:section/quick-pass", h.danhDauNhanh)
 }
 
 type handler struct{ svc *Service }
@@ -253,6 +259,8 @@ func docYeuCau(c *gin.Context, sua bool) (p YeuCau, ok bool) {
 		Remark    json.RawMessage `json:"remark"`
 		Rating    json.RawMessage `json:"rating"`
 		Reason    json.RawMessage `json:"reason"`
+		LessonID  *int64          `json:"training_lesson_id"`
+		Dau       *string         `json:"submission_code"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
 		return
@@ -269,7 +277,7 @@ func docYeuCau(c *gin.Context, sua bool) (p YeuCau, ok bool) {
 	}
 	if len(raw.Remark) > 0 && string(raw.Remark) != "null" {
 		var s string
-		if json.Unmarshal(raw.Remark, &s) != nil || strings.TrimSpace(s) == "" {
+		if json.Unmarshal(raw.Remark, &s) != nil || strings.TrimSpace(s) == "" || !vuaO(strings.TrimSpace(s), 500) {
 			sai(c, "remark")
 			return
 		}
@@ -284,9 +292,26 @@ func docYeuCau(c *gin.Context, sua bool) (p YeuCau, ok bool) {
 		}
 		p.Rating = &s
 	}
+	if !sua && raw.LessonID != nil {
+		p.LessonID = raw.LessonID
+		if *p.LessonID <= 0 {
+			sai(c, "training_lesson_id")
+			return
+		}
+		if e := p.saiTheoBai(); e != nil {
+			apierr.WriteError(c.Writer, e)
+			return
+		}
+	}
 	if p.Remark == nil && p.Rating == nil {
 		sai(c, "remark")
 		return
+	}
+	if !sua {
+		if p.Dau = raw.Dau; p.Dau == nil && p.LessonID != nil || p.Dau != nil && !dauGui.MatchString(*p.Dau) {
+			sai(c, "submission_code")
+			return
+		}
 	}
 	return p, true
 }
@@ -295,8 +320,12 @@ func (h handler) ghi(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, e := h.svc.Ghi(c.Request.Context(), nguoi(c), p)
-	tra(c, 201, out, e)
+	out, guiLai, e := h.svc.Ghi(c.Request.Context(), nguoi(c), p)
+	status := 201
+	if guiLai {
+		status = 200
+	}
+	tra(c, status, out, e)
 }
 func (h handler) suaGhiNhan(c *gin.Context) {
 	id, ok := ma(c, "training_record_id")
@@ -381,5 +410,61 @@ func (h handler) anBai(c *gin.Context) {
 		return
 	}
 	out, e := h.svc.AnBai(c.Request.Context(), nguoi(c), id, reason)
+	tra(c, 200, out, e)
+}
+func (h handler) docTienDo(c *gin.Context) {
+	out, e := h.svc.DocTienDo(c.Request.Context(), nguoi(c))
+	tra(c, 200, map[string]any{"people": out}, e)
+}
+func (h handler) cuaToi(c *gin.Context) {
+	out, e := h.svc.CuaToi(c.Request.Context(), nguoi(c))
+	tra(c, 200, out, e)
+}
+func (h handler) daXem(c *gin.Context) {
+	id, ok := ma(c, "training_lesson_id")
+	if !ok {
+		return
+	}
+	out, e := h.svc.DaXem(c.Request.Context(), nguoi(c), id)
+	tra(c, 200, out, e)
+}
+
+// nguoiVaPhan đọc hai tham số đường dẫn; chung chỉ nhận ở Đánh dấu nhanh vì ai cũng học sẵn.
+func nguoiVaPhan(c *gin.Context, nhanChung bool) (int64, string, bool) {
+	id, ok := ma(c, "person_id")
+	if !ok {
+		return 0, "", false
+	}
+	phan := c.Param("section")
+	if !slices.Contains(cacPhan, phan) || phan == "chung" && !nhanChung {
+		sai(c, "section")
+		return 0, "", false
+	}
+	return id, phan, true
+}
+func (h handler) chonPhan(c *gin.Context) {
+	id, phan, ok := nguoiVaPhan(c, false)
+	if !ok {
+		return
+	}
+	var p struct {
+		Added *bool `json:"added"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.Added == nil {
+		sai(c, "added")
+		return
+	}
+	out, e := h.svc.ChonPhan(c.Request.Context(), nguoi(c), id, phan, *p.Added)
+	tra(c, 200, out, e)
+}
+func (h handler) danhDauNhanh(c *gin.Context) {
+	id, phan, ok := nguoiVaPhan(c, true)
+	if !ok {
+		return
+	}
+	out, e := h.svc.DanhDauNhanh(c.Request.Context(), nguoi(c), id, phan)
 	tra(c, 200, out, e)
 }

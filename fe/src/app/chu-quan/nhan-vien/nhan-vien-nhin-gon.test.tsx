@@ -44,7 +44,7 @@ const attendance: K["AttendanceDays"] = { attendance_days: [{
   cancelled_at: null, cancelled_by_person_id: null, cancelled_by_name: null, cancel_note: null,
 }] };
 const records: K["TrainingRecords"] = { training_records: [{
-  training_record_id: 1, trainee_person_id: 9, trainee_name: "Mai", rating: "not_yet", remark: null,
+  training_record_id: 1, training_lesson_id: null, training_lesson_name: null, trainee_person_id: 9, trainee_name: "Mai", rating: "not_yet", remark: null,
   person_id: 1, person_name: "Chủ Lan", created_at: "2026-12-01T00:00:00Z", hidden_at: null, hidden_by_person_id: null, hidden_by_name: null,
 }] };
 

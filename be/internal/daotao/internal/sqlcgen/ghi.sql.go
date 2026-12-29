@@ -12,17 +12,25 @@ import (
 )
 
 const ghiNhan = `-- name: GhiNhan :one
-INSERT INTO training_record (trainee_person_id, remark, rating_code) VALUES ($1,$2,$3) RETURNING id
+INSERT INTO training_record (trainee_person_id, remark, rating_code, training_lesson_id, submission_code) VALUES ($1,$2,$3,$4,$5) RETURNING id
 `
 
 type GhiNhanParams struct {
-	TraineePersonID int64
-	Remark          pgtype.Text
-	RatingCode      pgtype.Text
+	TraineePersonID  int64
+	Remark           pgtype.Text
+	RatingCode       pgtype.Text
+	TrainingLessonID pgtype.Int8
+	SubmissionCode   pgtype.Text
 }
 
 func (q *Queries) GhiNhan(ctx context.Context, arg GhiNhanParams) (int64, error) {
-	row := q.db.QueryRow(ctx, ghiNhan, arg.TraineePersonID, arg.Remark, arg.RatingCode)
+	row := q.db.QueryRow(ctx, ghiNhan,
+		arg.TraineePersonID,
+		arg.Remark,
+		arg.RatingCode,
+		arg.TrainingLessonID,
+		arg.SubmissionCode,
+	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err

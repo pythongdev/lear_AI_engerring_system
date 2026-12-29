@@ -62,6 +62,8 @@ ghi nhận cùng người ghi/gắn, lúc ghi/gắn, dấu ẩn; `yc_tu_choi` th
 
 ## 3. Giới hạn và bước sau
 
+Từ DTN-02 (2026-12-29) ghi nhận có thể gắn một bài học: [57-luoc-do-ghi-nhan-theo-bai.md](57-luoc-do-ghi-nhan-theo-bai.md).
+
 Không trigger xét người ghi là chủ quán hoặc POS: ADR-105 điểm 1 giao cho tầng 3.
 `I-031/3` dùng `counter_duty` theo khoảng `[started_at, ended_at)` và cờ `person.is_owner`
 hiện hành như `I-030/2`, không có lịch sử cờ chủ quán. Câu chỉ xét dòng có lúc ghi;

@@ -44,6 +44,8 @@ type GhiNhanDaoTao struct {
 	TraineeName  string     `json:"trainee_name"`
 	Remark       *string    `json:"remark"`
 	Rating       *string    `json:"rating"`
+	LessonID     *int64     `json:"training_lesson_id"`
+	LessonName   *string    `json:"training_lesson_name"`
 	PersonID     int64      `json:"person_id"`
 	PersonName   string     `json:"person_name"`
 	CreatedAt    time.Time  `json:"created_at"`
@@ -51,11 +53,27 @@ type GhiNhanDaoTao struct {
 	HiddenBy     *int64     `json:"hidden_by_person_id"`
 	HiddenByName *string    `json:"hidden_by_name"`
 }
+
+// YeuCau: LessonID và Dau chỉ dùng lúc ghi mới; ghi rồi thì không đổi bài.
 type YeuCau struct {
 	TraineeID      int64
 	Remark, Rating *string
 	Reason         string
+	LessonID       *int64
+	Dau            *string
 }
+
+// saiTheoBai: ghi nhận gắn bài phải có đánh giá, và chưa làm được thì phải nói chỗ nào (ADR-189 điểm 4).
+func (p YeuCau) saiTheoBai() error {
+	if p.Rating == nil {
+		return saiO("rating")
+	}
+	if *p.Rating == "not_yet" && p.Remark == nil {
+		return saiO("remark")
+	}
+	return nil
+}
+
 type Service struct {
 	pool *pgxpool.Pool
 	kho  string
@@ -178,9 +196,29 @@ func (s *Service) Tep(ctx context.Context, actor, id int64) (out *os.File, err e
 	}
 	return
 }
-func (s *Service) Ghi(ctx context.Context, actor int64, p YeuCau) (out GhiNhanDaoTao, err error) {
+func (s *Service) Ghi(ctx context.Context, actor int64, p YeuCau) (out GhiNhanDaoTao, guiLai bool, err error) {
 	err = authz.Run(ctx, s.pool, actor, GhiNhan, func(tx pgx.Tx) error {
 		r := newRepository(tx)
+		if p.Dau != nil {
+			// Khoá người học nên hai lần gửi cùng dấu, hay ghi cùng lúc với Đánh dấu nhanh, phải lần lượt.
+			if e := r.khoaNguoiHoc(ctx, p.TraineeID, "trainee_person_id"); e != nil {
+				return e
+			}
+			id, e := r.ghiNhanCungDau(ctx, p)
+			if e != nil {
+				return e
+			}
+			if id != 0 {
+				guiLai = true
+				out, e = r.ghiNhan(ctx, id)
+				return e
+			}
+		}
+		if p.LessonID != nil {
+			if _, e := r.khoaBai(ctx, *p.LessonID); e != nil {
+				return e
+			}
+		}
 		id, e := r.ghi(ctx, p)
 		if e != nil {
 			return e
@@ -193,13 +231,18 @@ func (s *Service) Ghi(ctx context.Context, actor int64, p YeuCau) (out GhiNhanDa
 func (s *Service) SuaGhiNhan(ctx context.Context, actor, id int64, p YeuCau) (out GhiNhanDaoTao, err error) {
 	err = authz.Run(ctx, s.pool, actor, SuaGhiNhan, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoaGhiNhan(ctx, id); e != nil {
+		bai, e := r.khoaGhiNhan(ctx, id)
+		if e != nil {
 			return e
+		}
+		if bai {
+			if e := p.saiTheoBai(); e != nil {
+				return e
+			}
 		}
 		if e := vongdoi.CoVet(ctx, tx, p.Reason, func() error { return r.suaGhiNhan(ctx, id, p) }); e != nil {
 			return e
 		}
-		var e error
 		out, e = r.ghiNhan(ctx, id)
 		return e
 	})
@@ -208,7 +251,7 @@ func (s *Service) SuaGhiNhan(ctx context.Context, actor, id int64, p YeuCau) (ou
 func (s *Service) AnGhiNhan(ctx context.Context, actor, id int64, reason string) (out GhiNhanDaoTao, err error) {
 	err = authz.Run(ctx, s.pool, actor, AnGhiNhan, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoaGhiNhan(ctx, id); e != nil {
+		if _, e := r.khoaGhiNhan(ctx, id); e != nil {
 			return e
 		}
 		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.anGhiNhan(ctx, id) }); e != nil {

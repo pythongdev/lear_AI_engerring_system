@@ -6,7 +6,7 @@ import { DaoTaoNguoi } from "../_components/nhan-vien-dao-tao";
 
 type GhiNhan = components["schemas"]["TrainingRecord"];
 const record = (id: number, rating: GhiNhan["rating"], extra: Partial<GhiNhan> = {}): GhiNhan => ({
-  training_record_id: id, trainee_person_id: 3, trainee_name: "Hoa", remark: `Nhận xét ${id}`, rating,
+  training_record_id: id, training_lesson_id: null, training_lesson_name: null, trainee_person_id: 3, trainee_name: "Hoa", remark: `Nhận xét ${id}`, rating,
   person_id: 1, person_name: "Lan", created_at: "2026-12-06T18:30:00Z",
   hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, ...extra,
 });

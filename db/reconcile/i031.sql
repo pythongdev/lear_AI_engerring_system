@@ -39,3 +39,8 @@ WITH dau_an AS (
 SELECT x.loai, x.id FROM dau_an x LEFT JOIN person p ON p.id = x.hidden_by_person_id
 WHERE (x.hidden_at IS NOT NULL AND p.id IS NULL)
    OR (x.hidden_at IS NULL AND x.hidden_by_person_id IS NOT NULL)
+
+-- @@ I-031/7 — ghi nhận gắn bài mà thiếu đánh giá, hoặc chưa làm được mà không nói chỗ nào (ADR-189 điểm 4)
+SELECT id AS ghi_nhan FROM training_record
+WHERE training_lesson_id IS NOT NULL
+  AND (rating_code IS NULL OR (rating_code = 'not_yet' AND btrim(coalesce(remark, '')) = ''))
