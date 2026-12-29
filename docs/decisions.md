@@ -7365,6 +7365,7 @@ tệp trỏ tới tệp đã mất vẫn hợp lệ ở database (đọc ra *t�
 ngoài* (kho đối tượng trên mạng) — phụ thuộc ngoài mới, cần đường suy giảm và tài khoản riêng, chưa có lý do; *dán
 liên kết video bên ngoài* — tệp hướng dẫn của quán nằm ở nơi quán không giữ, link chết không ai biết; *ghi nhận gắn
 việc giao* — bác ở **ADR-105** điểm 4.
+Riêng **bài học theo vị trí** thì nhận link YouTube từ **ADR-189** (2026-12-29); hướng dẫn gắn việc giao đứng nguyên.
 
 **Applies to:** `db/migrations/` (lát đào tạo) · file lát `17-` của `docs/product/2-db/` (sinh ra ở `P2A-12`) ·
 `quality/invariants.md` `I-031` · `docs/product/1-system-design/01-ranh-gioi-he-thong.md` `PT-2` · task `P2A-12`.
@@ -11329,3 +11330,44 @@ hoá đơn, két và đối soát vẫn chỉ có một nguồn.
 thể đợi lâu khi bàn cũ gọi thêm liên tục; báo vàng, đỏ cho thấy bàn nào đang như thế.
 
 **Applies to:** `T-581` · `T-584` · `VDB-01`…`VDB-20` (`work/backlog-vong-doi-ban.md`) · ADR-125 · ADR-148 · ADR-158 · ADR-174 · ADR-176 · I-001 · I-002 · I-015 · U-170.
+
+## ADR-189 — Quán có kho bài học theo vị trí với video YouTube; ghi nhận gắn từng bài; người làm đọc được lời ghi của bài mình học
+
+**Status:** **Đã chốt** 2026-12-29 (Claude Code viết ở `T-587`, mức **L3**, chỉ thiết kế; thi công ở `DTN-01`…`DTN-10`). Chủ repo xem hai bản bấm thử rồi nói *"nhận 3 đề xuất"*, đóng U-171, U-172, U-173.
+Lời về luật quán ở `master_plan/shop-facts.md` §8.7 lượt 2026-12-29; chỗ ghi *(chọn của Claude)* là thiết kế hay suy ra. Bản mẫu: `docs/product/4-fe/thiet_ke/styke/nhan-vien/`. **Chưa có người duyệt
+độc lập:** phiên nhận `DTN-01` soát mục này trước mọi dòng code.
+
+**Context:** hướng dẫn hôm nay gắn từng việc đã giao, nên dạy người mới phải giao một việc giả rồi viết lại. Ghi nhận đào tạo là lời rời về một người, không biết thuộc bài nào, nên không trả lời được còn
+thiếu gì. Vai nằm ở tài khoản, người chưa có tài khoản thì không biết phải dạy gì. **ADR-107** đã bác link video bên ngoài, trước khi chủ repo nói sẽ quay và để video trên YouTube.
+
+**Decision:**
+1. **Bài học là một thứ riêng**, thuộc đúng một phần: *ai cũng học*, một trong năm trạm, hoặc *đi giao* *(bảy phần là chọn của Claude)*. Bài có tên, các bước, thế nào là làm được, lỗi hay gặp, và nhiều nhất
+   một video. Hướng dẫn gắn việc giao vẫn còn. (`DTN-01`)
+2. **Video là mã YouTube, không phải tệp và không phải URL.** Backend rút mã 11 ký tự từ link rồi chỉ cất mã. Thay vế bác *dán liên kết video bên ngoài* của **ADR-107**, chỉ cho bài học: chủ repo muốn đăng
+   YouTube, và mất video thì vẫn còn các bước bằng chữ. Máy không gọi API của YouTube, nên không tự biết video đã xoá *(chọn của Claude)*. (`DTN-01`, `DTN-03`)
+3. **Chỉ chủ quán thêm, sửa, ẩn bài.** Người đứng quầy đọc bài và ghi nhận như hôm nay (U-173). Người làm chỉ đọc bài trong lộ trình của mình, vì bài có thể chứa tỉ lệ bột và nước chấm *(vế lộ trình là chọn
+   của Claude)*. (`DTN-01`, `DTN-02`)
+4. **Ghi nhận trỏ được tới một bài.** Có bài thì buộc có đánh giá *làm được* hay *chưa*, và *chưa* buộc nói chỗ nào. Ghi nhận cũ không gắn bài giữ nguyên nghĩa, đứng riêng *(chọn của Claude)*. (`DTN-02`)
+5. **Bốn trạng thái của một bài là phép suy ở backend**, không cất: lần ghi sống cuối cùng thắng; chưa ghi mà người học đã bấm xem thì *chờ kèm*; còn lại *chưa học*. **Xem xong không bao giờ tự thành làm
+   được.** Làm được hết bài của một trạm thì máy chỉ nhắc, chủ quán tick (**ADR-187** điểm 8). (`DTN-02`)
+6. **Lộ trình của một người** gồm *ai cũng học*, trạm của vai trong tài khoản, *đi giao* trừ người đứng quầy, và những trạm chủ quán chọn thêm cho người ấy. Người chưa có tài khoản dùng riêng phần chọn thêm;
+   không cất vai thứ hai cạnh vai của tài khoản *(chọn của Claude)*. (`DTN-02`)
+7. **Sửa bài không xoá kết quả cũ.** Bài ẩn thì rời lộ trình, ghi nhận vẫn còn. Sửa có vết, ẩn có lý do (I-018) *(chọn của Claude)*. (`DTN-01`)
+8. **Việc giao trỏ tới bài có sẵn** (U-171), để trống được. Người nhận đọc được đúng bài ấy kể cả khi ngoài lộ trình *(chọn của Claude)*. (`DTN-08`)
+9. **Người học đọc lời ghi của chính bài mình học** (U-172), kèm ngày. Đánh giá theo kỳ, ghi chú riêng và ghi nhận cũ không gắn bài không ra khỏi cửa của người làm: lời cũ viết khi chưa ai nói người làm sẽ đọc
+   *(vế ghi nhận cũ là chọn của Claude)*. (`DTN-02`, `DTN-05`)
+
+**Why:** một bài viết một lần, dùng cho mọi người vào sau. Trạng thái suy từ lần ghi nên trang Đào tạo, hồ sơ và điện thoại người học không thể nói khác nhau. Giữ các bước bằng chữ thì YouTube hỏng cũng không
+mất nội dung.
+
+**Rejected alternatives:**
+- *Bài học thay hẳn hướng dẫn gắn việc.* Trái lời 2026-10-14; có việc chỉ làm một lần, không đáng thành bài.
+- *Tải video lên máy của quán.* Vẫn còn cho việc giao; với bài học thì chủ repo chọn YouTube, và kho tệp giới hạn 100 MiB một video.
+- *Tính bài là làm được khi xem hết video.* Xem không chứng minh biết làm.
+- *Cất phần trăm hay điểm của từng người.* Máy không chấm điểm (§8.6).
+- *Thêm cột vai vào hồ sơ người.* Thành nguồn thứ hai cạnh vai của tài khoản, hai nơi sẽ lệch.
+
+**Consequences:** YouTube thành một phụ thuộc ngoài, có dòng ở `docs/product/1-system-design/01-ranh-gioi-he-thong.md` khi `DTN-01` xong. Video *Không công khai* thì ai có link vẫn xem được, nên công thức của quán
+chỉ viết trong bài. Hợp đồng tăng ở `DTN-01`, `DTN-02`, `DTN-08`. Lúc mới mở, mọi người đều là *chưa học*: chủ quán dùng *Đánh dấu nhanh* cho người đã làm lâu.
+
+**Applies to:** `T-585` · `T-586` · `T-587` · `DTN-01`…`DTN-10` (`work/backlog-dao-tao.md`) · ADR-105 · ADR-107 · ADR-114 · ADR-172 · ADR-187 · I-018 · I-031 · U-171 · U-172 · U-173.

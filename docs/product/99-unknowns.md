@@ -209,18 +209,8 @@ Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu 
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
-<a id="u-171"></a>
-- **U-171** — Bài học chung cho cả một vị trí (có link YouTube) thay cho hướng dẫn gắn từng việc được giao, hay đứng cạnh nó? (Mở 2026-12-29, Claude, T-585.) Lời 2026-10-14
-  (`master_plan/shop-facts.md` §8.7, lượt năm) nói hướng dẫn gắn *"từng việc được giao"*, không phải bản chung cho một loại công việc; chủ repo 2026-12-29 muốn liệt kê nội dung đào tạo
-  theo vị trí và dán link video. Claude đề xuất giữ cả hai, việc giao chỉ trỏ tới bài. Chủ repo trả lời được. Chặn: dựng thật kho bài học.
-
-<a id="u-172"></a>
-- **U-172** — Người học có được đọc lời nhận xét của chính bài mình học không, hay chỉ thấy trạng thái bài? (Mở 2026-12-29, Claude, T-585.) Đánh giá và ghi chú riêng vẫn chỉ chủ quán
-  thấy (§8.7, 2026-12-03); lời ấy không nói tới ghi nhận đào tạo. Claude đề xuất cho đọc. Chủ repo trả lời được. Chặn: màn hình bài học của người làm.
-
-<a id="u-173"></a>
-- **U-173** — Ai được thêm, sửa, ẩn bài học: chỉ chủ quán, hay cả người đứng quầy? (Mở 2026-12-29, Claude, T-585.) Lời 2026-10-14 cho cả hai tạo, sửa, xoá **ghi nhận**, chưa nói về bài
-  học chung. Claude đề xuất chỉ chủ quán, người đứng quầy vẫn ghi nhận như hôm nay. Chủ repo trả lời được. Chặn: quyền của cửa ghi bài học.
+**Ngày 2026-12-29, T-585 mở U-171, U-172, U-173 — đóng cùng ngày (T-587)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md` §8.7
+*Lượt 2026-12-29*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
 **Ngày 2026-11-22, T-363 mở U-120…U-125 — đóng cùng ngày** sau ba lượt hỏi chủ repo trong hội thoại. Lời đã vào
 `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22* và **ADR-103** *Sửa đổi 2026-11-22*. Sáu câu dời xuống
@@ -255,6 +245,12 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-29 (T-587), trong hội thoại:** *"nhận 3 đề xuất"*. Lời ở `master_plan/shop-facts.md` §8.7 lượt 2026-12-29, cách làm ở **ADR-189**. Lời là của chủ repo, chưa có xác nhận
+lời đến từ chủ quán.
+<a id="u-171"></a>**U-171** — bài học chung cho cả vị trí, có link YouTube, **đứng cạnh** hướng dẫn gắn từng việc; việc giao chỉ trỏ tới bài có sẵn.
+<a id="u-172"></a>**U-172** — người học **đọc được** lời nhận xét của bài mình học; đánh giá theo kỳ và ghi chú riêng vẫn chỉ chủ quán thấy.
+<a id="u-173"></a>**U-173** — **chỉ chủ quán** thêm, sửa, ẩn bài học; người đứng quầy ghi nhận như trước.
 
 <a id="u-158"></a>**U-158** — chủ quán từ chối nhầm một yêu cầu gửi bằng Google thì sao: chủ quán **duyệt lại**, và lúc từ chối **ghi lý do** (chủ repo,
 2026-12-28, T-582). Lời và ba vế đã xác nhận ở `master_plan/shop-facts.md` §8.8 lượt tám điểm 6; cách làm ở ADR-183 điểm 10.

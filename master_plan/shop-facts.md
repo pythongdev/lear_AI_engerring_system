@@ -1756,6 +1756,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-582, đóng **U-158**): yêu cầu đăng ký làm việc bị **từ chối nhầm** thì chủ quán **duyệt lại**; lúc từ chối **ghi lý do** | §8.8 (lượt tám điểm 6) |
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-581, đóng **U-164**, **U-166**, **U-167**): khách mới quét mã ở bàn chưa tính tiền thì **vào hàng chờ của bàn**, tính tiền khi quầy xác nhận khách trước đã trả; **khách gọi thêm trước khách mới**; khách ngồi bàn **chỉ chọn và đặt món**; khách đổi bàn thì **quán huỷ bàn cũ**, khách quét mã bàn mới; bàn bỏ quên từ hôm trước **báo đỏ cho người đứng quầy và chủ quán** | §6.13 · §6.16 · §6.24 · §6.25 |
 | 2026-12-28 | Chủ repo nhận bốn đề xuất trong hội thoại (T-584, đóng **U-165**, **U-168**, **U-169**): bàn bỏ quên mà khách đã trả thì tiền tính vào **ngày đóng, kèm ghi chú**; không ai nhớ khách là ai thì ghi **quán mất khoản ấy, kèm lý do**; đổi bàn khi đã ra món thì **thu ngay phần đã ra** rồi huỷ bàn cũ; nút của một bàn **chỉ ở thẻ bàn** (bố cục, ADR-188) | §6.16 · §6.25 |
+| 2026-12-29 | Chủ repo nhận ba đề xuất trong hội thoại (T-587, đóng **U-171**, **U-172**, **U-173**): quán có **bài học chung cho cả vị trí, có link YouTube**, việc giao trỏ tới bài có sẵn; **người học đọc được lời nhận xét của bài mình học**; **chỉ chủ quán thêm, sửa, ẩn bài học** | §8.7 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2492,6 +2493,7 @@ hạn) và của một ghi nhận đào tạo do thiết kế chọn, chủ quá
 **Lượt năm 2026-10-14 (T-187, đóng `U-091`; chủ repo trả lời trong hội thoại: *"từng việc được giao"*).** Hướng dẫn
 công việc chữ · ảnh · video gắn với **từng việc được giao** — mỗi việc giao mang hướng dẫn của chính nó, không phải một
 bản hướng dẫn chung cho một loại công việc.
+Từ 2026-12-29 quán có thêm **bài học chung cho cả vị trí**, đứng cạnh hướng dẫn này: lượt 2026-12-29 ở cuối mục.
 
 **Bổ sung 2026-10-24 — hạn hoàn thành của việc giao** (chủ repo, T-246): hạn gồm **ngày và giờ**, và **bắt buộc khi giao việc mới**. Nguyên văn hai câu trả lời: “ngày và giờ”, “bắt buộc khi giao việc”. Chủ repo cho phép Codex thực hiện xuyên DB/API/FE trong lượt này. Lời chưa chỉ định hạn cho các việc đã tồn tại, cũng chưa yêu cầu chỉ được chọn hạn tương lai; thiết kế chuyển tiếp và cách lưu ở ADR-127, không coi là lời chủ quán.
 
@@ -2513,6 +2515,15 @@ gì"*. Bốn lời chọn:
 *Cách đọc của phiên, chưa phải lời* (**F-004**): đánh giá và ghi chú ẩn thay xoá như mọi ghi nhận
 (`docs/product/2-db/01-quy-uoc-du-lieu.md`); *chỉ chủ quán* gồm cả POS không thấy. Đơn giá và cách tính tiền công
 (`C26` · `C33`) không còn mở: máy không tính, chủ quán tự điền số (§8.12 điểm 5, 2026-12-10). Sổ việc dựng trang: `work/backlog_done/backlog_NV.md`.
+
+**Lượt 2026-12-29 — bài học theo vị trí** (chủ repo, T-585 · T-587; lời của chủ repo, chưa có xác nhận lời đến từ chủ quán). Lời mở: *"tôi muốn liệt kê những nội dung cần đào tạo"*, *"có thể tôi sẽ quay video để
+trên youtube và để link vào đây để nhân viên xem"* (sửa chính tả). Sau khi xem bản mẫu, chủ repo nói *"nhận 3 đề xuất"*:
+
+1. **Bài học chung cho cả một vị trí**, có link YouTube, **đứng cạnh** hướng dẫn gắn từng việc; việc được giao chỉ trỏ tới bài có sẵn (đóng `U-171`).
+2. **Người học đọc được lời nhận xét của bài mình học.** Đánh giá theo kỳ và ghi chú riêng vẫn chỉ chủ quán thấy (đóng `U-172`).
+3. **Chỉ chủ quán thêm, sửa, ẩn bài học.** Người đứng quầy vẫn ghi nhận xét và đánh giá làm được hay chưa như trước (đóng `U-173`).
+
+Cách làm và những chỗ Claude chọn, chưa phải lời: **ADR-189**. Sổ việc: `work/backlog-dao-tao.md`.
 
 ### 8.8 Mức 1 của mảng CON NGƯỜI — **mỗi lần đổi người ở QUẦY là một mốc có giờ**
 

@@ -1538,6 +1538,7 @@ Mệnh đề của hướng dẫn công việc và theo dõi đào tạo (`maste
 người ấy làm được việc hay chưa*, về **người**, nên ghi nhận đứng trên người; nó không nói đánh giá
 mới nhất có thay đánh giá cũ không — mọi ghi nhận đều ở lại, đọc theo lúc ghi. Nó không nói người
 làm có xem được ghi nhận về mình không: đó là quyền xem, việc của pha 3.
+Có lời 2026-12-29 (`U-172`, **ADR-189** điểm 9): người học đọc lời ghi của bài mình học, có hiệu lực khi `DTN-02` xong.
 
 **Why:**
 Một đánh giá *đạt · chưa* không có tên người đánh giá là một lời không ai chịu. Giữ hai giá trị là

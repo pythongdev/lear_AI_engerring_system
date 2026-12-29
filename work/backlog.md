@@ -107,6 +107,16 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-18 **Khách xin đổi bàn thì quán chưa có cách làm trên máy** — L2 · Opus high (tiền, BE nếu cần, rồi FE), sau VDB-09, VDB-16, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-18)
 - [ ] VDB-19 **Khách phải thêm từng món yêu thích, không lưu được cả bữa** — L1 · Sonnet high (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-19)
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
+- [ ] DTN-01 **Quán chưa có chỗ cất bài học và link video** — L2 · Opus high (DB + BE + hợp đồng), làm được ngay, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-01)
+- [ ] DTN-02 **Ghi nhận đào tạo không biết thuộc bài nào** — L2 · Opus high (DB + BE + hợp đồng), sau DTN-01, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-02)
+- [ ] DTN-03 **Trang Đào tạo không cho biết quán cần dạy gì** — L1 · Sonnet high (FE), sau DTN-01, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-03)
+- [ ] DTN-04 **Chủ quán chưa thấy hôm nay nên kèm ai, ai thay được ai** — L1 · Sonnet high (FE), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-04)
+- [ ] DTN-05 **Người làm chưa tự xem được bài học của mình** — L2 · Opus high (FE, quyền xem), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-05)
+- [ ] DTN-06 **Hồ sơ không nói người này còn phải học gì** — L1 · Opus high (FE), sau DTN-04, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-06)
+- [ ] DTN-07 **Trang Nhân viên chỉ có dòng chữ** — L1 · Sonnet high (FE), sau DTN-06, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-07)
+- [ ] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
+- [ ] DTN-09 **Kho bài học trống lúc mới mở** — L1 · Sonnet medium, sau DTN-03 và lúc chủ repo rà xong 27 bài gợi ý, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-09)
+- [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
@@ -116,8 +126,9 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
-- [x] T-586 **Hai bản thử Đào tạo và Nhân viên toàn chữ, trang thật bị nhỏ giữa các bảng giải thích** — L1 · Opus (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-586); **xong 2026-12-29**: trang rộng hết cửa sổ, bài nào cũng có hình bìa, người nào cũng có hình và vòng tiến độ; dựng thật chờ chủ repo xem và trả lời U-171, U-172, U-173
-- [x] T-585 **Trang Đào tạo không cho biết quán cần dạy gì; hồ sơ nhân viên không nói vị trí ấy còn phải học gì** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-585); **xong 2026-12-29**: hai bản bấm thử nối nhau, 27 bài học gợi ý; dựng thật chờ chủ repo xem và trả lời U-171…U-173
+- [x] T-587 **Ba câu về bài học chưa có lời nên chưa dựng được trang thật** — L3 (chỉ thiết kế, ADR-189) · Opus, Claude, chủ repo nhận ba đề xuất 2026-12-29 · [chi tiết](#t-587); **xong 2026-12-29**: đóng U-171, U-172, U-173, mở lane `DTN-01`…`DTN-10`; ADR-189 chưa có người duyệt độc lập
+- [x] T-586 **Hai bản thử Đào tạo và Nhân viên toàn chữ, trang thật bị nhỏ giữa các bảng giải thích** — L1 · Opus (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-586); **xong 2026-12-29**: trang rộng hết cửa sổ, bài nào cũng có hình bìa, người nào cũng có hình và vòng tiến độ; dựng thật ở `DTN-01`…`DTN-10`
+- [x] T-585 **Trang Đào tạo không cho biết quán cần dạy gì; hồ sơ nhân viên không nói vị trí ấy còn phải học gì** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-585); **xong 2026-12-29**: hai bản bấm thử nối nhau, 27 bài học gợi ý; dựng thật ở `DTN-01`…`DTN-10`
 - [x] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết); chủ repo đồng ý nới quyền nhả đơn hẹn sang chủ quán 2026-12-29
 - [x] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16); **xong 2026-12-29**: Quản lý hôm nay còn một dòng về tuần và hai nút mở Tổng kết; đề xuất và *Số người từng ngày* dời sang Tổng kết, số từng người của tuần, tháng sang hồ sơ Nhân viên
 - [x] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết), sửa một lỗi: khách trả trước dư thì nói số phải trả lại
@@ -300,6 +311,19 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-587"></a>
+### T-587 — Ghi lời chủ repo về bài học, chia bước dựng trang thật
+
+**Vì sao.** Chủ repo 2026-12-29: *"nhận 3 đề xuất"*, trả lời câu hỏi có nhận U-171, U-172, U-173 để chia bước dựng hai trang thật không. Chỉ viết tài liệu, không đổi `fe/`, `be/`, `db/`.
+
+**Acceptance** (viết 2026-12-29):
+- C1 — Ba câu đóng, lời vào `master_plan/shop-facts.md` §8.7, tách lời của chủ repo khỏi chỗ Claude chọn.
+- C2 — ADR-189 nói rõ nó thay vế nào của ADR-107, có phương án bị loại; `quality/invariants.md` I-031 không còn nói câu quyền xem đang bỏ ngỏ.
+- C3 — Mỗi bước có entry đủ cho phiên mới bắt đầu bằng một câu; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29). C1–C3 ở các file trên; đã đối chiếu với migration `20261014150000_dao_tao`, `20261229140000_tram_lam_duoc`, `be/internal/daotao/` và hợp đồng `0.165.0`. Chưa có người duyệt
+độc lập: `DTN-01` bắt đầu bằng việc soát ADR.
 
 <a id="t-586"></a>
 ### T-586 — Hai bản thử Đào tạo và Nhân viên có hình, mở ra là thấy trang
