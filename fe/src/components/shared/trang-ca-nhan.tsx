@@ -9,6 +9,7 @@ import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { Session } from "@/lib/auth/khung";
 import { usePhien } from "@/lib/auth/session";
+import { LoiVaoBaiHoc } from "./bai-hoc-cua-toi";
 import { BaoNghi } from "./bao-nghi";
 
 // Giữ nhãn như màn Nhân viên; tầng shared không import từ app/<route>.
@@ -57,7 +58,7 @@ export function TrangCaNhan({ khung }: { khung: "/quay" | "/tram" }) {
     </header>
 
     <section aria-label="Việc được giao" className="space-y-3 rounded border p-4">
-      <h2 className="text-lg font-semibold">Việc được giao</h2>
+      <h2 className="text-xl font-semibold">Việc được giao</h2>
       {viec.isPending && <p role="status">Đang đọc việc được giao…</p>}
       {viec.isError && <div role="alert">
         <p>Chưa đọc được việc được giao.{viec.data && " Đang hiện bản cũ."}</p>
@@ -80,13 +81,15 @@ export function TrangCaNhan({ khung }: { khung: "/quay" | "/tram" }) {
         </ul>)}
     </section>
 
+    <LoiVaoBaiHoc khung={khung} personId={s.person_id} />
+
     <section aria-label="Ngày nghỉ của tôi" className="space-y-3 rounded border p-4">
-      <h2 className="text-lg font-semibold">Ngày nghỉ của tôi</h2>
+      <h2 className="text-xl font-semibold">Ngày nghỉ của tôi</h2>
       <BaoNghi key={s.person_id} khung={khung} personId={s.person_id} mo />
     </section>
 
     <section aria-label="Tài khoản" className="space-y-3 rounded border p-4">
-      <h2 className="text-lg font-semibold">Tài khoản</h2>
+      <h2 className="text-xl font-semibold">Tài khoản</h2>
       <Link href="/doi-mat-khau" className="inline-flex min-h-11 items-center underline">Đổi mật khẩu</Link>
       <GoogleCuaToi key={s.person_id} />
     </section>

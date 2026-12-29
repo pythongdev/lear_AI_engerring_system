@@ -90,6 +90,7 @@ function caNhan(daGan: boolean, traLoi: (g: GoiDen) => { status: number; body?: 
     if (g.path === "/sessions/current") return { status: 200, body: phien({ google_linked: gan }) };
     if (g.path === "/assigned-tasks/mine") return { status: 200, body: { assigned_tasks: [] } };
     if (g.path === "/leave-notices/mine") return { status: 200, body: { leave_notices: [] } };
+    if (g.path === "/training-progress/current") return { status: 200, body: { sections: [], lessons: [], passed_count: 0, lesson_count: 0, next_training_lesson_id: null } };
     const r = traLoi(g);
     if (r.status === 200) gan = !gan;
     return r;

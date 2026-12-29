@@ -31,6 +31,7 @@ function moTrang(ui: ReactElement, viecDuocGiao: Viec[] = [], suaPhien: Partial<
     if (g.method !== "GET") throw new Error(`Cửa ghi ngoài dự kiến: ${g.method} ${g.path}`);
     if (g.path === "/sessions/current") return { status: 200, body: { ...phien, ...suaPhien } };
     if (g.path === "/assigned-tasks/mine") return docViec?.() ?? { status: 200, body: { assigned_tasks: viecDuocGiao } };
+    if (g.path === "/training-progress/current") return { status: 200, body: { sections: [], lessons: [], passed_count: 3, lesson_count: 11, next_training_lesson_id: null } };
     if (g.path === "/leave-notices/mine") return { status: 200, body: { leave_notices: [] } };
     throw new Error(`Cửa đọc ngoài dự kiến: ${g.path}`);
   });
@@ -54,6 +55,9 @@ describe("trang Cá nhân của người làm", () => {
     expect(screen.getByText(tenVai)).toBeTruthy();
     expect(!!screen.queryByText("Đang đứng quầy")).toBe(counter_duty_id !== 0);
     expect(screen.getByRole("link", { name: ve }).getAttribute("href")).toBe(khung);
+    // DTN-05: lối vào bài học của chính mình, đúng khung.
+    const baiHoc = within(screen.getByRole("region", { name: "Bài học của tôi" })); expect(await baiHoc.findByText("Làm được 3 trên 11 bài.")).toBeTruthy();
+    expect(baiHoc.getByRole("link", { name: "Mở bài học của tôi" }).getAttribute("href")).toBe(`${khung}/ca-nhan/bai-hoc`);
     expect(within(screen.getByRole("region", { name: "Tài khoản" })).getByRole("link", { name: "Đổi mật khẩu" }).getAttribute("href")).toBe("/doi-mat-khau");
     const ngayNghi = within(screen.getByRole("region", { name: "Ngày nghỉ của tôi" }));
     expect(ngayNghi.getByRole("form", { name: "Soạn báo nghỉ" })).toBeTruthy();

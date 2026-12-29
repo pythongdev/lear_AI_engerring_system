@@ -181,7 +181,15 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A3 — Bài đã được ghi thì đọc được lời ghi gần nhất và ngày ghi. Đánh giá theo kỳ và ghi chú riêng không có trên màn hay trong dữ liệu tải về. Có test.
 - A4 — Người chưa có vai hay bài thì có câu nói rõ cần báo chủ quán. Mở được ở cả hai khung, ở 390 px. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L2 · Opus high (FE, quyền xem), sau DTN-02, DTN-03. **Nhận việc.**
+**Phiên.** L2 · Opus high (FE, quyền xem), sau DTN-02, DTN-03. **Nhận việc:** Claude Opus medium, 2026-12-29, worktree DTN; người viết không tự duyệt.
+
+**Bằng chứng** (`fe/src/components/shared/bai-hoc-cua-toi.test.tsx`; cửa đọc và phần không trả ra: test backend của DTN-02):
+- A1 → ca thứ nhất của nhóm *Bài học của tôi*; `trang-ca-nhan.test.tsx` thử lối vào ở cả hai khung.
+- A2 → *bấm đã xem: gửi đúng một lần rồi đọc lại, thành chờ kèm chứ không thành làm được* · *mất phản hồi thì báo chưa rõ, không tự gửi lại*.
+- A3 → *bài đã ghi thì đọc được lời ghi và ngày; không gọi cửa đánh giá hay ghi chú*.
+- A4 → *chưa có vị trí hay chưa có bài thì nói rõ cần báo ai; lỗi đọc có nút đọc lại*.
+- Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối: không cuộn ngang, không chỗ bấm dưới 44 px. Ax-4 → hai dòng `/ca-nhan/bai-hoc`.
+- Thử bắt được một lỗi thật: bấm nhanh hai lần gửi hai lời; đã chốt bằng khoá đồng bộ.
 
 <a id="dtn-06"></a>
 ## DTN-06 — Hồ sơ nói người này phải học gì
