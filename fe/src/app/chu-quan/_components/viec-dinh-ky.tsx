@@ -77,7 +77,7 @@ function Dong({ v, dang, g, homNay }: { v: ViecDinhKy; dang: DangXem; g: Ghi; ho
     ? <Button type="button" variant="outline" className="min-h-11 shrink-0" disabled={g.dang} aria-label={`Bỏ đánh dấu hôm nay: ${v.name}`}
       onClick={() => void g.lam("ds", `Đã bỏ đánh dấu ${v.name}.`, (s) => s.bo(v.recurring_task_id, v.last_completion_id!))}>Bỏ đánh dấu</Button>
     : <Button type="button" variant={toiHen(v) ? "default" : "outline"} className="min-h-11 shrink-0" disabled={g.dang} aria-label={`Đã làm hôm nay: ${v.name}`}
-      onClick={() => void g.lam("ds", `Đã ghi ${v.name} làm hôm nay.`, (s) => s.daLam(v.recurring_task_id, homNay))}>Đã làm</Button>;
+      onClick={() => void g.lam("ds", `Đã ghi ${v.name} làm ${ngayDu(homNay)}.`, (s) => s.daLam(v.recurring_task_id, homNay))}>Đã làm</Button>;
   if (dang === "gon") return <li className="flex min-h-11 items-center gap-3 py-2"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{v.name} {nhan}</span>{nut}</li>;
   if (dang === "danh-sach") return <li className="flex items-center gap-3 py-2">
     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><p className="font-medium">{v.name}</p><p className={phu}>{nhan} {lanCuoi(v)}</p></div>{nut}</li>;

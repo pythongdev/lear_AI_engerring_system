@@ -7451,6 +7451,16 @@ export interface components {
             unclear_turns: number;
             /** Format: int64 */
             sit_minutes: number | null;
+            /**
+             * Format: int64
+             * @description Ngày có khách ngồi bàn.
+             */
+            seated_days: number;
+            /**
+             * Format: int64
+             * @description Ngày mà mọi lượt đều biết giờ ngồi. Ba ô peak_ và near_full chỉ tính trên những ngày này; ngày ghi sổ giấy đứng ngoài, không tính là vắng.
+             */
+            peak_days: number;
             /** @description Lượt vào bàn trong giờ đông, trung bình mỗi ngày. */
             peak_turns: string | null;
             /** @description Ước lượng — số bàn nhân độ dài giờ đông chia phút ngồi trung bình, chưa trừ lúc dọn bàn. */
@@ -7463,6 +7473,11 @@ export interface components {
              * @description Ngày có lúc mọi bàn cùng có khách.
              */
             full_days: number;
+            /**
+             * Format: int64
+             * @description Ngày có nhiều lượt nhập bù tới mức chưa nói được kín bàn hay chưa, cùng phép với /owner-periods/expansion.
+             */
+            full_unknown_days: number;
             /**
              * Format: int64
              * @description Trung bình mỗi ngày như vậy.

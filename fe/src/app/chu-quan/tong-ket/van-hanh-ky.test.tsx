@@ -20,7 +20,7 @@ const nep = (code: VH["habits"][number]["code"], kept_days: number) => ({ code, 
 const khau = (code: K["OwnerPeriodStageCode"], minutes: string, weekday_minutes: string | null = null, weekend_minutes: string | null = null) => ({ code, minutes, weekday_minutes, weekend_minutes });
 const chayBan: Pick<VH, "stages" | "tables" | "deliveries" | "outages"> = {
   stages: { orders: 30, weekday_orders: 20, weekend_orders: 10, wait_minutes: "7.5", weekday_minutes: "7.0", weekend_minutes: "8.5", slowest_code: "gap_banh", items: [khau("trang_banh", "2.5", "2.0", "3.5"), khau("gap_banh", "3.0", "3.0", "3.1"), khau("served", "1.0"), khau("unclear", "0.4")] },
-  tables: { tables: 15, turns: 400, turns_per_table: "3.4", unclear_turns: 6, sit_minutes: 31, peak_turns: "41.0", peak_capacity: "55.2", peak_percent: 74, near_full: false, full_days: 2, full_minutes: 12 },
+  tables: { tables: 15, turns: 400, turns_per_table: "3.4", unclear_turns: 6, sit_minutes: 31, seated_days: 9, peak_days: 9, full_unknown_days: 0, peak_turns: "41.0", peak_capacity: "55.2", peak_percent: 74, near_full: false, full_days: 2, full_minutes: 12 },
   deliveries: { orders: 40, per_day: "8.0", timed_orders: 36, late_orders: 3, on_time_percent: 91, after_peak_orders: 5 },
   outages: { count: 2, minutes: 25, items: [{ date: "2026-10-16", from: "07:10", minutes: null }, { date: "2026-10-13", from: "08:00", minutes: 25 }] } };
 const mau = (p: Partial<VH> = {}): VH => ({ period: dauKy(), angle: "watch", read_at: MOC, rules: { wait_minutes: 10, max_wait_tables: 3, peak_from: "07:00", peak_to: "09:00", condition_count: 7, near_full_percent: 90 }, current: so(), previous: so({ peak_wait_minutes: "8.0", long_wait_tables: 5, short_handed_days: 0 }),
@@ -75,6 +75,8 @@ describe(TEN, () => {
     const k = await khoi(); expect(await k.findByText("Chưa có ngày nào bán xong để tính")).toBeTruthy();
     fireEvent.click(k.getByRole("button", { name: `Hiện ${TEN}` }));
     expect(k.queryByRole("region", { name: "Vướng ở đâu" })).toBeNull();
+    // Mất điện sáng nay thì vẫn phải thấy.
+    expect(k.getByRole("region", { name: "Điện, mạng, đồ nghề" })).toBeTruthy();
   });
   it("A2: ô Chờ ở dải số và điều vận hành ở Đáng chú ý; thiếu số thì không khen", async () => {
     const n = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
@@ -109,6 +111,12 @@ describe("TKY-21", () => {
     const k = await khoi(); expect(k.getByText(/Sức chứa là ước lượng/).textContent).toContain("6 lượt nhập bù"); expect(k.getByText("Giờ đông vẫn còn chỗ.")).toBeTruthy(); expect(k.getByText(/bỏ đi: chưa ghi/)).toBeTruthy();
     cleanup(); mo({ tables: { ...chayBan.tables, near_full: true } });
     expect((await moPhan("Bàn và lượt khách")).getByText(/gần hết chỗ/)).toBeTruthy();
+  });
+  it("A2: ngày ghi sổ giấy không bị nói là vắng: tính trên ngày đủ giờ ngồi, ngày kín chưa biết thì nói chưa đủ số", async () => {
+    mo({ tables: { ...chayBan.tables, peak_days: 7, full_unknown_days: 2 } }); let p = await moPhan("Bàn và lượt khách");
+    expect(p.getByText("Giờ đông vẫn còn chỗ. Tính trên 7 ngày biết đủ giờ ngồi, trong 9 ngày có khách ngồi.")).toBeTruthy(); expect(p.getByText("Mỗi ngày như vậy kín khoảng 12 phút. 2 ngày chưa biết, vì có lượt không ghi giờ ngồi")).toBeTruthy();
+    cleanup(); mo({ tables: { ...chayBan.tables, sit_minutes: null, peak_days: 0, peak_turns: null, peak_capacity: null, peak_percent: null, full_days: 0, full_minutes: null, full_unknown_days: 9 } }); p = await moPhan("Bàn và lượt khách");
+    expect(p.getByText("Chưa đủ số để nói giờ đông còn chỗ hay không.")).toBeTruthy(); expect(p.queryByText(/còn bàn trống|vẫn còn chỗ/)).toBeNull(); expect(p.queryByText("0 ngày")).toBeNull();
   });
   it("A3: giao đúng hẹn; đơn không biết giờ thì không gọi là đúng hẹn", async () => {
     mo(); await tomPhan("91% đơn tới đúng hẹn");

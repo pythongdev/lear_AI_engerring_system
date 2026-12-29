@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.160.0
+  version: 0.161.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -13050,7 +13050,7 @@ components:
       enum: [quay, trang_banh, gap_banh, canh, don_ban, served, unclear]
     OwnerPeriodTables:
       type: object
-      required: [tables, turns, turns_per_table, unclear_turns, sit_minutes, peak_turns, peak_capacity, peak_percent, near_full, full_days, full_minutes]
+      required: [tables, turns, turns_per_table, unclear_turns, sit_minutes, seated_days, peak_days, peak_turns, peak_capacity, peak_percent, near_full, full_days, full_unknown_days, full_minutes]
       description: Một bàn có khách từ lúc vào phiên trên máy tới lúc ra hoá đơn. Không tính hôm nay.
       properties:
         tables:
@@ -13071,6 +13071,14 @@ components:
         sit_minutes:
           type: [integer, 'null']
           format: int64
+        seated_days:
+          type: integer
+          format: int64
+          description: Ngày có khách ngồi bàn.
+        peak_days:
+          type: integer
+          format: int64
+          description: Ngày mà mọi lượt đều biết giờ ngồi. Ba ô peak_ và near_full chỉ tính trên những ngày này; ngày ghi sổ giấy đứng ngoài, không tính là vắng.
         peak_turns:
           type: [string, 'null']
           description: Lượt vào bàn trong giờ đông, trung bình mỗi ngày.
@@ -13086,6 +13094,10 @@ components:
           type: integer
           format: int64
           description: Ngày có lúc mọi bàn cùng có khách.
+        full_unknown_days:
+          type: integer
+          format: int64
+          description: Ngày có nhiều lượt nhập bù tới mức chưa nói được kín bàn hay chưa, cùng phép với /owner-periods/expansion.
         full_minutes:
           type: [integer, 'null']
           format: int64

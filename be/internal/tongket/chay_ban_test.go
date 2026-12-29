@@ -52,9 +52,10 @@ func TestI021_CacKhauCongDungBangPhutCho(t *testing.T) {
 	ds := []ngayVanHanh{
 		{ngay: "2026-01-05", don: []donDoi{don(gioDongTu, 500, false), don(gioDongTu+1, 401, false), don(gioDongDen, 9000, false), don(gioDongTu+2, 9000, true)}},
 		{ngay: "2026-01-10", don: []donDoi{don(gioDongTu, 731, false)}}, // thứ Bảy
+		{ngay: "2026-01-11", don: []donDoi{don(gioDongTu, 607, false)}}, // Chủ nhật
 	}
 	k, so := gomKhau(ds), gomVanHanh(ds)
-	if k.Orders != so.PeakWaitOrders || k.Orders != 3 || k.WeekdayOrders != 2 || k.WeekendOrders != 1 || *k.WaitMinutes != *so.PeakWaitMinutes || len(k.Items) != 3 {
+	if k.Orders != so.PeakWaitOrders || k.Orders != 4 || k.WeekdayOrders != 2 || k.WeekendOrders != 2 || *k.WaitMinutes != *so.PeakWaitMinutes || len(k.Items) != 3 {
 		t.Fatalf("%+v %+v", k, so)
 	}
 	var ca, thuong, cuoi int64
@@ -71,18 +72,34 @@ func TestI021_CacKhauCongDungBangPhutCho(t *testing.T) {
 
 func TestI021_LuotBanVaSucChuaGioDong(t *testing.T) {
 	ds := []ngayVanHanh{{ngay: "2026-01-05"}, {ngay: "2026-01-06"}, {ngay: "2026-01-07"}}
-	// 10 bàn, ngồi trung bình 30 phút: hai giờ đông đón được nhiều nhất 40 lượt một ngày.
+	// Đủ giờ ngồi cả hai ngày. 10 bàn, ngồi trung bình 30 phút: hai giờ đông đón được nhiều nhất 40 lượt một ngày.
 	theo := map[string]soBanNgay{
-		"2026-01-05": {soBan: 10, luot: 45, luotRo: 40, giayNgoi: 40 * 1800, luotDong: 36, giayKin: 300},
+		"2026-01-05": {soBan: 10, luot: 40, luotRo: 40, giayNgoi: 40 * 1800, luotDong: 36, giayKin: 300, dongNhat: 10},
 		"2026-01-06": {soBan: 10, luot: 40, luotRo: 40, giayNgoi: 40 * 1800, luotDong: 36},
 	}
 	b := gomBan(ds, theo)
-	if *b.Tables != 10 || b.Turns != 85 || b.UnclearTurns != 5 || *b.TurnsPerTable != "4.3" || *b.SitMinutes != 30 || *b.PeakTurns != "36.0" || *b.PeakCapacity != "40.0" || *b.PeakPercent != 90 || !b.NearFull || b.FullDays != 1 || *b.FullMinutes != 5 {
+	if *b.Tables != 10 || b.Turns != 80 || b.UnclearTurns != 0 || b.SeatedDays != 2 || b.PeakDays != 2 || b.FullUnknownDays != 0 || *b.TurnsPerTable != "4.0" || *b.SitMinutes != 30 || *b.PeakTurns != "36.0" || *b.PeakCapacity != "40.0" || *b.PeakPercent != 90 || !b.NearFull || b.FullDays != 1 || *b.FullMinutes != 5 {
 		t.Fatalf("%+v", b)
 	}
 	theo["2026-01-06"] = soBanNgay{soBan: 10, luot: 40, luotRo: 40, giayNgoi: 40 * 1800, luotDong: 35}
 	if b = gomBan(ds, theo); *b.PeakPercent != 89 || b.NearFull {
 		t.Fatalf("dưới ngưỡng một phần trăm: %+v", b)
+	}
+	// Ngày ghi bằng sổ giấy không phải ngày vắng khách (ADR-186 điểm 5): đứng ngoài sức chứa, và không nói được kín bàn hay chưa.
+	theo["2026-01-06"] = soBanNgay{soBan: 12, luot: 150}
+	if b = gomBan(ds, theo); *b.PeakPercent != 90 || !b.NearFull || b.SeatedDays != 2 || b.PeakDays != 1 || *b.PeakTurns != "36.0" || b.FullDays != 1 || b.FullUnknownDays != 1 || *b.Tables != 12 || b.UnclearTurns != 150 || *b.SitMinutes != 30 {
+		t.Fatalf("một ngày sổ giấy: %+v", b)
+	}
+	if b = gomBan(ds[1:], theo); b.PeakPercent != nil || b.NearFull || b.FullDays != 0 || b.FullUnknownDays != 1 || b.PeakDays != 0 {
+		t.Fatalf("chỉ có sổ giấy: %+v", b)
+	}
+	// Hai lượt không rõ không đủ để kín thì vẫn nói chưa kín; đúng bằng số bàn còn lại thì chưa biết. Cùng phép với khối Có nên mở rộng chưa.
+	for _, c := range []struct{ khongRo, kin, chuaBiet int64 }{{2, 0, 0}, {3, 0, 1}} {
+		ban := map[string]soBanNgay{"2026-01-05": {soBan: 10, luot: 20 + c.khongRo, luotRo: 20, giayNgoi: 36000, luotDong: 9, dongNhat: 7}}
+		b, k := gomBan(ds[:1], ban), xetKinBan(ds[:1], map[string]ngayKinBan{"2026-01-05": {soBan: 10, dongNhat: 7, khongRo: c.khongRo}})
+		if b.FullDays != c.kin || b.FullUnknownDays != c.chuaBiet || k.FullDays != b.FullDays || k.UnknownDays != b.FullUnknownDays {
+			t.Fatalf("%d lượt không rõ: %+v; mở rộng: %+v", c.khongRo, b, k)
+		}
 	}
 	if b = gomBan(ds, nil); b.Tables != nil || b.TurnsPerTable != nil || b.SitMinutes != nil || b.PeakPercent != nil || b.FullMinutes != nil || b.NearFull {
 		t.Fatalf("không ngày nào có khách ngồi: %+v", b)
@@ -116,7 +133,7 @@ BEGIN
   INSERT INTO production_batch_item(production_batch_id,made_for_station_job_id,station_job_id) VALUES(me,x.id,x.id);
  END LOOP;
  -- Mất mạng 08:00–08:12 ngày 15; ngày 16 chưa khép.
- INSERT INTO shop_blind_spell(started_at,ended_at,ended_by_person_id) VALUES('1994-03-15T08:00+07','1994-03-15T08:12+07',nguoi),('1994-03-16T09:00+07',NULL,NULL);
+ INSERT INTO shop_blind_spell(started_at,ended_at,ended_by_person_id) VALUES('1994-03-15T08:00+07','1994-03-15T08:12+07',nguoi),('1994-03-16T09:00+07',NULL,NULL),('1994-03-13T09:00+07','1994-03-13T09:30+07',nguoi);
 END $$;`
 
 func TestI021_ChayBanDocDungSo(t *testing.T) {
@@ -177,25 +194,77 @@ DECLARE a bigint; b bigint;
 BEGIN
  INSERT INTO person(display_name) VALUES('tky21') RETURNING id INTO a;
  PERFORM set_config('shop.actor_person_id',a::text,true), set_config('shop.revision_reason','thử',true);
- UPDATE dining_table SET created_at = '1994-06-01+07';
  INSERT INTO dining_table(label,created_at) VALUES('tky21 a','1994-01-01+07') RETURNING id INTO a;
  INSERT INTO dining_table(label,created_at) VALUES('tky21 b','1994-01-01+07') RETURNING id INTO b;
- -- Hai bàn: a 06:50–07:20 và 08:59:59–09:30, b 07:00–07:30. Cùng kín 07:00–07:20 là 20 phút. Một lượt gõ bù hôm sau.
+ INSERT INTO dining_table(label,created_at) VALUES('tky21 mua hôm sau','1994-05-03T00:00+07');
+ -- Hai bàn: a 06:50–07:20 và 08:59:59–09:30, b 07:00–07:30. Cùng kín 07:00–07:20 là 20 phút. Một lượt gõ bù hôm sau, một lượt gõ bù
+ -- ngay trong ngày. b 09:00–09:05 vào đúng lúc hết giờ đông: không phải lượt giờ đông, và kín thêm 5 phút.
  PERFORM pg_temp.t_ban(a,'1994-05-02T06:50+07','1994-05-02T07:20+07'); PERFORM pg_temp.t_ban(b,'1994-05-02T07:00+07','1994-05-02T07:30+07');
  PERFORM pg_temp.t_ban(a,'1994-05-02T08:59:59+07','1994-05-02T09:29:59+07'); PERFORM pg_temp.t_ban(b,'1994-05-03T08:00+07','1994-05-02T08:01+07');
- -- Đúng hẹn tới đúng giây; muộn một giây; không hẹn; đặt 07:30 hẹn 09:00; gõ bù hôm sau.
+ PERFORM pg_temp.t_ban(b,'1994-05-02T09:00+07','1994-05-02T09:05+07'); PERFORM pg_temp.t_ban(b,'1994-05-02T08:20+07','1994-05-02T08:10+07');
+ -- Đúng hẹn tới đúng giây; muộn một giây; không hẹn; đặt 07:30 hẹn 09:00; gõ bù hôm sau; đặt 07:30 hôm trước hẹn 09:00.
+ -- Đơn khách tự tới lấy thì không phải đơn giao.
  PERFORM pg_temp.t_giao('1994-05-02T06:00+07','1994-05-02T06:40+07','1994-05-02T06:40+07'); PERFORM pg_temp.t_giao('1994-05-02T06:00+07','1994-05-02T06:40+07','1994-05-02T06:40:01+07');
  PERFORM pg_temp.t_giao('1994-05-02T06:00+07',NULL,'1994-05-02T06:40+07'); PERFORM pg_temp.t_giao('1994-05-02T07:30+07','1994-05-02T09:00+07','1994-05-02T08:50+07');
- PERFORM pg_temp.t_giao('1994-05-03T06:00+07','1994-05-02T06:40+07','1994-05-02T06:41+07');
+ PERFORM pg_temp.t_giao('1994-05-03T06:00+07','1994-05-02T06:40+07','1994-05-02T06:41+07'); PERFORM pg_temp.t_giao('1994-05-01T07:30+07','1994-05-02T09:00+07','1994-05-02T08:50+07');
+ INSERT INTO sales_order(channel_code,status,handover_code,customer_phone,customer_name,customer_needed_at,submission_code,created_at)
+ VALUES('pickup','completed','shop_pickup','0912345678','x','1994-05-02T09:00+07',gen_random_uuid()::text,'1994-05-02T07:30+07') RETURNING id INTO a;
+ INSERT INTO bill(sales_order_id,sale_date,due_vnd,cash_vnd,transfer_vnd,debt_vnd,booked_at) VALUES(a,'1994-05-02',1000,1000,0,0,'1994-05-02T08:50+07');
 END $$;`)
 	ban, giao, _, err := newRepository(tx).docChayBan(ctx, "1994-05-02", "1994-05-02")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := ban["1994-05-02"]; b != (soBanNgay{soBan: 2, luot: 4, luotRo: 3, giayNgoi: 3 * 1800, luotDong: 2, giayKin: 1200}) {
+	if b := ban["1994-05-02"]; b != (soBanNgay{soBan: 2, luot: 6, luotRo: 4, giayNgoi: 3*1800 + 300, luotDong: 2, giayKin: 1500, dongNhat: 2}) {
 		t.Fatalf("%+v", b)
 	}
-	if g := giao["1994-05-02"]; g != (ngayGiao{don: 5, coHen: 3, muon: 1, henSau: 1}) {
+	if g := giao["1994-05-02"]; g != (ngayGiao{don: 6, coHen: 4, muon: 1, henSau: 1}) {
 		t.Fatalf("%+v", g)
+	}
+}
+
+// Bốn trạm của một đơn, mỗi trạm một ca của câu đọc: hai món thì lấy lúc món sau cùng xong; thiếu mẻ thì không biết; mẻ lùi rồi làm lại thì lấy lần làm lại; mẻ xong
+// từ trước lúc duyệt là 0 giây.
+func TestI021_KhauDocTuMeConHieuLuc(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	for _, f := range []string{revenueFixture, khachKyFixture, `SET CONSTRAINTS ALL DEFERRED;
+CREATE FUNCTION pg_temp.t_tram(o bigint, tram text, vi_tri int, xong timestamptz, lui timestamptz DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE j bigint; me bigint; duyet timestamptz := '1994-03-14T07:30+07';
+BEGIN
+ INSERT INTO station_job(sales_order_id,order_line_id,order_line_component_id,line_quantity,component_quantity,station_code,position,status,created_at)
+ SELECT o,l.id,c.id,l.quantity,c.quantity,tram,vi_tri,CASE WHEN xong IS NULL THEN 'pending' ELSE 'served' END,duyet FROM order_line l JOIN order_line_component c ON c.order_line_id = l.id WHERE l.sales_order_id = o LIMIT 1 RETURNING id INTO STRICT j;
+ IF lui IS NOT NULL THEN
+  INSERT INTO production_batch(made_at,rolled_back_at,rolled_back_by_person_id) VALUES(lui,lui + interval '1 second',current_setting('shop.actor_person_id')::bigint) RETURNING id INTO me;
+  INSERT INTO production_batch_item(production_batch_id,made_for_station_job_id,station_job_id,batch_rolled_back) VALUES(me,j,j,true);
+ END IF;
+ IF xong IS NOT NULL THEN
+  INSERT INTO production_batch(made_at) VALUES(xong) RETURNING id INTO me;
+  INSERT INTO production_batch_item(production_batch_id,made_for_station_job_id,station_job_id) VALUES(me,j,j);
+ END IF;
+END $$;
+DO $$
+DECLARE o bigint;
+BEGIN
+ PERFORM set_config('shop.revision_reason','thử',true);
+ SELECT x.id INTO STRICT o FROM bill b JOIN sales_order x ON x.table_session_id = b.table_session_id WHERE b.sale_date = '1994-03-14' AND x.status <> 'cancelled'
+  AND EXISTS (SELECT 1 FROM order_line l JOIN order_line_component c ON c.order_line_id = l.id WHERE l.sales_order_id = x.id) AND NOT EXISTS (SELECT 1 FROM station_job j WHERE j.sales_order_id = x.id) ORDER BY x.id LIMIT 1;
+ PERFORM pg_temp.t_tram(o,'gap_banh',1,'1994-03-14T07:37+07'), pg_temp.t_tram(o,'gap_banh',2,'1994-03-14T07:33+07');
+ PERFORM pg_temp.t_tram(o,'trang_banh',1,'1994-03-14T07:32+07'), pg_temp.t_tram(o,'trang_banh',2,NULL,'1994-03-14T07:34+07');
+ PERFORM pg_temp.t_tram(o,'canh',1,'1994-03-14T07:36+07','1994-03-14T07:32+07'), pg_temp.t_tram(o,'don_ban',1,'1994-03-14T07:29+07');
+END $$;`} {
+		runFixture(t, tx, f)
+	}
+	so, err := newRepository(tx).docVanHanhNgay(ctx, "1994-03-14", "1994-03-14")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ra := map[string]int64{}
+	for _, d := range so["1994-03-14"].don {
+		for _, x := range d.tram {
+			ra[x.ma] = x.giay
+		}
+	}
+	if muon := map[string]int64{"gap_banh": 420, "trang_banh": -1, "canh": 360, "don_ban": 0}; !maps.Equal(ra, muon) {
+		t.Fatalf("%v, cần %v", ra, muon)
 	}
 }

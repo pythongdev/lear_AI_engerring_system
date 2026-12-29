@@ -44,9 +44,11 @@ export function BanVaLuotKhach({ d }: { d: VanHanh }) {
           phu={<>{so(b.tables)} bàn đón được nhiều nhất khoảng {le(b.peak_capacity)} lượt, đang đón {le(b.peak_turns)}
             <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted"><i className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, b.peak_percent)}%` }} /></span></>}
           so={<><b>{so(b.peak_percent)}%</b><span className={`block ${phu}`}>sức chứa</span></>} />}
-        <DongSo ten="Ngày có lúc kín hết bàn" phu={b.full_minutes === null ? "Lúc nào cũng còn bàn trống" : `Mỗi ngày như vậy kín khoảng ${so(b.full_minutes)} phút`} so={<b>{so(b.full_days)} ngày</b>} />
+        <DongSo ten="Ngày có lúc kín hết bàn" phu={[b.full_minutes !== null ? `Mỗi ngày như vậy kín khoảng ${so(b.full_minutes)} phút` : b.full_unknown_days === 0 && "Lúc nào cũng còn bàn trống", b.full_unknown_days > 0 && `${so(b.full_unknown_days)} ngày chưa biết, vì có lượt không ghi giờ ngồi`].filter(Boolean).join(". ")}
+          so={b.full_days === 0 && b.full_unknown_days > 0 ? <span className={phu}>Chưa đủ số</span> : <b>{so(b.full_days)} ngày</b>} />
       </ul>
-      {b.peak_percent !== null && <p>{b.near_full ? "Giờ đông gần hết chỗ. Dọn bàn nhanh hơn thì đón thêm được khách." : "Giờ đông vẫn còn chỗ."}</p>}
+      {b.peak_percent !== null && <p>{b.near_full ? "Giờ đông gần hết chỗ. Dọn bàn nhanh hơn thì đón thêm được khách." : "Giờ đông vẫn còn chỗ."}{b.peak_days < b.seated_days && ` Tính trên ${so(b.peak_days)} ngày biết đủ giờ ngồi, trong ${so(b.seated_days)} ngày có khách ngồi.`}</p>}
+      {b.peak_percent === null && <p>Chưa đủ số để nói giờ đông còn chỗ hay không.</p>}
       <p className={phu}>Sức chứa là ước lượng: số bàn nhân thời gian giờ đông, chia cho phút ngồi trung bình, chưa trừ lúc dọn bàn. Bàn ghép tính mỗi bàn một lượt.
         {b.unclear_turns > 0 && ` ${so(b.unclear_turns)} lượt nhập bù từ sổ giấy không có giờ ngồi.`}</p></>}
     <p className={phu}>Khách thấy hết bàn rồi bỏ đi: chưa ghi, máy chưa có chỗ ghi.</p>

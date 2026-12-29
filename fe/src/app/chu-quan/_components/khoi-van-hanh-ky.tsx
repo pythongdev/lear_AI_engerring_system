@@ -58,7 +58,7 @@ export function KhoiVanHanhKy({ period, ngay }: { period: MaKyDai; ngay: string 
   return <KhoiKy ma="vh" cn="VanHanhKy" ten={TEN} chuKhoi="phần vận hành" q={q} ngay={ngay}
     nhan={({ current: n }) => n.days > 0 && (n.incomplete_days > 0 ? <NhanKhoi kieu="info">Chưa đủ số</NhanKhoi> : <NhanKhoi kieu={n.smooth_days === n.days ? "ok" : "info"}>{so(n.smooth_days)}/{so(n.days)} ngày</NhanKhoi>)}
     tom={(d) => d.current.days === 0 ? "Chưa có ngày nào bán xong để tính" : cauVuong(d) ?? "Chưa thấy chỗ nào vướng"}>
-    {(d) => d.current.days === 0 ? <p className="p-3">Chưa có ngày nào bán xong để tính. Hôm nay được tính từ ngày mai.</p> : <><Vuong d={d} /><ChamOKhauNao d={d} /><BanVaLuotKhach d={d} /><GiaoHangKy d={d} /><DienMangDoNghe d={d} /><SoVoiKyTruoc d={d} /><Nep d={d} /></>}
+    {(d) => d.current.days === 0 ? <><p className="p-3">Chưa có ngày nào bán xong để tính. Hôm nay được tính từ ngày mai.</p><DienMangDoNghe d={d} /></> : <><Vuong d={d} /><ChamOKhauNao d={d} /><BanVaLuotKhach d={d} /><GiaoHangKy d={d} /><DienMangDoNghe d={d} /><SoVoiKyTruoc d={d} /><Nep d={d} /></>}
   </KhoiKy>;
 }
 

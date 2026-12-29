@@ -264,10 +264,10 @@ func xetKinBan(ngay []ngayVanHanh, ban map[string]ngayKinBan) DkKinBan {
 	for _, x := range ngay {
 		b := ban[x.ngay]
 		out.TableCount = max(out.TableCount, b.soBan)
-		switch {
-		case b.soBan > 0 && b.dongNhat >= b.soBan:
+		switch kinBan(b.soBan, b.dongNhat, b.khongRo) {
+		case vuong:
 			out.FullDays++
-		case b.soBan == 0 || b.dongNhat+b.khongRo >= b.soBan:
+		case chuaGhi:
 			out.UnknownDays++
 		}
 	}

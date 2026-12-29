@@ -1,5 +1,6 @@
 -- TKY-21: mỗi ngày có hoá đơn tại bàn: bao nhiêu bàn, mấy lượt, ngồi bao lâu, mấy lượt vào trong giờ đông, và bao nhiêu giây mọi bàn cùng có khách. Bàn có khách từ
 -- lúc vào phiên tới lúc ra hoá đơn, cùng phép với DocKinBan. Lượt nhập bù từ sổ giấy (`so_khong_ro`) vẫn là một lượt nhưng không có giờ ngồi.
+-- dong_nhat là lúc đông nhất có mấy bàn cùng có khách, trong những lượt biết giờ.
 -- name: DocLuotBan :many
 WITH ngoi AS (
   SELECT b.sale_date AS d, m.created_at AS vao, b.booked_at AS ra,
@@ -16,9 +17,11 @@ WITH ngoi AS (
   SELECT d, vao AS luc, 1 AS doi FROM ngoi WHERE ro UNION ALL SELECT d, ra, -1 FROM ngoi WHERE ro
 ), doan AS (
   SELECT d, sum(doi) OVER w AS co, lead(luc) OVER w - luc AS dai FROM moc WINDOW w AS (PARTITION BY d ORDER BY luc, doi ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+), dinh AS (
+  SELECT d, max(co) AS nhieu_nhat FROM doan GROUP BY d
 ), kin AS (
   SELECT x.d, sum(extract(epoch FROM x.dai)) AS giay FROM doan x JOIN ban ON ban.d = x.d WHERE ban.so_ban > 0 AND x.co >= ban.so_ban GROUP BY x.d
 )
 SELECT g.d::text AS sale_date, ban.so_ban::bigint AS so_ban, g.luot::bigint AS luot, g.luot_ro::bigint AS luot_ro, g.giay_ngoi::bigint AS giay_ngoi, g.luot_dong::bigint AS luot_dong,
-  coalesce(kin.giay, 0)::bigint AS giay_kin
-FROM gop g JOIN ban ON ban.d = g.d LEFT JOIN kin ON kin.d = g.d ORDER BY g.d;
+  coalesce(kin.giay, 0)::bigint AS giay_kin, coalesce(dinh.nhieu_nhat, 0)::bigint AS dong_nhat
+FROM gop g JOIN ban ON ban.d = g.d LEFT JOIN dinh ON dinh.d = g.d LEFT JOIN kin ON kin.d = g.d ORDER BY g.d;

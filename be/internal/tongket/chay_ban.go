@@ -134,7 +134,7 @@ func gomKhau(ds []ngayVanHanh) KhauKy {
 	return out
 }
 
-type soBanNgay struct{ soBan, luot, luotRo, giayNgoi, luotDong, giayKin int64 }
+type soBanNgay struct{ soBan, luot, luotRo, giayNgoi, luotDong, giayKin, dongNhat int64 }
 
 type LuotBanKy struct {
 	// Số bàn của ngày gần nhất có khách ngồi; null khi không ngày nào.
@@ -144,41 +144,64 @@ type LuotBanKy struct {
 	// Lượt nhập bù từ sổ giấy, không có giờ ngồi.
 	UnclearTurns int64  `json:"unclear_turns"`
 	SitMinutes   *int64 `json:"sit_minutes"`
+	// Ngày có khách ngồi, và trong đó ngày nào mọi lượt đều biết giờ. Sức chứa giờ đông chỉ tính trên những ngày sau: ngày ghi sổ giấy không phải ngày vắng.
+	SeatedDays int64 `json:"seated_days"`
+	PeakDays   int64 `json:"peak_days"`
 	// Ba số của giờ đông, trung bình mỗi ngày: đã đón, và ước lượng đón được nhiều nhất nếu bàn nào trống cũng có khách vào ngay.
 	PeakTurns    *string `json:"peak_turns"`
 	PeakCapacity *string `json:"peak_capacity"`
 	PeakPercent  *int64  `json:"peak_percent"`
 	NearFull     bool    `json:"near_full"`
 	FullDays     int64   `json:"full_days"`
+	// Ngày mà lượt không biết giờ đủ nhiều để có thể đã kín bàn: chưa nói được kín hay không.
+	FullUnknownDays int64 `json:"full_unknown_days"`
 	// Trung bình mỗi ngày kín, cộng mọi lúc kín trong ngày; null khi không ngày nào kín.
 	FullMinutes *int64 `json:"full_minutes"`
 }
 
+// kinBan nói một ngày đã có lúc kín hết bàn chưa: vuong là kín, dat là chưa lúc nào kín, chuaGhi là chưa biết. Khối Có nên mở rộng chưa dùng cùng phép này.
+func kinBan(soBan, dongNhat, khongRo int64) giaTri {
+	switch {
+	case soBan > 0 && dongNhat >= soBan:
+		return vuong
+	case soBan == 0 || dongNhat+khongRo >= soBan:
+		return chuaGhi
+	}
+	return dat
+}
+
 func gomBan(ds []ngayVanHanh, theo map[string]soBanNgay) LuotBanKy {
 	var out LuotBanKy
-	var c soBanNgay
-	var ngay int64
+	var c, do soBanNgay
 	for _, x := range ds {
 		b, co := theo[x.ngay]
 		if !co {
 			continue
 		}
-		ngay++
+		out.SeatedDays++
 		out.Tables = &b.soBan
-		c = soBanNgay{c.soBan + b.soBan, c.luot + b.luot, c.luotRo + b.luotRo, c.giayNgoi + b.giayNgoi, c.luotDong + b.luotDong, c.giayKin + b.giayKin}
-		if b.giayKin > 0 {
+		c.soBan, c.luot, c.luotRo, c.giayNgoi = c.soBan+b.soBan, c.luot+b.luot, c.luotRo+b.luotRo, c.giayNgoi+b.giayNgoi
+		switch kinBan(b.soBan, b.dongNhat, b.luot-b.luotRo) {
+		case vuong:
 			out.FullDays++
+			c.giayKin += b.giayKin
+		case chuaGhi:
+			out.FullUnknownDays++
+		}
+		if b.luot == b.luotRo {
+			out.PeakDays++
+			do.soBan, do.luotRo, do.giayNgoi, do.luotDong = do.soBan+b.soBan, do.luotRo+b.luotRo, do.giayNgoi+b.giayNgoi, do.luotDong+b.luotDong
 		}
 	}
 	out.Turns, out.UnclearTurns = c.luot, c.luot-c.luotRo
 	out.TurnsPerTable = motLe(c.luot, c.soBan)
 	out.SitMinutes = ChiaTron(c.giayNgoi, c.luotRo*giayMotPhut)
 	out.FullMinutes = ChiaTron(c.giayKin, out.FullDays*giayMotPhut)
-	if c.giayNgoi > 0 {
+	if do.giayNgoi > 0 {
 		// Sức chứa cả kỳ = số bàn × độ dài giờ đông ÷ phút ngồi trung bình.
-		tu := c.soBan * (gioDongDen - gioDongTu) * c.luotRo
-		out.PeakTurns, out.PeakCapacity = motLe(c.luotDong, ngay), motLe(tu, c.giayNgoi*ngay)
-		out.PeakPercent = ChiaTron(c.luotDong*c.giayNgoi*100, tu)
+		tu := do.soBan * (gioDongDen - gioDongTu) * do.luotRo
+		out.PeakTurns, out.PeakCapacity = motLe(do.luotDong, out.PeakDays), motLe(tu, do.giayNgoi*out.PeakDays)
+		out.PeakPercent = ChiaTron(do.luotDong*do.giayNgoi*100, tu)
 		out.NearFull = out.PeakPercent != nil && *out.PeakPercent >= MocGanKin
 	}
 	return out

@@ -54,7 +54,7 @@ describe("TKY-20 — việc định kỳ", () => {
     fireEvent.click(nut); fireEvent.click(nut);
     const bo = await p.findByRole("button", { name: "Bỏ đánh dấu hôm nay: Rửa máy hút khói" });
     expect(dem(goi, "/recurring-tasks/1/completions", "POST").map((g) => g.body)).toEqual([{ done_date: "2026-10-19" }]);
-    expect(p.getByRole("status").textContent).toBe("Đã ghi Rửa máy hút khói làm hôm nay."); expect(p.queryByText(/tới hẹn/)).toBeNull();
+    expect(p.getByRole("status").textContent).toBe("Đã ghi Rửa máy hút khói làm 19/10/2026."); expect(p.queryByText(/tới hẹn/)).toBeNull();
     await waitFor(() => expect((bo as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(bo);
     expect(await p.findByText("Quá hẹn 3 ngày")).toBeTruthy();
   });

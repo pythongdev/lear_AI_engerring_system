@@ -146,6 +146,10 @@ func TestI014_SoDoBangSoCuaKhoiVaDoiKetQuaKhiDuNgay(t *testing.T) {
 	if x := doc("1994-06-15")[0]; x.Outcome != KqDangThu || x.ChangePercent != nil || x.After.Days != 13 || x.Before.Days != 28 || x.Finished {
 		t.Fatalf("%+v %+v", x, x.After)
 	}
+	// Bên sau còn thiếu ngày 29/6 thì số còn đổi được.
+	if x := doc("1994-06-29")[0]; x.Finished || x.After.Days != 27 {
+		t.Fatalf("ngày 29/6: %+v %+v", x, x.After)
+	}
 	repo := newRepository(tx)
 	for _, homNay := range []string{"1994-06-16", "1994-06-30", "1994-07-20"} {
 		ra := doc(homNay)
@@ -253,9 +257,11 @@ func TestI014_SoDoMonChiTinhNgayMonConTrongMenu(t *testing.T) {
 	runFixture(t, tx, `SET CONSTRAINTS ALL DEFERRED;
 DO $$ DECLARE d date; BEGIN
  PERFORM pg_temp.t_mon('thêm giữa','1994-05-18'), pg_temp.t_mon('ngừng giữa','1993-01-01','1994-06-17');
+ INSERT INTO menu_combo(name,price_vnd,created_at) VALUES('tky05 suất 3',100,'1994-05-18');
+ INSERT INTO menu_combo_item(menu_combo_id,menu_item_id,quantity) SELECT c.id,m.id,1 FROM menu_combo c, menu_item m WHERE c.name = 'tky05 suất 3' AND m.name = 'tky05 trong suất';
  FOR d IN SELECT n::date FROM generate_series(date '1994-05-04', date '1994-06-29', interval '1 day') n LOOP
   PERFORM pg_temp.t_mang(d,'lên',1);
-  IF d >= '1994-05-18' THEN PERFORM pg_temp.t_mang(d,'thêm giữa',10); END IF;
+  IF d >= '1994-05-18' THEN PERFORM pg_temp.t_mang(d,'thêm giữa',10), pg_temp.t_mang(d,'suất 3',10); END IF;
   IF d < '1994-06-17' THEN PERFORM pg_temp.t_mang(d,'ngừng giữa',10); END IF;
  END LOOP;
 END $$;
@@ -268,11 +274,16 @@ SET CONSTRAINTS ALL IMMEDIATE;`)
 		}
 		viec = append(viec, CanDo{Start: "1994-06-01", Metric: DoMon, MenuItemID: &id})
 	}
+	var suat int64
+	if err := tx.QueryRow(ctx, "SELECT id FROM menu_combo WHERE name = 'tky05 suất 3'").Scan(&suat); err != nil {
+		t.Fatal(err)
+	}
+	viec = append(viec, CanDo{Start: "1994-06-01", Metric: DoMon, MenuComboID: &suat})
 	ra, err := DocKetQua(ctx, tx, time.Date(1994, 7, 20, 5, 0, 0, 0, time.UTC), viec)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, muon := range [][2]int64{{14, 28}, {28, 15}} {
+	for i, muon := range [][2]int64{{14, 28}, {28, 15}, {14, 28}} {
 		if x := ra[i]; x.Outcome != KqNhuCu || *x.ChangePercent != 0 || x.Before.Days != muon[0] || x.After.Days != muon[1] || *x.Before.Value != "10.0" || *x.After.Value != "10.0" {
 			t.Errorf("việc %d: %+v trước %+v sau %+v", i, x, x.Before, x.After)
 		}

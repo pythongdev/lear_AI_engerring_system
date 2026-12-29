@@ -303,7 +303,7 @@ func (r repository) docChayBan(ctx context.Context, from, to string) (ban map[st
 	}
 	ban = make(map[string]soBanNgay, len(luot))
 	for _, x := range luot {
-		ban[x.SaleDate] = soBanNgay{soBan: x.SoBan, luot: x.Luot, luotRo: x.LuotRo, giayNgoi: x.GiayNgoi, luotDong: x.LuotDong, giayKin: x.GiayKin}
+		ban[x.SaleDate] = soBanNgay{soBan: x.SoBan, luot: x.Luot, luotRo: x.LuotRo, giayNgoi: x.GiayNgoi, luotDong: x.LuotDong, giayKin: x.GiayKin, dongNhat: x.DongNhat}
 	}
 	don, err := r.q.DocGiaoHen(ctx, sqlcgen.DocGiaoHenParams{Column1: from, Column2: to, Column3: gioDongTu, Column4: gioDongDen})
 	if err != nil {
