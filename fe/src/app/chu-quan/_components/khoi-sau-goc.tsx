@@ -10,11 +10,12 @@ import type { ApiFailure } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
 import { KhoiLon, useToi } from "./an-hien";
-import { laNgaySai, soKyTruoc, tienGon, useNhinChungKy, type DauKy, type MaKyDai } from "./du-lieu-tong-ket-dai";
+import { doiPhanTram, laNgaySai, ngayGon, soKyTruoc, tienGon, useNhinChungKy, type DauKy, type MaKyDai } from "./du-lieu-tong-ket-dai";
 import { useConNguoiKy } from "./khoi-con-nguoi-ky";
 import { dinhDangSo as so, soThapPhan } from "./khoi-doanh-thu-ky";
 import { useKeToanKy } from "./khoi-ke-toan-ky";
 import { useKhachKy } from "./khoi-khach-ky";
+import { useMonKy } from "./khoi-mon-ky";
 import { NhanKhoi, type KieuNhan } from "./khoi-ngay";
 import { useTaiChinhKy } from "./khoi-tai-chinh-ky";
 import { useVanHanhKy } from "./khoi-van-hanh-ky";
@@ -25,7 +26,13 @@ type Goc = { ten: string; toi: string; Hinh: LucideIcon; muc: Muc | "error" | nu
 const NHAN: Record<Muc | "error", { chu: string; kieu: KieuNhan }> = { ok: { chu: "Ổn", kieu: "ok" }, watch: { chu: "Để ý", kieu: "danger" }, not_enough: { chu: "Chưa đủ số", kieu: "info" }, error: { chu: "Chưa đọc được", kieu: "info" } };
 const le = (s: string) => soThapPhan(s.replace(/\.0$/, "")), hoa = (s: string) => s[0].toUpperCase() + s.slice(1), noi = (ds: (string | false | null)[]) => ds.filter(Boolean).join(". ");
 
+/** Hôm nay còn đang bán thì nhãn xét tới hôm qua, nên câu cũng nói số tới hôm qua; nếu không thì *Ổn* đứng cạnh "giảm 46%". */
+const dangBan = (d: { period: DauKy; angle_basis: K["OwnerPeriodAngleBasis"] }) => d.angle_basis.to < d.period.to;
+const chuaXong = (d: { period: DauKy; angle_basis: K["OwnerPeriodAngleBasis"] }) => d.angle_basis.to < d.period.from;
+
 function banHang(d: K["OwnerPeriodOverview"]) {
+  const p = d.angle_basis.percent;
+  if (dangBan(d)) return noi([chuaXong(d) ? "Chưa có ngày nào bán xong để so" : p === null ? "Chưa có kỳ trước để so" : `Tới hết ${ngayGon(d.angle_basis.to)}, tiền bán ${doiPhanTram(p)} so với kỳ trước`, "Hôm nay còn đang bán"]);
   const n = d.current.revenue_per_sale_day_vnd, { ve } = soKyTruoc(d);
   return noi([ve && hoa(ve), n !== null && `${ve ? "Đang bán" : "Bán"} ${tienGon(n)} một ngày`, !ve && "Chưa có kỳ trước để so"]);
 }
@@ -46,8 +53,9 @@ function conNguoi(d: K["OwnerPeriodPeople"]) {
     s.recorded && s.thin_stations > 0 && `${so(s.thin_stations)} việc chưa đủ hai người làm được`]);
 }
 function taiChinh(d: K["OwnerPeriodFinance"]) {
-  const x = d.profit, h = d.break_even;
-  return noi([!x || x.profit_percent === null ? "Chưa có số để tính lãi" : `${x.profit_vnd < 0 ? "Đang lỗ" : `Lãi ${so(x.profit_percent)}%`}${x.status === "missing" ? ", còn khoản chưa trừ" : ""}`, h && `Bán ${tienGon(h.per_day_vnd)} một ngày là hoà vốn`]);
+  const x = d.profit, h = d.break_even, p = d.angle_basis.percent, hoa = h && `Bán ${tienGon(h.per_day_vnd)} một ngày là hoà vốn`;
+  if (dangBan(d)) return noi([chuaXong(d) || p === null ? "Chưa có ngày nào bán xong để tính lãi" : `Tới hết ${ngayGon(d.angle_basis.to)}, ${p < 0 ? "đang lỗ" : `lãi ${so(p)}%`}${d.angle_basis.missing_costs ? ", còn khoản chưa trừ" : ""}`, hoa]);
+  return noi([!x || x.profit_percent === null ? "Chưa có số để tính lãi" : `${x.profit_vnd < 0 ? "Đang lỗ" : `Lãi ${so(x.profit_percent)}%`}${x.status === "missing" ? ", còn khoản chưa trừ" : ""}`, hoa]);
 }
 function keToan(d: K["OwnerPeriodAccounting"]) {
   const k = d.till;
@@ -56,7 +64,7 @@ function keToan(d: K["OwnerPeriodAccounting"]) {
 }
 
 export function KhoiSauGoc({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
-  const toi = useToi(), ban = useNhinChungKy(period, ngay), kh = useKhachKy(period, ngay), vh = useVanHanhKy(period, ngay), ng = useConNguoiKy(period, ngay), tc = useTaiChinhKy(period, ngay), kt = useKeToanKy(period, ngay);
+  const toi = useToi(), ban = useNhinChungKy(period, ngay), kh = useKhachKy(period, ngay), vh = useVanHanhKy(period, ngay), ng = useConNguoiKy(period, ngay), tc = useTaiChinhKy(period, ngay), kt = useKeToanKy(period, ngay), mon = useMonKy(period, ngay);
   /** Chưa có số thì các phần gập chưa dựng, nên tới khối (`khoi`), nơi có nút đọc lại. */
   function goc<T extends { angle: Muc }>(ten: string, khoi: string, phan: string | ((d: T) => string), Hinh: LucideIcon, q: UseQueryResult<T, ApiFailure>, cau: (d: T) => string): Goc {
     return { ten, toi: !q.data ? khoi : typeof phan === "string" ? phan : phan(q.data), Hinh, ...(q.data ? { muc: q.data.angle, cau: `${cau(q.data)}.` } : q.isError ? { muc: "error", cau: "Chạm để tới chỗ đọc lại." } : { muc: null, cau: "Đang đọc…" }) };
@@ -64,7 +72,7 @@ export function KhoiSauGoc({ period, ngay }: { period: MaKyDai; ngay: string | u
   const cac = [ban, kh, vh, ng, tc, kt] as UseQueryResult<{ period: DauKy }, ApiFailure>[];
   if (cac.some((q) => laNgaySai(q.error))) return null;
   const co = cac.find((q) => q.data)?.data, rong = !!co && co.period.sale_days === 0;
-  const ds = [goc("Bán hàng", "nhin", "mon-doi", ChartNoAxesColumn, ban, banHang), goc("Khách", "kh", "kh-can", User, kh, khach), goc("Vận hành", "vh", (d) => d.current.days === 0 ? "vh" : "vh-khau", Settings, vh, vanHanh),
+  const ds = [goc("Bán hàng", "nhin", () => mon.data && mon.data.period.sale_days > 0 ? "mon-doi" : "mon", ChartNoAxesColumn, ban, banHang), goc("Khách", "kh", "kh-can", User, kh, khach), goc("Vận hành", "vh", (d) => d.current.days === 0 ? "vh" : "vh-khau", Settings, vh, vanHanh),
     goc("Con người", "nk", "nk-thay", ListChecks, ng, conNguoi), goc("Tài chính", "tc", "tc-hv", Coins, tc, taiChinh), goc("Kế toán", "kt", "kt-ket", BookOpen, kt, keToan)];
   const xong = ds.every((g) => g.muc !== null), can = ds.filter((g) => g.muc === "watch"), thieu = ds.filter((g) => g.muc === "not_enough" || g.muc === "error");
   return <KhoiLon ma="goc" cn="SauGocNhin" ten="Quán nhìn từ sáu góc"

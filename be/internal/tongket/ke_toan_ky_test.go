@@ -72,7 +72,7 @@ func TestI021_KeToanKyKhopSoKet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var soKet, theoNgay int64
+	var soKet, theoNgay, riengNgay int64
 	if err = tx.QueryRow(ctx, `SELECT (SELECT coalesce(sum(amount_vnd),0) FROM staff_advance WHERE paid_date BETWEEN '1992-06-15' AND '1992-06-21') + (SELECT coalesce(sum(amount_vnd),0) FROM holiday_bonus WHERE paid_date BETWEEN '1992-06-15' AND '1992-06-21')
 	 + (SELECT coalesce(sum(e.amount_vnd),0) FROM expense e JOIN expense_category c ON c.id=e.expense_category_id WHERE c.paid_from_till AND NOT e.on_credit AND e.deleted_at IS NULL AND e.paid_date BETWEEN '1992-06-15' AND '1992-06-21')
 	 + (SELECT coalesce(sum(amount_vnd),0) FROM supplier_payment WHERE paid_from_till AND deleted_at IS NULL AND paid_date BETWEEN '1992-06-15' AND '1992-06-21')`).Scan(&soKet); err != nil {
@@ -80,6 +80,11 @@ func TestI021_KeToanKyKhopSoKet(t *testing.T) {
 	}
 	for _, x := range out.Days {
 		theoNgay += x.TillVnd
+		riengNgay += x.OwnVnd
+	}
+	// Tệp đưa kế toán: tiền riêng từng ngày không gồm tiền công (700.000 còn phải trả An) và không có công của chủ quán.
+	if riengNgay != 370_000 || riengNgay != out.Spent.OwnVnd-700_000 {
+		t.Errorf("tiền riêng cộng từng ngày: %d, cả kỳ %d", riengNgay, out.Spent.OwnVnd)
 	}
 	if out.Spent.TillVnd != 1_220_000 || soKet != out.Spent.TillVnd || theoNgay != soKet || out.Spent.OwnVnd != -buoc(c.Cash.Places)["own_money"] || out.Spent.TotalVnd != 2_290_000 {
 		t.Errorf("tiền đã chi ra: %+v, sổ két %d, cộng ngày %d", out.Spent, soKet, theoNgay)

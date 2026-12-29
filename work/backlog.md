@@ -459,7 +459,7 @@ cho khách quen vẫn được tính là đã bán 30.000 đồng. Thấy lúc v
 - A2 — Số của ngày không có giảm giá không đổi: mọi test sẵn có của gói `tongket` xanh.
 
 **Đã làm 2026-12-28** (Claude, worktree `../lean_wt/TKY`). `doc.sql`, `tung_ngay.sql`, `khach_nhom.sql`; `TestI014_GiamGiaKhongPhaiDoanhThu`. Số của các ngày cũ trên trang sẽ giảm đúng bằng tiền đã giảm cho khách.
-Chưa duyệt.
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào): không lỗi; bỏ phép trừ ở từng câu trong ba câu thì test đều đỏ.
 
 <a id="t-579"></a>
 ### T-579 — Mốc lãi 20%

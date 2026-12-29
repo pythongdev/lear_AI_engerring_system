@@ -387,6 +387,7 @@ bán thêm món không nói lãi, vì máy chưa có giá vốn từng món.
 A1, A2, A3 → `mo-rong.test.tsx` (6 test), `mo_rong_test.go`, `ky_dai_http_test.go`; ảnh thật 390 sáng, tối, 320, 1280 không tràn, điều khiển đủ 44 px.
 **Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, `2b9e458d..75165a20`, cùng TKY-18): nhập được sau khi sửa hai lỗi, đã sửa cùng ngày. Điều kiện lãi báo *Đạt* khi không tháng nào có khoản trả theo tháng, hay có khoản mà hụt tháng: nay là *chưa đủ số*, vì mốc 20% đặt cho số đã trừ tiền nhà và công chủ quán.
 Câu *chưa trừ khoản tháng nào* sai khi có khoản mà hụt tháng, và khi đem ba tháng trọn nói cho kỳ đang xem: nay tách hai câu, hướng quán thứ hai chỉ sang khối Nhìn chung. Test: `TestI021_LaiBaThangLien`, `mo-rong.test.tsx`.
+- **Duyệt bản sửa 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; đọc đúng nội dung các commit TKY-19, TKY-15, TKY-18, TKY-22, T-580): không lỗi. Còn một giới hạn: quán chỉ ghi một loại trả theo tháng (ví dụ tiền điện) đủ ba tháng thì điều kiện lãi vẫn có thể *Đạt* dù chưa ghi tiền nhà hay công chủ quán, vì máy không biết loại chi nào là tiền nhà. Trang chỉ nêu tên các khoản đã trừ để chủ quán tự thấy.
 
 <a id="tky-16"></a>
 ## TKY-16 — Quản lý hôm nay chỉ còn một dòng về tuần, tháng
@@ -433,6 +434,7 @@ bỏ đếm; điều kiện két của ngày trơn tru vẫn là *chưa ghi*. **
 A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2 → `TestI021_NgayKhongDemKhoaNhuNgayDaDoiSoat`, `TestI021_KhoanChiTuKetVaoNgayDongKhongDemBiTuChoi`, `TestI021_ThuongVaoNgayDongKhongDemBiTuChoi`, `TestI021_NgayKhongDemKhongBaoGioLaKhop`; A3 → test kỳ `tq04_http_test.go`, câu `I-021/8` với lỗi cài.
 **Duyệt độc lập 2026-12-28** (subagent `duyet`, Opus, `2b9e458d..75165a20`): không lỗi chặn. Sửa cùng ngày: lời từ chối của khoản chi, thưởng, nợ mối gọi ngày bị khoá là *đã đóng sổ két* thay cho *đã đối soát két*; ca đi hết danh sách thêm đóng phiên, thu nợ, trả lại trả trước;
 `TestI021_DongKhongDemDoiLanGhiDangDo` giữ khoá riêng của cửa đóng (bỏ khoá thì đỏ). **Hỏi chủ repo trước khi làm nút ở `P4-11`:** cửa nhận cả ngày không bán và không mở lại được, nên gõ nhầm ngày là khoá luôn khoản chi, thưởng của ngày ấy.
+- **Duyệt bản sửa 2026-12-28:** cùng lượt với TKY-22, không lỗi; bỏ khoá thì test đỏ.
 
 <a id="tky-19"></a>
 ## TKY-19 — Nợ mối và số chứng từ khi mua hàng
@@ -448,11 +450,12 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 
 **Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
 
-**Đã làm 2026-12-28.** Lược đồ có người duyệt trước khi viết code (`duyet`, Opus, hai lượt, 2026-12-28: lượt một trả về sửa, lượt hai cho viết với bốn điều kiện, đã làm đủ). Migration 79, `docs/product/2-db/52-luoc-do-no-moi.md`; gói `be/internal/nomoi`; ba ô mua hàng ở `be/internal/khoanchi/mua_hang.go`; hợp đồng 0.156.0; I-055; phần *Nợ mối* của trang Khoản chi (`fe/src/app/chu-quan/_components/no-moi.tsx`).
+**Đã làm 2026-12-28.** Lược đồ có người duyệt trước khi viết code (`duyet`, Opus, hai lượt, 2026-12-28: lượt một trả về sửa, lượt hai cho viết với bốn điều kiện, đã làm đủ). Migration 80, `docs/product/2-db/52-luoc-do-no-moi.md`; gói `be/internal/nomoi`; ba ô mua hàng ở `be/internal/khoanchi/mua_hang.go`; hợp đồng 0.156.0; I-055; phần *Nợ mối* của trang Khoản chi (`fe/src/app/chu-quan/_components/no-moi.tsx`).
 - A1 → `TestI055_MuaNoRoiTraHetCungLaiVaGiaNhuTraNgay` (so nguyên văn cửa lãi của hai ngày, danh sách nguyên liệu và lượng nhập); một lần mua nợ là một dòng `expense`.
 - A2 → `TestI055_TraDanTraDungHetKhongTraThua`, `TestI055_NhieuNguoiTraCungLucKhongTraThua`, `TestI021_MuaNoKhongVoiKetTraNoMoiVoi` (cửa két bằng bộ đối chiếu), `TestI021_NoMoiVaNgayDaDoiSoat`; `db/tests/i055_supplier_debt_never_overpaid.sql`; `I-055/1`, `I-055/2` có lỗi cài sẵn.
 - A3 → `TestI055_MuaNoSaiHinhVaSaiQuyenBiTuChoi`, năm ca `TestI018_MoiCuaSuaCoVet`, `fe/src/app/chu-quan/khoan-chi/no-moi.test.tsx` (chín ca). Đo thật ở 320, 390 sáng và tối, 1280: không cuộn ngang, nút từ 44 px; ảnh đã xem.
 - **Chọn của Claude, 2026-12-28:** trả theo mối, không theo từng lần mua; không trả vượt số đang nợ nên chưa ghi được tiền đặt cọc; mối hết nợ thì ẩn được, mở lại được; hoá đơn trả theo tháng không ghi là mua nợ; lần trả bằng tiền riêng xoá được ở ngày đã đối soát, từ két thì không; *Sửa khoản chi* không đổi ba ô mua hàng, chúng có hộp riêng. Nợ có từ trước khi dùng máy: `U-163`.
+- **Duyệt 2026-12-28:** cùng lượt với TKY-22, không lỗi; năm phép phá mã đều làm test đỏ.
 
 <a id="tky-20"></a>
 ## TKY-20 — Việc định kỳ có ngày hẹn
@@ -502,7 +505,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 
 **Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau TKY-21. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
 
-**Đã làm 2026-12-28.** Bảng `station_skill`, hai cửa `GET /staff-stations` và `PUT /people/{person_id}/stations/{station_code}`, cửa đọc `GET /owner-periods/people`, hợp đồng 0.156.0. A1: `TestI053_ConNguoiKyDungSoCuaSo` so tiền công với khoản của TKY-02 và đếm ô thiếu giờ. A2: cùng test đọc thẳng JSON, không có tên hay mã người; vai khác chủ quán bị từ chối. A3: `be/internal/nhanvien/tky22_test.go`, `db/tests/tky22_station_skill.sql`, `nhan-vien-tram.test.tsx`; chưa tick ai thì khối nói chưa có số. A4: `con-nguoi-ky.test.tsx`; chỉ có số cả quán. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Bản mẫu bày giờ và tiền từng vai, khối này không bày (ADR-187 điểm 8). Chưa duyệt.
+**Đã làm 2026-12-28.** Bảng `station_skill`, hai cửa `GET /staff-stations` và `PUT /people/{person_id}/stations/{station_code}`, cửa đọc `GET /owner-periods/people`, hợp đồng 0.156.0. A1: `TestI053_ConNguoiKyDungSoCuaSo` so tiền công với khoản của TKY-02 và đếm ô thiếu giờ. A2: cùng test đọc thẳng JSON, không có tên hay mã người; vai khác chủ quán bị từ chối. A3: `be/internal/nhanvien/tky22_test.go`, `db/tests/tky22_station_skill.sql`, `nhan-vien-tram.test.tsx`; chưa tick ai thì khối nói chưa có số. A4: `con-nguoi-ky.test.tsx`; chỉ có số cả quán. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Bản mẫu bày giờ và tiền từng vai, khối này không bày (ADR-187 điểm 8).
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; đọc đúng nội dung các commit TKY-19, TKY-15, TKY-18, TKY-22, T-580): cả năm commit không có lỗi về tiền, dữ liệu hay quyền. Đã sửa ở TKY-22: ngày đầu tháng, trước giờ hết bán, trang không còn in khoảng ngày ngược; dòng tóm tắt nói *mới tính được* khi còn người chưa có mức mỗi giờ. Quyền chủ quán của `GET /owner-periods/people` khi ấy chưa có test giữ; cửa này nay nằm trong hai danh sách của `TestQC14_CuaTheoKyHinhTruocQuyen` và `TestQC14_DocNhieuLanVanLapKeHoachTheoKhoangNgay`.
+- **Phép chấm YC-17 đổi 2026-12-29** (Claude): trước đo gián tiếp bằng *không bảng nào nối người với trạm*, mà `station_skill` là một bảng như vậy. Nay `db/scenario/yc.sql` đo đúng câu của `YC-17`: sổ còn trống thì ngày mẫu vẫn chạy đủ các trạm, không bảng nào trỏ vào sổ, và một người tick được cả canh lẫn dọn bàn.
 
 <a id="tky-23"></a>
 ## TKY-23 — Khối *Tài chính*
@@ -517,7 +522,8 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 
 **Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau TKY-22, TKY-19. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
 
-**Đã làm 2026-12-28.** Cờ `expense_category.owner_wage` với cửa `PUT /expense-categories/{expense_category_id}/owner-wage`, cửa đọc `GET /owner-periods/finance`, hợp đồng 0.157.0. A1, A2, A3: `TestI054_TaiChinhKyHoaVonVaTienThat` thay tiền bán bằng mức hoà vốn thì lãi về 0 trong 1 000 đồng, và tính tiền tăng thật hai đường cùng ra 4 000 000 đồng với đủ mua dư, nợ mối, khách nợ và trả, tạm ứng, hoá đơn tháng trước, công chủ quán; `tky23_test.go`, `db/tests/tky23_owner_wage.sql`. A4: `thu-doi-mot-thu.test.ts`, `tai-chinh-ky.test.tsx`. Phép thử tính ở màn nên `check-fe-rules.sh` nhận thêm dòng miễn `cong-tien:` cho đúng một file, có test. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Chưa duyệt.
+**Đã làm 2026-12-28.** Cờ `expense_category.owner_wage` với cửa `PUT /expense-categories/{expense_category_id}/owner-wage`, cửa đọc `GET /owner-periods/finance`, hợp đồng 0.157.0. A1, A2, A3: `TestI054_TaiChinhKyHoaVonVaTienThat` thay tiền bán bằng mức hoà vốn thì lãi về 0 trong 1 000 đồng, và tính tiền tăng thật hai đường cùng ra 4 000 000 đồng với đủ mua dư, nợ mối, khách nợ và trả, tạm ứng, hoá đơn tháng trước, công chủ quán; `tky23_test.go`, `db/tests/tky23_owner_wage.sql`. A4: `thu-doi-mot-thu.test.ts`, `tai-chinh-ky.test.tsx`. Phép thử tính ở màn nên `check-fe-rules.sh` nhận thêm dòng miễn `cong-tien:` cho đúng một file, có test. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px.
+- **Duyệt 2026-12-28** (phiên riêng `duyet`, Opus, chưa viết dòng nào; đọc đúng nội dung các commit TKY-23, TKY-24, TKY-25 và bản sửa TKY-21): phép lãi thành tiền bằng nhau từng đồng ở hai đường, cả trên 60 bước dữ liệu ngẫu nhiên. Đã sửa: loại còn khoản mua nợ thì không bật được cờ công chủ quán; kỳ chỉ còn ngày quán nghỉ thì *finished*, không phải *thiếu số*; thêm khoản đã xoá vào dữ liệu mẫu và ca món lẻ không phải một suất. Bản sửa đi cùng commit sửa của TKY-25.
 
 <a id="tky-24"></a>
 ## TKY-24 — Khối *Kế toán*
@@ -531,7 +537,8 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 
 **Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
 
-**Đã làm 2026-12-28.** Cửa đọc `GET /owner-periods/accounting`, hợp đồng 0.158.0. A1, A2, A3: `TestI021_KeToanKyKhopSoKet` có số tính tay: ba cách trả cộng đúng tiền bán trước hoàn, ngày đóng không đếm đứng riêng, phần chi từ két bằng hạng tử chi của I-021 và bằng tổng từng ngày, phần tiền riêng bằng đường thứ hai của phép lãi thành tiền, quý bằng tổng các tháng, JSON không có tên người. Màn: `ke-toan-ky.test.tsx`. Tên bốn mẫu sổ đối chiếu với bản Công báo số 51 ngày 23/01/2026, Điều 6. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Thêm luôn cửa `people` và `finance` vào test chung của các cửa theo kỳ, trước đó còn sót. Chưa duyệt.
+**Đã làm 2026-12-28.** Cửa đọc `GET /owner-periods/accounting`, hợp đồng 0.158.0. A1, A2, A3: `TestI021_KeToanKyKhopSoKet` có số tính tay: ba cách trả cộng đúng tiền bán trước hoàn, ngày đóng không đếm đứng riêng, phần chi từ két bằng hạng tử chi của I-021 và bằng tổng từng ngày, phần tiền riêng bằng đường thứ hai của phép lãi thành tiền, quý bằng tổng các tháng, JSON không có tên người. Màn: `ke-toan-ky.test.tsx`. Tên bốn mẫu sổ đối chiếu với bản Công báo số 51 ngày 23/01/2026, Điều 6. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Thêm luôn cửa `people` và `finance` vào test chung của các cửa theo kỳ, trước đó còn sót.
+- **Duyệt 2026-12-28:** cùng lượt với TKY-23. Đã sửa: ngày đóng mà không đếm két nay là một chỗ chưa chắc của lãi, trang không còn nói *Két đã đối soát* khi có ngày như vậy (ADR-187 điểm 3); cột tiền riêng từng ngày của tệp có test giữ rằng không lẫn công của chủ quán.
 
 <a id="tky-25"></a>
 ## TKY-25 — *Quán nhìn từ sáu góc*, *Bán qua đâu*, *Chỗ quán dễ khựng lại*
@@ -545,7 +552,8 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 
 **Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
 
-**Đã làm 2026-12-28.** Không cửa mới; hợp đồng 0.160.0 thêm `angle` vào sáu cửa, `channels`, `staffing`, `risks`. A1: `TestQC14_MocCuaSauGoc` kiểm mốc ở đúng ngưỡng và lệch một đơn vị; sáu ca *TKY-25 A1* chạm góc thì mở đúng phần, tiêu điểm tới tiêu đề. A2: mỗi cửa tự xét góc của mình; ca *năm cửa kia lỗi*; mốc lãi là `MocLai` của TKY-15. A3: `TestI054_ChoDeKhungLaiVaKenhCuaKy` có số tính tay, `bai-hoc.test.tsx`. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Suy của Claude, lời chủ quán chưa nói: dưới 5 lượt chấm sao (theo bản mẫu) hay còn ngày đóng không đếm két thì là *Chưa đủ số*; còn khoản chưa trừ mà lãi từ 20% cũng vậy, vì lãi thật thấp hơn. Khác bản mẫu: câu góc Bán hàng không nêu món bán nhiều nhất, để góc ấy chỉ dựa một cửa. Chưa duyệt.
+**Đã làm 2026-12-28.** Không cửa mới; hợp đồng 0.160.0 thêm `angle` vào sáu cửa, `channels`, `staffing`, `risks`. A1: `TestQC14_MocCuaSauGoc` kiểm mốc ở đúng ngưỡng và lệch một đơn vị; sáu ca *TKY-25 A1* chạm góc thì mở đúng phần, tiêu điểm tới tiêu đề. A2: mỗi cửa tự xét góc của mình; ca *năm cửa kia lỗi*; mốc lãi là `MocLai` của TKY-15. A3: `TestI054_ChoDeKhungLaiVaKenhCuaKy` có số tính tay, `bai-hoc.test.tsx`. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Suy của Claude, lời chủ quán chưa nói: dưới 5 lượt chấm sao (theo bản mẫu) hay còn ngày đóng không đếm két thì là *Chưa đủ số*; còn khoản chưa trừ mà lãi từ 20% cũng vậy, vì lãi thật thấp hơn. Khác bản mẫu: câu góc Bán hàng không nêu món bán nhiều nhất, để góc ấy chỉ dựa một cửa.
+- **Duyệt 2026-12-28:** cùng lượt với TKY-23. Đã sửa: hôm nay còn đang bán thì góc Bán hàng và Tài chính xét các ngày đã xong (`angle_basis`, hợp đồng 0.162.0; trước đó sáng nào cũng *Để ý*); chạm góc Bán hàng khi cửa món lỗi thì tới khối Món; mỗi cửa có test giữ nhãn góc của nó (`TestI054_SauCuaTraDungNhanGoc`, `TestI054_GocKhongXetNgayDangBan`). Người duyệt đọc lại bản sửa: nhập được, thêm ba điểm nhẹ, đã sửa cả ba (lời từ chối nói đúng khoản mua nợ; góc Tài chính buổi sáng vẫn nói *còn khoản chưa trừ*; năm chỗ test chưa giữ). Cài lại 28 lỗi vào mã, cả 28 làm test đỏ. Lượt đọc thứ ba (2026-12-29, cùng phiên `duyet`, sau khi dựng nhánh lên T-583 và VDB-03): nhập được; đã thêm test giữ `missing_costs` và sửa bốn tham chiếu cũ. *Xét ngày đã xong* là suy của Claude theo cách ba góc kia đang làm; chủ quán chưa nói.
 
 [mau]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html
 [ngay]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html

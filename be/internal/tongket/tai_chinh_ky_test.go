@@ -66,6 +66,10 @@ BEGIN
  INSERT INTO expense_category(name,paid_from_till) VALUES('tky23 Xăng',true) RETURNING id INTO xang;
  INSERT INTO expense(expense_category_id,amount_vnd,paid_date,bill_month) VALUES(nha,3000000,'1992-06-05','1992-06-01'),(dien,620000,'1992-06-16','1992-05-01'),(cong,6000000,'1992-06-20','1992-06-01');
  INSERT INTO expense(expense_category_id,amount_vnd,paid_date,spread_days) VALUES(sua,70000,'1992-06-15',7),(xang,90000,'1992-06-20',30);
+ -- Khoản đã xoá không được cộng ở đâu cả.
+ INSERT INTO expense(expense_category_id,amount_vnd,paid_date,deleted_at,deleted_by_person_id) VALUES(sua,41000,'1992-06-16',now(),nguoi);
+ INSERT INTO expense(expense_category_id,expense_item_id,amount_vnd,paid_date,received_date,supplier_id,on_credit,deleted_at,deleted_by_person_id) VALUES(rau,con,53000,'1992-06-16','1992-06-16',moi,true,now(),nguoi);
+ INSERT INTO supplier_payment(supplier_id,amount_vnd,paid_date,paid_from_till,submission_code,deleted_at,deleted_by_person_id) VALUES(moi,27000,'1992-06-16',true,'00000000-0000-0000-0000-000000000024',now(),nguoi),(moi,29000,'1992-06-16',false,'00000000-0000-0000-0000-000000000025',now(),nguoi);
 END $$;`
 
 func buoc(ds []BuocTien) map[string]int64 {
@@ -166,6 +170,78 @@ func TestI054_TaiChinhKyHoaVonVaTienThat(t *testing.T) {
 	c = doc(21, 12, "week", "1992-06-21").Cash
 	if s := buoc(c.Steps); s["advances_ahead"] != -300_000 || c.IncreaseVnd != 3_700_000 || buoc(c.Places)["own_money"] != -370_000 {
 		t.Errorf("tạm ứng vượt: %+v", c)
+	}
+}
+
+// Buổi sáng mới bán vài đơn: góc Bán hàng và Tài chính xét các ngày đã xong, không xét hôm nay.
+func TestI054_GocKhongXetNgayDangBan(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runFixture(t, tx, taiChinhFixture)
+	doc := func(ngay, gio int) (NhinChung, TaiChinhKy) {
+		t.Helper()
+		moc := time.Date(1992, 6, ngay, gio, 0, 0, 0, loc).UTC()
+		d := moc.In(loc).Format(time.DateOnly)
+		b, e := docNhinChung(ctx, tx, moc, "week", d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		c, e := docTaiChinh(ctx, tx, moc, "week", d)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return b, c
+	}
+	// Thứ Hai đang bán: chưa ngày nào của tuần bán xong.
+	b, c := doc(15, 7)
+	if b.Angle != GocThieu || b.AngleBasis != (NenGoc{To: "1992-06-14"}) || c.Angle != GocThieu || c.AngleBasis != (NenGoc{To: "1992-06-14"}) {
+		t.Errorf("ngày đầu tuần đang bán: %s %+v, %s %+v", b.Angle, b.AngleBasis, c.Angle, c.AngleBasis)
+	}
+	_, thuHai := doc(15, 12)
+	// Sáng thứ Ba chỉ xét thứ Hai: 1.040.000 so với 500.000 của thứ Hai trước, dù số cả kỳ đã gồm hôm nay.
+	b, c = doc(16, 7)
+	if p := b.AngleBasis; b.Angle != GocOn || p.To != "1992-06-15" || p.Percent == nil || *p.Percent != 108 || *b.Change.RevenuePercent != 114 {
+		t.Errorf("sáng thứ Ba: %s %+v, cả kỳ %d", b.Angle, p, *b.Change.RevenuePercent)
+	}
+	if p := c.AngleBasis; p.To != "1992-06-15" || p.Percent == nil || *p.Percent != *thuHai.Profit.ProfitPercent || c.Angle != thuHai.Angle || *p.Percent == *c.Profit.ProfitPercent {
+		t.Errorf("lãi sáng thứ Ba: %s %+v; thứ Hai %s %d, cả kỳ %d", c.Angle, p, thuHai.Angle, *thuHai.Profit.ProfitPercent, *c.Profit.ProfitPercent)
+	}
+	// Còn khoản chưa trừ hay không cũng xét trên các ngày đã xong: hôm nay chưa ghi lượng dùng là chuyện thường, thứ Hai chưa ghi mới làm lãi cao hơn thật.
+	xoaDung := func(ngay string) {
+		t.Helper()
+		runFixture(t, tx, `DELETE FROM supply_day_entry WHERE kind_code='used' AND entry_date='`+ngay+`' AND supply_item_id=(SELECT id FROM supply_item WHERE name='tky23 Gạo')`)
+	}
+	runFixture(t, tx, `SAVEPOINT du`)
+	xoaDung("1992-06-16")
+	if _, c = doc(16, 7); c.AngleBasis.MissingCosts {
+		t.Errorf("chỉ hôm nay thiếu: %+v", c.AngleBasis)
+	}
+	xoaDung("1992-06-15")
+	if _, c = doc(16, 7); !c.AngleBasis.MissingCosts {
+		t.Errorf("thứ Hai thiếu lượng dùng: %+v", c.AngleBasis)
+	}
+	runFixture(t, tx, `ROLLBACK TO du`)
+	// Bán xong thì nền là cả kỳ và đúng bằng số của khối.
+	b, c = doc(16, 12)
+	if b.AngleBasis.To != "1992-06-16" || *b.AngleBasis.Percent != *b.Change.RevenuePercent || *c.AngleBasis.Percent != *c.Profit.ProfitPercent {
+		t.Errorf("bán xong: %+v %+v", b.AngleBasis, c.AngleBasis)
+	}
+	// Mùng 1 tháng 6 mới có ba Chủ nhật nên chưa biết đó có phải ngày nghỉ: các thứ khác đủ số cũng không ước cả kỳ.
+	if _, c = doc(1, 12); c.Forecast.Status != UocChuaDu || c.Forecast.RemainingDays == 0 || c.Forecast.RevenueVnd != nil {
+		t.Errorf("một thứ chưa đủ ngày: %+v", c.Forecast)
+	}
+	// Trưa thứ Bảy, Chủ nhật luôn nghỉ: không còn gì để ước, khác với thiếu số.
+	if _, c = doc(20, 12); c.Forecast.Status != UocHetKy || c.Forecast.RevenueVnd != nil {
+		t.Errorf("chỉ còn ngày nghỉ: %+v", c.Forecast)
+	}
+}
+
+func TestQC14_SoSuatKhongDemMonLe(t *testing.T) {
+	if n := soSuat([]MonKy{{Item: Item{Quantity: 7}, IsPortion: true}, {Item: Item{Quantity: 4}}, {Item: Item{Quantity: 2}, IsPortion: true}}); n != 9 {
+		t.Errorf("số suất %d, cần 9", n)
 	}
 }
 

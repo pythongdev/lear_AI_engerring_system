@@ -202,6 +202,8 @@ BEGIN
  PERFORM pg_temp.t_ban(a,'1994-05-02T06:50+07','1994-05-02T07:20+07'); PERFORM pg_temp.t_ban(b,'1994-05-02T07:00+07','1994-05-02T07:30+07');
  PERFORM pg_temp.t_ban(a,'1994-05-02T08:59:59+07','1994-05-02T09:29:59+07'); PERFORM pg_temp.t_ban(b,'1994-05-03T08:00+07','1994-05-02T08:01+07');
  PERFORM pg_temp.t_ban(b,'1994-05-02T09:00+07','1994-05-02T09:05+07'); PERFORM pg_temp.t_ban(b,'1994-05-02T08:20+07','1994-05-02T08:10+07');
+ -- Khách ra khách vào cùng một lúc ở bàn a, 07:20–07:25: vẫn là hai bàn chứ không phải ba, và kín thêm 5 phút.
+ PERFORM pg_temp.t_ban(a,'1994-05-02T07:20+07','1994-05-02T07:25+07');
  -- Đúng hẹn tới đúng giây; muộn một giây; không hẹn; đặt 07:30 hẹn 09:00; gõ bù hôm sau; đặt 07:30 hôm trước hẹn 09:00.
  -- Đơn khách tự tới lấy thì không phải đơn giao.
  PERFORM pg_temp.t_giao('1994-05-02T06:00+07','1994-05-02T06:40+07','1994-05-02T06:40+07'); PERFORM pg_temp.t_giao('1994-05-02T06:00+07','1994-05-02T06:40+07','1994-05-02T06:40:01+07');
@@ -215,7 +217,7 @@ END $$;`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := ban["1994-05-02"]; b != (soBanNgay{soBan: 2, luot: 6, luotRo: 4, giayNgoi: 3*1800 + 300, luotDong: 2, giayKin: 1500, dongNhat: 2}) {
+	if b := ban["1994-05-02"]; b != (soBanNgay{soBan: 2, luot: 7, luotRo: 5, giayNgoi: 3*1800 + 600, luotDong: 3, giayKin: 1800, dongNhat: 2}) {
 		t.Fatalf("%+v", b)
 	}
 	if g := giao["1994-05-02"]; g != (ngayGiao{don: 6, coHen: 4, muon: 1, henSau: 1}) {

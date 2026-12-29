@@ -140,12 +140,14 @@ Bổ sung §2 cho `/chu-quan/nhan-vien` (2026-12-28, T-583, Claude; ADR-183 đi�
 Bổ sung §2 cho `/chu-quan/nhan-vien` (2026-12-28, TKY-22, Claude; ADR-187 điểm 8): hồ sơ có mục thứ chín *Làm được việc gì* (`nhan-vien-tram.tsx`), đứng trước *Ghi chú*. Đọc `GET /staff-stations` một lần cho mọi người,
 bày năm ô tick; mỗi lần bấm gửi `PUT /people/{person_id}/stations/{station_code}` một trạm rồi đọc lại sổ và Tổng kết. Ở `/chu-quan/tong-ket`, khối *Con người* (`khoi-con-nguoi-ky.tsx`, `#nk`, sau *Vận hành*) đọc
 `GET /owner-periods/people`: giờ công và tiền công, một giờ công bán được bao nhiêu, đến muộn và nghỉ, số người của mỗi trạm, việc giao và đánh giá. Khối không có tên ai.
+
 **Khối *Tài chính* (TKY-23, 2026-12-28, ADR-187 điểm 2).** Ở `/chu-quan/tong-ket`, `khoi-tai-chinh-ky.tsx` (`#tc`, sau *Con người*) đọc `GET /owner-periods/finance`: hoà vốn, hai khoản nặng nhất, lãi lên xuống,
 lãi có thành tiền không, hết kỳ được bao nhiêu (chỉ khi backend ước được) và thử đổi một thứ. Phần cuối là chỗ duy nhất của màn chủ quán tính tiền: một hàm ở `thu-doi-mot-thu.ts`, hệ số do backend trả, không ghi gì.
 Khối *Kế toán* (TKY-24, 2026-12-28, ADR-187 điểm 9): `khoi-ke-toan-ky.tsx` (`#kt`, ngay sau *Tài chính*) đọc `GET /owner-periods/accounting`; tệp từng ngày dựng ở `tep-ke-toan.ts`, không gọi thêm cửa nào.
 Khối *Quán nhìn từ sáu góc* (TKY-25, 2026-12-28, ADR-187 điểm 7): `khoi-sau-goc.tsx` (`#goc`, đầu cột phải, mở sẵn) đọc `angle` của chính sáu cửa mà sáu khối kia đọc, cùng khoá nên không
 gọi thêm; nhãn do backend quyết, cửa lỗi thì chỉ góc ấy ghi *Chưa đọc được*. Phần *Bán qua đâu* (`#nhin-kenh`) dùng `channels` của `overview`; phần *Chỗ quán dễ khựng lại* (`#bh-rui`) dùng `risks` của `fixes`.
 Ở `/chu-quan/khoan-chi`, mục tiền riêng không theo dõi lượng có nút *Là công của tôi*, gửi `PUT /expense-categories/{expense_category_id}/owner-wage` kèm lý do.
+
 ## 3. Lớp gọi API
 
 ### 3.1 Một lớp, sinh từ hợp đồng

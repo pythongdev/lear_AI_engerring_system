@@ -34,6 +34,87 @@ func TestQC14_MocCuaSauGoc(t *testing.T) {
 	}
 }
 
+// Hai ngày đã xong thì so với đúng hai ngày đầu của kỳ trước, không so với cả ngày thứ ba bán rất nhiều của nó.
+func TestI054_DoiTienBanCungSoNgay(t *testing.T) {
+	ngay := func(tien ...int64) (out []NgayKy) {
+		for _, x := range tien {
+			out = append(out, NgayKy{TotalVnd: x, OrderCount: 1})
+		}
+		return out
+	}
+	ky := KyDai{Dau: DauKy{To: "1992-06-17", PreviousComparable: true}, Nay: ngay(110, 110, 5), Truoc: ngay(100, 100, 700)}
+	for xong, want := range map[string]int64{"1992-06-16": 10, "1992-06-17": -75} {
+		if got := doiNgayXong(ky, xong); got == nil || *got != want {
+			t.Errorf("tới %s: %v, cần %d", xong, got, want)
+		}
+	}
+	// Kỳ này nghỉ một ngày: so theo mỗi ngày bán thì tăng 10%, so tổng tiền thì ra giảm 45% oan.
+	ky.Nay = append(ngay(110), NgayKy{}, NgayKy{TotalVnd: 5, OrderCount: 1})
+	if got := doiNgayXong(ky, "1992-06-16"); got == nil || *got != 10 {
+		t.Errorf("có ngày nghỉ: %v, cần 10", got)
+	}
+	ky.Dau.PreviousComparable = false
+	if got := doiNgayXong(ky, "1992-06-16"); got != nil {
+		t.Errorf("chưa so được mà ra %d", *got)
+	}
+}
+
+// Mỗi cửa phải trả nhãn của chính góc mình: trước khi có số thì góc nào cũng chưa đủ số, có số rồi thì mỗi góc một nhãn.
+func TestI054_SauCuaTraDungNhanGoc(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	kiem := func(ten string, ngay, gio int, want map[string]string) {
+		t.Helper()
+		moc := time.Date(1992, 6, ngay, gio, 0, 0, 0, loc).UTC()
+		d := moc.In(loc).Format(time.DateOnly)
+		got := map[string]string{}
+		ghi := func(cua, goc string, e error) {
+			if e != nil {
+				t.Fatal(cua, e)
+			}
+			got[cua] = goc
+		}
+		b, e := docNhinChung(ctx, tx, moc, "week", d)
+		ghi("overview", b.Angle, e)
+		k, e := docKhachKy(ctx, tx, moc, "week", d)
+		ghi("customers", k.Angle, e)
+		v, e := docVanHanhKy(ctx, tx, moc, "week", d)
+		ghi("operations", v.Angle, e)
+		n, e := docConNguoi(ctx, tx, moc, "week", d)
+		ghi("people", n.Angle, e)
+		c, e := docTaiChinh(ctx, tx, moc, "week", d)
+		ghi("finance", c.Angle, e)
+		s, e := docKeToan(ctx, tx, moc, "week", d)
+		ghi("accounting", s.Angle, e)
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %v, cần %v", ten, got, want)
+		}
+	}
+	kiem("chưa có số", 21, 12, map[string]string{"overview": GocThieu, "customers": GocThieu, "operations": GocThieu, "people": GocThieu, "finance": GocThieu, "accounting": GocThieu})
+	runFixture(t, tx, taiChinhFixture)
+	runFixture(t, tx, keToanFixture)
+	kiem("có số", 21, 12, map[string]string{"overview": GocOn, "customers": GocThieu, "operations": GocThieu, "people": GocThieu, "finance": GocOn, "accounting": GocDeY})
+	// Năm lượt chấm một sao, ngày nào cũng thiếu người, và các màn còn thiếu coi như đã có: ba góc còn lại phải đổi nhãn.
+	cu := chuaCoManGhi
+	chuaCoManGhi = map[string]bool{}
+	t.Cleanup(func() { chuaCoManGhi = cu })
+	runFixture(t, tx, `INSERT INTO table_session_rating(table_session_id,device_key,stars) SELECT (SELECT min(table_session_id) FROM bill WHERE sale_date='1992-06-15'),'00000000-0000-0000-0000-00000000000'||n,1 FROM generate_series(1,5) n;
+	 INSERT INTO daily_minimum(sale_date,minimum_banh,minimum_workers) SELECT n::date,100,2 FROM generate_series(date '1992-06-15',date '1992-06-20',interval '1 day') n;
+	 INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) SELECT n::date,1,n::date+time '06:00' FROM generate_series(date '1992-06-15',date '1992-06-20',interval '1 day') n;`)
+	kiem("ba góc còn lại", 21, 12, map[string]string{"overview": GocOn, "customers": GocDeY, "operations": GocDeY, "people": GocDeY, "finance": GocOn, "accounting": GocDeY})
+	// Hôm nay chưa xong thì chưa biết có thiếu người hay không, nên đứng ngoài.
+	for ngay, so := range map[int]int64{20: 5, 21: 6} {
+		moc := time.Date(1992, 6, ngay, 12, 0, 0, 0, loc).UTC()
+		n, e := docConNguoi(ctx, tx, moc, "week", moc.In(loc).Format(time.DateOnly))
+		if e != nil || n.Staffing.Days != so {
+			t.Errorf("ngày %d: %+v %v, cần %d ngày", ngay, n.Staffing, e, so)
+		}
+	}
+}
+
 func TestI054_ChoDeKhungLaiVaKenhCuaKy(t *testing.T) {
 	ctx, tx := context.Background(), fixtureTx(t)
 	loc, err := time.LoadLocation(testhelper.ShopTZ(t))

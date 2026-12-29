@@ -170,7 +170,7 @@ nhầm file lỗi cài ⇒ *kêu: I-012/3→proof/i012_1*.
 | **14** không hoàn tác | *phiên bàn 5: awaiting_payment → serving lúc 07:47 bởi Người đứng quầy, lý do "…"* | **DỰNG ĐƯỢC — `F-046`**: đơn vị đã ra bàn lùi về đã làm xong, không khai lý do, không hai phía |
 | **15** trực quầy theo thời điểm | *07:00 A · 10:29 A · 10:30 Chủ quán · hôm sau 06:30 A · hôm sau 08:00 (không ai khai)* | TỪ CHỐI: hai người cùng lúc `counter_duty_one_at_a_time_excl` |
 | **16** chủ quán đứng quầy | *10:45: đứng quầy Chủ quán · là chủ quán: t — cùng lúc* | KHÔNG CHỖ: không ô *vai hiện tại* nào để một vai thay vai kia |
-| **17** năm trạm, bốn vai | *người của quán: bốn vai và chủ quán · bảng nối người với trạm: không có* | KHÔNG CHỖ: không gì đòi đủ người mỗi trạm (`U-055`) |
+| **17** năm trạm, bốn vai | *người của quán: bốn vai và chủ quán · bảng nối người với trạm: không có* (từ TKY-22, 2026-12-29: sổ `station_skill`, để trống vẫn bán được) | KHÔNG CHỖ: không gì đòi đủ người mỗi trạm (`U-055`) |
 | **18** một việc một mốc | *sale_date bắt buộc ở bill · debt_collection · prepayment · refund* | TỪ CHỐI: hoàn không ngày `refund.sale_date` NOT NULL |
 | **19** các phần chung một mốc | *hoá đơn …: tiền mặt 60000 + chuyển khoản 36000 trên MỘT dòng, một mốc 08:00* | TỪ CHỐI: phần thứ hai sang ngày khác `bill_one_per_session_key` |
 | **20** mốc không dời âm thầm | *hoá đơn bàn 3: mốc 09:20 — số lần sửa mốc có vết: 0* | GỌI TÊN: dời mốc có lý do — `QD-33/b`. **DỰNG ĐƯỢC — `F-046`**: dời mốc không khai lý do, không vết |

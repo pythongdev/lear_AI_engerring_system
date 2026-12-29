@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-25, bản sửa sau duyệt (2026-12-28, Claude Code, ADR-187 điểm 2, 7):** tăng MINOR `0.161.0` → `0.162.0`. `overview` và `finance` của `/owner-periods` thêm `angle_basis` (`to`, `percent`, `missing_costs`): hôm nay còn đang bán thì nhãn góc chỉ xét các ngày đã bán xong, và nói các ngày ấy còn khoản chưa trừ hay không. `PUT /expense-categories/{expense_category_id}/owner-wage` từ chối bật cờ cho loại còn khoản mua nợ (`invalid_request`, `owner_wage`). `forecast.status` là `finished` cả khi kỳ chỉ còn ngày quán nghỉ.
+
 **TKY-21, bản sửa sau duyệt (2026-12-28, Claude Code, ADR-186 điểm 5, 6):** tăng MINOR `0.160.0` → `0.161.0`. `tables` của `GET /owner-periods/operations` thêm `seated_days`, `peak_days`, `full_unknown_days`: ngày có lượt nhập bù từ sổ giấy đứng ngoài phép sức chứa giờ đông, và không còn bị nói là chưa lúc nào kín bàn.
 
 **TKY-25 (2026-12-28, Claude Code, ADR-187 điểm 7):** tăng MINOR `0.159.0` → `0.160.0`, chỉ thêm ô. Sáu cửa `overview`, `customers`, `operations`, `people`, `finance`, `accounting` của `/owner-periods` thêm `angle` (`ok`, `watch`, `not_enough`), mỗi cửa xét góc của chính nó nên một cửa lỗi không làm sai góc khác. `overview` thêm `channels`; `people` thêm `staffing`; `fixes` thêm `risks`. Không cửa mới, không mã lỗi mới.

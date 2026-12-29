@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"banhcuon/be/internal/nhipngay"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -28,6 +29,43 @@ func deY(co bool) string {
 		return GocDeY
 	}
 	return GocOn
+}
+
+// NenGoc nói nhãn xét trên phần nào của kỳ. Hôm nay còn đang bán thì đứng ngoài: buổi sáng mới bán vài đơn không phải tiền bán giảm hay lãi kém. Percent là số đem
+// so với mốc: phần trăm đổi tiền bán, hay phần trăm lãi; nil khi chưa ngày nào bán xong hoặc chưa so được.
+type NenGoc struct {
+	To      string `json:"to"`
+	Percent *int64 `json:"percent"`
+	// MissingCosts: các ngày ấy còn khoản chưa trừ vào lãi, nên lãi đang cao hơn thật. Bán hàng luôn là false.
+	MissingCosts bool `json:"missing_costs"`
+}
+
+// ngayXong là ngày cuối của kỳ đã hết giờ bán.
+func ngayXong(d DauKy, moc time.Time) (string, error) {
+	if d.To == d.Today && !nhipngay.HetGioBan(moc) {
+		return congNgay(d.To, -1)
+	}
+	return d.To, nil
+}
+
+// doiNgayXong là phần trăm đổi tiền bán của các ngày đã xong so với đúng chừng ấy ngày đầu của kỳ trước; kỳ xong hết thì bằng số của khối Nhìn chung.
+func doiNgayXong(ky KyDai, xong string) *int64 {
+	nay, truoc := ky.Nay, ky.Truoc
+	if !ky.Dau.PreviousComparable {
+		return nil
+	}
+	if xong < ky.Dau.To {
+		nay = nay[:len(nay)-1]
+		truoc = truoc[:min(len(truoc), len(nay))]
+	}
+	return PhanTramDoi(tongBan(nay), soNgayBan(nay), tongBan(truoc), soNgayBan(truoc))
+}
+
+func tongBan(ds []NgayKy) (tien int64) {
+	for _, x := range ds {
+		tien += x.TotalVnd
+	}
+	return tien
 }
 
 func gocBanHang(doi *int64) string {

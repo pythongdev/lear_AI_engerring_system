@@ -26,6 +26,16 @@ func (s *Service) DatCongChuQuan(ctx context.Context, actor, id int64, bat bool,
 		if bat && (loai.PaidFromTill || loai.TracksSupply) {
 			return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "owner_wage"}
 		}
+		// Chủ quán không nợ chính mình; loại còn khoản mua nợ mà mang cờ thì khoản ấy sửa số tiền cũng bị từ chối.
+		if bat {
+			no, e := repo.loaiConMuaNo(ctx, id)
+			if e != nil {
+				return e
+			}
+			if no {
+				return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "owner_wage"}
+			}
+		}
 		return vongdoi.CoVet(ctx, tx, reason, func() error {
 			var e error
 			out, e = repo.datCongChuQuan(ctx, id, bat)

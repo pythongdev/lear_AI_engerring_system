@@ -50,8 +50,14 @@ func TestI029_CoCongChuQuanChiOTienRieng(t *testing.T) {
 	g := k.ghi(t, rieng, 5000, "1996-03-04")
 	canDat(t, g, 201)
 	tuChoi(t, k.goi(t, "PUT", fmt.Sprintf("/expenses/%d/supplier", g.so(t, "expense_id")), k.chu, map[string]any{"supplier_id": moi, "on_credit": true, "reason": "x"}), 400, "invalid_request", "on_credit")
-	no := k.muaNo(t, k.loai(t, "test-khác", false), moi, 7000, "1996-03-04")
+	khac := k.loai(t, "test-khác", false)
+	no := k.muaNo(t, khac, moi, 7000, "1996-03-04")
 	tuChoi(t, k.goi(t, "PUT", fmt.Sprintf("/expenses/%d", no), k.chu, map[string]any{"expense_category_id": rieng, "amount_vnd": 7000, "paid_date": "1996-03-04", "reason": "x"}), 400, "invalid_request", "on_credit")
+
+	// Loại còn khoản mua nợ thì chưa bật được cờ; xoá khoản nợ rồi thì được.
+	tuChoi(t, k.datCong(t, khac, k.chu, bat), 400, "invalid_request", "owner_wage")
+	canDat(t, k.goi(t, "DELETE", fmt.Sprintf("/expenses/%d", no), k.chu, map[string]any{"reason": "x"}), 204)
+	canDat(t, k.datCong(t, khac, k.chu, bat), 200)
 
 	// Tắt lại được.
 	r = k.datCong(t, rieng, k.chu, map[string]any{"owner_wage": false, "reason": "test: nhầm loại"})

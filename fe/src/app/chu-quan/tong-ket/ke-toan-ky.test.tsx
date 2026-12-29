@@ -30,9 +30,12 @@ const ds = (p: Awaited<ReturnType<typeof moPhan>>, name: string) => dongCuaDs(p.
 describe("Kế toán", () => {
   it("lãi đã chắc chưa: két chưa đối soát, khoản thiếu, khoản tạm tính đều có dòng; đủ hết thì nói số thật", async () => {
     const goi = mo(); let p = await moPhan("Lãi này đã chắc chưa");
-    expect(ds(p, "Chỗ chưa chắc")).toEqual(["Két chưa đối soátTiền bán của ngày ấy chưa được kiểm2 ngày", "Thiếu giá hoặc lượng dùng của GạoChưa trừ vào lãi2 ngày", "Tiền côngMáy đang tạm tínhTạm tính", "ĐiệnMáy đang tạm tínhTạm tính"]);
+    expect(ds(p, "Chỗ chưa chắc")).toEqual(["Két chưa đối soátTiền bán của ngày ấy chưa được kiểm2 ngày", "Két đóng mà không đếmKhông biết tiền bán của ngày ấy có đủ trong két không1 ngày", "Thiếu giá hoặc lượng dùng của GạoChưa trừ vào lãi2 ngày", "Tiền côngMáy đang tạm tínhTạm tính", "ĐiệnMáy đang tạm tínhTạm tính"]);
     expect(goi).toContain("/owner-periods/accounting?period=week&date=2026-10-16");
-    cleanup(); mo({ profit: { ...LAI, status: "final", items: [khoan("supplies", "final")], missing: [] }, till: { ...KET, open_days: 0, open_on: [], attention_days: 1 } }); p = await moPhan("Lãi này đã chắc chưa"); expect(p.queryByRole("list")).toBeNull();
+    const xong = { ...LAI, status: "final" as const, items: [khoan("supplies", "final")], missing: [] }, dong = { ...KET, open_days: 0, open_on: [], attention_days: 1 };
+    // Ngày đóng mà không đếm thì không ai biết tiền bán ngày ấy đúng hay sai: chỉ còn một ngày như vậy cũng chưa gọi là chắc (ADR-187 điểm 3).
+    cleanup(); mo({ profit: xong, till: dong }); p = await moPhan("Lãi này đã chắc chưa"); expect(dongCuaDs(p.getByRole("list"))).toHaveLength(1); expect(p.queryByText(/Két đã đối soát/)).toBeNull();
+    cleanup(); mo({ profit: xong, till: { ...dong, uncounted_days: 0, uncounted_on: [] } }); p = await moPhan("Lãi này đã chắc chưa"); expect(p.queryByRole("list")).toBeNull(); expect(p.getByText(/^Két đã đối soát/)).toBeTruthy();
   });
   it("A1: ngày đóng không đếm đứng riêng, không nằm trong khớp hay lệch; ngày nào cũng mở được sổ", async () => {
     mo(); const k = await vungKhoi("Kế toán"); expect(await k.findByText("3 ngày két cần xem")).toBeTruthy(); const p = await moPhan("Két khớp hay lệch");

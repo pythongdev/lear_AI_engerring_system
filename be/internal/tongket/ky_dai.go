@@ -92,6 +92,7 @@ type NhinChung struct {
 	Monthly        []ThangKy `json:"monthly"`
 	Channels       []KenhKy  `json:"channels"`
 	Angle          string    `json:"angle"`
+	AngleBasis     NenGoc    `json:"angle_basis"`
 	ReadAt         time.Time `json:"read_at"`
 }
 
@@ -209,35 +210,45 @@ func (s *Service) DocNhinChung(ctx context.Context, nguoi int64, period, date st
 	if err = KiemKy(period, date); err != nil {
 		return out, err
 	}
-	var lai, laiTruoc []DayProfit
 	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
-		var e error
-		if out.ReadAt, e = ngayban.DongHo(ctx, tx); e != nil {
-			return e
-		}
-		ky, e := DocDauKy(ctx, tx, out.ReadAt, period, date)
+		moc, e := ngayban.DongHo(ctx, tx)
 		if e != nil {
 			return e
 		}
-		out.Period, out.Daily, out.PreviousDaily = ky.Dau, ky.Nay, ky.Truoc
-		repo := newRepository(tx)
-		if out.Current, e = repo.docSoKyDai(ctx, ky.Dau.From, ky.Dau.To, ky.Dau.SaleDays); e != nil {
-			return e
-		}
-		if out.Previous, e = repo.docSoKyDai(ctx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.PreviousSaleDays); e != nil {
-			return e
-		}
-		if lai, e = DocLaiCacNgay(ctx, tx, ky.Dau.From, ky.Dau.To, ky.Dau.FirstSaleDate); e != nil {
-			return e
-		}
-		laiTruoc, e = DocLaiCacNgay(ctx, tx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.FirstSaleDate)
+		out, e = docNhinChung(ctx, tx, moc, period, date)
 		return e
 	})
+	return out, err
+}
+
+func docNhinChung(ctx context.Context, tx pgx.Tx, moc time.Time, period, date string) (out NhinChung, err error) {
+	ky, err := DocDauKy(ctx, tx, moc, period, date)
+	if err != nil {
+		return out, err
+	}
+	out.ReadAt, out.Period, out.Daily, out.PreviousDaily = moc, ky.Dau, ky.Nay, ky.Truoc
+	repo := newRepository(tx)
+	if out.Current, err = repo.docSoKyDai(ctx, ky.Dau.From, ky.Dau.To, ky.Dau.SaleDays); err != nil {
+		return out, err
+	}
+	if out.Previous, err = repo.docSoKyDai(ctx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.PreviousSaleDays); err != nil {
+		return out, err
+	}
+	lai, err := DocLaiCacNgay(ctx, tx, ky.Dau.From, ky.Dau.To, ky.Dau.FirstSaleDate)
+	if err != nil {
+		return out, err
+	}
+	laiTruoc, err := DocLaiCacNgay(ctx, tx, ky.Dau.PreviousFrom, ky.Dau.PreviousTo, ky.Dau.FirstSaleDate)
 	if err != nil {
 		return out, err
 	}
 	out.Change = doiKy(out.Period, out.Current, out.Previous)
-	out.Channels, out.Angle = kenhKy(out.Current, out.Change), gocBanHang(out.Change.RevenuePercent)
+	out.Channels = kenhKy(out.Current, out.Change)
+	if out.AngleBasis.To, err = ngayXong(ky.Dau, moc); err != nil {
+		return out, err
+	}
+	out.AngleBasis.Percent = doiNgayXong(ky, out.AngleBasis.To)
+	out.Angle = gocBanHang(out.AngleBasis.Percent)
 	if out.Profit, err = GopLai(lai); err != nil {
 		return out, err
 	}

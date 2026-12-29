@@ -80,7 +80,7 @@ describe("Khách và nhu cầu", () => {
   });
   it("A2: ô Sao vào dải số, chạm thì mở phần sao; chưa ai chấm thì không ra số 0", async () => {
     const so = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
-    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", angle_basis: { to: "2026-10-16", percent: 9, missing_costs: false }, read_at: MOC };
     moKy({ customers: mau(), overview });
     const nut = await screen.findByRole("button", { name: "Sao: 4,6 8 bàn, tới khối Khách và nhu cầu" }); fireEvent.click(nut);
     expect(await screen.findByRole("button", { name: "Ẩn Khách chấm 4,6 sao" })).toBeTruthy();

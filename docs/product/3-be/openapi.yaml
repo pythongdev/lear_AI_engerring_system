@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.161.0
+  version: 0.162.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3877,7 +3877,7 @@ paths:
       operationId: setExpenseCategoryOwnerWage
       tags: [khoanchi]
       summary: Bật hoặc tắt cờ công của chủ quán trên loại chi, có lý do (ADR-187 điểm 2).
-      description: Cờ không đổi lãi. Bật cho loại trả từ két hay loại có theo dõi lượng trả invalid_request ở owner_wage.
+      description: Cờ không đổi lãi. Bật cho loại trả từ két, loại có theo dõi lượng hay loại còn khoản mua nợ trả invalid_request ở owner_wage.
       parameters:
         - name: expense_category_id
           in: path
@@ -10674,6 +10674,21 @@ components:
       description: >-
         Quán nhìn từ góc của cửa này (ADR-187 điểm 7). watch khi: tiền bán giảm từ 5%; dưới 4 sao; dưới 60% ngày trơn tru; có ngày thiếu người; lãi dưới
         20%; còn ngày chưa đối soát hoặc két lệch. not_enough khi thiếu nguồn mà chưa chắc là watch; không bao giờ trả ok thay cho thiếu.
+    OwnerPeriodAngleBasis:
+      type: object
+      description: >-
+        Phần của kỳ mà nhãn angle xét. Hôm nay còn đang bán thì đứng ngoài, nên to là hôm qua; to đứng trước ngày đầu kỳ nghĩa là chưa ngày nào bán xong.
+      required: [to, percent, missing_costs]
+      properties:
+        missing_costs:
+          type: boolean
+          description: finance còn khoản chưa trừ vào lãi của các ngày ấy, nên lãi đang cao hơn thật. overview luôn là false.
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        percent:
+          type: [integer, 'null']
+          format: int64
+          description: Số đem so với mốc trên các ngày ấy. overview là phần trăm đổi tiền bán; finance là lãi trên tiền bán. null khi chưa tính được.
     OwnerPeriodChannel:
       type: object
       required: [group_code, total_vnd, order_count, percent, per_order_vnd, change_percent]
@@ -11700,7 +11715,7 @@ components:
       type: object
       description: >-
         Khối Tài chính của một kỳ. Mọi khoản lấy từ lãi của kỳ (ADR-186 điểm 3); null khi kỳ chưa có số nào.
-      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, angle, read_at]
+      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, angle, angle_basis, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11737,6 +11752,8 @@ components:
           description: "null cùng lúc với break_even."
         angle:
           $ref: '#/components/schemas/OwnerPeriodAngle'
+        angle_basis:
+          $ref: '#/components/schemas/OwnerPeriodAngleBasis'
         read_at:
           type: string
           format: date-time
@@ -11972,7 +11989,7 @@ components:
     OwnerPeriodForecast:
       type: object
       description: >-
-        Ước hết kỳ theo trung bình cùng thứ. finished: kỳ đã xong; not_enough: có thứ chưa đủ ngày để ước, các ô ước là null.
+        Ước hết kỳ theo trung bình cùng thứ. finished: kỳ đã xong hoặc chỉ còn ngày quán luôn nghỉ; not_enough: có thứ chưa đủ ngày để ước, các ô ước là null.
       required: [status, sold_to, sold_vnd, sold_days, remaining_days, per_day_vnd, remaining_vnd, revenue_vnd, profit_vnd, profit_status, whole_previous]
       properties:
         status:
@@ -13231,7 +13248,7 @@ components:
           format: int64
     OwnerPeriodOverview:
       type: object
-      required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, channels, angle, read_at]
+      required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, channels, angle, angle_basis, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -13271,6 +13288,8 @@ components:
             $ref: '#/components/schemas/OwnerPeriodChannel'
         angle:
           $ref: '#/components/schemas/OwnerPeriodAngle'
+        angle_basis:
+          $ref: '#/components/schemas/OwnerPeriodAngleBasis'
         read_at:
           type: string
           format: date-time

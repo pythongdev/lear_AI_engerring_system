@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"banhcuon/be/internal/ngayban"
-	"banhcuon/be/internal/nhipngay"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -148,6 +147,7 @@ type TaiChinhKy struct {
 	Forecast     UocHetKyNay   `json:"forecast"`
 	WhatIf       *HeSoThu      `json:"what_if"`
 	Angle        string        `json:"angle"`
+	AngleBasis   NenGoc        `json:"angle_basis"`
 	ReadAt       time.Time     `json:"read_at"`
 }
 
@@ -173,11 +173,9 @@ func docTaiChinh(ctx context.Context, tx pgx.Tx, moc time.Time, period, date str
 	d, repo := ky.Dau, newRepository(tx)
 	out = TaiChinhKy{Period: d, ReadAt: moc, Rules: LuatTaiChinh{NgayMotThang, NgayUocLuong, NgayThuToiThieu}}
 	// Hôm nay chưa hết giờ bán thì đứng ngoài mọi phép chia theo ngày bán, cùng luật với khối Thời tiết, thứ và giờ.
-	xong := d.To
-	if d.To == d.Today && !nhipngay.HetGioBan(moc) {
-		if xong, err = congNgay(d.To, -1); err != nil {
-			return out, err
-		}
+	xong, err := ngayXong(d, moc)
+	if err != nil {
+		return out, err
 	}
 	lai, err := DocLaiCacNgay(ctx, tx, d.From, d.To, d.FirstSaleDate)
 	if err != nil {
@@ -186,12 +184,19 @@ func docTaiChinh(ctx context.Context, tx pgx.Tx, moc time.Time, period, date str
 	if out.Profit, err = GopLai(lai); err != nil {
 		return out, err
 	}
-	out.Angle = gocTaiChinh(out.Profit)
 	ban := map[string]int64{}
 	for _, x := range ky.Nay {
 		ban[x.SaleDate] = x.OrderCount
 	}
 	laiXong := trongKhoang(lai, d.From, xong)
+	gopXong, err := GopLai(laiXong)
+	if err != nil {
+		return out, err
+	}
+	out.Angle, out.AngleBasis = gocTaiChinh(gopXong), NenGoc{To: xong}
+	if gopXong != nil {
+		out.AngleBasis.Percent, out.AngleBasis.MissingCosts = gopXong.ProfitPercent, gopXong.Status == ConThieu
+	}
 	if out.Pace, err = laiTheoNhip(period, laiXong, ban); err != nil {
 		return out, err
 	}
@@ -251,6 +256,16 @@ func tienKhoan(lai *LaiKy, ma string) (tien int64, x KhoanKy, co bool) {
 	return tien, x, co
 }
 
+// soSuat chỉ đếm món là một suất; món lẻ gọi thêm không phải một suất ăn.
+func soSuat(ds []MonKy) (n int64) {
+	for _, m := range ds {
+		if m.IsPortion {
+			n += m.Quantity
+		}
+	}
+	return n
+}
+
 // hoaVon trả tiền bán mỗi ngày để lãi bằng 0; false khi chưa có ngày bán nào hay tiền bán không đủ tiền nguyên liệu.
 func hoaVon(ban, nguyenLieu, coDinh, ngayBan int64) (int64, bool) {
 	if ngayBan <= 0 || ban <= 0 || ban <= nguyenLieu {
@@ -300,12 +315,7 @@ func docHoaVon(ctx context.Context, repo repository, out *TaiChinhKy, lai []DayP
 	if err != nil {
 		return err
 	}
-	ts := &HeSoThu{SaleDays: ngayBan, RevenueVnd: gop.RevenueVnd, SuppliesVnd: nl, FixedVnd: coDinh, Status: gop.Status}
-	for _, m := range so.BestSellers.Items {
-		if m.IsPortion {
-			ts.Portions += m.Quantity
-		}
-	}
+	ts := &HeSoThu{SaleDays: ngayBan, RevenueVnd: gop.RevenueVnd, SuppliesVnd: nl, FixedVnd: coDinh, Status: gop.Status, Portions: soSuat(so.BestSellers.Items)}
 	if cong, _, _ := tienKhoan(gop, KhoanCong); cong > 0 {
 		ts.WorkerDayVnd = ChiaTron(cong, so.WorkDays)
 	}
@@ -501,7 +511,12 @@ func uocHetKy(ctx context.Context, tx pgx.Tx, d DauKy, xong string, laiXong []Da
 			out.RemainingDays++
 		}
 	}
-	if thieu || out.RemainingDays == 0 {
+	if thieu {
+		return out, nil
+	}
+	// Chỉ còn ngày quán nghỉ thì không còn gì để bán thêm.
+	if out.RemainingDays == 0 {
+		out.Status = UocHetKy
 		return out, nil
 	}
 	out.Status = UocDuoc

@@ -26,7 +26,7 @@ const coGio = (l: ConNguoi["current"] | null): l is ConNguoi["current"] => l !==
 function tom(d: ConNguoi) {
   const { work_minutes: m, wages: w } = d.current;
   if (d.current.cells === 0) return "Chưa có ô công nào";
-  return `${coGio(d.current) ? `${gioLam(m)} công` : "Chưa biết giờ công"}${w && w.amount_vnd !== null ? `, hết ${tienGon(w.amount_vnd)}${w.revenue_percent === null ? "" : `, bằng ${so(w.revenue_percent)}% tiền bán`}` : ", chưa tính được tiền công"}`;
+  return `${coGio(d.current) ? `${gioLam(m)} công` : "Chưa biết giờ công"}${w && w.amount_vnd !== null ? `, ${w.status === "missing" ? "mới tính được" : "hết"} ${tienGon(w.amount_vnd)}${w.revenue_percent === null ? "" : `, bằng ${so(w.revenue_percent)}% tiền bán`}` : ", chưa tính được tiền công"}`;
 }
 
 export const useConNguoiKy = (period: MaKyDai, ngay: string | undefined) =>
@@ -63,7 +63,7 @@ function MotGioCong({ d }: { d: ConNguoi }) {
       <p>{r.status === "uneven" && r.heavy_weekday !== null && r.light_weekday !== null && r.gap_percent !== null
         ? `${hoa(thu(r.heavy_weekday))} mỗi giờ công gánh nhiều hơn ${thu(r.light_weekday)} ${so(r.gap_percent)}%. Thêm người thì thêm vào hôm ấy trước.`
         : r.status === "even" ? "Các thứ nặng gần như nhau, chưa cần xếp lại lịch." : `Mỗi thứ cần ít nhất ${so(d.rules.min_weekday_days)} ngày mới so được với nhau.`}</p></>}
-    <p className={phu}>Tiền bán chia cho giờ làm của cả quán, không chấm riêng ai. Theo thứ thì tính từ {ngayGon(r.from)} tới {ngayGon(r.to)}.
+    <p className={phu}>Tiền bán chia cho giờ làm của cả quán, không chấm riêng ai.{r.from <= r.to && ` Theo thứ thì tính từ ${ngayGon(r.from)} tới ${ngayGon(r.to)}.`}
       {n.uncounted_days > 0 && ` Kỳ này ${so(n.uncounted_days)} ngày bán còn thiếu giờ công nên đứng ngoài.`}</p>
   </div></PhanGap>;
 }

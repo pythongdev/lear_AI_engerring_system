@@ -39,6 +39,15 @@ describe("Con người", () => {
     k = await vungKhoi("Con người"); expect((await k.findAllByText("Chưa có ô công nào")).length).toBeGreaterThan(0);
     const p = await moPhan("Giờ công và tiền công"); expect(p.getByRole("link", { name: "Mở Nhân viên để tick" }).getAttribute("href")).toBe("/chu-quan/nhan-vien"); expect(p.queryByRole("list")).toBeNull();
   });
+  it("còn người chưa có mức mỗi giờ thì dòng tóm tắt nói mới tính được", async () => {
+    mo({ current: { ...GIO, wages: { amount_vnd: 2_100_000, revenue_percent: 15, status: "missing" }, uncounted_cells: 0 } });
+    const k = await vungKhoi("Con người"); expect(await k.findByText(/^71 giờ 5 phút công, mới tính được .*, bằng 15% tiền bán$/)).toBeTruthy();
+  });
+  it("ngày đầu kỳ chưa bán xong thì không in khoảng ngày ngược", async () => {
+    mo(); let p = await moPhan("Một giờ công bán được bao nhiêu"); expect(p.getByText(/Theo thứ thì tính từ/)).toBeTruthy();
+    cleanup(); mo({ rhythm: { ...NHIP, from: "2026-12-01", to: "2026-11-30" } }); p = await moPhan("Một giờ công bán được bao nhiêu");
+    expect(p.getByText(/không chấm riêng ai\./)).toBeTruthy(); expect(p.queryByText(/Theo thứ thì tính từ/)).toBeNull();
+  });
   it("ô nào cũng thiếu giờ thì nói chưa biết, không nói 0 phút", async () => {
     mo({ current: { ...GIO, cells: 5, uncounted_cells: 5, work_minutes: 0, overtime_minutes: 0 }, previous: { ...GIO, cells: 2, uncounted_cells: 2, work_minutes: 0 } });
     const k = await vungKhoi("Con người"); expect(await k.findByText(/^Chưa biết giờ công, hết /)).toBeTruthy();

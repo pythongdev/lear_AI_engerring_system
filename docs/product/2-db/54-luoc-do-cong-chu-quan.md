@@ -11,7 +11,7 @@ TKY-23 · thi công theo ADR-187 điểm 2 (2026-12-28, Claude Code). Lời quá
 
 Mọi khoản chi của loại mang cờ vẫn trừ vào lãi như loại khác. Cờ chỉ đổi hai câu trả lời: lãi có thành tiền trong tay không, và tiền đã chi ra trong kỳ.
 
-Loại mang cờ không được trả từ két và không theo dõi lượng nhập. Khoản của loại ấy không ghi là mua nợ: chủ quán không nợ chính mình *(chọn của Claude)*.
+Loại mang cờ không được trả từ két và không theo dõi lượng nhập. Khoản của loại ấy không ghi là mua nợ: chủ quán không nợ chính mình *(chọn của Claude)*. Loại còn khoản mua nợ chưa xoá thì chưa bật được cờ (cửa kiểm, 2026-12-28).
 Bật hay tắt cờ đổi câu trả lời của cả các kỳ đã qua, vì cờ nói bản chất của loại chi chứ không nói một thời điểm.
 
 ## Quyền, vết, đường lùi

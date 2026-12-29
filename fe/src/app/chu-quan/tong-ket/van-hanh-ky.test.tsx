@@ -80,7 +80,7 @@ describe(TEN, () => {
   });
   it("A2: ô Chờ ở dải số và điều vận hành ở Đáng chú ý; thiếu số thì không khen", async () => {
     const n = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
-    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: n, previous: n, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: n, previous: n, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", angle_basis: { to: "2026-10-16", percent: 9, missing_costs: false }, read_at: MOC };
     mo({}, { overview });
     const o = await screen.findByRole("button", { name: "Chờ: 7,5 phút, tới khối Quán chạy có trơn tru không" });
     expect(await screen.findByRole("button", { name: /^4 trên 9 ngày chạy trơn tru3 ngày chưa đủ số\. Vướng nhiều nhất/ })).toBeTruthy();

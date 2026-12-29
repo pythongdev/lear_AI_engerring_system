@@ -131,6 +131,9 @@ func (r repository) khoaLoai(ctx context.Context, id int64) error {
 func (r repository) khoaCon(ctx context.Context, id int64) (sqlcgen.KhoaKhoanConRow, error) {
 	return r.q.KhoaKhoanCon(ctx, id)
 }
+func (r repository) loaiConMuaNo(ctx context.Context, id int64) (bool, error) {
+	return r.q.LoaiConMuaNo(ctx, id)
+}
 func (r repository) loaiDangDung(ctx context.Context, id int64) (bool, error) {
 	return r.q.LoaiDangDung(ctx, id)
 }

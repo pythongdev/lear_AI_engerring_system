@@ -131,4 +131,9 @@ describe("cờ công của chủ quán (TKY-23)", () => {
     await screen.findByText("Công của Hoa nay là công của bạn.");
     expect(ghi()).toEqual([["PUT", "/expense-categories/4/owner-wage", { owner_wage: true, reason: "lương tháng của tôi" }]]);
   });
+  it("mục còn khoản mua nợ thì lời từ chối nói đúng chỗ vướng, không đổ cho ô Lý do", async () => {
+    mo(undefined, () => ({ status: 400, body: { code: "invalid_request", field: "owner_wage" } }), [muc(4, "Công của Hoa", { paid_from_till: false })]);
+    fireEvent.click(await screen.findByRole("button", { name: "Là công của tôi" })); const f = screen.getByRole("form", { name: "Đánh dấu là công của tôi" });
+    dat(f, "Lý do", "lương của tôi"); fireEvent.submit(f); expect(await within(f).findByText(/^Chưa đánh dấu được vì mục này có khoản mua nợ mối/)).toBeTruthy(); expect(within(f).getByLabelText("Lý do").getAttribute("aria-invalid")).not.toBe("true");
+  });
 });

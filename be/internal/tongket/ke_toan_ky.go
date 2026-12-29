@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"banhcuon/be/internal/ngayban"
-	"banhcuon/be/internal/nhipngay"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -162,11 +161,9 @@ func docKeToan(ctx context.Context, tx pgx.Tx, moc time.Time, period, date strin
 	}
 	d, repo := ky.Dau, newRepository(tx)
 	out = KeToanKy{Period: d, ReadAt: moc}
-	xong := d.To
-	if d.To == d.Today && !nhipngay.HetGioBan(moc) {
-		if xong, err = congNgay(d.To, -1); err != nil {
-			return out, err
-		}
+	xong, err := ngayXong(d, moc)
+	if err != nil {
+		return out, err
 	}
 	if out.Days, err = repo.docKeToanNgay(ctx, d.From, d.To); err != nil {
 		return out, err

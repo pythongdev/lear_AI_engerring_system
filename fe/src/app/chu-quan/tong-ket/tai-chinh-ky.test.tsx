@@ -20,7 +20,7 @@ const NHIP: TC["pace"] = { unit: "day", items: [nhip("2026-10-12", 900_000, 30),
 const TIEN: NonNullable<TC["cash"]> = { from: "2026-10-12", to: "2026-10-15", profit_vnd: 3_100_000, steps: [{ code: "owner_wage", amount_vnd: 800_000 }, { code: "supplies_unused", amount_vnd: -500_000 }, { code: "prepayments", amount_vnd: 0 }], increase_vnd: 3_333_000, places: [{ code: "cash", amount_vnd: 2_000_000 }, { code: "bank", amount_vnd: 1_900_000 }, { code: "own_money", amount_vnd: -600_000 }], status: "missing" };
 const DU: TC["forecast"] = { status: "estimated", sold_to: "2026-10-15", sold_vnd: 12_000_000, sold_days: 4, remaining_days: 3, per_day_vnd: 3_100_000, remaining_vnd: 9_300_000, revenue_vnd: 21_300_000, profit_vnd: 5_500_000, profit_status: "provisional", whole_previous: { revenue_vnd: 20_000_000, sale_days: 7, status: "on_pace", needed_per_day_vnd: 2_700_000 } };
 const THU: NonNullable<TC["what_if"]> = { sale_days: 10, revenue_vnd: 30_000_000, supplies_vnd: 9_000_000, fixed_vnd: 15_000_000, portions: 1000, worker_day_vnd: 200_000, monthly_bills_vnd: 6_500_000, status: "final" };
-const mau = (p: Partial<TC> = {}): TC => ({ period: dauKy(), angle: "ok", read_at: MOC, rules: { month_days: 30, forecast_days: 28, min_weekday_days: 3 }, profit: LAI, break_even: HV, costs: CHI, pace: NHIP, cash: TIEN, has_owner_wage: true, forecast: DU, what_if: THU, ...p });
+const mau = (p: Partial<TC> = {}): TC => ({ period: dauKy(), angle: "ok", angle_basis: { to: "2026-10-16", percent: 24, missing_costs: false }, read_at: MOC, rules: { month_days: 30, forecast_days: 28, min_weekday_days: 3 }, profit: LAI, break_even: HV, costs: CHI, pace: NHIP, cash: TIEN, has_owner_wage: true, forecast: DU, what_if: THU, ...p });
 const mo = (p?: Partial<TC>) => moKy({ finance: mau(p) });
 async function moKhoi() { const k = await vungKhoi("Tài chính"); fireEvent.click(k.getByRole("button", { name: "Hiện Tài chính" })); return k; }
 async function moPhan(ten: string) { const k = await moKhoi(); fireEvent.click(await k.findByRole("button", { name: `Hiện ${ten}` })); return within(await k.findByRole("region", { name: ten })); }
@@ -67,6 +67,12 @@ describe("Tài chính", () => {
     expect(ds(p, "Những thứ thử đổi được")[3]).toMatch(/\+2 người$/); expect(p.getByRole("button", { name: "Thêm: Thêm người làm" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(p.getByRole("button", { name: "Về như hiện nay" })); expect(kq.textContent).toMatch(/^Hiện nay/); expect(goi).toHaveLength(so);
     cleanup(); mo({ what_if: { ...THU, worker_day_vnd: null, monthly_bills_vnd: null } }); const q = await moPhan("Thử đổi một thứ"); expect(dongCuaDs(q.getByRole("list"))).toHaveLength(3);
+  });
+  it("hôm nay còn đang bán thì góc Tài chính nói lãi của các ngày đã xong", async () => {
+    mo({ angle_basis: { to: "2026-10-15", percent: 65, missing_costs: false } }); let g = await vungKhoi("Quán nhìn từ sáu góc"); expect(await g.findByText(/^Tới hết 15\/10, lãi 65%\. Bán .* một ngày là hoà vốn\.$/)).toBeTruthy();
+    cleanup(); mo({ angle: "watch", angle_basis: { to: "2026-10-15", percent: 12, missing_costs: true } }); g = await vungKhoi("Quán nhìn từ sáu góc"); expect(await g.findByText(/^Tới hết 15\/10, lãi 12%, còn khoản chưa trừ\./)).toBeTruthy();
+    cleanup(); mo({ angle: "watch", angle_basis: { to: "2026-10-15", percent: -3, missing_costs: false } }); g = await vungKhoi("Quán nhìn từ sáu góc"); expect(await g.findByText(/^Tới hết 15\/10, đang lỗ\./)).toBeTruthy();
+    cleanup(); mo({ angle: "not_enough", angle_basis: { to: "2026-10-11", percent: null, missing_costs: false }, break_even: null }); g = await vungKhoi("Quán nhìn từ sáu góc"); expect(await g.findByText("Chưa có ngày nào bán xong để tính lãi.")).toBeTruthy();
   });
   it("TKY-25 A1: chạm góc Tài chính thì mở đúng phần, tiêu điểm tới tiêu đề", async () => { mo(); await chamGoc("Tài chính", /^Tài chínhỔnLãi \d+%.*Bán .* một ngày là hoà vốn\.$/, "Bán bao nhiêu thì hoà vốn"); });
 });

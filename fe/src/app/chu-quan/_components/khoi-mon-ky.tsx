@@ -34,8 +34,11 @@ function doi(m: Mon): string | null {
   }
 }
 
+export const useMonKy = (period: MaKyDai, ngay: string | undefined) =>
+  useCuaKy<MonKy>("dishes", period, ngay, (api, query) => api.GET("/owner-periods/dishes", { params: { query } }));
+
 export function KhoiMonThich({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
-  const q = useCuaKy<MonKy>("dishes", period, ngay, (api, query) => api.GET("/owner-periods/dishes", { params: { query } }));
+  const q = useMonKy(period, ngay);
   return <KhoiKy ma="mon" cn="MonKhachThich" ten="Món khách thích" chuKhoi="món khách thích" q={q} ngay={ngay}
     tom={(d) => { const suat = d.combos.find((m) => m.quantity > 0), dau = suat ?? d.items.find((m) => m.quantity > 0); return dau ? `${dau.name} bán nhiều nhất, ${so(dau.quantity)} ${suat ? "suất" : "phần"}` : "Chưa có món nào bán trong kỳ"; }}>
     {(d) => <><BanDuoc d={d} /><LenXuong d={d} /><ThayNgon d={d} /></>}

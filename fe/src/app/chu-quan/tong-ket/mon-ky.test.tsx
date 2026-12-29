@@ -91,7 +91,7 @@ describe("Món khách thích", () => {
   });
   it("TKY-25 A1: chạm góc Bán hàng thì mở đúng phần món, tiêu điểm tới tiêu đề", async () => {
     const so = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1_520_000, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
-    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", angle_basis: { to: "2026-10-16", percent: 9, missing_costs: false }, read_at: MOC };
     moKy({ dishes: mau(), overview }); await chamGoc("Bán hàng", /^Bán hàngỔnTiền bán tăng 9%/, "Món đang lên, đang xuống");
   });
 });

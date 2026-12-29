@@ -39,15 +39,16 @@ export function KhoiKeToanKy({ period, ngay }: { period: MaKyDai; ngay: string |
 const KHOAN: Record<K["OwnerPeriodExpense"]["code"], string> = { supplies: "Nguyên liệu đã dùng", wages: "Tiền công", monthly_expenses: "Khoản trả theo tháng", other_expenses: "Khoản chi khác", holiday_bonuses: "Thưởng" };
 const hoa = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** Kể mọi thứ còn thiếu hay tạm tính của lãi, và ngày két chưa đối soát vì tiền bán ngày ấy chưa ai kiểm. */
+/** Kể mọi thứ còn thiếu hay tạm tính của lãi, ngày két chưa đối soát và ngày đóng mà không đếm, vì tiền bán những ngày ấy chưa ai kiểm (ADR-187 điểm 3). */
 function DaChac({ d }: { d: KeToan }) {
-  const p = d.profit, tam = p?.items.filter((x) => x.status === "provisional") ?? [], thieu = p?.missing ?? [], mo = d.till.open_days, con = tam.length + thieu.length + (mo > 0 ? 1 : 0);
+  const p = d.profit, tam = p?.items.filter((x) => x.status === "provisional") ?? [], thieu = p?.missing ?? [], mo = d.till.open_days, khongDem = d.till.uncounted_days, con = tam.length + thieu.length + (mo > 0 ? 1 : 0) + (khongDem > 0 ? 1 : 0);
   return <PhanGap id="kt-du" ma="LaiDaChacChua" ten="Lãi này đã chắc chưa" tom={!p ? "Chưa có số" : con > 0 ? `Còn ${so(con)} chỗ chưa chắc` : "Mọi khoản đều là số thật"}><div className={than}>
     {!p ? <p>Kỳ này chưa có số nào.</p> : con === 0 ? <p>Két đã đối soát, lượng dùng, tiền công và khoản tháng đã ghi đủ.</p> : <><ul aria-label="Chỗ chưa chắc" className="divide-y">
       {mo > 0 && <DongSo ten="Két chưa đối soát" phu="Tiền bán của ngày ấy chưa được kiểm" so={<b>{so(mo)} ngày</b>} />}
+      {khongDem > 0 && <DongSo ten="Két đóng mà không đếm" phu="Không biết tiền bán của ngày ấy có đủ trong két không" so={<b>{so(khongDem)} ngày</b>} />}
       {thieu.map((x) => <DongSo key={x.code + (x.name ?? "")} ten={`${hoa(`thiếu ${THIEU[x.code]}`)}${x.name ? ` ${x.name}` : ""}`} phu="Chưa trừ vào lãi" so={<b>{so(x.days)} ngày</b>} />)}
       {tam.map((x) => <DongSo key={`tam ${x.code} ${x.expense_category_id ?? ""}`} ten={x.name ?? KHOAN[x.code]} phu="Máy đang tạm tính" so="Tạm tính" />)}</ul>
-      <p className={phu}>Ghi bù xong thì lãi của những ngày ấy tự tính lại.</p></>}
+      <p className={phu}>Ghi bù xong thì lãi của những ngày ấy tự tính lại.{khongDem > 0 && " Ngày đã đóng mà không đếm thì không đếm lại được nữa."}</p></>}
   </div></PhanGap>;
 }
 

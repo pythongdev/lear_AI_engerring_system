@@ -2043,7 +2043,7 @@ export interface paths {
         get?: never;
         /**
          * Bật hoặc tắt cờ công của chủ quán trên loại chi, có lý do (ADR-187 điểm 2).
-         * @description Cờ không đổi lãi. Bật cho loại trả từ két hay loại có theo dõi lượng trả invalid_request ở owner_wage.
+         * @description Cờ không đổi lãi. Bật cho loại trả từ két, loại có theo dõi lượng hay loại còn khoản mua nợ trả invalid_request ở owner_wage.
          */
         put: operations["setExpenseCategoryOwnerWage"];
         post?: never;
@@ -5815,6 +5815,17 @@ export interface components {
          * @enum {string}
          */
         OwnerPeriodAngle: "ok" | "watch" | "not_enough";
+        /** @description Phần của kỳ mà nhãn angle xét. Hôm nay còn đang bán thì đứng ngoài, nên to là hôm qua; to đứng trước ngày đầu kỳ nghĩa là chưa ngày nào bán xong. */
+        OwnerPeriodAngleBasis: {
+            /** @description finance còn khoản chưa trừ vào lãi của các ngày ấy, nên lãi đang cao hơn thật. overview luôn là false. */
+            missing_costs: boolean;
+            to: components["schemas"]["SaleDate"];
+            /**
+             * Format: int64
+             * @description Số đem so với mốc trên các ngày ấy. overview là phần trăm đổi tiền bán; finance là lãi trên tiền bán. null khi chưa tính được.
+             */
+            percent: number | null;
+        };
         OwnerPeriodChannel: {
             /** @enum {string} */
             group_code: "table_session" | "delivery" | "pickup" | "phone_preorder";
@@ -6552,6 +6563,7 @@ export interface components {
             /** @description null cùng lúc với break_even. */
             what_if: components["schemas"]["OwnerPeriodWhatIf"] | null;
             angle: components["schemas"]["OwnerPeriodAngle"];
+            angle_basis: components["schemas"]["OwnerPeriodAngleBasis"];
             /** Format: date-time */
             read_at: string;
         };
@@ -6721,7 +6733,7 @@ export interface components {
             /** Format: int64 */
             amount_vnd: number;
         };
-        /** @description Ước hết kỳ theo trung bình cùng thứ. finished: kỳ đã xong; not_enough: có thứ chưa đủ ngày để ước, các ô ước là null. */
+        /** @description Ước hết kỳ theo trung bình cùng thứ. finished: kỳ đã xong hoặc chỉ còn ngày quán luôn nghỉ; not_enough: có thứ chưa đủ ngày để ước, các ô ước là null. */
         OwnerPeriodForecast: {
             /** @enum {string} */
             status: "estimated" | "not_enough" | "finished";
@@ -7605,6 +7617,7 @@ export interface components {
             /** @description Bốn kênh theo thứ tự cố định, cộng lại bằng tiền bán của kỳ. */
             channels: components["schemas"]["OwnerPeriodChannel"][];
             angle: components["schemas"]["OwnerPeriodAngle"];
+            angle_basis: components["schemas"]["OwnerPeriodAngleBasis"];
             /** Format: date-time */
             read_at: string;
         };
