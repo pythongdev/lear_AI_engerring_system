@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.168.0
+  version: 0.169.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -8291,7 +8291,7 @@ paths:
       operationId: markServed
       tags:
         - sanxuat
-      summary: Quầy hoặc chủ quán ghi đã đem ra cho một bàn
+      summary: Quầy hoặc chủ quán ghi đã đem ra cho một bàn, một lượt của bàn, hoặc một đơn không bàn
       requestBody:
         required: true
         content:
@@ -17112,7 +17112,7 @@ components:
             format: 'int64'
             minimum: 1
     ServedMarkRequest:
-      description: 'Số cái từng thứ cho MỘT bàn, hoặc một đơn không bàn — đúng một trong hai mã (S-5, 2026-10-09).'
+      description: 'Số cái từng thứ cho MỘT bàn (dining_table_id, lượt gọi sớm hơn trước) hoặc MỘT đơn (sales_order_id: đơn không bàn, hay đúng một lượt của bàn, VDB-08) — đúng một trong hai mã (S-5, 2026-10-09).'
       type: 'object'
       required:
         - 'items'

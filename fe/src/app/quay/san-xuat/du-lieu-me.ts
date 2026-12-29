@@ -7,9 +7,9 @@ import { tuyChonKeo } from "@/lib/realtime/tin-hieu";
 
 export type ViecTram = components["schemas"]["CounterStationJobs"]["jobs"][number];
 export const khoaViecTram = ["counter/station-jobs"] as const;
-export function useViecTram() {
+export function useViecTram(doc = true) {
   const api = useApi();
-  return useQuery({ queryKey: khoaViecTram, retry: false, ...tuyChonKeo(), queryFn: async () => {
+  return useQuery({ queryKey: khoaViecTram, enabled: doc, retry: false, ...tuyChonKeo(), queryFn: async () => {
     const r = await call(api.GET("/counter/station-jobs"));
     if (!r.ok) throw r.failure;
     return r.data;

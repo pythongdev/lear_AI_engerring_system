@@ -6,7 +6,7 @@ import type { ThuVanHanh } from "../_components/cot-van-hanh";
 import type { BangVanHanh } from "../_components/du-lieu-van-hanh";
 import Page from "./page";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); xong = false; });
 const thit: ThuVanHanh = { menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11],
   options: [{ option_group_name: "Nhân", option_name: "Thịt" }], extra_filling: false, ordered: 2, served: 0, missing: 2 };
 const phien = (id: number, tables: { dining_table_id: number; label: string }[]): BangVanHanh["sessions"][number] => ({
@@ -22,6 +22,8 @@ const viec = (station_job_id: number, station_code: string, dining_table_id: num
 const jobs = { jobs: [viec(101, "trang_banh", 2), viec(102, "trang_banh", 2), viec(103, "gap_banh", 2), viec(104, "gap_banh", 2),
   viec(105, "gap_banh", 2, "made"), viec(106, "trang_banh", 7)] };
 const part = (made: number) => ({ dining_table_id: 2, sales_order_id: null, ordered: 2, pending: 0, made, served: 0, missing: 2 });
+// Bếp chưa xong gì thì thẻ có *Bắt đầu phục vụ*; `xong` là bếp đã xong đủ.
+let xong = false;
 const board = { read_at: "2025-02-03T03:17:30Z", poll_interval_seconds: 20 as const, rows: [
   { station_code: "trang_banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 2, pending: 0, made: 2, served: 0, missing: 2, parts: [part(2)] },
   { station_code: "gap_banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 2, pending: 0, made: 2, served: 0, missing: 2, parts: [part(2)] },
@@ -29,12 +31,12 @@ const board = { read_at: "2025-02-03T03:17:30Z", poll_interval_seconds: 20 as co
 type TraLoi = { status: number; body?: unknown };
 function mo({ quay = 3 as number | null, chu = true, me = (): TraLoi => ({ status: 201, body: { production_batch_id: 50, made_at: "2025-02-03T03:18:00Z", station_job_ids: [101, 102] } }) } = {}) {
   return voiBackend(<Page />, (g: GoiDen): TraLoi => {
-    if (g.path === "/production-batches") return me();
+    if (g.path === "/production-batches") { const r = me(); xong = r.status === 201; return r; }
     if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "Chủ", role_code: "chu_quan", is_owner: chu, must_change_password: false, counter_duty_id: quay } };
     if (g.path === "/service-board") return { status: 200, body: data };
     if (g.path === "/counter/station-jobs") return { status: 200, body: jobs };
-    if (g.path === "/production-board") return { status: 200, body: board };
+    if (g.path === "/production-board") return { status: 200, body: xong ? board : { ...board, rows: [] } };
     if (g.path === "/dining-tables") return { status: 200, body: { tables: [] } };
     return { status: 404, body: { code: "not_found" } };
   });
@@ -45,10 +47,15 @@ const ngan = () => screen.findByRole("dialog", { name: "Bàn 02 · bắt đầu 
 const posts = (g: GoiDen[]) => g.filter((x) => x.method === "POST");
 
 describe("Vận hành — Bắt đầu phục vụ bàn sắp phục vụ (T-514)", () => {
-  it("A1: bàn một mã có nút, bàn ghép không có; người chỉ được xem không có", async () => {
+  it("A1 · VDB-08: bàn một mã có nút; bàn ghép có khi biết lượt của nó; người chỉ được xem không có", async () => {
     mo(); const c = await congThu();
     expect(await c.findByRole("button", { name: "Bắt đầu phục vụ Bàn 02" })).toBeTruthy();
     expect(c.queryByRole("button", { name: /Bắt đầu phục vụ Bàn 05/ })).toBeNull();
+    cleanup();
+    const goc = data.sessions[1].rounds;
+    data.sessions[1].rounds = [{ sales_order_id: 12, round_no: 1, created_at: data.read_at, status: "in_kitchen", urgent_since: null, lines: [], items: [thit], total_vnd: 20000 }];
+    mo(); expect(await (await congThu()).findByRole("button", { name: /Bắt đầu phục vụ Bàn 05/ })).toBeTruthy();
+    data.sessions[1].rounds = goc;
     cleanup();
     mo({ chu: false, quay: null }); const c2 = await congThu();
     await c2.findByRole("group", { name: "Bàn 02 · sắp phục vụ" });
@@ -71,6 +78,8 @@ describe("Vận hành — Bắt đầu phục vụ bàn sắp phục vụ (T-514
     mo(); const c = await congThu();
     fireEvent.click(await c.findByRole("button", { name: "Bắt đầu phục vụ Bàn 02" }));
     const h = within(await ngan());
+    fireEvent.click(await h.findByRole("button", { name: "Bếp xong 2 Thịt · Tráng bánh" }));
+    await h.findByRole("status", { name: "Kết quả bếp làm xong" });
     fireEvent.click(h.getByRole("button", { name: "Đem ra Bàn 02 · Thịt" }));
     const dem = await screen.findByRole("dialog", { name: "Bàn 02 · chọn số đem ra" });
     expect(await within(within(dem).getByRole("group", { name: "Thịt: số đem ra" })).findByRole("button", { name: "2" })).toBeTruthy();

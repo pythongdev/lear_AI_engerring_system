@@ -27,7 +27,7 @@ function mo(ds: Don[], { ghi, chu = false, quay = 3 as number | null, mat = true
     }
     if (g.path === "/counter/queue") return { status: 200, body: { read_at: READ, poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [], active_orders: xong ? [] : ds } };
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "A", role_code: chu ? "chu_quan" : "nhan_vien", is_owner: chu, must_change_password: false, counter_duty_id: quay } };
-    if (g.path === "/service-board") return { status: 200, body: { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [] } };
+    if (g.path === "/service-board") return { status: 200, body: { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [], queue: [], cleaning_tables: [] } };
     if (g.path === "/dining-tables") return { status: 200, body: { tables: [] } };
     if (g.path === "/production-board") return { status: 200, body: { read_at: READ, poll_interval_seconds: 20, rows } };
     if (g.path === "/order-callbacks") return { status: 200, body: { callbacks: [] } };

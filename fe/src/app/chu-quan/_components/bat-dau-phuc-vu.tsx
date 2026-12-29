@@ -9,7 +9,7 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { loiMe, useViecTram, khoaViecTram, type ViecTram } from "@/app/quay/san-xuat/du-lieu-me";
 import { tenThu, type ThuVanHanh } from "./cot-van-hanh";
 import type { BangVanHanh } from "./du-lieu-van-hanh";
-import { nhanBan } from "./nhan-ban";
+import { nhanBan, veThe } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
 const tenTram: Record<string, string> = { trang_banh: "Tráng bánh", gap_banh: "Gấp bánh", canh: "Canh", quay: "Quầy", don_ban: "Dọn bàn" };
@@ -28,14 +28,14 @@ export function NganBatDauPhucVu({ phien, dong, demRa }: {
   const chot = useRef(false);
   const [ban, setBan] = useState(false);
   const [bao, setBao] = useState<{ chu: string; loi: boolean } | null>(null);
-  const maBan = phien.tables[0].dining_table_id;
+  const maBan = new Set(phien.tables.map((b) => b.dining_table_id));
   const tenCua = (v: ViecTram) => {
     const item = phien.items.find((i) => i.menu_component_id === v.menu_component_id && cung(i.filling_option_ids, v.filling_option_ids));
     return item ? tenThu(item) : v.component_name;
   };
   const nhom: Nhom[] = [];
   for (const v of viec.data?.jobs ?? []) {
-    if (v.dining_table_id !== maBan || v.status !== "pending" || v.order_status === "cancelled") continue;
+    if (v.dining_table_id === null || !maBan.has(v.dining_table_id) || v.status !== "pending" || v.order_status === "cancelled") continue;
     const khoa = `${v.station_code}|${v.menu_component_id ?? "-"}|${v.filling_option_ids.join(",")}`;
     const n = nhom.find((x) => x.khoa === khoa);
     if (n) n.ids.push(v.station_job_id);
@@ -51,11 +51,12 @@ export function NganBatDauPhucVu({ phien, dong, demRa }: {
       await Promise.allSettled([khoaViecTram, ["service-board"], ["production-board"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
     } finally { chot.current = false; setBan(false); }
   }
-  const ten = nhanBan(phien);
-  return <NganDay open onOpenChange={(open) => { if (!open && !chot.current) dong(); }} className="trang-van-hanh"
-    tieuDe={`${ten} · bắt đầu phục vụ`} nhanChan="Bắt đầu phục vụ"
+  // VDB-08: mở được cả khi bàn đã ra một phần, để báo bếp xong phần còn lại mà không rời thẻ bàn.
+  const ten = nhanBan(phien), viecTen = phien.service_group === "waiting" ? "bắt đầu phục vụ" : "báo bếp xong";
+  return <NganDay open onOpenChange={(open) => { if (!open && !chot.current) dong(); }} className="trang-van-hanh" focusThay={veThe(phien.table_session_id)}
+    tieuDe={`${ten} · ${viecTen}`} nhanChan="Báo bếp xong và đem ra"
     chan={<Button variant="outline" disabled={ban} onClick={dong}>Đóng</Button>}>
-    <p className="vh-muted">Báo bếp làm xong, rồi ghi món đã đem ra. Bàn sang Đang phục vụ khi có món đầu tiên ra hết.</p>
+    <p className="vh-muted">Báo bếp làm xong, rồi ghi món đã đem ra.{phien.service_group === "waiting" && " Bàn sang Đang phục vụ khi có món đầu tiên ra hết."}</p>
     <h4 className="vh-bd-h">Bếp làm xong</h4>
     {viec.isPending && <p role="status">Đang đọc việc của bếp…</p>}
     {viec.isError && <p role="alert">Chưa đọc được việc của bếp. {loiMe(viec.error as unknown as ApiFailure)}</p>}

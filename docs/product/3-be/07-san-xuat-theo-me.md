@@ -84,7 +84,7 @@ Huỷ đơn khoá phiên trước đơn theo cùng thứ tự. Các danh sách �
   cho bàn khác (ADR-090, sửa đổi 2026-10-09).
 - **Đã ra bàn** (lời **S-5**, chủ quán 2026-10-09 — `shop-facts.md` §5.4): POS nhập **số cái từng
   thứ cho một bàn** rồi bấm. Thân nhận đúng một trong `dining_table_id` · `sales_order_id` (đơn không
-  bàn; đơn có bàn thì bấm theo bàn) và `items` — mỗi item một hàng của bảng nhu cầu (`station_code`,
+  bàn, hoặc từ 2026-12-29, `VDB-08`, đúng một lượt của bàn) và `items` — mỗi item một hàng của bảng nhu cầu (`station_code`,
   `menu_component_id` null với nước chấm, `filling_option_ids`, `quantity` ≥ 1), không hàng nào hai lần.
   Cửa khoá phiên rồi các đơn `in_progress` của phần ấy, chọn đủ `quantity` cái `made` đúng khoá — khoá
   đọc từ đoạn *khoá gom* của `be/internal/sanxuat/sql/chon_da_lam.sql`, cùng định nghĩa với §4 — **lượt gọi sớm hơn trước** (đơn rồi mã việc; suy ra của

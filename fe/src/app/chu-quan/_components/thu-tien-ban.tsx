@@ -10,30 +10,20 @@ import { call } from "@/lib/api/client";
 import { cauSo } from "./dem-ban";
 import { loiDuyetDon, loiThuTien, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { KhungThuTien } from "./khung-thu-tien";
-import { nhanBan, tenBanHien } from "./nhan-ban";
+import { nhanBan, tenBanHien, veThe } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
 // Sau mỗi lần ghi chỉ invalidate rồi đọc lại (ADR-102): bảng bàn, trạng thái bàn, hàng chờ.
 const khoaSauGhi = [["service-board"], ["dining-tables"], ["counter/queue"]] as const;
-const gio = (p: Phien) => p.first_ordered_at ? Date.parse(p.first_ordered_at) : Infinity;
-
-// VH3-05 (ADR-176, bản thử v3 bước 3): nhóm *Thu tiền* của Việc tiếp theo — bàn chờ thanh toán trước, bàn đủ món (còn thiếu cộng
-// = 0, `session_status = serving`) chưa tính tiền sau, trong nhóm theo giờ gọi. Bàn còn thiếu không ở đây (nhóm Bàn đang phục vụ;
-// nút Tính tiền của nó ở thẻ bàn, VH3-07). Bàn ghép một dòng.
-export function phienCanThu(data?: BangVanHanh) {
-  const hang = (p: Phien) => p.session_status === "awaiting_payment" ? 0 : 1;
-  return (data?.sessions ?? []).filter((p) => p.session_status === "awaiting_payment"
-    || (p.session_status === "serving" && p.items.every((i) => i.missing === 0)))
-    .sort((a, b) => hang(a) - hang(b) || gio(a) - gio(b));
-}
 
 // T-512 (phần B của T-227): tính tiền → thu tiền (đóng phiên) → dọn bàn, ba cửa backend có sẵn. Số phải thu là
 // served_amount_vnd backend trả (ADR-125: bằng due_vnd); FE không cộng trừ tiền, backend kiểm ba phần tiền.
-// VH3-05: thôi là khối riêng; hook giữ cách ghi, nhóm Thu tiền và Dọn bàn của Việc tiếp theo dùng.
+// VDB-08: nút của ba việc này chỉ ở thẻ bàn (tung-ban.tsx); hook giữ cách ghi.
 // VDB-04 A4, A5: bấm *Tính tiền* khi bàn còn lượt chưa duyệt hay món chưa ra thì hỏi trước (`NganHoiTinhTien`). Cửa đóng phiên huỷ mọi lượt chưa duyệt, nên
-// không hỏi thì lượt khách vừa gửi mất mà không ai biết. `donCho` undefined là chưa đọc được hàng chờ: vẫn hỏi, nói rõ là chưa biết.
+// không hỏi thì lượt khách vừa gửi mất mà không ai biết. `donCua` trả undefined là chưa đọc được hàng chờ: vẫn hỏi, nói rõ là chưa biết.
 type DonCho = HangChoChuQuan["orders"][number];
-export function useThuTien(laChu: boolean, donCho: DonCho[] | undefined) {
+/** `donCua`: các lượt chưa duyệt đúng như thẻ của phiên đang bày, để ngăn hỏi và thẻ không nói hai chuyện; undefined là chưa đọc được hàng chờ. */
+export function useThuTien(laChu: boolean, donCua: (p: Phien) => DonCho[] | undefined) {
   const api = useApi();
   const qc = useQueryClient();
   const chot = useRef(false);
@@ -41,7 +31,6 @@ export function useThuTien(laChu: boolean, donCho: DonCho[] | undefined) {
   const [bao, setBao] = useState("");
   const [thu, setThu] = useState<Phien | null>(null);
   const [hoi, setHoi] = useState<Phien | null>(null);
-  const donCua = (p: Phien) => donCho?.filter((d) => p.tables.some((b) => b.dining_table_id === d.dining_table_id));
   const docLai = () => Promise.allSettled(khoaSauGhi.map((queryKey) => qc.invalidateQueries({ queryKey })));
   async function ghi(lam: () => Promise<string>) {
     if (chot.current) return;
@@ -86,7 +75,7 @@ export function useThuTien(laChu: boolean, donCho: DonCho[] | undefined) {
 
 function NganHoiTinhTien({ phien, don, dangGhi, dong, duyet, tinhLuon }: { phien: Phien; don: DonCho[] | undefined; dangGhi: boolean; dong: () => void; duyet: () => void; tinhLuon: () => void }) {
   const con = phien.items.some((i) => i.missing > 0) ? cauSo(phien.items, "missing") : "", co = don && don.length > 0;
-  return <NganDay open onOpenChange={(open) => { if (!open && !dangGhi) dong(); }} className="trang-van-hanh" tieuDe={`${nhanBan(phien)} · tính tiền`}>
+  return <NganDay open onOpenChange={(open) => { if (!open && !dangGhi) dong(); }} className="trang-van-hanh" focusThay={veThe(phien.table_session_id)} tieuDe={`${nhanBan(phien)} · tính tiền`}>
     {!don && <p role="alert">Chưa đọc được đơn chờ duyệt, nên chưa biết khách có vừa gửi thêm món không. Tính tiền lúc này có thể bỏ mất lượt ấy.</p>}
     {co && <><p><b>Còn {don.length} lượt khách gửi mà quán chưa trả lời.</b></p>
       <ul>{don.map((d) => <li key={d.sales_order_id}>Đơn {d.sales_order_id}: {d.lines.map((l) => `${l.quantity} ${l.item_name.toLowerCase()}`).join(", ")}</li>)}</ul></>}

@@ -22,7 +22,7 @@ function mo(doc: (n: number) => TraLoi, { ghi = async () => ({ status: 200, body
     if (g.path === "/sessions/current") return { status: 200, body: { person_id: 7, display_name: "Lan", role_code: "quay", is_owner: chu, must_change_password: false, counter_duty_id: quay } };
     if (g.path === "/order-callbacks") return doc(++n);
     if (hong && (g.path === "/service-board" || g.path === "/counter/queue")) return { status: 500, body: { code: "internal" } };
-    if (g.path === "/service-board") return { status: 200, body: { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [] } };
+    if (g.path === "/service-board") return { status: 200, body: { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [], queue: [], cleaning_tables: [] } };
     if (g.path === "/counter/queue") return { status: 200, body: { read_at: READ, poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [cho], active_orders: [] } };
     if (g.path === "/dining-tables") return { status: 200, body: { tables: [] } };
     return { status: 404, body: { code: "not_found" } };

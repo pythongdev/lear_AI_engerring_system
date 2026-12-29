@@ -805,9 +805,9 @@ func TestI020_DaRaBanTheoSoCaiTungThuChoMotBan(t *testing.T) {
 	// Chưa làm → Đã ra bàn thẳng không có ở §5.4: bàn chỉ có cái chưa làm ⇒ thiếu cái đã làm.
 	ban3, _, don3, _ := c.phienDangPhucVu(t, "ra bàn thẳng")
 	canMa(t, c.raBanSo(t, c.quay, ban3, 0, c.mucCua(t, c.viec(t, don3, "pending")[0], 1)), http.StatusConflict, "served_quantity_exceeds_made", "")
-	// T-144 (duyệt độc lập phần S-5): đơn có bàn không bấm theo mã đơn — phần của nó là bàn.
+	// VDB-08: đơn có bàn bấm được theo mã đơn (thay lời từ chối của T-144), vẫn chỉ nhận cái đã làm.
 	anh = c.anhSanXuat(t, tat...)
-	canMa(t, c.raBanSo(t, c.quay, 0, don3, c.mucCua(t, c.viec(t, don3, "pending")[0], 1)), http.StatusBadRequest, "invalid_request", "sales_order_id")
+	canMa(t, c.raBanSo(t, c.quay, 0, don3, c.mucCua(t, c.viec(t, don3, "pending")[0], 1)), http.StatusConflict, "served_quantity_exceeds_made", "")
 	// T-144: thiếu menu_component_id, hay filling_option_ids null, là thân sai — không được đọc thành nước chấm.
 	for _, muc := range []map[string]any{
 		{"station_code": "canh", "filling_option_ids": []int64{}, "quantity": 1},
@@ -867,6 +867,68 @@ func TestI020_DaRaBanTheoSoCaiTungThuChoMotBan(t *testing.T) {
 	canDat(t, c.tinhTien(t, c.quay, phien), http.StatusOK)
 	t.Logf("bàn %d: 1 cái ⇒ lượt %d trước; quá số đã làm ⇒ từ chối; chen nhau ⇒ một lần; phần còn lại ⇒ hai lượt completed; %s",
 		ban, don, c.anhPhien(t, phien))
+}
+
+// VDB-08 A2 (ADR-188 điểm 3, ADR-090 điểm 4 sửa đổi 2026-12-29): đem ra đúng MỘT lượt của bàn theo mã đơn, kể cả lượt
+// gửi sau (đơn gấp). Lượt kia không đổi; hai người bấm cùng lúc hay gửi lại thì chỉ một lần thành.
+func TestI020_DaRaBanDungMotLuotCuaBan(t *testing.T) {
+	c := dungBan(t)
+	ban, phien, don, _ := c.phienDangPhucVu(t, "ra một lượt")
+	r2 := c.datHo(t, c.quay, ban, dauLanGui(t), c.dong(false))
+	canDat(t, r2, http.StatusCreated)
+	don2 := r2.so(t, "sales_order_id")
+	v1, v2 := c.viec(t, don, "pending"), c.viec(t, don2, "pending")
+	canDat(t, c.bamMe(t, c.quay, append(append([]int64{}, v1...), v2...)...), http.StatusCreated)
+	p := c.phanRaCua(t, v2...)
+	if len(p) != 1 {
+		t.Fatalf("lượt hai phải nằm gọn ở một bàn: %+v", p)
+	}
+	muc, anh1 := p[0].muc, c.anhSanXuat(t, v1...)
+
+	// Sai vai, không phiên, đơn không có, quá số đã làm của RIÊNG lượt ấy dù bàn còn đủ ⇒ không đổi gì.
+	bep := c.nguoi(t, "người tráng bánh", false)
+	canMa(t, c.raBanSo(t, bep, 0, don2, muc...), http.StatusForbidden, "not_on_counter_duty", "")
+	canMa(t, c.raBanSo(t, 0, 0, don2, muc...), http.StatusUnauthorized, "unauthenticated", "")
+	canMa(t, c.raBanSo(t, c.quay, 0, 1<<40, muc...), http.StatusNotFound, "sales_order_not_found", "")
+	qua := append([]mucRa{}, muc...)
+	qua[0].so++
+	canMa(t, c.raBanSo(t, c.quay, 0, don2, qua...), http.StatusConflict, "served_quantity_exceeds_made", "")
+	if con := c.viecCua(t, don2, "made"); len(con) != len(v2) {
+		t.Fatalf("lời từ chối mà lượt hai vẫn đổi: còn %d/%d cái đã làm", len(con), len(v2))
+	}
+
+	// Nhiều người bấm cùng lúc hết lượt hai ⇒ đúng một lần thành.
+	ma := map[string]int{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	cong := make(chan struct{})
+	for i := 0; i < chenNhau; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-cong
+			r := c.raBanSo(t, c.quay, 0, don2, muc...)
+			mu.Lock()
+			ma[fmt.Sprint(r.status, r.chu("code"))]++
+			mu.Unlock()
+		}()
+	}
+	close(cong)
+	wg.Wait()
+	if ma["200"] != 1 || ma["409served_quantity_exceeds_made"] != chenNhau-1 {
+		t.Fatalf("%d lần bấm chen nhau: %v, muốn đúng một 200", chenNhau, ma)
+	}
+	canMa(t, c.raBanSo(t, c.quay, 0, don2, muc...), http.StatusConflict, "served_quantity_exceeds_made", "") // gửi lại
+	if s := c.trangThaiDon(t, don2); s != "completed" {
+		t.Fatalf("lượt hai ra hết ⇒ Hoàn thành (§5.2), nhận %s", s)
+	}
+	if s := c.anhSanXuat(t, v1...); s != anh1 || c.trangThaiDon(t, don) != "in_progress" {
+		t.Fatalf("lượt một không được đổi: %s → %s", anh1, s)
+	}
+
+	// Phần còn lại bấm theo bàn như cũ ⇒ phiên tính tiền được.
+	canDat(t, c.raBanSo(t, c.quay, ban, 0, c.phanRaCua(t, v1...)[0].muc...), http.StatusOK)
+	canDat(t, c.tinhTien(t, c.quay, phien), http.StatusOK)
 }
 
 // Đơn lẻ không tự Hoàn thành ở cửa đã ra bàn: Hoàn thành của nó ghi hoá đơn ở cửa trao (P3-09, ADR-089

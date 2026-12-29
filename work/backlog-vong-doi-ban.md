@@ -276,7 +276,7 @@ Chưa kiểm: đọc và ghi đồng thời trên dữ liệu thật, tốc đ�
 
 **Đọc:** ADR-188 điểm 2, 3 · [bản v4][v4] · [bản diễn thử][mau] tình huống 2 · `van-hanh.tsx` (`ViecTiepTheo`, `NganChonSo`), `don-gap.tsx`, `bat-dau-phuc-vu.tsx`, `thu-tien-ban.tsx`.
 
-**Được sửa:** các file ấy, test. **Không đụng:** backend. Test của khối bỏ đi thì **dời** sang chỗ nhận việc, không xoá (ADR-176 điểm 5).
+**Được sửa:** các file ấy, test. **Không đụng:** backend, trừ cửa đem ra theo lượt mà A2 cho mở (`be/internal/sanxuat/service.go`, hợp đồng 0.169.0). Test của khối bỏ đi thì **dời** sang chỗ nhận việc, không xoá (ADR-176 điểm 5).
 
 **Giữ nguyên:** đem ra dừng ở số bếp đã báo xong; hàng chờ vẫn chạy khi bảng bàn lỗi (T-334): lúc ấy đơn chờ duyệt phải còn chỗ bấm.
 
@@ -288,7 +288,49 @@ Chưa kiểm: đọc và ghi đồng thời trên dữ liệu thật, tốc đ�
 - A5 — *Theo lượt gọi* bày hàng chờ chung có cả đơn web, đúng thứ tự backend. *Gấp* đánh dấu và bỏ được cho lượt của bàn.
 - A6 — Bảng bàn lỗi mà hàng chờ còn đọc được thì vẫn duyệt được đơn. Chủ repo mở trang, làm hết một bàn từ duyệt tới dọn mà chỉ bấm ở thẻ. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L2 · Opus high (FE), sau VDB-05, VDB-07. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (FE), sau VDB-05, VDB-07. Người khác duyệt.
+
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb08` từ `fae7dd62`, worktree `../lean_wt/vdb08`. Người khác duyệt đạt 2026-12-29.
+
+**Chốt trước khi viết code (2026-12-29, chọn của Claude, người duyệt xem lại):**
+1. *Đem ra một lượt.* `POST /served-marks` nhận `sales_order_id` của đơn có bàn (ADR-090 điểm 4 sửa đổi). Số bếp đã xong của từng lượt lấy từ `GET /counter/station-jobs` (có sẵn mã đơn), đọc cho dòng
+   *Làm trước*, ngăn chọn số và *Theo lượt gọi*, chỉ với người có nút ghi. Bàn ghép nhờ vậy ghi được ở thẻ, theo từng lượt.
+2. *Làm trước ghép hai nguồn.* Ứng viên: lượt chưa duyệt lâu nhất, bàn chờ trả tiền, bàn chờ dọn, và lượt đầu `queue` có món bếp đã xong, đếm theo đúng lượt ấy. Lượt gấp có món bếp xong đứng đầu; còn lại ai đợi lâu hơn đứng trước,
+   như bản mẫu. Bàn bỏ quên chỉ bỏ qua việc cũ: khách mới gửi món hôm nay ở bàn ấy vẫn được nêu (sửa theo góp ý duyệt). Bỏ qua đơn web: đơn xong mà khách chưa tới lấy sẽ chiếm chỗ mãi, và nó đã có nút ở *Việc tiếp theo*. Không việc nào
+   bấm được thì nói lượt đầu hàng đang chờ bếp, hoặc nói hết; chưa đọc được nguồn thì nói chưa đọc được.
+3. *Lượt chưa duyệt không có thẻ* (bảng bàn lỗi, hay phiên chưa kịp vào bảng) thì ở lại *Việc tiếp theo* với đủ nút. Lượt có thẻ thì chỉ ở thẻ.
+4. *Danh sách và Gọn* có lượt chờ duyệt thì nút nhanh là *Xem đơn*, tới thẻ, không duyệt ngay: ở đó không thấy đủ món.
+5. *Báo bếp xong* có ở thẻ cả khi bàn đã ra một phần (cửa `POST /production-batches` sẵn có); trước đó phải sang màn Sản xuất.
+
+**Nút cũ → chỗ mới (A3):**
+
+| Nút ở *Việc tiếp theo* trước VDB-08 | Chỗ mới |
+|---|---|
+| *Duyệt*, *Cộng thử*, *Từ chối* một đơn của bàn | dòng của lượt ấy trên thẻ bàn |
+| *Duyệt*, *Từ chối* đơn web; *Xem chi tiết từng đơn* | giữ ở *Việc tiếp theo* |
+| *Đem ra N* | nút chính của thẻ |
+| *Chọn số* | *Việc khác* của thẻ, chọn cả bàn hay một lượt; *Đem ra* ở *Theo lượt gọi* |
+| *Xem bàn* | dòng *Làm trước* |
+| *Tính tiền* bàn đủ món, *Thu tiền*, *Đã dọn* | nút chính của thẻ |
+| *Tính tiền* bàn còn thiếu (ở thẻ) | *Việc khác* của thẻ |
+| *Xem đơn* (ở thẻ) | bỏ, vì lượt đã nằm ngay trên thẻ |
+| *Đã dọn* khi bảng bàn chưa đọc được | nút *Đã dọn Bàn NN* ở *Việc tiếp theo*, chỉ trong lúc ấy |
+
+**Bằng chứng** (2026-12-29, Claude; test ở `fe/src/app/chu-quan/van-hanh/`, tên ca trong ngoặc):
+- A1 — `the-ban.test.tsx` (*lượt chờ duyệt đứng trên…*, *chỉ một món gói mang về…*, *ba lượt còn thiếu hiện hai…*, *Từ chối hỏi lại…*).
+- A2 — `the-ban.test.tsx` (*Việc khác chỉ kê việc đã có cửa…*, *đem ra đúng một lượt…*, *bàn ghép ghi theo từng lượt…*); cửa ghi: `TestI020_DaRaBanDungMotLuotCuaBan` ở `be/internal/don/san_xuat_test.go`, đỏ trước khi sửa, hợp đồng 0.169.0.
+- A3 — bảng trên. *Duyệt* và nút của lượt: `van-hanh.test.tsx`, `the-ban.test.tsx`; *Đem ra N*, *Chọn số*: `dem-ra.test.tsx`, `nuoc-cham.test.tsx`; *Tính tiền*, *Thu tiền*, *Đã dọn*: `thu-tien.test.tsx`; *Bắt đầu phục vụ*: `bat-dau.test.tsx`; *Báo bếp xong*, gấp: `the-ban.test.tsx`; đơn web: `van-hanh.test.tsx`, `trao-don.test.tsx`.
+- A4 — `the-ban.test.tsx`, bảy ca *Làm trước*. A5 — năm ca *Theo lượt gọi* và ca *Làm gấp và Bỏ gấp*.
+- A6 — *bảng bàn lỗi mà hàng chờ đọc được…*, *một bàn từ duyệt tới dọn…* (sáu lời gọi, chỉ bấm trong thẻ và ngăn của thẻ). Phần chủ repo tự mở trang làm hết một bàn: **chưa làm**.
+- Phá code chín chỗ (gửi mã bàn thay mã lượt, đếm bếp của mọi lượt, bỏ luật gấp, bỏ luật bàn bỏ quên…), chỗ nào cũng làm `the-ban.test.tsx` đỏ.
+- Ax-3 — chụp trang thật ở 390 px sáng và tối cạnh bản mẫu v4, đo 360, 390, 1280 px: không cuộn ngang, không nút dưới 44 px, chữ 14 · 16 · 20 · 24 px, đóng ngăn thì focus về *Việc khác*. Bản mẫu không có chế độ tối. Ảnh ở `../lean_wt/_claude_logs/VDB/`, không vào repo.
+
+**Duyệt** (2026-12-29, subagent `duyet`, không viết code này). Lượt 1 trên `b31c0332`: chưa đạt vì một lỗi chặn, *Làm trước* nói hết việc khi khách mới ngồi vào bàn bỏ quên gửi món. Ba lỗi không chặn: *Tính tiền* không hỏi khi lượt chờ duyệt mới chỉ có ở bảng bàn;
+*Làm trước* nói chắc khi nguồn đọc lỗi; lượt gấp bếp chưa làm kéo lượt khác lên đầu. Đã sửa cả bốn, mỗi lỗi có ca test ở `the-ban.test.tsx`. Lượt 2 trên phần sửa: **đạt**, còn hai điểm nhẹ: nguồn đọc lỗi *sau khi* đã đọc được một lần thì *Làm trước* theo bản cũ (cửa ghi vẫn từ chối nếu đem ra quá số đã làm);
+nút *Đem ra N* của bàn bỏ quên gom cả món cũ, chuyển cho `VDB-10`.
+
+**Test đổi kỳ vọng, có chủ ý:** (a) T-144: đem ra cho đơn có bàn chưa làm gì trả 409 `served_quantity_exceeds_made`, trước là 400 `invalid_request`, vì cửa nay nhận mã lượt của bàn. (b) Bàn ghép ghi được đem ra ở thẻ; các ca *chỉ Xem bàn* đổi theo. (c) Thứ tự trong nhóm *Thu tiền* cũ bỏ cùng nhóm ấy;
+thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời sang thẻ, không ca nào bị xoá mà không có ca thay.
 
 <a id="vdb-09"></a>
 ## VDB-09 — Khách thấy món tới đâu trên một màn
@@ -318,6 +360,8 @@ Chưa kiểm: đọc và ghi đồng thời trên dữ liệu thật, tốc đ�
 **Được sửa:** migration mới, các gói ấy, hợp đồng, `thu-tien-ban.tsx`, `quality/invariants.md`, test. **Không đụng:** hoá đơn đã có, ngày đã đối soát.
 
 **Giữ nguyên:** I-001, I-002, I-005, I-014, I-015: các phần tiền cộng đúng số phải trả; nợ luôn có tên.
+
+**Để ý (người duyệt VDB-08, 2026-12-29):** bàn bỏ quên có khách mới thì *Đem ra N* ở thẻ gom cả món cũ bếp đã báo xong, nên món cũ có thể vào *Thu lúc này*. Chọn đúng lượt được ở *Việc khác*; bước này nên tách phần cũ khỏi nút một chạm.
 
 **Chưa rõ:** **U-170**, khoản quán mất có vào doanh thu không và ai được ghi. Chưa có lời thì làm hai lựa chọn kia, chưa vẽ lựa chọn thứ ba.
 

@@ -235,16 +235,11 @@ func donCuaPhan(ctx context.Context, repo repository, yc yeuCauRa) ([]int64, err
 			return nil, err
 		}
 	} else {
-		ban, err := repo.banCuaDon(ctx, *yc.SalesOrderID)
-		if errors.Is(err, pgx.ErrNoRows) {
+		// Đơn không bàn, hoặc đúng một lượt của bàn (VDB-08, ADR-090 điểm 4 sửa đổi 2026-12-29): đơn nào cũng nhận, chỉ cần có thật.
+		if _, err := repo.banCuaDon(ctx, *yc.SalesOrderID); errors.Is(err, pgx.ErrNoRows) {
 			return nil, apierr.Error{Code: apierr.CodeSalesOrderNotFound}
-		}
-		if err != nil {
+		} else if err != nil {
 			return nil, err
-		}
-		if ban != nil {
-			// Đơn có bàn thì phần của nó là bàn: bấm theo bàn, không theo đơn.
-			return nil, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "sales_order_id"}
 		}
 		ids = []int64{*yc.SalesOrderID}
 	}

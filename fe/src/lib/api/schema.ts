@@ -4382,7 +4382,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Quầy hoặc chủ quán ghi đã đem ra cho một bàn */
+        /** Quầy hoặc chủ quán ghi đã đem ra cho một bàn, một lượt của bàn, hoặc một đơn không bàn */
         post: operations["markServed"];
         delete?: never;
         options?: never;
@@ -9666,7 +9666,7 @@ export interface components {
             rolled_back_at: components["schemas"]["Instant"];
             station_job_ids: number[];
         };
-        /** @description Số cái từng thứ cho MỘT bàn, hoặc một đơn không bàn — đúng một trong hai mã (S-5, 2026-10-09). */
+        /** @description Số cái từng thứ cho MỘT bàn (dining_table_id, lượt gọi sớm hơn trước) hoặc MỘT đơn (sales_order_id: đơn không bàn, hay đúng một lượt của bàn, VDB-08) — đúng một trong hai mã (S-5, 2026-10-09). */
         ServedMarkRequest: {
             /** Format: int64 */
             dining_table_id?: number;

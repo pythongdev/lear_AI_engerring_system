@@ -267,7 +267,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `sanxuat/no_don` | `theo_cua_goi` | `05-vong-doi.md` §5.2 · §5.4; ADR-090 — nổ cùng giao dịch duyệt hoặc tạo đơn đã xác nhận |
 | `sanxuat/bam_me` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4 (sửa đổi 2026-12-21); `05-vong-doi.md` §5.4; ADR-090 *Sửa đổi 2026-12-21* (T-515) — người đứng quầy hoặc chủ quán bấm mẻ, bếp chỉ đọc |
 | `sanxuat/lui_me` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; `05-vong-doi.md` §5.4; ADR-090 — quầy lùi mẻ · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
-| `sanxuat/ra_ban` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.4; `shop-facts.md` §5.4 (S-5, sửa đổi 2026-11-06); ADR-090 điểm 4 — số cái từng thứ cho một bàn |
+| `sanxuat/ra_ban` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.4; `shop-facts.md` §5.4 (S-5, sửa đổi 2026-11-06); ADR-090 điểm 4 — số cái từng thứ cho một bàn, một lượt của bàn (`VDB-08`) hay một đơn không bàn |
 | `sanxuat/chuyen` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; ADR-090 điểm 7 — quầy chọn đích; gồm đơn lẻ là suy luận của phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `sanxuat/ghi_lam_sai` | `quay_hoac_chu_quan` | `shop-facts.md` §5.4; ADR-077; ADR-090 — quầy quyết không có nơi nhận · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
 | `sanxuat/huy_ghi_lam_sai` | `quay_hoac_chu_quan` | ADR-077; ADR-090 điểm 6 — quầy huỷ ghi chú là suy luận của phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |

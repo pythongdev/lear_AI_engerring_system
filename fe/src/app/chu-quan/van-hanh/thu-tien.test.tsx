@@ -1,5 +1,5 @@
 // T-512 (phần B của T-227) — tính tiền, thu tiền (đóng phiên) và dọn bàn trên trang Vận hành. Claude, 2026-12-20.
-// VH3-05 (ADR-176): khối *Thu tiền và dọn bàn* thành hai nhóm *Thu tiền* và *Dọn bàn* của Việc tiếp theo; ca dời, không xoá.
+// VDB-08 (ADR-188 điểm 2): hai nhóm *Thu tiền* và *Dọn bàn* của Việc tiếp theo (VH3-05) đã bỏ, nút chỉ ở thẻ bàn; ca dời sang thẻ, không xoá.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
@@ -42,49 +42,50 @@ function mo({ quay = 3 as number | null, chu = true, bang = data, hang = (): Tra
     return { status: 404, body: { code: "not_found" } };
   });
 }
-const viec = async () => within(await screen.findByRole("region", { name: "Việc tiếp theo" }));
-const nhom = async (ten: "Thu tiền" | "Dọn bàn") => within(await (await viec()).findByRole("listitem", { name: ten }));
-const khoi = () => nhom("Thu tiền");
+const khoi = async () => within(await screen.findByRole("region", { name: "Từng bàn" }));
+const bamThe = async (ten: string) => fireEvent.click(await (await khoi()).findByRole("button", { name: ten }));
+const moViecKhac = async (ban: string, viec: RegExp) => {
+  await bamThe(`Việc khác của ${ban}`);
+  fireEvent.click(within(await screen.findByRole("dialog", { name: `${ban} · việc khác` })).getByRole("button", { name: viec }));
+};
 const posts = (g: GoiDen[]) => g.filter((x) => x.method === "POST");
 const ngan = () => screen.findByRole("dialog", { name: "Bàn 02 · thu tiền" });
 const ket = async () => (await screen.findByRole("status", { name: "Kết quả thu tiền" })).textContent;
 
 describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
-  it("VH3-05 A1: nhóm Thu tiền — chờ thanh toán trước, đủ món sau; bàn còn thiếu và bàn chưa gọi không vào; tiền nguyên backend", async () => {
+  it("VH3-05 A1 · VDB-08 A3: bàn chờ trả tiền có Thu tiền, bàn đủ món có Tính tiền; bàn còn thiếu tính tiền từ Việc khác; Việc tiếp theo không còn việc của bàn", async () => {
     mo(); const k = await khoi();
-    expect(k.getByText("2 bàn cần thanh toán")).toBeTruthy();
-    expect(k.getByText("1 chờ thu tiền · 1 đủ món, chưa tính tiền")).toBeTruthy();
-    const dong = k.getAllByRole("listitem");
-    expect(dong.map((l) => l.getAttribute("aria-label"))).toEqual(["Bàn 02", "Bàn 06"]);
-    expect(dong[0].textContent).toBe("Bàn 02 · phải thu 30.000đChờ thanh toán · đã ra đủ 4 cáiThu tiền Bàn 02".replace("Thu tiền Bàn 02", "Thu tiền"));
-    expect(dong[1].textContent).toBe("Bàn 06 · thu lúc này 30.000đĐủ món 4 cái · chưa tính tiềnTính tiền");
-    const ds = within(screen.getByRole("listitem", { name: "Bàn đang phục vụ" }));
-    expect(ds.getByRole("listitem", { name: "Bàn 01" })).toBeTruthy();
+    expect((await k.findByRole("button", { name: "Thu tiền Bàn 02" })).textContent).toBe("Thu tiền");
+    expect(k.getByRole("group", { name: "Bàn 02" }).textContent).toContain("Phải thu30.000đ");
+    expect(k.getByRole("group", { name: "Bàn 06" }).textContent).toContain("Thu lúc này 30.000đ");
+    expect(k.getByRole("button", { name: "Tính tiền Bàn 06" })).toBeTruthy();
     expect(k.queryByRole("button", { name: /^Tính tiền Bàn 0[13]$/ })).toBeNull();
-    // VH3-07 A3: bàn còn thiếu tính tiền từ thẻ của nó ở Từng bàn, không từ nhóm Thu tiền.
-    expect(within(screen.getByRole("group", { name: "Bàn 01" })).getByRole("button", { name: "Tính tiền Bàn 01" })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "Thu tiền và dọn bàn" })).toBeNull();
+    await moViecKhac("Bàn 01", /^Tính tiền/);
+    expect(await screen.findByRole("dialog", { name: "Bàn 01 · tính tiền" })).toBeTruthy();
+    const viec = within(screen.getByRole("region", { name: "Việc tiếp theo", hidden: true }));
+    expect(viec.queryAllByRole("button", { name: /Bàn \d/, hidden: true })).toHaveLength(0);
+    for (const ten of ["Thu tiền", "Dọn bàn", "Bàn đang phục vụ"]) expect(viec.queryByRole("listitem", { name: ten, hidden: true })).toBeNull();
   });
-  it("VH3-05 A1: bàn chờ thanh toán còn thiếu nói phần sẽ huỷ; bàn ghép một dòng, một hoá đơn", async () => {
+  it("VH3-05 A1: bàn chờ thanh toán còn thiếu nói phần sẽ huỷ; bàn ghép một thẻ, một nút thu", async () => {
     const ghep = { ...phien(15, 7, "awaiting_payment", 2), tables: [{ dining_table_id: 7, label: "7" }, { dining_table_id: 8, label: "8" }] };
     mo({ bang: { ...data, sessions: [phien(14, 6, "serving", 0, "2025-02-03T03:00:00Z"), ghep, phien(16, 9, "serving", 0, "2025-02-03T02:00:00Z")] } });
-    const k = await khoi();
-    expect(k.getAllByRole("listitem").map((l) => l.getAttribute("aria-label"))).toEqual(["Bàn 07 + 08", "Bàn 09", "Bàn 06"]);
-    expect(k.getByRole("listitem", { name: "Bàn 07 + 08" }).textContent).toContain("Chờ thanh toán · còn thiếu 2 cái, thu tiền sẽ huỷ phần ấy · một hoá đơn cho cả bàn ghép");
+    const the = await (await khoi()).findByRole("group", { name: "Bàn 07 + 08" });
+    expect(the.textContent).toContain("Còn thiếu 2 cái chưa ra; thu tiền sẽ huỷ phần chưa ra, không thu phần ấy.");
+    expect(await within(the).findByRole("button", { name: "Thu tiền Bàn 07 + 08" })).toBeTruthy();
   });
   it("A1: Tính tiền bàn đủ món; bấm lặp chỉ gửi một lần, báo số backend trả", async () => {
-    const g = mo(); const k = await khoi();
-    const nut = k.getByRole("button", { name: "Tính tiền Bàn 06" });
+    const g = mo();
+    const nut = await (await khoi()).findByRole("button", { name: "Tính tiền Bàn 06" });
     fireEvent.click(nut); fireEvent.click(nut);
     expect(await ket()).toBe("Bàn 06 chờ thanh toán: phải thu 30.000đ.");
     expect(posts(g)).toEqual([{ method: "POST", path: "/table-sessions/14/bill-request", body: undefined }]);
     await waitFor(() => expect(g.filter((x) => x.path === "/service-board").length).toBeGreaterThan(1));
   });
   it("T-525: chủ quán không nhận ca vẫn Tính tiền và Thu tiền được", async () => {
-    const g = mo({ quay: null, chu: true }); const k = await khoi();
-    fireEvent.click(k.getByRole("button", { name: "Tính tiền Bàn 06" }));
+    const g = mo({ quay: null, chu: true });
+    await bamThe("Tính tiền Bàn 06");
     expect(await ket()).toBe("Bàn 06 chờ thanh toán: phải thu 30.000đ.");
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    await bamThe("Thu tiền Bàn 02");
     const h = within(await ngan());
     fireEvent.click(h.getByRole("button", { name: "Tất cả tiền mặt" }));
     fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
@@ -92,9 +93,8 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(posts(g).map((x) => x.path)).toEqual(["/table-sessions/14/bill-request", "/table-sessions/12/closing"]);
   });
   it("A2: Tất cả tiền mặt gửi đúng ba phần tiền một lần; đóng xong báo chờ dọn", async () => {
-    const g = mo(); const k = await khoi();
-    expect(k.getByRole("listitem", { name: "Bàn 02" }).textContent).toContain("Chờ thanh toán");
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    const g = mo();
+    await bamThe("Thu tiền Bàn 02");
     const h = within(await ngan());
     expect(h.getByText("30.000đ")).toBeTruthy();
     fireEvent.click(h.getByRole("button", { name: "Tất cả tiền mặt" }));
@@ -105,8 +105,8 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(posts(g)).toEqual([{ method: "POST", path: "/table-sessions/12/closing", body: { cash_vnd: 30000, transfer_vnd: 0, debt_vnd: 0 } }]);
   });
   it("A2: chia chuyển khoản + nợ gửi debtor_name; chủ quán giảm giá gửi discount kèm tên khách", async () => {
-    const g = mo(); const k = await khoi();
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    const g = mo();
+    await bamThe("Thu tiền Bàn 02");
     const h = within(await ngan());
     fireEvent.change(h.getByLabelText("Chuyển khoản (đồng)"), { target: { value: "20.000" } });
     fireEvent.change(h.getByLabelText("Cho nợ (đồng)"), { target: { value: "5000" } });
@@ -118,22 +118,22 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(posts(g)[0].body).toEqual({ cash_vnd: 0, transfer_vnd: 20000, debt_vnd: 5000, debtor_name: "Anh Tư", discount_vnd: 5000, discount_customer_name: "Chị Lan" });
   });
   it("A2: người đứng quầy không phải chủ quán không thấy ô giảm giá", async () => {
-    mo({ chu: false }); const k = await khoi();
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    mo({ chu: false });
+    await bamThe("Thu tiền Bàn 02");
     const h = within(await ngan());
     expect(h.queryByLabelText(/Giảm cả đơn/)).toBeNull();
     expect(h.getByLabelText("Tiền mặt (đồng)")).toBeTruthy();
   });
-  it("A3 · VH3-05 A2 · VH3-08 A3: bàn chờ dọn hiện ở nhóm Dọn bàn và dạng Sơ đồ; Đã dọn gửi một lần", async () => {
-    const g = mo(); const k = await nhom("Dọn bàn");
-    fireEvent.click(await screen.findByRole("button", { name: "Sơ đồ" }));
-    expect(k.getByText("1 bàn chờ dọn")).toBeTruthy();
-    expect(k.getByRole("listitem", { name: "Bàn 04" }).textContent).toBe("Bàn 04 · đã thu tiềnDọn xong bàn mới nhận kháchĐã dọn");
+  it("A3 · VH3-05 A2 · VH3-08 A3: bàn chờ dọn có thẻ và ô ở Sơ đồ; Đã dọn gửi một lần", async () => {
+    const g = mo(); const k = await khoi();
+    expect((await k.findByRole("group", { name: "Bàn 04" })).textContent).toContain("Đã thu tiền · bàn chờ dọn.");
+    fireEvent.click(k.getByRole("button", { name: "Sơ đồ" }));
     const tile = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "04")!;
     expect(tile.className).toContain("st-don");
     expect(tile.textContent).toBe("!04chờ dọn");
     const tile5 = [...document.querySelectorAll(".table-tile")].find((t) => t.querySelector("strong")!.textContent === "05")!;
     expect(tile5.textContent).toBe("05trống");
+    fireEvent.click(k.getByRole("button", { name: "Thẻ" }));
     const nut = k.getByRole("button", { name: "Đã dọn Bàn 04" });
     fireEvent.click(nut); fireEvent.click(nut);
     expect(await ket()).toBe("Bàn 04 đã dọn, bàn trống lại.");
@@ -144,8 +144,8 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     ["Tính tiền Bàn 06", loi(409, "table_session_transition_not_allowed"), /đã đổi trạng thái/],
     ["Đã dọn Bàn 04", loi(409, "dining_table_not_needing_cleaning"), /không còn chờ dọn/],
   ])("A4: %s bị từ chối → lời tiếng Việt", async (ten, tl, chu) => {
-    mo({ ghi: () => tl }); const k = await viec();
-    fireEvent.click(await k.findByRole("button", { name: ten }));
+    mo({ ghi: () => tl });
+    await bamThe(ten);
     expect(await ket()).toMatch(chu);
   });
   it.each([
@@ -154,19 +154,17 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     [loi(403, "owner_only"), /Chỉ chủ quán/],
     [loi(400, "invalid_request", "discount_customer_name"), /tên khách được giảm/],
   ])("A4: thu tiền bị từ chối %# → lời tiếng Việt trong ngăn, ngăn còn mở", async (tl, chu) => {
-    mo({ ghi: () => tl }); const k = await khoi();
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    mo({ ghi: () => tl });
+    await bamThe("Thu tiền Bàn 02");
     const h = await ngan();
     fireEvent.click(within(h).getByRole("button", { name: "Xác nhận đã thu" }));
     expect((await within(h).findByRole("alert")).textContent).toMatch(chu);
   });
   it("chỉ được xem (không chủ quán, không đứng quầy): không có nút ghi", async () => {
     mo({ chu: false, quay: null });
-    for (const ten of ["Thu tiền", "Dọn bàn"] as const) {
-      const k = await nhom(ten);
-      expect(k.getAllByRole("listitem").length).toBeGreaterThan(0);
-      expect(k.queryAllByRole("button", { name: /^(Thu tiền|Tính tiền|Đã dọn)/ })).toHaveLength(0);
-    }
+    const k = await khoi();
+    await k.findByRole("group", { name: "Bàn 04" });
+    expect(k.queryAllByRole("button", { name: /^(Thu tiền|Tính tiền|Đã dọn|Việc khác của|Đem ra|Báo bếp xong|Bắt đầu phục vụ) Bàn/ })).toHaveLength(0);
   });
   it("VH3-07 A2/A3: thẻ Từng bàn theo trạng thái — một hàng nút đúng việc; Phải thu ở bàn chờ thanh toán; người chỉ xem không có nút", async () => {
     const g = mo({ bang: { ...data, sessions: data.sessions.map((p) => p.table_session_id === 11 ? { ...p, first_ordered_at: "2025-02-03T03:05:00Z" } : p) } });
@@ -176,12 +174,12 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     await b.findByRole("group", { name: "Bàn 04" });
     expect(Array.from(document.querySelectorAll("#vh-tung-ban-than .vh-ban")).map((x) => x.getAttribute("aria-label")))
       .toEqual(["Bàn 03", "Bàn 01", "Bàn 02", "Bàn 06", "Bàn 04"]); // VDB-02: gọi món → ra món → thu tiền → dọn bàn
-    // Đang ra món: Gọi lúc · N phút trước, thanh tiến độ, Chưa tính tiền; nút Đem ra (bàn một mã) và Tính tiền.
+    // Đang ra món: Gọi lúc · N phút trước, thanh tiến độ, Chưa tính tiền; bếp chưa xong gì (bảng sản xuất đọc lỗi trong ca này) nên nút chính là Đem ra, còn Tính tiền ở Việc khác.
     expect(the("Bàn 01").querySelector(".vh-badge")!.textContent).toBe("● Đang ra món");
     expect(the("Bàn 01").textContent).toContain("Gọi lúc 10:05 · 12 phút trước");
     expect(the("Bàn 01").querySelector(".vh-tien-do small")!.textContent).toBe("Đã ra 3 / khách đặt 4 cái · còn thiếu 1");
     expect(the("Bàn 01").querySelector(".vh-ban-tien")!.textContent).toBe("Chưa tính tiềnThu lúc này 30.000đ · cả đơn 40.000đ");
-    expect(nut("Bàn 01")).toEqual(["Đem ra", "Tính tiền"]);
+    expect(nut("Bàn 01")).toEqual(["Đem ra", "Việc khác"]);
     // Chờ thanh toán: Phải thu là số backend, nút Thu tiền.
     expect(the("Bàn 02").querySelector(".vh-ban-thu")!.textContent).toBe("Phải thu30.000đ");
     expect(nut("Bàn 02")).toEqual(["Thu tiền"]);
@@ -208,8 +206,8 @@ describe("VDB-04 A4, A5: tính tiền khi còn việc dở thì hỏi trước",
   const hoi = (ban = "Bàn 06") => screen.findByRole("dialog", { name: `${ban} · tính tiền` });
   const hang = (...ds: unknown[]) => () => ({ status: 200, body: { ...hangRong, orders: ds } });
   const bam = async (ban: string) => {
-    const nut = within(await screen.findByRole("group", { name: new RegExp(`^${ban}`) })).queryByRole("button", { name: `Tính tiền ${ban}` });
-    fireEvent.click(nut ?? (await khoi()).getByRole("button", { name: `Tính tiền ${ban}` }));
+    const nut = within(await screen.findByRole("group", { name: ban })).queryByRole("button", { name: `Tính tiền ${ban}` });
+    if (nut) fireEvent.click(nut); else await moViecKhac(ban, /^Tính tiền/);
   };
   const duong = (g: GoiDen[]) => posts(g).map((x) => x.path);
 
@@ -255,18 +253,15 @@ describe("VDB-04 A4, A5: tính tiền khi còn việc dở thì hỏi trước",
     await khoi(); await waitFor(() => expect(g.some((x) => x.path === "/counter/queue")).toBe(true));
     hong = true;
     // Dọn bàn xong thì trang đọc lại hàng chờ; lần đọc ấy lỗi, React Query còn giữ bản cũ.
-    fireEvent.click((await nhom("Dọn bàn")).getByRole("button", { name: "Đã dọn Bàn 04" }));
+    await bamThe("Đã dọn Bàn 04");
     expect(await screen.findByText(/^Chưa đọc được đơn chờ\./)).toBeTruthy();
-    // Hai chỗ có nút Tính tiền: thẻ ở Từng bàn và nhóm Thu tiền; mỗi chỗ giữ hàng chờ riêng.
-    for (const noi of [within(screen.getByRole("group", { name: "Bàn 06" })), await khoi()]) {
-      fireEvent.click(noi.getByRole("button", { name: "Tính tiền Bàn 06" }));
-      const h = within(await hoi());
-      expect(h.getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
-      fireEvent.click(h.getByRole("button", { name: "Chưa tính tiền" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    }
+    await bamThe("Tính tiền Bàn 06");
+    const h = within(await hoi());
+    expect(h.getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
+    fireEvent.click(h.getByRole("button", { name: "Chưa tính tiền" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(duong(g)).toEqual(["/dining-tables/4/cleaning"]);
-    fireEvent.click((await khoi()).getByRole("button", { name: "Thu tiền Bàn 02" }));
+    await bamThe("Thu tiền Bàn 02");
     expect(within(await ngan()).getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
   });
   it("A5: còn món chưa ra — nói mấy cái bị bỏ, hỏi một lần; Chờ ra món thì không gửi gì", async () => {
@@ -283,8 +278,8 @@ describe("VDB-04 A4, A5: tính tiền khi còn việc dở thì hỏi trước",
     await waitFor(() => expect(duong(g)).toEqual(["/table-sessions/11/bill-request"]));
   });
   it("A4: đang mở ngăn thu tiền mà bàn còn lượt chưa duyệt thì khoá nút xác nhận", async () => {
-    const g = mo({ hang: hang(choDuyet(91, 2)) }); const k = await khoi();
-    fireEvent.click(k.getByRole("button", { name: "Thu tiền Bàn 02" }));
+    const g = mo({ hang: hang(choDuyet(91, 2)) });
+    await bamThe("Thu tiền Bàn 02");
     const h = within(await ngan());
     expect(await h.findByText(/Khách vừa gửi thêm 1 lượt chưa duyệt/)).toBeTruthy();
     fireEvent.click(h.getByRole("button", { name: "Tất cả tiền mặt" }));

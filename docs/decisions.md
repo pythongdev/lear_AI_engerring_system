@@ -6339,6 +6339,9 @@ nổ việc trạm mà cửa ấy từ chối thì **không đơn nào** tới *
    Danh sách mã đơn vị bị bỏ: pha 4 không có đường đọc nào trả mã ấy, và lời chủ quán là con số.
    *Suy ra của phiên* (không phải lời chủ quán): thứ tự *lượt gọi sớm hơn trước* — các cái cùng thứ cùng bàn
    như nhau, chỉ đổi lúc đơn nào *Hoàn thành*; đơn không bàn bấm theo mã đơn.
+   *Sửa đổi 2026-12-29 (`VDB-08`, Claude, theo ADR-188 điểm 2):* `sales_order_id` nhận cả đơn có bàn, nghĩa là đem ra
+   đúng **một lượt** của bàn; trước đó cửa trả `invalid_request`. Cần vì lượt gấp gửi sau vẫn phải ra trước, còn bấm theo
+   bàn thì luôn lấy cái của lượt sớm hơn. Khoá, đếm số đã làm và *Hoàn thành* giữ nguyên, chỉ thu tập đơn về một.
 5. **Một lần bấm *đã làm xong* là một mẻ** — danh sách đơn vị *Chưa làm* của đơn chưa huỷ, có thể của nhiều
    bàn; cả lần hoặc không gì; khoá các đơn vị trước khi xét để hai lần bấm chen nhau không cùng giữ một đơn
    vị. Lùi trả **mọi** đơn vị của mẻ cùng lúc, mang mốc và người lùi. Máy không đề xuất, không chia mẻ

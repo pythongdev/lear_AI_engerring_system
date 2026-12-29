@@ -145,6 +145,9 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VDB-08 (2026-12-29, Claude Code, ADR-090 điểm 4 sửa đổi, ADR-188 điểm 2):** tăng MINOR `0.168.0` → `0.169.0`, hình không đổi. `POST /served-marks` với `sales_order_id` nhận cả đơn có bàn, nghĩa là đem ra đúng một lượt của bàn;
+trước đó trả `invalid_request`. Lời từ chối còn lại giữ nguyên; màn cũ gửi theo bàn không đổi.
+
 **DTN-01 (2026-12-29, Claude Code, ADR-189 điểm 1, 2, 3, 7):** tăng MINOR `0.167.0` → `0.168.0`. Thêm kho bài học: `GET` · `POST /training-lessons`, `PUT /training-lessons/{training_lesson_id}`, `POST …/hiding`. Đọc lớp `quay_hoac_chu_quan`, ba cửa ghi lớp `chu_quan`. Gửi lên `youtube_link`, nhận về `youtube_code`; sửa phải gửi `version` đã đọc. Mã mới `training_lesson_not_found` (404), `training_lesson_hidden`, `training_lesson_changed` (409).
 
 **TKY-17 (2026-12-29, Claude Code, ADR-182 điểm 9, ADR-186 điểm 3, ADR-187 điểm 2):** tăng MINOR `0.166.0` → `0.167.0`. Góc Tài chính thêm `break_even_status` và `min_cost_days_percent`. Tiền công của ngày có bán mà không ai được tick công là `null`, `missing`, `missing_names` rỗng; trước đây là 0, `final`. `staffing_days`, `unreconciled_dates`, `uncounted_dates` không kể ngày trước hoá đơn đầu tiên.

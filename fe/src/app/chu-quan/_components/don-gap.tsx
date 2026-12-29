@@ -137,7 +137,7 @@ export function NhomDonDangLam({ don, readAt, duocGhi, laChu, bao, anHien, mo, v
       {don.map((d) => {
         const giao = d.handover_code === "door_delivery", Icon = giao ? Truck : ShoppingBag, gac = tamGac(d);
         const lienHe = [d.customer_name, d.customer_phone].filter(Boolean).join(" · ");
-        return <li key={d.sales_order_id} aria-label={`Đơn ${d.sales_order_id}`}>
+        return <li key={d.sales_order_id} id={`vh-don-${d.sales_order_id}`} tabIndex={-1} className="vh-khoi" aria-label={`Đơn ${d.sales_order_id}`}>
           <span className="than"><b><Icon aria-hidden="true" className="vh-kenh" />Đơn {d.sales_order_id} · {giao ? "Giao tận nơi" : "Khách đến lấy"} · {tien(d.total_vnd)}</b>
             {d.urgent_since && <span className="vh-badge warn vh-gap">Gấp</span>}
             <small>Nhận <time dateTime={d.created_at}>{gioPhut(d.created_at)}</time>
