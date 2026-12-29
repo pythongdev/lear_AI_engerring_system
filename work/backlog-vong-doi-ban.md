@@ -183,6 +183,16 @@ trả lời từng đơn ở *Đơn chờ duyệt*. (3) *Còn N bàn chưa đón
 
 **Phiên.** L2 · Opus high (FE, tiền), sau VDB-04. Người khác duyệt. **Nhận việc.**
 
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-04. **Chưa duyệt.**
+
+**Bằng chứng (2026-12-29).** A1, A2, A3, A4: `van-hanh/trao-don.test.tsx`. A4, A5 chạy thật trên database: `TestI005_DonKhongBanThuBangSoHangCho` (`be/cmd/server/hang_cho_test.go`) cho một đơn đến lấy và một đơn
+giao đi qua HTTP tới hoá đơn, thu bằng đúng số hàng chờ trả, bấm lần hai nhận `order_transition_not_allowed`, đúng một hoá đơn. Hợp đồng lên `0.163.0`: `active_orders` thêm năm trường. Ảnh ở 360 tối, 390 sáng.
+
+Cùng ca ấy đọc lại `GET /owner-period-summary`: doanh thu ngày tăng đúng tổng đơn (*tiền bán tạm tính* của `/owner-overview` thì đã tính từ lúc món đưa ra). `TestI005_HuyDonWebHienOCanGoiLai`: đơn web huỷ xong hiện ở danh sách cần gọi lại (A3).
+
+**Suy ra của Claude, người duyệt xem lại.** Trang chưa có chỗ ghi đã đưa món cho đơn không bàn, nên thêm nút *Đã đưa đủ món*; không có nó thì nút trao khoá mãi. Huỷ đơn đã trả trước mới chỉ nhắc phải trả lại tiền,
+cửa trả lại chờ `P4-08`.
+
 <a id="vdb-06"></a>
 ## VDB-06 — Đơn hẹn giờ tự xuống bếp dù quán chỉ mở trang Vận hành
 

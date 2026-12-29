@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VDB-05 (2026-12-29, Claude Code, ADR-188):** tăng MINOR `0.162.0` → `0.163.0`. `GET /counter/queue`: mỗi `active_orders[]` thêm năm trường bắt buộc — `pending_jobs` (việc bếp chưa xong), `made_items` (tên và số cái đã làm, kể cả phần đã đưa), `prepaid_cash_vnd` · `prepaid_transfer_vnd` (tiền trả trước còn dùng được cho đơn, không quá tổng đơn) và `remaining_due_vnd` (còn phải thu). Màn gửi nguyên hai phần trả trước vào `handover` hay `delivered`, không tự cộng. Không đổi đường nào, không thêm mã lỗi.
+
 **TKY-25, bản sửa sau duyệt (2026-12-28, Claude Code, ADR-187 điểm 2, 7):** tăng MINOR `0.161.0` → `0.162.0`. `overview` và `finance` của `/owner-periods` thêm `angle_basis` (`to`, `percent`, `missing_costs`): hôm nay còn đang bán thì nhãn góc chỉ xét các ngày đã bán xong, và nói các ngày ấy còn khoản chưa trừ hay không. `PUT /expense-categories/{expense_category_id}/owner-wage` từ chối bật cờ cho loại còn khoản mua nợ (`invalid_request`, `owner_wage`). `forecast.status` là `finished` cả khi kỳ chỉ còn ngày quán nghỉ.
 
 **TKY-21, bản sửa sau duyệt (2026-12-28, Claude Code, ADR-186 điểm 5, 6):** tăng MINOR `0.160.0` → `0.161.0`. `tables` của `GET /owner-periods/operations` thêm `seated_days`, `peak_days`, `full_unknown_days`: ngày có lượt nhập bù từ sổ giấy đứng ngoài phép sức chứa giờ đông, và không còn bị nói là chưa lúc nào kín bàn.

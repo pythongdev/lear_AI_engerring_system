@@ -9597,6 +9597,23 @@ export interface components {
                 lines: components["schemas"]["PriceLine"][];
                 /** Format: int64 */
                 unserved_jobs: number;
+                /**
+                 * Format: int64
+                 * @description Việc trạm bếp chưa làm xong; còn thì chưa rời quán, chưa trao được.
+                 */
+                pending_jobs: number;
+                /** @description Số cái bếp đã làm xong của đơn, theo tên thành phần, kể cả phần đã đưa khách. */
+                made_items: {
+                    component_name: string;
+                    /** Format: int64 */
+                    quantity: number;
+                }[];
+                /** @description Tiền mặt khách đã trả trước dùng được cho đơn này; gửi nguyên vào handover hay delivered. */
+                prepaid_cash_vnd: components["schemas"]["MoneyVnd"];
+                /** @description Chuyển khoản khách đã trả trước dùng được cho đơn này; gửi nguyên vào handover hay delivered. */
+                prepaid_transfer_vnd: components["schemas"]["MoneyVnd"];
+                /** @description Số còn phải thu lúc trao, bằng total_vnd trừ hai phần trả trước. */
+                remaining_due_vnd: components["schemas"]["MoneyVnd"];
             }[];
         };
         IntakeStatus: {

@@ -91,8 +91,23 @@ SELECT jsonb_build_object('read_at', now(), 'poll_interval_seconds', $1::integer
  'customer_needed_at', o.customer_needed_at, 'contact_note', o.contact_note,
   'urgent_since', (SELECT marked_at FROM sales_order_urgency u WHERE u.sales_order_id = o.id AND u.cleared_at IS NULL),
   'total_vnd', o.total_vnd, 'lines', o.lines,
-  'unserved_jobs', (SELECT count(*) FROM station_job j WHERE j.sales_order_id = o.id AND j.status IN ('pending', 'made')))
+  'unserved_jobs', (SELECT count(*) FROM station_job j WHERE j.sales_order_id = o.id AND j.status IN ('pending', 'made')),
+  -- VDB-05: đủ để màn biết nút nào bấm được và thu bao nhiêu mà không tự cộng. Một thứ qua hai trạm thì hai trạm
+  -- cùng đếm nó, nên lấy trạm nhiều nhất; phần trả trước chỉ tính tới tổng đơn, phần dư ở lại khoản trả trước.
+  'pending_jobs', (SELECT count(*) FROM station_job j WHERE j.sales_order_id = o.id AND j.status = 'pending'),
+  'made_items', (SELECT coalesce(jsonb_agg(jsonb_build_object('component_name', m.ten, 'quantity', m.so) ORDER BY m.ten), '[]'::jsonb)
+    FROM (SELECT x.ten, max(x.so) AS so FROM (
+      SELECT coalesce(c.component_name, 'nước chấm') AS ten, j.station_code, count(*) AS so
+      FROM station_job j LEFT JOIN order_line_component c ON c.id = j.order_line_component_id
+      WHERE j.sales_order_id = o.id AND j.status IN ('made', 'served') GROUP BY 1, 2) x GROUP BY x.ten) m),
+  'prepaid_cash_vnd', mat.vnd, 'prepaid_transfer_vnd', ck.vnd, 'remaining_due_vnd', o.total_vnd - mat.vnd - ck.vnd)
    ORDER BY sales_order_queue_key(o.id)) FROM queue_orders o
+   LEFT JOIN LATERAL (SELECT coalesce(u.cash_after_vnd, p.cash_vnd) AS cash, coalesce(u.transfer_after_vnd, p.transfer_vnd) AS transfer
+     FROM prepayment p LEFT JOIN LATERAL (SELECT cash_after_vnd, transfer_after_vnd FROM prepayment_use
+       WHERE prepayment_id = p.id ORDER BY use_no DESC LIMIT 1) u ON true
+     WHERE p.sales_order_id = o.id) con ON true
+   CROSS JOIN LATERAL (SELECT least(coalesce(con.cash, 0), o.total_vnd) AS vnd) mat
+   CROSS JOIN LATERAL (SELECT least(coalesce(con.transfer, 0), o.total_vnd - mat.vnd) AS vnd) ck
    WHERE o.table_session_id IS NULL AND o.status IN ('confirmed', 'in_progress', 'delivering')), '[]'::jsonb))::jsonb AS result
 `
 

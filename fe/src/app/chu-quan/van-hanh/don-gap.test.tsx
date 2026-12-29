@@ -11,7 +11,7 @@ const READ = "2025-02-03T03:17:00Z"; // 10:17 giờ quán
 const don = (id: number, extra: Partial<Don> = {}): Don => ({
   sales_order_id: id, channel_code: "pickup", handover_code: "shop_pickup", status: "in_progress", created_at: "2025-02-03T02:05:00Z",
   urgent_since: null, customer_phone: "0900", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null,
-  total_vnd: 41000, unserved_jobs: 4, lines: [], ...extra,
+  total_vnd: 41000, unserved_jobs: 4, pending_jobs: 4, made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, lines: [], ...extra,
 });
 const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [] };
 type TraLoi = { status: number; body: unknown };
@@ -42,7 +42,7 @@ const nhom = async () => within(await screen.findByRole("listitem", { name: "Đ�
 const nut = (name: string) => screen.findByRole("button", { name });
 
 describe("T-449 đơn đang làm", () => {
-  it("bày đơn đã duyệt đúng thứ tự backend trả; nhãn Gấp bằng chữ; đơn đang giao không có nút", async () => {
+  it("bày đơn đã duyệt đúng thứ tự backend trả; nhãn Gấp bằng chữ; đơn đang giao chỉ còn nút Giao xong", async () => {
     mo([don(41, { urgent_since: READ, channel_code: "delivery", handover_code: "door_delivery" }), don(12), don(40, { status: "delivering", channel_code: "delivery", handover_code: "door_delivery" })]);
     const g = await nhom();
     const dong = g.getAllByRole("listitem");
@@ -51,7 +51,7 @@ describe("T-449 đơn đang làm", () => {
     expect(dong[0].textContent).toContain("Giao tận nơi");
     expect(within(dong[1]).queryByText("Bỏ gấp")).toBeNull();
     await nut("Bỏ gấp đơn 41"); await nut("Gấp đơn 12");
-    expect(within(dong[2]).queryByRole("button")).toBeNull();
+    expect(within(dong[2]).getAllByRole("button").map((b) => b.textContent)).toEqual(["Giao xong, thu tiền"]);
   });
   it("Gấp gửi reason staff đúng một lần dù bấm lặp, rồi đọc lại hàng chờ", async () => {
     let tha!: (r: TraLoi) => void;

@@ -310,6 +310,8 @@
 .trang-van-hanh .vh-hd { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
 .trang-van-hanh .vh-hd.mot { grid-template-columns:minmax(0, 1fr); }
 .trang-van-hanh .vh-hd button { min-height:44px; font-size:16px; }
+.trang-van-hanh .vh-hd small { font-size:14px; }
+.trang-van-hanh .vh-hd.le > :last-child:nth-child(odd) { grid-column:1 / -1; }
 /* VH3-10 (bản v3 .hd.duyet): Duyệt · Cộng thử · Từ chối ba cột; đơn không có bàn thì Duyệt chiếm hai cột, Từ chối vẫn thẳng cột phải.
    Nút Cộng thử đang bật: viền nhấn, nền field và dấu tích — cùng kiểu nút Thử thêm bàn ở Bếp cần làm. */
 .trang-van-hanh .vh-hd.duyet { grid-template-columns:repeat(3, minmax(0, 1fr)); }

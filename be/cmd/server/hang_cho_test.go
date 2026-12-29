@@ -199,3 +199,145 @@ func rtMaGui(t *testing.T) string {
 	}
 	return fmt.Sprintf("%x-%x-%x-%x-%x", id[:4], id[4:6], id[6:8], id[8:10], id[10:])
 }
+
+// VDB-05 (I-005, I-014, I-015): đơn không bàn đi hết đường của nó bằng đúng số hàng chờ trả, FE không cộng gì. Đơn đến lấy
+// đã trả trước một phần: bếp xong → đưa món → trao, thu phần còn lại. Đơn giao: bếp xong → rời quán → giao xong.
+func TestI005_DonKhongBanThuBangSoHangCho(t *testing.T) {
+	f := rtSetup(t, time.Hour)
+	f.stream("/counter/events", f.counter)
+	so := func(v any) int64 { return int64(v.(float64)) }
+	doc := func(id any) map[string]any {
+		_, b := f.request("GET", "/counter/queue", f.counter, nil, 200)
+		return rtTim(t, b["active_orders"], "sales_order_id", id)
+	}
+	lamXong := func(id int64) {
+		rows, err := f.owner.Query(f.ctx, "SELECT id FROM shop.station_job WHERE sales_order_id=$1 AND status='pending' ORDER BY id", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids := []int64{}
+		for rows.Next() {
+			var v int64
+			if err := rows.Scan(&v); err != nil {
+				t.Fatal(err)
+			}
+			ids = append(ids, v)
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		f.request("POST", "/production-batches", f.counter, map[string]any{"station_job_ids": ids}, 201)
+	}
+	for _, kenh := range []string{"pickup", "delivery"} {
+		t.Run(kenh, func(t *testing.T) {
+			order := f.order(kenh, 201)
+			key := order["sales_order_id"]
+			id, tong := so(key), so(order["total_vnd"])
+			f.duyetSatHen(id)
+			d := doc(key)
+			if so(d["pending_jobs"]) != so(d["unserved_jobs"]) || so(d["pending_jobs"]) < 1 || len(d["made_items"].([]any)) != 0 ||
+				so(d["prepaid_cash_vnd"]) != 0 || so(d["prepaid_transfer_vnd"]) != 0 || so(d["remaining_due_vnd"]) != tong {
+				t.Fatalf("đơn vừa duyệt: %v", d)
+			}
+			f.request("POST", fmt.Sprintf("/orders/%d/prepayment", id), f.counter, map[string]any{"cash_vnd": 1000, "transfer_vnd": 2000}, 201)
+			d = doc(key)
+			if so(d["prepaid_cash_vnd"]) != 1000 || so(d["prepaid_transfer_vnd"]) != 2000 || so(d["remaining_due_vnd"]) != tong-3000 {
+				t.Fatalf("sau trả trước: %v", d)
+			}
+			cua := fmt.Sprintf("/orders/%d/handover", id)
+			thu := map[string]any{"cash_vnd": d["remaining_due_vnd"], "transfer_vnd": 0, "prepaid_cash_vnd": d["prepaid_cash_vnd"], "prepaid_transfer_vnd": d["prepaid_transfer_vnd"]}
+			if kenh == "delivery" {
+				f.code(fmt.Sprintf("/orders/%d/departure", id), f.counter, "delivery_jobs_not_made")
+			} else if _, b := f.request("POST", cua, f.counter, thu, 409); b["code"] != "order_jobs_not_served" {
+				t.Fatalf("trao khi bếp chưa xong: %v", b)
+			}
+			lamXong(id)
+			d = doc(key)
+			if so(d["pending_jobs"]) != 0 || so(d["unserved_jobs"]) < 1 || len(d["made_items"].([]any)) < 1 {
+				t.Fatalf("bếp xong: %v", d)
+			}
+			// Tên và số của phần đã làm khớp dòng đơn đã chụp; nước chấm là một phần riêng của đơn.
+			muon := map[string]int64{"nước chấm": 1}
+			for _, l := range d["lines"].([]any) {
+				l := l.(map[string]any)
+				for _, c := range l["components"].([]any) {
+					c := c.(map[string]any)
+					var coTram bool
+					if err := f.owner.QueryRow(f.ctx, "SELECT EXISTS(SELECT 1 FROM shop.menu_component_station WHERE menu_component_id=$1)", so(c["menu_component_id"])).Scan(&coTram); err != nil {
+						t.Fatal(err)
+					}
+					if coTram {
+						muon[c["component_name"].(string)] += so(l["quantity"]) * so(c["quantity"])
+					}
+				}
+			}
+			co := map[string]int64{}
+			for _, m := range d["made_items"].([]any) {
+				m := m.(map[string]any)
+				co[m["component_name"].(string)] = so(m["quantity"])
+			}
+			if !reflect.DeepEqual(co, muon) {
+				t.Fatalf("made_items %v, muốn %v", co, muon)
+			}
+			if kenh == "delivery" {
+				f.request("POST", fmt.Sprintf("/orders/%d/departure", id), f.counter, nil, 200)
+				cua = fmt.Sprintf("/orders/%d/delivered", id)
+			} else {
+				_, b := f.request("GET", "/production-board", f.counter, nil, 200)
+				items := []any{}
+				for _, r := range b["rows"].([]any) {
+					r := r.(map[string]any)
+					for _, p := range r["parts"].([]any) {
+						if p := p.(map[string]any); p["sales_order_id"] == key && so(p["made"]) > 0 {
+							items = append(items, map[string]any{"station_code": r["station_code"], "menu_component_id": r["menu_component_id"], "filling_option_ids": r["filling_option_ids"], "quantity": p["made"]})
+						}
+					}
+				}
+				f.request("POST", "/served-marks", f.counter, map[string]any{"sales_order_id": id, "items": items}, 200)
+			}
+			if d = doc(key); so(d["unserved_jobs"]) != 0 {
+				t.Fatalf("đã đưa món: %v", d)
+			}
+			// Doanh thu ngày (số khối Bán hàng của Quản lý hôm nay hiện) tăng đúng tổng đơn, kể cả phần đã trả trước.
+			ban := func() int64 {
+				_, b := f.request("GET", "/owner-period-summary?period=day", f.ownerID, nil, 200)
+				return so(b["current"].(map[string]any)["revenue"].(map[string]any)["total_vnd"])
+			}
+			truoc := ban()
+			_, b := f.request("POST", cua, f.counter, thu, 201)
+			if sau := ban(); sau-truoc != tong {
+				t.Fatalf("doanh thu tăng %d, muốn %d", sau-truoc, tong)
+			}
+			if so(b["due_vnd"]) != tong {
+				t.Fatalf("hoá đơn: %v", b)
+			}
+			if d := doc(key); d != nil {
+				t.Fatalf("đơn đã trao còn ở hàng chờ: %v", d)
+			}
+			if _, b := f.request("POST", cua, f.counter, thu, 409); b["code"] != "order_transition_not_allowed" {
+				t.Fatalf("bấm lần hai: %v", b)
+			}
+			if n := f.id("SELECT count(*) FROM shop.bill WHERE sales_order_id=$1", id); n != 1 {
+				t.Fatalf("%d hoá đơn, muốn đúng một", n)
+			}
+		})
+	}
+}
+
+// VDB-05 A3: huỷ đơn web đang làm thì đơn rời hàng chờ và hiện ở danh sách cần gọi lại.
+func TestI005_HuyDonWebHienOCanGoiLai(t *testing.T) {
+	f := rtSetup(t, time.Hour)
+	f.stream("/counter/events", f.counter)
+	key := f.order("pickup", 201)["sales_order_id"]
+	id := int64(key.(float64))
+	f.duyetSatHen(id)
+	f.request("POST", fmt.Sprintf("/orders/%d/cancellation", id), f.counter, nil, 200)
+	_, b := f.request("GET", "/counter/queue", f.counter, nil, 200)
+	if rtTim(t, b["active_orders"], "sales_order_id", key) != nil {
+		t.Fatal("đơn đã huỷ còn ở đơn đang làm")
+	}
+	_, b = f.request("GET", "/order-callbacks", f.counter, nil, 200)
+	if rtTim(t, b["callbacks"], "sales_order_id", key) == nil {
+		t.Fatalf("đơn web đã huỷ không ở danh sách cần gọi lại: %v", b)
+	}
+}

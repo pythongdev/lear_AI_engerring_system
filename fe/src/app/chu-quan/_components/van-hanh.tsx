@@ -315,7 +315,7 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
             <li className="cuoi"><Button ref={nutChiTiet} variant="outline" className="vh-sm" onClick={() => setMoNgan(true)}>Xem chi tiết từng đơn</Button></li>
           </ul>
         </li>}
-        {hang.data && dangLam.length > 0 && <NhomDonDangLam don={dangLam} readAt={hang.data.read_at} duocGhi={duocGhi} bao={setBao} mo={moLam} vung="vh-viec-lam"
+        {hang.data && dangLam.length > 0 && <NhomDonDangLam don={dangLam} readAt={hang.data.read_at} duocGhi={duocGhi} laChu={laChu} bao={setBao} mo={moLam} vung="vh-viec-lam"
           anHien={<NutAnHien mo={moLam} doi={() => setMoLam(!moLam)} ten="các đơn đang làm" vung="vh-viec-lam" />} />}
         {dangRa.length > 0 && <li className="nhom" aria-label="Bàn đang phục vụ">
           <span className="vh-g warn" aria-hidden="true">●</span>

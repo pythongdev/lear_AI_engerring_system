@@ -72,7 +72,7 @@ type DonDangLam = K["CounterQueue"]["active_orders"][number];
 export const donHen = (id: number, p: Partial<DonDangLam> = {}): DonDangLam => ({
   sales_order_id: id, channel_code: "delivery", handover_code: "door_delivery", status: "confirmed", created_at: "2026-10-19T01:00:00Z",
   urgent_since: null, customer_phone: "0900000000", customer_name: null, delivery_address: null, customer_needed_at: "2026-10-19T02:15:00Z",
-  contact_note: null, total_vnd: 0, unserved_jobs: 1,
+  contact_note: null, total_vnd: 0, unserved_jobs: 1, pending_jobs: 1, made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 0,
   lines: [{ item_name: "Suất giò", quantity: 2, unit_price_vnd: 0, line_total_vnd: 0, components: [], options: [] }], ...p,
 });
 export const hang = (active_orders: DonDangLam[] = []): K["CounterQueue"] => ({
