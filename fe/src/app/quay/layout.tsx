@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { OChat } from "@/components/shared/o-chat";
 import { KhungTheoVai } from "@/components/tai-khoan/khung-theo-vai";
 import { BaoMatKetNoi, TinHieuProvider } from "@/lib/realtime/tin-hieu";
-import { TuNhaDonHen } from "./_components/tu-nha-don-hen";
+import { TuNhaDonHen } from "@/components/shared/tu-nha-don-hen";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

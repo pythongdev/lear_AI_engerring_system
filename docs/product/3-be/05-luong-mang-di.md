@@ -21,7 +21,7 @@ so dấu với liên hệ, rời quán và phần xét ràng buộc của lát.
 | `don/duyet` | không; gọi chuyển đơn, chuyển phiên nếu có | `quay` |
 | `don/tu_choi` | không; gọi chuyển đơn | `quay` |
 | `don/roi_quan` | không; gọi chuyển đơn | `quay` |
-| `don/nha_hen` | không; gọi `sanxuat/no_don` trong cùng giao dịch | `quay` |
+| `don/nha_hen` | không; gọi `sanxuat/no_don` trong cùng giao dịch | `quay_hoac_chu_quan` (VDB-06) |
 | `vongdoi/chuyen_don` | sửa `sales_order.status` | `theo_cua_goi` |
 
 Hai đường `POST /online-orders` và `POST /phone-orders` vào **chính** `don/tao_luot_goi`.

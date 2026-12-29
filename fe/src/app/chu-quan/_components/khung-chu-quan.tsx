@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { OChat } from "@/components/shared/o-chat";
 import { useKhungDau } from "@/components/tai-khoan/khung-dau";
 import { KhungTheoVai } from "@/components/tai-khoan/khung-theo-vai";
+import { TuNhaDonHen } from "@/components/shared/tu-nha-don-hen";
 
 import { HopBaoXoaKhach } from "./hop-bao-xoa-khach";
 import { ThanhDieuHuong } from "./thanh-dieu-huong";
@@ -21,7 +22,8 @@ export function KhungChuQuan({ children }: { children: ReactNode }) {
   const oVanHanh = duongDan === VAN_HANH || duongDan.startsWith(`${VAN_HANH}/`);
   return (
     <KhungTheoVai khung="/chu-quan" cungVao={oVanHanh ? CHO_QUAY : undefined}>
-      <VoTheoVai>{children}</VoTheoVai>
+      {/* VDB-06: chỉ mở trang Vận hành thì đơn hẹn vẫn tự xuống bếp, không cần máy nào mở trang Quầy. */}
+      <VoTheoVai>{oVanHanh && <TuNhaDonHen />}{children}</VoTheoVai>
     </KhungTheoVai>
   );
 }

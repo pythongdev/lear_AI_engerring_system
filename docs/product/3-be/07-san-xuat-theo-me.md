@@ -47,7 +47,7 @@ Các cửa nội bộ nhận giao dịch của cửa gọi, không có đường
 Sau khi ghi đủ ảnh chụp dòng đơn, kênh `staff_pos` gọi `NoDon` nếu trạng thái đầu là `confirmed`.
 Theo phiếu T-142 (thiết kế ADR-091, Claude, 2026-10-09), `phone_preorder` giữ `confirmed` đến lần
 nhắc đầu, trước giờ khách cần 20 phút theo `don.DongHo`; nhận lúc mốc đó đã tới thì nổ ngay trong
-giao dịch tạo. Máy POS tự gọi cửa `don/nha_hen` lớp `quay`, khóa đơn rồi gọi `NoDon` trong cùng
+giao dịch tạo. Trang Quầy và trang Vận hành tự gọi cửa `don/nha_hen` lớp `quay_hoac_chu_quan` (VDB-06, 2026-12-29), khóa đơn rồi gọi `NoDon` trong cùng
 giao dịch, vết mang người gọi; không cần người bấm xuống bếp. Lần nhắc trước 10 phút chỉ đọc,
 không nổ thêm. Cách nhả và danh sách nhắc ở [luồng mang đi](05-luong-mang-di.md) §2.
 Duyệt đơn chờ xác nhận cũng gọi `NoDon` trong cùng giao dịch, gồm `pickup`/`delivery` của khách.

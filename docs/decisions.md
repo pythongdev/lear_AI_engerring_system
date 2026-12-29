@@ -6458,6 +6458,9 @@ giờ khách cần hàng 20 và 10 phút; bếp làm lúc ấy; không ai phải
 không nổ; cửa `don/nha_hen` nổ nó cùng đơn `phone_preorder`, và danh sách nhắc gồm nó. Đơn web không giờ hẹn hay hẹn
 gần vẫn nổ lúc duyệt. Lời gốc ở ADR-158; dòng này chỉ trỏ để người đọc ADR-091 không dừng ở điểm 5.
 
+**Sửa đổi 2026-12-29 (VDB-06, Claude chọn, chủ repo chưa duyệt riêng):** cửa `don/nha_hen` nới từ `quay` sang `quay_hoac_chu_quan`, và trang Vận hành cũng tự gọi. Người đứng quầy nay làm ở
+trang ấy (`T-468`), nên chỉ trang Quầy gọi thì đơn hẹn có thể nằm im tới lúc khách tới lấy. Ở bước này không ai quyết gì, máy chỉ làm việc của một đơn đã duyệt. Mỗi đơn vẫn nhả một lần nhờ khoá dòng đơn.
+
 ---
 
 ### ADR-092 — Vết cập nhật bật chế độ nghiêm: sửa hay thêm dòng con không khai lý do bị database từ chối; một ngoại lệ hẹp cho lượt gọi thêm của khách QR; ghép bàn mang người

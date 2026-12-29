@@ -34,7 +34,7 @@ var NeededAt = authz.Door{Code: "don/needed_at", Need: authz.NeedCounterOrOwner}
 var TuChoi = authz.Door{Code: "don/tu_choi", Need: authz.NeedCounterOrOwner}
 var Huy = authz.Door{Code: "don/huy", Need: authz.NeedCounter}
 var RoiQuan = authz.Door{Code: "don/roi_quan", Need: authz.NeedCounter}
-var NhaHen = authz.Door{Code: "don/nha_hen", Need: authz.NeedCounter}
+var NhaHen = authz.Door{Code: "don/nha_hen", Need: authz.NeedCounterOrOwner}
 
 const (
 	thoiGianNhacDau = 20 * time.Minute

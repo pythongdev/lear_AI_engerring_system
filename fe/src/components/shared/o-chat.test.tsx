@@ -24,7 +24,7 @@ vi.mock("@/lib/realtime/tin-hieu", async (goc) => ({
   },
   BaoMatKetNoi: () => null,
 }));
-vi.mock("@/app/quay/_components/tu-nha-don-hen", () => ({ TuNhaDonHen: () => null }));
+vi.mock("@/components/shared/tu-nha-don-hen", () => ({ TuNhaDonHen: () => null }));
 vi.mock("@/app/chu-quan/_components/thanh-dieu-huong", () => ({ ThanhDieuHuong: () => null }));
 
 const nguoiA: Session = {

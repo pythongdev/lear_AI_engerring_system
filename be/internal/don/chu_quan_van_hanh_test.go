@@ -3,6 +3,7 @@ package don_test
 import (
 	"net/http"
 	"testing"
+	"time"
 )
 
 // Chủ quán điều hành đơn chờ và ghi đem ra trên cùng cửa có vết; người ngoài quầy không được nâng quyền.
@@ -142,5 +143,30 @@ func TestI012_ChuQuanKhongNhanCaTinhVaThuTien(t *testing.T) {
 	canDat(t, d, http.StatusCreated)
 	if n := c.docSo(t, "SELECT count(*) FROM shop.bill WHERE table_session_id = $1 AND person_id = $2 AND cash_vnd = $3", phien, c.chu, tong); n != 1 {
 		t.Fatal("hoá đơn chủ quán thu phải mang đúng người và đúng số tiền")
+	}
+}
+
+// VDB-06 (2026-12-29): chủ quán chưa nhận ca mở trang Vận hành thì máy vẫn nhả được đơn hẹn, đúng một lần; người ngoài quầy vẫn bị từ chối.
+func TestI004_ChuQuanKhongNhanCaNhaDonHen(t *testing.T) {
+	n := dungNgoai(t)
+	can := n.canLucHen(45) // 14/2/2031, không test nào khác dùng
+	don := n.datHen(t, can.Add(-time.Hour), can)
+	datDongHo(t, can.Add(-20*time.Minute))
+	canMa(t, n.nhaHen(t, n.nguoi(t, "ngoài quầy nhả hẹn", false)), http.StatusForbidden, "not_on_counter_duty", "")
+	if s := n.trangThaiDon(t, don); s != "confirmed" {
+		t.Fatalf("lời từ chối mà đơn đã đổi: %s", s)
+	}
+	r := n.nhaHen(t, n.chu)
+	canDat(t, r, http.StatusOK)
+	if got := coMa(nhaRa(t, r), don); got != 1 {
+		t.Fatalf("chủ quán nhả đơn %d: %d lần, muốn 1", don, got)
+	}
+	r = n.nhaHen(t, n.quay)
+	canDat(t, r, http.StatusOK)
+	if got := coMa(nhaRa(t, r), don); got != 0 {
+		t.Fatal("máy quầy gọi sau mà đơn bị nhả lần hai")
+	}
+	if s := n.trangThaiDon(t, don); s != "in_progress" {
+		t.Fatalf("đơn đã nhả: %s, muốn in_progress", s)
 	}
 }

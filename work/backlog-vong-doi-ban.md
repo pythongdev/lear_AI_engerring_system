@@ -213,6 +213,12 @@ thể nằm im tới lúc khách tới lấy.
 
 **Phiên.** L2 · Opus high (BE quyền, rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.**
 
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-05. **Chưa duyệt.**
+
+**Bằng chứng (2026-12-29).** A1: `TestI004_ChuQuanKhongNhanCaNhaDonHen` (chủ quán chưa nhận ca nhả được, người ngoài quầy bị từ chối, máy gọi sau không nhả lần hai) và nhóm *VDB-06* ở
+`van-hanh/khung-quay.test.tsx`. A2: `TestI004_HaiLanNhaChenNhauNoMotLan` có sẵn (năm máy cùng gọi). A3: ca báo lỗi ở `khung-quay.test.tsx` và `hang-cho.test.tsx`. Trang ẩn sau tab khác: bộ đếm giờ không dừng,
+nhưng trình duyệt có thể giãn còn khoảng một phút một lần; chưa thử trên máy thật. A3 vế chủ repo đặt một đơn hẹn còn chờ.
+
 <a id="vdb-07"></a>
 ## VDB-07 — Dữ liệu tách theo lượt gọi, một hàng chờ theo giờ khách tới
 

@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
-import { TuNhaDonHen } from "./_components/tu-nha-don-hen";
+import { TuNhaDonHen } from "@/components/shared/tu-nha-don-hen";
 import QuayLayout from "./layout";
 import Page from "./page";
 
@@ -203,8 +203,8 @@ describe("máy quầy tự nhả đơn hẹn", () => {
   it("nhả lỗi: nói ra; lần sau được thì thôi báo", async () => {
     const b = backend({ nha: (lan) => (lan === 1 ? { status: 403, body: { code: "not_on_counter_duty", message: "x" } } : { status: 200, body: { released_order_ids: [50] } }) });
     render(<ApiProvider fetch={b.fetch}><TuNhaDonHen chuKyMs={80} /></ApiProvider>);
-    expect(await screen.findByText(/Chưa nhả được đơn hẹn/)).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText(/Chưa nhả được đơn hẹn/)).toBeNull(), { timeout: 1500 });
+    expect(await screen.findByText(/Hãy nhận ca quầy/)).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText(/Hãy nhận ca quầy/)).toBeNull(), { timeout: 1500 });
   });
 
   it("khung quầy (layout) chạy việc tự nhả", async () => {

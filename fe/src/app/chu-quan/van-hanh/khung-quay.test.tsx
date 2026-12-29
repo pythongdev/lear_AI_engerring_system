@@ -95,7 +95,26 @@ describe("T-528 vỏ chủ quán khi máy dev vào thẳng", () => {
     expect(await screen.findByText("nội dung")).toBeTruthy();
     await canGoi(goi, "/service-board");
     expect(screen.getByRole("link", { name: "Về quầy" })).toBeTruthy();
-    expect(goi.filter((g) => g.method === "POST")).toEqual([]);
+    expect(goi.filter((g) => g.method === "POST" && g.path !== "/preorder-releases")).toEqual([]);
     expect(replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("VDB-06: chỉ mở Vận hành thì đơn hẹn vẫn tự xuống bếp", () => {
+  it.each([["người đứng quầy", {}], ["chủ quán chưa nhận ca", { role_code: "owner", is_owner: true, counter_duty_id: null }]])("%s: khung tự gọi cửa nhả đơn hẹn", async (_, extra) => {
+    const goi = voiBackend(<Layout><Man /></Layout>, (g) => g.path === "/preorder-releases" ? { status: 200, body: { released_order_ids: [] } } : { status: 200, body: phien(extra) });
+    await canGoi(goi, "/preorder-releases");
+    expect(goi.find((g) => g.path === "/preorder-releases")).toMatchObject({ method: "POST", body: {} });
+    expect(screen.queryByText(/đơn hẹn/)).toBeNull();
+  });
+  it("trang chủ quán khác không gọi", async () => {
+    duong = "/chu-quan/khoan-chi";
+    const goi = voiBackend(<Layout><Man /></Layout>, () => ({ status: 200, body: phien({ role_code: "owner", is_owner: true, counter_duty_id: null }) }));
+    await canGoi(goi, "/service-board");
+    expect(goi.some((g) => g.path === "/preorder-releases")).toBe(false);
+  });
+  it("không gọi được thì nói ra ở trang", async () => {
+    voiBackend(<Layout><Man /></Layout>, (g) => g.path === "/preorder-releases" ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: phien({}) });
+    expect(await screen.findByText(/Chưa nhả được đơn hẹn xuống bếp/)).toBeTruthy();
   });
 });

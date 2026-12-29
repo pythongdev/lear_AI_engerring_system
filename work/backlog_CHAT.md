@@ -225,7 +225,7 @@ nhớ trình duyệt mặc định.
 - [ ] Mở, đóng và Esc hoạt động; focus trở lại nút mở; app vẫn thao tác tay được.
 - [ ] Đóng/mở chat ở quầy không ngắt luồng quầy và không tự mở một luồng quầy cho khách.
 - [ ] Chính component chat không phát lời gọi mạng nào tới model hay cửa ghi; tác vụ nền sẵn có của layout
-      (ví dụ `POST /preorder-releases` ở `/quay`, file `fe/src/app/quay/_components/tu-nha-don-hen.tsx`) không tính.
+      (ví dụ `POST /preorder-releases` ở `/quay`, file `fe/src/components/shared/tu-nha-don-hen.tsx`) không tính.
 - [ ] Vỏ nằm sau cờ của ADR-137 điểm 1, tắt mặc định; tắt cờ thì không có nút mở ở cả ba layout
       `/quay` · `/tram` · `/chu-quan`; trang khách chưa gắn.
 - [ ] Đóng mở không đụng `TinHieuProvider`; nháp chỉ ở state của component.

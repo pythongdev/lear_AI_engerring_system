@@ -3599,7 +3599,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Máy POS tự gọi bằng người đang đứng quầy; trong một giao dịch, nhả các đơn phone_preorder, pickup và delivery đang confirmed có customer_needed_at trừ 20 phút đã tới. Đơn đang bị khóa được bỏ qua để lượt sau xử lý. Không cần người bấm xuống bếp. */
+        /** @description Trang Quầy và trang Vận hành tự gọi bằng người đang đứng quầy hoặc chủ quán (lớp quay_hoac_chu_quan từ VDB-06); trong một giao dịch, nhả các đơn phone_preorder, pickup và delivery đang confirmed có customer_needed_at trừ 20 phút đã tới. Đơn đang bị khóa được bỏ qua để lượt sau xử lý. Không cần người bấm xuống bếp. */
         post: operations["releasePreorders"];
         delete?: never;
         options?: never;
