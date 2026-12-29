@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 về từ chối nhầm mở cùng ngày, đóng 2026-12-28 (T-582). U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581); đóng hết cùng ngày (T-581, T-584). U-170 về khoản quán mất mở cùng ngày (T-584).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 về từ chối nhầm mở cùng ngày, đóng 2026-12-28 (T-582). U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581); đóng hết cùng ngày (T-581, T-584). U-170 về khoản quán mất mở cùng ngày (T-584). U-171…U-173 về bài học đào tạo mở 2026-12-29 (T-585).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -208,6 +208,19 @@ Lời đã vào `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*. Ba câu
 Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
+
+<a id="u-171"></a>
+- **U-171** — Bài học chung cho cả một vị trí (có link YouTube) thay cho hướng dẫn gắn từng việc được giao, hay đứng cạnh nó? (Mở 2026-12-29, Claude, T-585.) Lời 2026-10-14
+  (`master_plan/shop-facts.md` §8.7, lượt năm) nói hướng dẫn gắn *"từng việc được giao"*, không phải bản chung cho một loại công việc; chủ repo 2026-12-29 muốn liệt kê nội dung đào tạo
+  theo vị trí và dán link video. Claude đề xuất giữ cả hai, việc giao chỉ trỏ tới bài. Chủ repo trả lời được. Chặn: dựng thật kho bài học.
+
+<a id="u-172"></a>
+- **U-172** — Người học có được đọc lời nhận xét của chính bài mình học không, hay chỉ thấy trạng thái bài? (Mở 2026-12-29, Claude, T-585.) Đánh giá và ghi chú riêng vẫn chỉ chủ quán
+  thấy (§8.7, 2026-12-03); lời ấy không nói tới ghi nhận đào tạo. Claude đề xuất cho đọc. Chủ repo trả lời được. Chặn: màn hình bài học của người làm.
+
+<a id="u-173"></a>
+- **U-173** — Ai được thêm, sửa, ẩn bài học: chỉ chủ quán, hay cả người đứng quầy? (Mở 2026-12-29, Claude, T-585.) Lời 2026-10-14 cho cả hai tạo, sửa, xoá **ghi nhận**, chưa nói về bài
+  học chung. Claude đề xuất chỉ chủ quán, người đứng quầy vẫn ghi nhận như hôm nay. Chủ repo trả lời được. Chặn: quyền của cửa ghi bài học.
 
 **Ngày 2026-11-22, T-363 mở U-120…U-125 — đóng cùng ngày** sau ba lượt hỏi chủ repo trong hội thoại. Lời đã vào
 `master_plan/shop-facts.md` §8.10 *Lượt 2026-11-22* và **ADR-103** *Sửa đổi 2026-11-22*. Sáu câu dời xuống

@@ -116,6 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-585 **Trang Đào tạo không cho biết quán cần dạy gì; hồ sơ nhân viên không nói vị trí ấy còn phải học gì** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-585); **xong 2026-12-29**: hai bản bấm thử nối nhau, 27 bài học gợi ý; dựng thật chờ chủ repo xem và trả lời U-171…U-173
 - [x] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết); chủ repo đồng ý nới quyền nhả đơn hẹn sang chủ quán 2026-12-29
 - [x] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16); **xong 2026-12-29**: Quản lý hôm nay còn một dòng về tuần và hai nút mở Tổng kết; đề xuất và *Số người từng ngày* dời sang Tổng kết, số từng người của tuần, tháng sang hồ sơ Nhân viên
 - [x] VDB-05 **Đơn web đã nhận thì không màn nào thu tiền, giao xong hay huỷ được** — L2 · Opus high (FE, tiền), sau VDB-04, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-05); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết), sửa một lỗi: khách trả trước dư thì nói số phải trả lại
@@ -298,6 +299,30 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-585"></a>
+### T-585 — Vẽ lại trang Đào tạo và trang Nhân viên, hai trang nối với nhau
+
+**Vì sao.** Chủ repo 2026-12-29: *"tôi muốn liệt kê những nội dung cần đào tạo content trong đấy và có thể tôi sẽ quay video để trên youtube và để link vào đây để nhân viên xem"*;
+trang ấy *"sẽ có liên kết với trang nhân viên: nhân viên này làm ở vị trí này cần đào tạo những gì, đào tạo thế nào, quá trình làm việc ra sao, nhận xét"* (chép lại đúng ý, sửa chính tả).
+Hai bản mẫu để ở `docs/product/4-fe/thiet_ke/styke/nhan-vien/`, theo khuôn `vong-doi-ban`. Chỉ thiết kế, không đổi `fe/`, `be/`.
+
+**Acceptance** (viết 2026-12-29, trước khi vẽ):
+- A1 — Trang Đào tạo có danh sách bài theo vị trí, mỗi bài có video YouTube, các bước, thế nào là làm được. Dán link YouTube sai thì báo ngay tại ô. Bài dựa trên luật quán không
+  trái `master_plan/shop-facts.md`; phần Claude soạn ghi rõ là gợi ý.
+- A2 — Hồ sơ một người hiện đúng các bài của vị trí người ấy, trạng thái từng bài, nhật ký làm việc và nhận xét; chín mục của hồ sơ đang chạy đều còn chỗ.
+- A3 — Hai trang đi qua lại được và nói cùng số: ghi nhận ở trang này thì trang kia đổi theo.
+- A4 — Tình huống trên trang Đào tạo chạy hết bằng nút làm hộ; điện thoại chủ quán và người học đọc chung dữ liệu.
+- A5 — Đo ở 390, 360 và 1360 px, sáng và tối: không cuộn ngang, điều khiển từ 44 px, không lỗi trang; đã xem ảnh.
+- A6 — Câu nghiệp vụ chưa có lời thành U-XXX; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29; Chromium; công cụ và ảnh ở `../lean_wt/_claude_logs/T-585/`; bốn file ở `docs/product/4-fe/thiet_ke/styke/nhan-vien/`). Chưa có người duyệt độc lập.
+- A1 — 27 bài, bảy phần; `kiem.js luong` thử mười kiểu link: kênh, danh sách phát, trang khác bị chặn, chữ đã gõ còn nguyên. Bài có `luat` đối chiếu `master_plan/shop-facts.md` §3–§5.
+- A2, A3 — cùng `kiem.js luong`, 31/31: ghi ở trang này trang kia đổi, đi và về đúng bài, số của sáu người trùng nhau; máy chỉ nhắc tick vị trí, không tự tick.
+- A4 — ba tình huống chạy hết từng bước bằng nút làm hộ, tình huống 1 kết ở hồ sơ có đủ hai lần ghi.
+- A5 — `kiem.js` 77 màn mỗi cỡ (390, 360, 1360 px, sáng và tối), không màn nào hỏng, không lỗi trang; đã xem ảnh. `http.js`: qua máy chủ thì video nhúng trong trang, mở từ file thì sang YouTube.
+  Chưa thử với một video thật.
+- A6 — U-171, U-172, U-173 ở `docs/product/99-unknowns.md`; gate xanh.
 
 <a id="t-583"></a>
 ### T-583 — Từ chối phải ghi lý do, từ chối rồi duyệt lại được
