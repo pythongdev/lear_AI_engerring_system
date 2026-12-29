@@ -74,8 +74,8 @@ function Vuong({ d }: { d: VanHanh }) {
     {thieu.length > 0 && <><h4 className={tieuDe}>{so(n.incomplete_days)} ngày chưa đủ số, vì còn thiếu</h4>
       <ul aria-label="Còn thiếu" className="divide-y">{thieu.map((c) => { const x = DIEU_KIEN[c.code];
         return <DongSo key={c.code} ten={x.thieu} phu={x.toi && <Link href={x.toi.duong} className={link}>{x.toi.chu}</Link>} so={<b>{so(c.unrecorded_days)} ngày</b>} />; })}</ul></>}
-    <p className={phu}>Ngày trơn tru là đủ {so(d.rules.condition_count)} điều: đủ người, không quá {so(d.rules.max_wait_tables)} bàn đợi từ {so(d.rules.wait_minutes)} phút, không huỷ, không hoàn, không làm sai món, không dừng nhận đơn, két đã đối soát.
-      Không tính hôm nay vì ngày chưa xong. Món làm sai chỉ biết khi quầy có ghi: không dòng nào thì máy hiểu là không có.</p>
+    <p className={phu}>Ngày trơn tru là đủ {so(d.rules.condition_count)} điều: đủ người, không quá {so(d.rules.max_wait_tables)} bàn đợi từ {so(d.rules.wait_minutes)} phút, không huỷ, không hoàn, không làm sai món, không dừng nhận đơn, két đã đối soát.{" "}
+      {n.incomplete_days > 0 && ds.length > 0 && "Ngày vừa có chỗ vướng vừa thiếu số thì đếm ở Chưa đủ số. "}Không tính hôm nay vì ngày chưa xong. Món làm sai chỉ biết khi quầy có ghi: không dòng nào thì máy hiểu là không có.</p>
   </div></PhanGap>;
 }
 

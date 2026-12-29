@@ -27,11 +27,14 @@ const Nhom = ({ children }: { children: ReactNode }) => <p className="font-semib
 export const useKeToanKy = (period: MaKyDai, ngay: string | undefined) =>
   useCuaKy<KeToan>("accounting", period, ngay, (api, query) => api.GET("/owner-periods/accounting", { params: { query } }));
 
+/** Số này chưa trừ tiền hoàn, còn *Tiền bán* của khối Nhìn chung đã trừ; kỳ có hoàn tiền thì hai số khác nhau nên tên phải khác. */
+const tenBan = (x: KeToan["received"]) => x.refunds_vnd > 0 ? "Tiền bán chưa trừ hoàn" : "Tiền bán";
+
 export function KhoiKeToanKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
   const q = useKeToanKy(period, ngay);
   return <KhoiKy ma="kt" cn="KeToanKy" ten="Kế toán" chuKhoi="phần kế toán" q={q} ngay={ngay}
     nhan={(d) => d.till.attention_days > 0 && <NhanKhoi kieu="info">{so(d.till.attention_days)} ngày két cần xem</NhanKhoi>}
-    tom={(d) => `Tiền bán ${tienGon(d.received.sales_vnd)}, đã chi ra ${tienGon(d.spent.total_vnd)}`}>
+    tom={(d) => `${tenBan(d.received)} ${tienGon(d.received.sales_vnd)}, đã chi ra ${tienGon(d.spent.total_vnd)}`}>
     {(d) => <><DaChac d={d} /><Ket k={d.till} /><TraBang x={d.received} /><DaChi x={d.spent} /><ConLai x={d.open} /><DuaKeToan d={d} /></>}
   </KhoiKy>;
 }
@@ -69,7 +72,7 @@ function Ket({ k }: { k: KeToan["till"] }) {
 function TraBang({ x }: { x: KeToan["received"] }) {
   return <PhanGap id="kt-tra" ma="KhachTraBangGi" ten="Khách trả bằng gì" tom={x.cash_percent === null || x.transfer_percent === null ? "Chưa có số" : `Tiền mặt ${so(x.cash_percent)}%, chuyển khoản ${so(x.transfer_percent)}%`}><div className={than}>
     <ul aria-label="Khách trả bằng gì" className="divide-y"><DongSo ten="Tiền mặt" so={<b>{tien(x.cash_vnd)}</b>} /><DongSo ten="Chuyển khoản" so={<b>{tien(x.transfer_vnd)}</b>} />
-      {x.debt_vnd > 0 && <DongSo ten="Khách nợ lại" so={<b>{tien(x.debt_vnd)}</b>} />}<DongSo ten={<b>Tiền bán</b>} phu="Đã trừ giảm giá" so={<b>{tien(x.sales_vnd)}</b>} />
+      {x.debt_vnd > 0 && <DongSo ten="Khách nợ lại" so={<b>{tien(x.debt_vnd)}</b>} />}<DongSo ten={<b>{tenBan(x)}</b>} phu="Đã trừ giảm giá" so={<b>{tien(x.sales_vnd)}</b>} />
       {x.refunds_vnd > 0 && <DongSo ten="Đã hoàn lại khách" phu="Trừ khỏi tiền bán khi tính lãi" so={`−${tien(x.refunds_vnd)}`} />}</ul>
     <div className="rounded-lg border p-3"><p className="font-semibold">Sao kê ngân hàng phải có {tien(x.bank_in_vnd)} chuyển vào{x.bank_out_vnd > 0 && `, ${tien(x.bank_out_vnd)} trả lại khách`}.</p>
       <p>Gồm cả nợ cũ và tiền trả trước nhận trong kỳ. Máy không tự biết tiền đã về, nên mỗi tuần cộng sao kê một lần rồi so.</p></div>

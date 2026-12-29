@@ -201,7 +201,7 @@ func (g gomKy) ngay(d DayProfit) {
 				g.cho(khoaKhoan{l.Code, 0}, "").them(l.AmountVnd, l.Status)
 			}
 		}
-		if l.Code == KhoanCong && len(l.MissingNames) > 0 {
+		if l.Code == KhoanCong && l.Status == ConThieu {
 			g.thieu[khoaThieu{l.Code, ""}]++
 			continue
 		}

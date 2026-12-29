@@ -221,6 +221,9 @@ Lời đã vào `master_plan/shop-facts.md` §6.24 *lượt 2026-12-10*. Ba câu
 Lời đã vào `master_plan/shop-facts.md` §1 dòng *Giờ nhận ship*. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-03, T-393 mở U-129 và U-130 — đóng cùng ngày (T-394)** khi chủ repo chọn trong câu hỏi có sẵn phương án.
 Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu dời xuống [Đã có lời giải](#da-co-loi-giai).
+- **U-174** — Ngày có bán mà **không ai được tick công** thì hiểu là quên tick, hay hôm ấy chủ quán tự bán một mình? Và tiền công điền **theo tuần** cho người không tick ngày nào có nên chia đều bảy
+  ngày, thay vì dồn cả vào thứ Bảy? (Mở 2026-12-29, Claude, ở `TKY-17`.) Đang làm tạm: coi là quên tick, nên ngày ấy và cả kỳ báo *còn thiếu số*; số tuần dồn thứ Bảy (**ADR-182** điểm 9).
+  Người trả lời: chủ quán. Không chặn việc nào; nhưng ngày bán một mình sẽ báo thiếu mãi, và kỳ kết thúc trước thứ Bảy có thể ghi lãi cao hơn thật.
 
 **Ngày 2026-12-29, T-585 mở U-171, U-172, U-173 — đóng cùng ngày (T-587)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md` §8.7
 *Lượt 2026-12-29*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).

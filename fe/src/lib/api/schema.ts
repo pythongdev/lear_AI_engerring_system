@@ -6552,8 +6552,13 @@ export interface components {
             period: components["schemas"]["OwnerPeriodHead"];
             rules: components["schemas"]["OwnerPeriodFinanceRules"];
             profit: components["schemas"]["OwnerPeriodProfit"] | null;
-            /** @description null khi chưa có ngày bán xong, chưa có tiền nguyên liệu, hoặc tiền bán không đủ tiền nguyên liệu. */
+            /** @description Chỉ có khi break_even_status là known. */
             break_even: components["schemas"]["OwnerPeriodBreakEven"] | null;
+            /**
+             * @description below_supplies: tiền bán không đủ tiền nguyên liệu nên không có mức hoà vốn. not_enough: chưa có ngày bán xong, hoặc nguyên liệu hay tiền công chưa có tiền ở đủ rules.min_cost_days_percent phần trăm ngày bán.
+             * @enum {string}
+             */
+            break_even_status: "known" | "below_supplies" | "not_enough";
             costs: components["schemas"]["OwnerPeriodHeavyCosts"] | null;
             pace: components["schemas"]["OwnerPeriodProfitPace"];
             cash: components["schemas"]["OwnerPeriodProfitCash"] | null;
@@ -6584,6 +6589,11 @@ export interface components {
              * @description Một thứ cần chừng này ngày bán mới ước.
              */
             min_weekday_days: number;
+            /**
+             * Format: int64
+             * @description Nguyên liệu và tiền công mỗi thứ phải có tiền ở ít nhất chừng này phần trăm ngày bán mới nói mức hoà vốn.
+             */
+            min_cost_days_percent: number;
         };
         /** @description Bán per_day_vnd một ngày thì lãi bằng 0, khi nguyên liệu đi theo tiền bán và mọi khoản khác đứng yên. Tính trên các ngày đã hết giờ bán. */
         OwnerPeriodBreakEven: {
@@ -7630,11 +7640,11 @@ export interface components {
             /** @description Các thứ chưa ngừng dùng, xếp theo supply_item_id tăng dần; rỗng là []. Gợi ý, chủ quán quyết; tính lúc đọc, không cất. */
             supply: components["schemas"]["PeriodSupplyItem"][];
             purchase_total: components["schemas"]["PeriodPurchaseTotal"];
-            /** @description Mỗi ngày bán của kỳ này from đến to một dòng, tăng dần, đúng period.days dòng. Cùng nguồn với R4 và R5 (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm. */
+            /** @description Mỗi ngày của kỳ này một dòng, tăng dần, tới period.to; bắt đầu từ period.from, hoặc từ ngày đầu có hoá đơn nếu ngày ấy muộn hơn, và chỉ hôm nay khi quán chưa bán lần nào: trước đó quán chưa dùng máy. Cùng nguồn với R4 và R5 (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm. */
             staffing_days: components["schemas"]["PeriodStaffingDay"][];
-            /** @description Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là []. */
+            /** @description Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là []. Không kể ngày trước ngày đầu có hoá đơn, cùng mốc với staffing_days. */
             unreconciled_dates: components["schemas"]["SaleDate"][];
-            /** @description Ngày trong kỳ đã đóng mà không đếm két, tăng dần; rỗng là []. Không nằm trong unreconciled_dates và không phải ngày đã đối soát. */
+            /** @description Ngày trong kỳ đã đóng mà không đếm két, tăng dần; rỗng là []. Không nằm trong unreconciled_dates và không phải ngày đã đối soát. Cùng mốc ngày đầu với unreconciled_dates. */
             uncounted_dates: components["schemas"]["SaleDate"][];
         };
         /** @description Tổng của đúng các dòng supply cùng phản hồi. Gợi ý, chủ quán quyết; tính lúc đọc, không cất (I-025). */
@@ -9077,7 +9087,7 @@ export interface components {
             code: "supplies" | "wages" | "monthly_expenses" | "other_expenses" | "holiday_bonuses";
             /**
              * Format: int64
-             * @description null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0.
+             * @description null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0, trừ tiền công của ngày có bán mà không ai được tick công thì là null.
              */
             amount_vnd: number | null;
             /**
@@ -9090,7 +9100,7 @@ export interface components {
              * @enum {string}
              */
             status: "final" | "provisional" | "missing";
-            /** @description Tên thứ, người hay loại chi còn thiếu số. */
+            /** @description Tên thứ, người hay loại chi còn thiếu số. Rỗng dù status là missing khi có bán mà không ai được tick công và tuần ấy chưa có số tuần. */
             missing_names: string[];
         };
         DaySuppliesCost: {
@@ -20553,6 +20563,7 @@ export const improvementMetricValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const improvementFixCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementFixCode"]> = ["waiting", "supply_price", "short_handed", "dish_down", "cash"];
 export const ownerPeriodAccountingSpentItemCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodAccountingSpentItem"]["code"]> = ["category", "supplier_payment", "advance", "bonus", "wages"];
 export const ownerPeriodAccountingDayTill_statusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodAccountingDay"]["till_status"]> = ["reconciled", "uncounted", "open"];
+export const ownerPeriodFinanceBreak_even_statusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodFinance"]["break_even_status"]> = ["known", "below_supplies", "not_enough"];
 export const ownerPeriodBreakEvenStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodBreakEven"]["status"]> = ["final", "provisional", "missing"];
 export const ownerPeriodHeavyCostStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodHeavyCost"]["status"]> = ["final", "provisional", "missing"];
 export const ownerPeriodProfitPaceUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodProfitPace"]["unit"]> = ["day", "week", "month"];

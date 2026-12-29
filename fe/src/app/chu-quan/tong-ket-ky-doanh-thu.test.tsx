@@ -58,7 +58,7 @@ describe("TKY-16 — Số người từng ngày trên Tổng kết", () => {
     expect(await k.findByText("1 ngày khai ít hơn số tối thiểu, 1 ngày chưa đặt số tối thiểu")).toBeTruthy();
     const p = await moPhan(), bang = within(await p.findByRole("table", { name: "Số người từng ngày" }));
     expect(bang.getAllByRole("row").map((r) => Array.from(r.children).map((c) => c.textContent))).toEqual([
-      ["Ngày", "Số tối thiểu", "Số người POS khai", "Đề xuất"], [expect.stringMatching(/12\/10$/), "3", "2", "Khai ít hơn số tối thiểu"],
+      ["Ngày", "Số tối thiểu", "Số người quầy khai", "Đề xuất"], [expect.stringMatching(/12\/10$/), "3", "2", "Khai ít hơn số tối thiểu"],
       [expect.stringMatching(/13\/10$/), "4", "1", ""], [expect.stringMatching(/14\/10$/), "Chưa đặt", "Chưa khai", "Chưa đặt số tối thiểu"],
     ]);
     expect(bang.getAllByRole("link")[1].getAttribute("href")).toBe("/chu-quan/tong-ket?ngay=2026-10-13");

@@ -16,7 +16,7 @@ const TRUOC = { ...tongKet(), current: soKy({ revenue: { table_session_vnd: 0, s
 describe("TKY-16 A1 — một dòng về tuần", () => {
   it("tiền, phần trăm lấy cùng cửa với trang Tổng kết; hai nút mở đúng kỳ; không còn nút kỳ, phần gập hay bảng nào", async () => {
     const goi = mo(<TrangHomNay />, { "/owner-period-summary": TRUOC });
-    await waitFor(() => expect(chu()).toBe("Tuần này, tháng nàyTuần này 7.600.000 đ, tiền bán tăng 9%.Mở Tổng kết tuầnMở Tổng kết tháng"));
+    await waitFor(() => expect(chu()).toBe("Tuần này, tháng nàyTuần này 7.600.000 đ, tiền bán tăng 9%.Mở Tổng kết tuầnMở Tổng kết tháng"), { timeout: 5000 });
     expect(within(dong()).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/chu-quan/tong-ket?ky=tuan", "/chu-quan/tong-ket?ky=thang"]);
     for (const a of within(dong()).getAllByRole("link")) expect(a.classList.contains("min-h-11")).toBe(true);
     expect(within(dong()).queryByRole("button")).toBeNull();

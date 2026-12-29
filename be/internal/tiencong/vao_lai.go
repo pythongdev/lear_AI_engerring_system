@@ -109,40 +109,49 @@ func CongVaoLaiTrongGiaoDich(ctx context.Context, tx pgx.Tx, ngay string) ([]Con
 
 // CongVaoLaiKhoang đọc như trên cho mỗi ngày từ tu tới den, mỗi tuần Chủ nhật–thứ Bảy một lần đọc; đòi tu không sau den.
 func CongVaoLaiKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([][]CongVaoLai, error) {
+	out, _, err := CongVaTuanKhoang(ctx, tx, tu, den)
+	return out, err
+}
+
+// CongVaTuanKhoang trả thêm, cho mỗi ngày, tuần chứa ngày ấy đã có số tuần của ai chưa: có rồi thì ngày không ai tick vẫn không thiếu tiền công, vì
+// cả số đã vào những ngày khác của tuần.
+func CongVaTuanKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([][]CongVaoLai, []bool, error) {
 	d, err := time.Parse(time.DateOnly, tu)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	cuoi, err := time.Parse(time.DateOnly, den)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	repo := newRepository(tx)
 	var tuan []nguoiTuan
 	var out [][]CongVaoLai
+	var coTuan []bool
 	for dau := true; !d.After(cuoi); d = d.AddDate(0, 0, 1) {
 		thu := int(d.Weekday())
 		if dau || thu == 0 {
 			dau = false
 			rows, err := repo.congTuan(ctx, d.AddDate(0, 0, -thu))
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			tuan = gomTuan(rows)
 		}
-		ngay := []CongVaoLai{}
+		ngay, co := []CongVaoLai{}, false
 		for _, n := range tuan {
+			co = co || n.soTuan != nil
 			k, err := congVaoLai(n.ngay, thu, n.soTuan)
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			if k != nil {
 				ngay = append(ngay, CongVaoLai{WorkerPersonID: n.id, WorkerName: n.ten, AmountVnd: k.Amount, Source: k.Source})
 			}
 		}
-		out = append(out, ngay)
+		out, coTuan = append(out, ngay), append(coTuan, co)
 	}
-	return out, nil
+	return out, coTuan, nil
 }
 
 type nguoiTuan struct {

@@ -51,13 +51,17 @@ set_config('TimeZone',$1,true),set_config('shop.actor_person_id',$2,true)`, test
 			return e
 		}
 		_, e := tx.Exec(ctx, `
+INSERT INTO table_session(status) VALUES('closed');
+INSERT INTO bill(table_session_id,due_vnd,cash_vnd,sale_date,booked_at) SELECT max(id),1000,1000,'2194-06-02','2194-06-02 08:00+07' FROM table_session;
 INSERT INTO daily_minimum(sale_date,minimum_banh,minimum_workers) VALUES
- ('2194-06-01',100,3),('2194-06-02',100,2);
+ ('2194-06-01',100,3),('2194-06-02',100,3),('2194-06-03',100,2);
 INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUES
  ('2194-06-01',4,'2194-06-01 08:00+07'),
  ('2194-06-01',2,'2194-06-01 10:00+07'),
  ('2194-06-01',5,'2194-06-01 09:00+07'),
- ('2194-06-03',5,'2194-06-03 08:00+07');`)
+ ('2194-06-02',2,'2194-06-02 10:00+07'),
+ ('2194-06-02',5,'2194-06-02 09:00+07'),
+ ('2194-06-04',5,'2194-06-04 08:00+07');`)
 		return e
 	})
 	if err != nil {
@@ -69,7 +73,7 @@ INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUE
 	if err != nil {
 		t.Fatal(err)
 	}
-	moc := time.Date(2194, 6, 3, 9, 0, 0, 0, loc)
+	moc := time.Date(2194, 6, 4, 9, 0, 0, 0, loc)
 	ngayban.DongHo = func(context.Context, pgx.Tx) (time.Time, error) { return moc, nil }
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
@@ -120,10 +124,17 @@ INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUE
 			previousCode = proposal.RuleCode
 			byRule[proposal.RuleCode] = proposal
 		}
-		wantDates := map[string][]string{"R5": {"2194-06-03"}}
+		wantDates := map[string][]string{"R5": {"2194-06-04"}}
 		if period == "month" {
-			wantDates["R4"] = []string{"2194-06-01"}
-			wantDates["R6"] = []string{"2194-06-01", "2194-06-02"}
+			// Hoá đơn đầu tiên là ngày 2: ngày 1 đủ cớ cho R4 và R6 mà không được nhắc (TKY-17).
+			wantDates["R4"] = []string{"2194-06-02"}
+			wantDates["R6"] = []string{"2194-06-02", "2194-06-03"}
+			var ngay []struct {
+				SaleDate string `json:"sale_date"`
+			}
+			if e := json.Unmarshal(top["staffing_days"], &ngay); e != nil || len(ngay) == 0 || ngay[0].SaleDate != "2194-06-02" {
+				t.Fatalf("staffing_days phải bắt đầu ở ngày bán đầu: %s, %v", top["staffing_days"], e)
+			}
 		} else if _, ok := byRule["R6"]; ok {
 			t.Fatalf("hôm nay chưa đối soát không bật R6: %s", top["proposals"])
 		}

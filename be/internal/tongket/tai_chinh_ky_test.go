@@ -143,6 +143,10 @@ func TestI054_TaiChinhKyHoaVonVaTienThat(t *testing.T) {
 		t.Errorf("hệ số thử: %+v", w)
 	}
 
+	if out.BreakEvenWhy != HvBiet || out.Rules.MinCostPercent != PhanNgayCoChi {
+		t.Errorf("vì sao có hoà vốn: %s %+v", out.BreakEvenWhy, out.Rules)
+	}
+
 	// A4: giữa tuần thì ước ba ngày còn lại theo cùng thứ; Chủ nhật nghỉ cả bốn tuần nên không tính là ngày còn bán.
 	f := doc(17, 12, "week", "1992-06-17").Forecast
 	if f.Status != UocDuoc || f.SoldVnd != 3_140_000 || f.SoldDays != 3 || f.RemainingDays != 3 || *f.PerDayVnd != 500_000 || *f.RevenueVnd != 4_640_000 ||
@@ -294,4 +298,53 @@ func TestQC14_HoaVonVaGioDu(t *testing.T) {
 	if gioDuHoaVon(nil, 1000, 1) != nil {
 		t.Error("không có đơn theo giờ mà vẫn nói giờ")
 	}
+}
+
+// TKY-17: nguyên liệu và tiền công mới ghi vài ngày thì không nói mức hoà vốn, dù phép chia vẫn ra một con số.
+func TestI054_HoaVonCanDuKhoanChi(t *testing.T) {
+	ctx, tx := context.Background(), fixtureTx(t)
+	loc, err := time.LoadLocation(testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runFixture(t, tx, taiChinhFixture)
+	thu := func(ten, sql, why string, ngayThieu int64) {
+		t.Helper()
+		runFixture(t, tx, "SAVEPOINT thu")
+		if sql != "" {
+			runFixture(t, tx, sql)
+		}
+		out, e := docTaiChinh(ctx, tx, time.Date(1992, 6, 21, 12, 0, 0, 0, loc).UTC(), "week", "1992-06-21")
+		if e != nil {
+			t.Fatal(e)
+		}
+		if co := out.BreakEven != nil; out.BreakEvenWhy != why || co != (why == HvBiet) || co != (out.WhatIf != nil) {
+			t.Errorf("%s: %s, hoà vốn %+v, phép thử %+v", ten, out.BreakEvenWhy, out.BreakEven, out.WhatIf)
+		}
+		var thieu int64
+		for _, x := range out.Profit.Missing {
+			if x.Code == KhoanCong {
+				thieu = x.Days
+			}
+		}
+		if thieu != ngayThieu || (ngayThieu > 0) != (out.Costs.Wages.Status == ConThieu) || (ngayThieu > 0 && out.Profit.Status != ConThieu) {
+			t.Errorf("%s: tiền công thiếu %d ngày, cần %d; khoản %s, kỳ %s", ten, thieu, ngayThieu, out.Costs.Wages.Status, out.Profit.Status)
+		}
+		runFixture(t, tx, "ROLLBACK TO thu")
+	}
+	boCong := func(dk string) string {
+		return `DELETE FROM wage_entry WHERE period_date='1992-06-20'; DELETE FROM attendance_day WHERE work_date BETWEEN '1992-06-15' AND '1992-06-21' AND ` + dk +
+			`; INSERT INTO wage_entry(worker_person_id,period_kind_code,period_date,amount_vnd) SELECT worker_person_id,'ngay',work_date,150000 FROM attendance_day WHERE work_date BETWEEN '1992-06-15' AND '1992-06-21'`
+	}
+	thu("đủ", "", HvBiet, 0)
+	thu("chỉ có số tuần, không ai tick", "DELETE FROM attendance_day WHERE work_date BETWEEN '1992-06-15' AND '1992-06-21'", HvThieu, 0)
+	boGao := func(tu string) string {
+		return "UPDATE supply_day_entry SET entered_measure=0 WHERE kind_code='used' AND entry_date>='" + tu + "'"
+	}
+	thu("nguyên liệu hai trên sáu ngày", boGao("1992-06-17"), HvThieu, 0)
+	thu("nguyên liệu ba trên sáu ngày", boGao("1992-06-18"), HvBiet, 0)
+	thu("không ai tick công", boCong("true"), HvThieu, 6)
+	thu("tiền công hai trên sáu ngày", boCong("work_date>'1992-06-16'"), HvThieu, 4)
+	thu("tiền công ba trên sáu ngày", boCong("work_date>'1992-06-17'"), HvBiet, 3)
+	thu("tiền nguyên liệu vượt tiền bán", `UPDATE expense SET amount_vnd=900000000 WHERE paid_date='1992-06-15' AND amount_vnd=300000`, HvDuoiTienN, 0)
 }

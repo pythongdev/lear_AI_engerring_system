@@ -53,7 +53,7 @@ export const ngayKe = (ngay: string, them: number) => Number.isNaN(Date.parse(`$
 export const thuNgay = (ngay: string) => `${tenThu(ngay)} ${ngayGon(ngay)}`;
 export function tenKyDai(k: DauKy): string {
   const nam = k.from.slice(0, 4), toi = k.to < k.end ? `, tới ${ngayGon(k.to)}` : "";
-  return k.code === "week" ? `Tuần ${ngayGon(k.from)} tới ${ngayGon(k.end)}/${k.end.slice(0, 4)}`
+  return k.code === "week" ? `Tuần ${ngayGon(k.from)} tới ${ngayGon(k.to)}/${k.to.slice(0, 4)}`
     : k.code === "month" ? `Tháng ${Number(k.from.slice(5, 7))}/${nam}${toi}` : `Năm ${nam}${toi}`;
 }
 

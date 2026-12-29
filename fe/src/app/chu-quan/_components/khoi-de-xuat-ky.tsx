@@ -26,6 +26,9 @@ export const CAN_CU: Record<MaLuat, { toi: string; chu: string }> = {
   R6: { toi: "#kt-ket", chu: "Xem két" },
 };
 
+/** Kỳ chưa có hoá đơn thì các phần này không dựng, nên không dẫn tới; câu của R6 đã có lối tới từng ngày. */
+const CHI_KHI_CO_BAN: ReadonlySet<MaLuat> = new Set(["R1", "R2", "R6"]);
+
 export function cauDeXuat(d: DeXuat, data: TongKetKyData): string {
   const p = d.params;
   switch (d.rule_code) {
@@ -36,7 +39,7 @@ export function cauDeXuat(d: DeXuat, data: TongKetKyData): string {
       const ten = new Map(data.supply.map((t) => [t.supply_item_id, t.name]));
       return `Còn dùng ít hơn số ngày muốn đủ: ${p.supply_item_ids.map((id) => ten.get(id) ?? `nguyên liệu số ${id}`).join(", ")}.`;
     }
-    case "R4": return `${p.dates.length} ngày số người POS khai ít hơn số tối thiểu: ${dsNgay(p.dates)}.`;
+    case "R4": return `${p.dates.length} ngày số người quầy khai ít hơn số tối thiểu: ${dsNgay(p.dates)}.`;
     case "R5": return `${p.dates.length} ngày chưa nhập số tối thiểu: ${dsNgay(p.dates)}.`;
     case "R6": return `${p.dates.length} ngày trước hôm nay chưa đối soát: ${dsNgay(p.dates)}.`;
   }
@@ -70,9 +73,9 @@ export function DeXuatKy({ ky }: { ky: DauKy }) {
     <KhoiTrangThaiDoc dangTaiLanDau={q.isPending} chuTai="Đang đọc đề xuất…" loi={q.isError ? `${x ? "Không đọc được bản mới. Đang hiện bản đọc trước." : "Chưa đọc được đề xuất."} ${loiTongKetKy(q.error)}` : undefined}
       docLai={() => void q.refetch()} chuDocLai="Đọc lại" dangDocLai={q.isFetching} />
     {ds?.length === 0 && <p>Không có đề xuất nào trong kỳ này.</p>}
-    {!!ds?.length && <ul aria-label="Đề xuất trong kỳ" className="divide-y">{ds.map((d) => { const { toi, chu } = CAN_CU[d.rule_code], trong = <>{chu}<ChevronRight aria-hidden="true" className="size-4" /></>;
+    {!!ds?.length && <ul aria-label="Đề xuất trong kỳ" className="divide-y">{ds.map((d) => { const { toi, chu } = CAN_CU[d.rule_code], coCho = ky.sale_days > 0 || !CHI_KHI_CO_BAN.has(d.rule_code), trong = <>{chu}<ChevronRight aria-hidden="true" className="size-4" /></>;
       return <li key={d.rule_code} className="pt-2 [overflow-wrap:anywhere]"><Cau d={d} data={x!} />
-        {toi.startsWith("#") ? <a href={toi} className={lopLoi}>{trong}</a> : <Link href={toi} className={lopLoi}>{trong}</Link>}</li>; })}</ul>}
+        {!coCho ? null : toi.startsWith("#") ? <a href={toi} className={lopLoi}>{trong}</a> : <Link href={toi} className={lopLoi}>{trong}</Link>}</li>; })}</ul>}
     <p className="text-sm text-muted-foreground">Gợi ý, chủ quán quyết.</p>
   </div></PhanGap>;
 }

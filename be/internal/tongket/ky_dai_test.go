@@ -125,3 +125,15 @@ func TestI014_TungNgayCungPhepVoiMotNgay(t *testing.T) {
 		t.Fatalf("thời tiết: %+v %v", ngay, err)
 	}
 }
+
+func TestQC14_KhongNhacNgayTruocKhiDungMay(t *testing.T) {
+	dau, sau := "2026-12-10", "2026-12-30"
+	for _, c := range []struct {
+		dau  *string
+		want string
+	}{{nil, "2026-12-29"}, {&dau, "2026-12-10"}, {&sau, "2026-12-29"}} {
+		if got := dauNhac(c.dau, "2026-12-29"); got != c.want {
+			t.Errorf("nhắc từ %s, cần %s", got, c.want)
+		}
+	}
+}

@@ -59,6 +59,8 @@ set_config('TimeZone',$1,true),set_config('shop.actor_person_id',$2,true)`, test
 			return e
 		}
 		_, e := tx.Exec(ctx, `
+INSERT INTO table_session(status) VALUES('closed');
+INSERT INTO bill(table_session_id,due_vnd,cash_vnd,sale_date,booked_at) SELECT max(id),1000,1000,'2195-06-01','2195-06-01 08:00+07' FROM table_session;
 INSERT INTO daily_minimum(sale_date,minimum_banh,minimum_workers) VALUES
  ('2195-06-01',100,3),('2195-06-02',100,2);
 INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUES

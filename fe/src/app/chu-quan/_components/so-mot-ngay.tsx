@@ -13,6 +13,8 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
+import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
+
 import { KhoiLon, PhanGap } from "./an-hien";
 import { lechDen, thoiLuong, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
 import { useViec } from "./du-lieu-giao-viec";
@@ -23,7 +25,7 @@ import { doiPhanTram, tienGon } from "./du-lieu-tong-ket-dai";
 import { useToiThieuNgay } from "./du-lieu-tong-quan";
 import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { DongSo, gioPhut, leTrong, NhanKhoi } from "./khoi-ngay";
-import { LoiLaiNgay, NhanLoiLai } from "./loi-lai-ngay";
+import { chuaTickCong, LoiLaiNgay, NhanLoiLai } from "./loi-lai-ngay";
 import { soBan, tenBanHien } from "./nhan-ban";
 import { GioCoKhach } from "./nhip-ngay";
 import { TienNguyenLieu } from "./tien-nguyen-lieu";
@@ -55,7 +57,9 @@ export const oBan = (ngay: string, d: SoNgay) => ({ ma: "ban", ten: "Bán", khoi
   duoi: xongNgay(ngay, d) && d.last_week.revenue_percent !== null ? doiPhanTram(d.last_week.revenue_percent) : `${so(d.order_count)} đơn` });
 export const oLai = (x: LoiLai) => ({ ma: "lai", ten: "Lãi", khoi: "Lời lãi", so: x.profit_vnd < 0 ? "Lỗ" : x.profit_percent === null ? "–" : `${x.profit_percent}%`,
   duoi: x.status === "missing" ? "thiếu số" : x.status === "provisional" ? "tạm tính" : "tiền bán", can: x.profit_vnd < 0 });
-export const oNguoi = (d: SoNgay) => ({ ma: "ng", ten: "Người", khoi: "Người làm", so: String(d.staff.filter((n) => n.worked).length), duoi: "đi làm" });
+export const oNguoi = (d: SoNgay) => ({ ma: "ng", ten: "Người", khoi: "Người làm", ...(chuaTickAi(d) ? { so: "–", duoi: "chưa tick" } : { so: String(d.staff.filter((n) => n.worked).length), duoi: "đi làm" }) });
+/** Có bán mà không ai được tick công là chưa ghi, không phải không người nào làm. */
+const chuaTickAi = (d: SoNgay) => d.order_count > 0 && !d.staff.some((n) => n.worked);
 
 function DocPhan<T>({ q, ten, children }: { q: UseQueryResult<T, unknown>; ten: string; children: (d: T) => ReactNode }) {
   return <div className="space-y-2 px-3 pb-3">
@@ -69,7 +73,15 @@ function DocPhan<T>({ q, ten, children }: { q: UseQueryResult<T, unknown>; ten: 
 function O({ ten, vnd }: { ten: string; vnd: number }) {
   return <div className="min-w-0 px-1 py-2"><dt className="text-sm text-muted-foreground">{ten}</dt><dd className="text-base font-bold [overflow-wrap:anywhere]">{tien(vnd)}</dd></div>;
 }
-export function KhoiTienBan({ ngay, d }: { ngay: string; d: SoNgay }) {
+type TienBan = { ngay: string; d: SoNgay | undefined; docLai: () => void; dangDoc: boolean };
+export function KhoiTienBan({ d, docLai, dangDoc, ngay }: TienBan) {
+  if (d) return <TienBanCoSo ngay={ngay} d={d} />;
+  return <KhoiLon ma="ban" cn="TienBanVaMon" ten="Tiền bán và món" tomKhiAn tom="Chưa đọc được">
+    <KhoiTrangThaiDoc className={cn(leTrong, "py-3")} dangTaiLanDau={false} chuTai="" loi="Không đọc được tổng kết. Hãy thử lại." docLai={docLai} chuDocLai="Đọc lại" dangDocLai={dangDoc} />
+    <GioCoKhach />
+  </KhoiLon>;
+}
+function TienBanCoSo({ ngay, d }: { ngay: string; d: SoNgay }) {
   const r = d.revenue, ss = soTuanTruoc(ngay, d);
   return <KhoiLon ma="ban" cn="TienBanVaMon" ten="Tiền bán và món" tomKhiAn tom={[tien(r.total_vnd), ss.ve].filter(Boolean).join(", ")}
     nhan={<NhanKhoi kieu={r.reconciliation_status === "reconciled" ? "ok" : "info"}>{r.reconciliation_status === null ? "Chưa đối soát" : r.reconciliation_status === "reconciled" ? "Đã đối soát" : r.reconciliation_status === "uncounted" ? "Không đếm két" : "Đã mở lại đối soát"}</NhanKhoi>}>
@@ -106,7 +118,7 @@ export function KhoiLaiNgay({ ngay, tuanTruoc }: { ngay: string; tuanTruoc: SoNg
   return <KhoiLon ma="lai" cn="LoiLaiNgay" ten="Lời lãi" tomKhiAn nhan={x && <NhanLoiLai x={x} />}
     tom={x && `${x.profit_vnd < 0 ? "Lỗ" : "Lãi"} ${tien(Math.abs(x.profit_vnd))}${x.profit_vnd >= 0 && x.profit_percent !== null ? `, bằng ${x.profit_percent}% tiền bán` : ""}`}>
     <LoiLaiNgay />
-    {cu && <p className="p-3 text-sm text-muted-foreground tabular-nums">{tenThu(cu.sale_date)} tuần trước {cu.profit_vnd < 0 ? "lỗ" : "lãi"} {tien(Math.abs(cu.profit_vnd))}{cu.status === "final" ? "" : ", tạm tính"}.</p>}
+    {cu && <p className="p-3 text-sm text-muted-foreground tabular-nums">{tenThu(cu.sale_date)} tuần trước {cu.profit_vnd < 0 ? "lỗ" : "lãi"} {tien(Math.abs(cu.profit_vnd))}{cu.status === "final" ? "" : cu.status === "missing" ? ", còn thiếu số" : ", tạm tính"}.</p>}
     <TienNguyenLieu ngay={ngay} />
   </KhoiLon>;
 }
@@ -116,28 +128,33 @@ const NGUON_CONG = { recorded_day: "đã điền", recorded_week: "phần của 
 type Nguoi = { id: number; ten: string; may: SoNgay["staff"][number] | undefined; gio: CongNguoi | undefined; cong: LoiLai["wages"][number] | undefined };
 const demMay = (n: Nguoi["may"]) => !n ? "" : [n.counter_orders > 0 && `${so(n.counter_orders)} đơn ghi ở quầy`, n.deliveries > 0 && `${so(n.deliveries)} lần đi giao`,
   n.cancellations > 0 && `${so(n.cancellations)} lần huỷ`, n.refunds > 0 && `${so(n.refunds)} lần hoàn tiền`].filter(Boolean).join(", ");
-const den = (g: CongNguoi | undefined) => !g?.arrived_at ? "chưa ghi" : `${gioPhut(g.arrived_at)}${g.arrive_at ? `, ${lechDen(g.arrive_at, g.arrived_at)}` : ""}`;
-const lam = (g: CongNguoi | undefined) => g?.worked_minutes == null ? "chưa tính được" : `${thoiLuong(g.worked_minutes)}${g.is_provisional ? ", tạm tính" : ""}`;
-export function KhoiNguoiLam({ ngay, d }: { ngay: string; d: SoNgay }) {
+const CHUA_DOC = "chưa đọc được";
+const den = (g: CongNguoi | undefined, loi: boolean) => loi ? CHUA_DOC : !g?.arrived_at ? "chưa ghi" : `${gioPhut(g.arrived_at)}${g.arrive_at ? `, ${lechDen(g.arrive_at, g.arrived_at)}` : ""}`;
+const ve = (g: CongNguoi | undefined, loi: boolean) => loi ? CHUA_DOC : g?.left_at ? gioPhut(g.left_at) : "chưa ghi";
+const lam = (g: CongNguoi | undefined, loi: boolean) => loi ? CHUA_DOC : g?.worked_minutes == null ? "chưa tính được" : `${thoiLuong(g.worked_minutes)}${g.is_provisional ? ", tạm tính" : ""}`;
+/** `d` thiếu là cửa tổng kết ngày hỏng: người và tiền công vẫn lấy ở hai cửa kia, chỉ số máy đếm và ô tick là chưa biết. */
+export function KhoiNguoiLam({ ngay, d }: { ngay: string; d: SoNgay | undefined }) {
   const [dang, setDang] = useState<DangXem>("the");
-  const qGio = useGioCongNgay(ngay), qLai = useLoiLai(ngay), gio = qGio.data?.people ?? [], cong = qLai.data?.wages ?? [];
-  const ten = new Map<number, string>([...d.staff.map((n) => [n.person_id, n.display_name] as const), ...gio.map((n) => [n.worker_person_id, n.worker_name] as const), ...cong.map((n) => [n.worker_person_id, n.worker_name] as const)]);
-  const ds: Nguoi[] = [...ten].map(([id, t]) => ({ id, ten: t, may: d.staff.find((n) => n.person_id === id), gio: gio.find((n) => n.worker_person_id === id), cong: cong.find((n) => n.worker_person_id === id) }));
-  const soLam = d.staff.filter((n) => n.worked).length, tc = qLai.data && dongCua(qLai.data, "wages")?.amount_vnd;
+  const qGio = useGioCongNgay(ngay), qLai = useLoiLai(ngay), staff = d?.staff ?? [], gio = qGio.data?.people ?? [], cong = qLai.data?.wages ?? [];
+  const ten = new Map<number, string>([...staff.map((n) => [n.person_id, n.display_name] as const), ...gio.map((n) => [n.worker_person_id, n.worker_name] as const), ...cong.map((n) => [n.worker_person_id, n.worker_name] as const)]);
+  const ds: Nguoi[] = [...ten].map(([id, t]) => ({ id, ten: t, may: staff.find((n) => n.person_id === id), gio: gio.find((n) => n.worker_person_id === id), cong: cong.find((n) => n.worker_person_id === id) }));
+  const loiGio = qGio.isError && !qGio.data, loiCong = qLai.isError && !qLai.data;
+  const soLam = staff.filter((n) => n.worked).length, tc = qLai.data && dongCua(qLai.data, "wages")?.amount_vnd;
+  const dau = !d ? "Chưa đọc được ai đi làm" : chuaTickAi(d) ? "Chưa tick công cho ai" : `${soLam} người đi làm`;
   const chuCong = (n: Nguoi) => !n.cong ? "–" : n.cong.amount_vnd === null ? "Chưa tính được" : tien(n.cong.amount_vnd);
   const nguon = (n: Nguoi) => n.cong && n.cong.amount_vnd !== null ? NGUON_CONG[n.cong.source] : "";
-  return <KhoiLon ma="ng" cn="NguoiLamNgay" ten="Người làm" tom={`${soLam} người đi làm${tc == null ? "" : `, tiền công ${tien(tc)}`}`}>
+  return <KhoiLon ma="ng" cn="NguoiLamNgay" ten="Người làm" tom={`${dau}${tc == null || (tc === 0 && ds.length === 0) ? "" : `, tiền công ${tien(tc)}`}`}>
     <div id="ng-cong" className="scroll-mt-2 space-y-2 p-3 tabular-nums">
-      {(qGio.isError || qLai.isError) && <p role="alert" className="text-sm">Chưa đọc được {[qGio.isError && "giờ làm", qLai.isError && "tiền công"].filter(Boolean).join(" và ")} của ngày này.</p>}
-      {ds.length === 0 ? <p>Chưa có ai được tick công ngày này.</p> : <ChuyenDangXem nhan="Dạng hiển thị người làm" dangChon={dang} chon={setDang} />}
+      {(!d || qGio.isError || qLai.isError) && <p role="alert" className="text-sm">Chưa đọc được {[!d && "ô tick công và số máy đếm", qGio.isError && "giờ làm", qLai.isError && "tiền công"].filter(Boolean).join(", ")} của ngày này.</p>}
+      {ds.length === 0 ? d && !loiGio && !loiCong && <p>Chưa có ai được tick công ngày này.{d.order_count > 0 && <>{qLai.data && chuaTickCong(qLai.data) && " Ngày này có bán, nên lãi chưa trừ tiền công."} <Link href="/chu-quan/nhan-vien" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Mở Nhân viên để tick</Link></>}</p> : <ChuyenDangXem nhan="Dạng hiển thị người làm" dangChon={dang} chon={setDang} />}
       {dang === "the" && <ul aria-label="Người làm" className="space-y-2">{ds.map((n) => <li key={n.id} className="rounded-lg border p-3">
         <div className="flex justify-between gap-3"><h4 className="min-w-0 font-semibold [overflow-wrap:anywhere]">{n.ten}</h4><b className="shrink-0">{chuCong(n)}</b></div>
         {n.may && !n.may.worked && <p className="text-sm">Chưa tick công</p>}
-        <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">{([["Giờ đến", den(n.gio)], ["Giờ về", n.gio?.left_at ? gioPhut(n.gio.left_at) : "chưa ghi"], ["Làm", lam(n.gio)], ["Tiền công", nguon(n) || "chưa có số"]] as const)
+        <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">{([["Giờ đến", den(n.gio, loiGio)], ["Giờ về", ve(n.gio, loiGio)], ["Làm", lam(n.gio, loiGio)], ["Tiền công", nguon(n) || (loiCong ? CHUA_DOC : "chưa có số")]] as const)
           .map(([a, b]) => <div key={a}><dt className="text-muted-foreground">{a}</dt><dd>{b}</dd></div>)}</dl>
         {demMay(n.may) && <p className="mt-1 text-sm text-muted-foreground">{demMay(n.may)}</p>}</li>)}</ul>}
       {dang === "danh-sach" && <ul aria-label="Người làm" className="divide-y">{ds.map((n) => <DongSo key={n.id} ten={n.ten}
-        phu={[n.may && !n.may.worked && "chưa tick công", `đến ${den(n.gio)}`, demMay(n.may)].filter(Boolean).join(". ")} so={<><b>{chuCong(n)}</b>{nguon(n) && <span className="block text-sm text-muted-foreground">{nguon(n)}</span>}</>} />)}</ul>}
+        phu={[n.may && !n.may.worked && "chưa tick công", `đến ${den(n.gio, loiGio)}`, demMay(n.may)].filter(Boolean).join(". ")} so={<><b>{chuCong(n)}</b>{nguon(n) && <span className="block text-sm text-muted-foreground">{nguon(n)}</span>}</>} />)}</ul>}
       {dang === "gon" && <ul aria-label="Người làm" className="divide-y">{ds.map((n) => <li key={n.id} className="flex justify-between gap-3 py-2 text-sm"><span className="min-w-0 [overflow-wrap:anywhere]">{n.ten}</span><b className="shrink-0">{chuCong(n)}</b></li>)}</ul>}
       <p className="text-sm text-muted-foreground">Máy chỉ đếm, không chấm và không xếp thứ tự.</p>
     </div>

@@ -47,7 +47,7 @@ function GioVaTien({ d }: { d: ConNguoi }) {
     {n.cells === 0 ? <p>Kỳ này chưa tick công cho ai. <Link href={NHAN_VIEN} className={link}>Mở Nhân viên để tick</Link></p> : <ul aria-label="Giờ công và tiền công" className="divide-y">
       <DongSo ten="Giờ công của cả quán" phu={coGio(cu) ? `Kỳ trước ${gioLam(cu.work_minutes)}` : undefined} so={coGio(n) ? <b>{gioLam(n.work_minutes)}</b> : <span className={phu}>Chưa biết</span>} />
       <DongSo ten="Tiền công" so={w && w.amount_vnd !== null ? <b>{tien(w.amount_vnd)}</b> : <span className={phu}>Chưa tính được</span>}
-        phu={w && w.status !== "final" ? (w.status === "missing" ? "Mới tính được ngần này, còn ngày thiếu giờ hoặc mức mỗi giờ" : "Tạm tính, còn ngày chưa điền số chính thức") : undefined} />
+        phu={w && w.status !== "final" ? (w.status === "missing" ? w.amount_vnd === null ? "Còn thiếu tick công, giờ hoặc mức mỗi giờ" : "Mới tính được ngần này, còn ngày thiếu tick công, giờ hoặc mức mỗi giờ" : "Tạm tính, còn ngày chưa điền số chính thức") : undefined} />
       {coGio(n) && (n.timed_cells > 0 || n.overtime_minutes > 0) && <DongSo ten="Ở lại sau giờ hẹn về" phu="Đã nằm trong giờ công" so={<b>{gioLam(n.overtime_minutes)}</b>} />}
     </ul>}
     {n.uncounted_cells > 0 && <p>{so(n.uncounted_cells)} ô công thiếu giờ đến hoặc giờ về nên chưa vào tổng. <Link href={NHAN_VIEN} className={link}>Mở Nhân viên để ghi</Link></p>}

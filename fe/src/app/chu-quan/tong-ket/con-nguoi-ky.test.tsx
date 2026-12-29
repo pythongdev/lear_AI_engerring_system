@@ -35,6 +35,7 @@ describe("Con người", () => {
   it("A1: chưa tính được tiền công thì không hiện 0 đồng; chưa tick công thì chỉ đường", async () => {
     mo({ current: { ...GIO, wages: { amount_vnd: null, revenue_percent: null, status: "missing" }, uncounted_cells: 0 } });
     let k = await vungKhoi("Con người"); expect(await k.findByText("71 giờ 5 phút công, chưa tính được tiền công")).toBeTruthy(); expect(k.queryByText(/^Thiếu/)).toBeNull();
+    const c = await moPhan("Giờ công và tiền công"); expect(ds(c, "Giờ công và tiền công")[1]).toBe("Tiền côngCòn thiếu tick công, giờ hoặc mức mỗi giờChưa tính được");
     cleanup(); mo({ current: { ...GIO, cells: 0, work_minutes: 0, uncounted_cells: 0, provisional_cells: 0, wages: null } });
     k = await vungKhoi("Con người"); expect((await k.findAllByText("Chưa có ô công nào")).length).toBeGreaterThan(0);
     const p = await moPhan("Giờ công và tiền công"); expect(p.getByRole("link", { name: "Mở Nhân viên để tick" }).getAttribute("href")).toBe("/chu-quan/nhan-vien"); expect(p.queryByRole("list")).toBeNull();

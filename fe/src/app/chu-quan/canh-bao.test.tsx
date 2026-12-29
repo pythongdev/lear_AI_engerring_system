@@ -165,6 +165,7 @@ describe("HNG-08 — ẩn cả năm khối mà vẫn thấy cờ", () => {
     ["N6", "ban", "Hôm nay vắng hơn hẳn thường ngày", n("N6", { order_count: 1, usual_orders: "9.0" })],
     ["kênh giảm của ngày, từ 11:00", "ban", "doanh thu giảm từ 20% trở lên ở: Web giao hàng", { ...cuoiNgay, "/owner-period-summary": tongKet({ proposals: [luat("R2", { group_codes: ["delivery"] })] }) }],
     ["còn thiếu số để tính lãi", "lai", "Còn thiếu sốLãi 1.499.998 đ, bằng 36% tiền bánChưa trừ được Mộc nhĩ", { [`/sale-days/${NGAY}/profit`]: loiLai({ status: "missing", lines: [dongLai("supplies", 1, 1, "missing", ["Mộc nhĩ"])] }) }],
+    ["có bán mà chưa tick công cho ai", "lai", "Chưa tick công cho ai", { [`/sale-days/${NGAY}/profit`]: loiLai({ status: "missing", wages: [], lines: [dongLai("wages", null, null, "missing")] }) }],
     ["khoản mua chưa ghi là thứ gì", "lai", "Có khoản mua chưa ghi là thứ gì", { [`/sale-days/${NGAY}/profit`]: loiLai({ supplies: { ...loiLai().supplies, unassigned_purchases: [{ expense_id: 9, category_name: "Rau", amount_vnd: 40_000 }] as never } }) }],
     ["báo nghỉ chưa xem", "cuoi", "1 báo nghỉ chưa xem", { "/leave-notices": { leave_notices: [nghi(4, "2026-10-25")] } }],
     ["N1", "cuoi", "Xếp người thay Chị Mai ngày mai", n("N1", { people: [{ person_id: 4, display_name: "Chị Mai" }] })],

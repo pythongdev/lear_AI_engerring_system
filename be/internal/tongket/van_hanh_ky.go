@@ -225,7 +225,7 @@ func (x ngayVanHanh) banDoi() (lau, chuaBiet int64) {
 	return lau, chuaBiet
 }
 
-// xet trả giá trị của một điều kiện trong ngày. Bảng đầy đủ kèm lý do: work/backlog-tong-ket-ky.md, TKY-11.
+// xet trả giá trị của một điều kiện trong ngày. Bảng đầy đủ kèm lý do: work/backlog_done/backlog-tong-ket-ky.md, TKY-11.
 func (x ngayVanHanh) xet(ma string) giaTri {
 	dem := func(n int64) giaTri {
 		switch {

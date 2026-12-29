@@ -36,7 +36,7 @@ export function ChamOKhauNao({ d }: { d: VanHanh }) {
 
 export function BanVaLuotKhach({ d }: { d: VanHanh }) {
   const b = d.tables;
-  return <PhanGap id="vh-ban" ma="BanVaLuot" ten="Bàn và lượt khách" tom={b.turns_per_table === null ? "Chưa có lượt nào" : `Mỗi bàn đón ${le(b.turns_per_table)} lượt một ngày`}><div className={than}>
+  return <PhanGap id="vh-ban" ma="BanVaLuot" ten="Bàn và lượt khách" tom={b.turns === 0 ? "Chưa có lượt nào" : b.turns_per_table === null ? `${so(b.turns)} lượt khách` : `Mỗi bàn đón ${le(b.turns_per_table)} lượt một ngày`}><div className={than}>
     {b.turns === 0 ? <p>Kỳ này chưa có bàn nào ra hoá đơn.</p> : <>
       <ul aria-label="Bàn và lượt khách" className="divide-y">
         <DongSo ten="Khách ngồi trung bình" phu="Từ lúc mở bàn trên máy tới lúc ra hoá đơn" so={b.sit_minutes === null ? <span className={phu}>Chưa đo được</span> : <b>{so(b.sit_minutes)} phút</b>} />

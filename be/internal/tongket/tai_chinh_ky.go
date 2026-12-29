@@ -16,12 +16,22 @@ const (
 	NgayMotThang = 30
 	// NgayUocLuong là số ngày gần nhất dùng để ước phần còn lại của kỳ, theo cùng thứ.
 	NgayUocLuong = 28
+	// PhanNgayCoChi: nguyên liệu và tiền công mỗi thứ phải có số ở ít nhất chừng này phần trăm ngày bán mới nói mức hoà vốn (TKY-17, ADR-186 điểm 6).
+	PhanNgayCoChi = 50
+)
+
+// Vì sao có hay không có mức hoà vốn.
+const (
+	HvBiet      = "known"
+	HvDuoiTienN = "below_supplies"
+	HvThieu     = "not_enough"
 )
 
 type LuatTaiChinh struct {
 	MonthDays      int64 `json:"month_days"`
 	ForecastDays   int64 `json:"forecast_days"`
 	MinWeekdayDays int64 `json:"min_weekday_days"`
+	MinCostPercent int64 `json:"min_cost_days_percent"`
 }
 
 // NgayKem là ngày bán ít nhất của khoảng, so với mức hoà vốn.
@@ -140,6 +150,7 @@ type TaiChinhKy struct {
 	Rules        LuatTaiChinh  `json:"rules"`
 	Profit       *LaiKy        `json:"profit"`
 	BreakEven    *HoaVonKy     `json:"break_even"`
+	BreakEvenWhy string        `json:"break_even_status"`
 	Costs        *HaiKhoanNang `json:"costs"`
 	Pace         LaiTheoNhip   `json:"pace"`
 	Cash         *LaiThanhTien `json:"cash"`
@@ -171,7 +182,7 @@ func docTaiChinh(ctx context.Context, tx pgx.Tx, moc time.Time, period, date str
 		return out, err
 	}
 	d, repo := ky.Dau, newRepository(tx)
-	out = TaiChinhKy{Period: d, ReadAt: moc, Rules: LuatTaiChinh{NgayMotThang, NgayUocLuong, NgayThuToiThieu}}
+	out = TaiChinhKy{Period: d, ReadAt: moc, Rules: LuatTaiChinh{NgayMotThang, NgayUocLuong, NgayThuToiThieu, PhanNgayCoChi}, BreakEvenWhy: HvThieu}
 	// Hôm nay chưa hết giờ bán thì đứng ngoài mọi phép chia theo ngày bán, cùng luật với khối Thời tiết, thứ và giờ.
 	xong, err := ngayXong(d, moc)
 	if err != nil {
@@ -274,6 +285,30 @@ func hoaVon(ban, nguyenLieu, coDinh, ngayBan int64) (int64, bool) {
 	return nhanChia(coDinh, ban, (ban-nguyenLieu)*ngayBan), true
 }
 
+// duKhoanChi: mỗi khoản nặng phải có tiền ở đủ phần ngày bán. Khoản mới ghi vài ngày mà chia cho cả kỳ thì ra mức hoà vốn thấp giả. Ngày bán mà khoản ấy 0 đồng
+// cũng là chưa có số: không ai bán bánh mà không tốn nguyên liệu hay công người nào.
+func duKhoanChi(lai []DayProfit, ban map[string]int64) bool {
+	var ngay int64
+	co := map[string]int64{KhoanNguyenLieu: 0, KhoanCong: 0}
+	for _, x := range lai {
+		if ban[x.SaleDate] == 0 {
+			continue
+		}
+		ngay++
+		for _, l := range x.Lines {
+			if _, can := co[l.Code]; can && l.AmountVnd != nil && *l.AmountVnd > 0 {
+				co[l.Code]++
+			}
+		}
+	}
+	for _, n := range co {
+		if n*100 < ngay*PhanNgayCoChi {
+			return false
+		}
+	}
+	return ngay > 0
+}
+
 func docHoaVon(ctx context.Context, repo repository, out *TaiChinhKy, lai []DayProfit, ban map[string]int64) error {
 	gop, err := GopLai(lai)
 	if err != nil || gop == nil {
@@ -294,10 +329,14 @@ func docHoaVon(ctx context.Context, repo repository, out *TaiChinhKy, lai []DayP
 	nl, khoanNl, _ := tienKhoan(gop, KhoanNguyenLieu)
 	coDinh := gop.ExpenseTotalVnd - nl
 	muc, duoc := hoaVon(gop.RevenueVnd, nl, coDinh, ngayBan)
-	// Chưa có tiền nguyên liệu thì bán đồng nào cũng như lãi đồng ấy: không có mức hoà vốn để nói.
-	if !duoc || khoanNl.AmountVnd == nil || soDon == 0 {
+	if khoanNl.AmountVnd != nil && nl > 0 && ngayBan > 0 && !duoc {
+		out.BreakEvenWhy = HvDuoiTienN
 		return nil
 	}
+	if !duoc || soDon == 0 || !duKhoanChi(lai, ban) {
+		return nil
+	}
+	out.BreakEvenWhy = HvBiet
 	tienBan := gop.RevenueVnd
 	kem.BreakEvenPercent = phanTramGan(kem.RevenueVnd, max(muc, 1))
 	// Số đơn làm tròn lên: thiếu nửa đơn vẫn là chưa đủ.

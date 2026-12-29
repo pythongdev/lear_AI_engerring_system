@@ -30,7 +30,7 @@ export function KhoiNguyenLieuDung({ period, ngay }: { period: MaKyDai; ngay: st
 
 /** Điều còn thiếu của một thứ, để số tiền không bị hiểu là đã đủ. */
 function thieu(x: Thu): string | null {
-  return [x.missing_price_days > 0 && "chưa có giá mua", x.missing_usage_days > 0 && `${x.missing_usage_days} ngày chưa ghi lượng dùng`, x.estimated_days > 0 && `${x.estimated_days} ngày lấy theo trung bình`].filter(Boolean).join(", ") || null;
+  return [x.missing_price_days > 0 && (x.cost_vnd === null ? "chưa có giá mua" : `${x.missing_price_days} ngày chưa có giá mua`), x.missing_usage_days > 0 && `${x.missing_usage_days} ngày chưa ghi lượng dùng`, x.estimated_days > 0 && `${x.estimated_days} ngày lấy theo trung bình`].filter(Boolean).join(", ") || null;
 }
 
 function DungNhieu({ d }: { d: NL }) {
@@ -68,7 +68,7 @@ function MuaDung({ d }: { d: NL }) {
     : x.difference_quantity.startsWith("-") ? `lấy kho cũ ${luong(x.difference_quantity.slice(1), x.purchase_unit)}` : `dư ${luong(x.difference_quantity, x.purchase_unit)}`;
   return <PhanGap id="nl-mua" ma="MuaDung" ten="Mua so với dùng" tom="Phần dư còn trong kho, hoặc đã hỏng"><div className="space-y-2 px-3 pb-3 tabular-nums">
     {ds.length === 0 ? <p>Kỳ này chưa ghi mua hay dùng thứ nào.</p> : <ul aria-label="Mua so với dùng" className="divide-y">{ds.map((x) => <DongSo key={x.supply_item_id} ten={x.name}
-      phu={`Mua ${x.purchased_quantity === "0" && x.purchased_vnd > 0 ? "chưa ghi lượng" : luong(x.purchased_quantity, x.purchase_unit)}, dùng ${x.used_quantity === null ? "chưa ghi" : luong(x.used_quantity, x.purchase_unit)}`} so={<b>{du(x)}</b>} />)}</ul>}
+      phu={`Mua ${x.purchased_quantity === "0" && x.purchased_vnd > 0 ? "chưa ghi lượng" : luong(x.purchased_quantity, x.purchase_unit)}, dùng ${x.used_quantity === null ? "chưa ghi" : luong(x.used_quantity, x.purchase_unit)}${x.used_quantity !== null && x.missing_usage_days > 0 ? `, còn ${x.missing_usage_days} ngày chưa ghi lượng dùng` : ""}${x.purchased_vnd > 0 && x.purchased_quantity !== "0" && x.difference_quantity === null && x.missing_usage_days === 0 ? ", có lần mua chưa ghi lượng" : ""}`} so={<b>{du(x)}</b>} />)}</ul>}
     <p className={phu}>Phần dư còn trong kho, hoặc đã hỏng: máy chưa ghi lượng hỏng, lượng đổ bỏ và số đếm kho. Muốn biết thì cuối tuần đếm kho một lần rồi so với số dư này.</p>
   </div></PhanGap>;
 }

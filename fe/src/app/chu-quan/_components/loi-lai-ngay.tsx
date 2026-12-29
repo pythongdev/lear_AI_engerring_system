@@ -79,6 +79,9 @@ function NganChiKhac({ x, dong }: { x: LoiLai; dong: () => void }) {
   </NganDay>;
 }
 
+/** Có bán mà không ai được tick công: backend trả tiền công còn thiếu mà không nêu tên ai (ADR-182 điểm 9). */
+export const chuaTickCong = (x: LoiLai) => x.wages.length === 0 && dongCua(x, "wages")?.status === "missing";
+
 export function NhanLoiLai({ x }: { x: LoiLai }) {
   return x.status === "missing" ? <NhanKhoi kieu="danger">Còn thiếu số</NhanKhoi>
     : <NhanKhoi kieu={x.status === "final" ? "ok" : "info"}>{x.status === "final" ? "Đủ số" : "Tạm tính"}</NhanKhoi>;
@@ -126,11 +129,11 @@ function The({ x, mo }: { x: LoiLai; mo: (n: Ngan) => void }) {
       </div>
     </div>
     {thieu.length > 0 && <div role="note" className="p-3 text-sm"><b>{lo ? "Lỗ thật còn nhiều hơn số này" : "Lãi này đang cao hơn thật"}</b>, vì chưa trừ được:
-      <ul className="list-disc pl-5">{thieu.map((d) => <li key={d.code}>{chuThieu[d.code]} {tenGon(d.missing_names)}</li>)}</ul></div>}
+      <ul className="list-disc pl-5">{thieu.map((d) => <li key={d.code}>{d.code === "wages" && chuaTickCong(x) ? "tiền công, vì chưa tick công cho ai" : `${chuThieu[d.code]} ${tenGon(d.missing_names)}`}</li>)}</ul></div>}
     <MuaChuaGan x={x} className="p-3 text-sm" />
     <ul aria-label="Mỗi khoản chiếm bao nhiêu phần trăm tiền bán" className="divide-y tabular-nums">
       {cac.map((d) => {
-        const than = <Than mau={mau[d.code]} ten={tenKhoan(x, d.code)} phu={phuKhoan(d)} pt={d.revenue_percent} />, n = noiMo(d.code), xem = LOI_XEM[d.code];
+        const than = <Than mau={mau[d.code]} ten={tenKhoan(x, d.code)} phu={d.code === "wages" && chuaTickCong(x) ? "Chưa tick công cho ai" : phuKhoan(d)} pt={d.revenue_percent} />, n = noiMo(d.code), xem = LOI_XEM[d.code];
         return <li key={d.code}>{xem ? <a href={xem} className="flex min-h-14 items-center gap-3 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">{than}<span className="w-8 text-right text-sm font-semibold underline underline-offset-4">Xem</span></a> : n ? <Button type="button" variant="ghost" aria-haspopup="dialog" onClick={() => mo(n)}
           className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-left text-base font-normal whitespace-normal">{than}<span className="flex w-8 justify-end"><ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" /></span></Button>
           : <div className="flex min-h-14 items-center gap-3 px-3 py-2">{than}<span className="w-8" /></div>}</li>;

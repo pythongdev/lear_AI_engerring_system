@@ -443,7 +443,76 @@ Câu *chưa trừ khoản tháng nào* sai khi có khoản mà hụt tháng, và
 - A3 — Dòng §1, §2, §4 của [khung FE][khung] thành một mô tả. Sổ này sang `work/backlog_done/`, đổi dòng ở `work/backlog_index.md`. `./scripts/gate.sh --full` xanh.
 - A4 — Chủ repo mở trang trên điện thoại và nói được hay chưa; lời ghi vào đây.
 
-**Phiên.** L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25. **Nhận việc.**
+**Phiên.** L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25. **Nhận việc.** Claude, 2026-12-29, worktree `../lean_wt/TKY-17`. Phiên này đã viết nhiều bước của lane, nên việc
+đo và so do một người duyệt độc lập làm (subagent `duyet`); phiên này chỉ sửa điều người ấy tìm ra. Có đổi hợp đồng và luật tính nên phần sửa duyệt như L2.
+
+**Nghiệm thu lượt một, 2026-12-29: chưa đạt**, mười một lỗi, tám chỗ chữ dễ hiểu nhầm. Đã sửa cùng ngày, có test:
+cửa tổng kết ngày lỗi thì mất cả bốn khối; kỳ Năm ghi *Tháng NaN*; Tài chính kết luận hoà vốn 0 đ khi gần như chưa ghi chi phí (`break_even_status`, hợp đồng 0.167.0, ADR-187 điểm 2); *Lãi cao nhất* của kỳ toàn lỗ;
+hai số khác nhau cùng tên *Tiền bán*; không ai được tick công thành 0 đồng (sửa ở backend cho cả bốn kỳ, ADR-182 điểm 9); lãi còn thiếu số bị gọi là tạm tính; cửa giờ công lỗi mà thẻ ghi *chưa ghi*; bàn phím mất chỗ khi sang tuần khác; *Xem két* không dẫn tới đâu; quán mới
+bị nhắc những ngày trước khi dùng máy (ADR-186 điểm 3).
+
+**Duyệt lượt hai, cùng ngày: chưa cho nhập**, hai điểm. Ba kỳ dài vẫn coi ngày không ai tick công là đủ số; bỏ luật nhắc hay bỏ vế nguyên liệu của hoà vốn mà test vẫn xanh. Đã sửa: `TestI054_HoaVonCanDuKhoanChi`,
+`TestI054_LaiBangTienBanTruMoiKhoan` thêm ca không ai tick, `TestQC14_DeXuatHTTPHinhVaKhongGhiSoNguoiLam` có ngày trước hoá đơn đầu. Bỏ từng luật trên bản chép thì test đỏ, cả bốn lần. **Duyệt lượt ba: được nhập**, tám lỗi người duyệt tự cài đều đỏ; còn một câu hỏi chủ quán, `U-174`.
+
+**Bằng chứng.**
+- A1 → Playwright trên trang và backend thật, bộ dữ liệu bán thử và bộ quán mới tinh, 320 · 390 · 1280 px, sáng và tối, bốn kỳ và kỳ cũ: không cuộn ngang, nút và ô cao từ 44 px, chữ đúng năm cỡ, không lỗi JavaScript. Bảng so bản mẫu ở dưới.
+  Chưa nhìn được trên trang thật: bốn hướng mở rộng (`mr-giao`, `mr-mon`, `mr-gio`, `mr-hai`) vì cần đủ ba tháng số; mới có `mo-rong.test.tsx`.
+- A2 → từng cửa trả 500 ở cả bốn kỳ: chỉ khối ấy báo. 34 số khớp phản hồi API. Tiền bán, lãi cả tháng bằng cộng tay từng ngày: tháng 11 24.586.000 và −10.483.460, tháng 12 23.645.000 và −9.888.713.
+- A3 → khung FE dòng `/chu-quan/tong-ket` ở §2 và ba dòng §4; sổ này đã chuyển chỗ; cổng đầy đủ ghi ở thân commit.
+- A4 → **chờ chủ repo** mở trang trên điện thoại.
+
+**So với bản mẫu, từng phần.** *Có entry* là lý do đã ghi ở entry của bước ấy; lý do khác do Claude chọn, 2026-12-29.
+
+| Phần của mẫu | Kết quả |
+|---|---|
+| Đầu trang, nút kỳ | khớp; tuần đang chạy ghi tới hôm nay, sửa ở TKY-17 |
+| Dải năm số, ba ô | khớp |
+| Ba điều đáng chú ý | khác, có entry TKY-03, TKY-12 (còn hai điều thì đổi tiêu đề) |
+| Thứ tự khối trên điện thoại, hai cột màn rộng | khớp, sửa ở TKY-17: một cột theo đúng thứ tự mẫu, hai cột sáu khối mỗi bên |
+| Câu tóm tắt khi mở phần | khác: câu ấy nói lại điều thân đã có, nên chỉ hiện khi gập; cùng luật với Quản lý hôm nay (ADR-184) |
+| Lúc mới dùng | khớp, sửa ở TKY-17 |
+| nhin-nhip | khớp |
+| nhin-kenh | khớp; thêm câu kỳ trước, có entry TKY-16 |
+| nhin-lai | khác, có entry TKY-03 (bỏ câu bán 100.000 đ) |
+| nhin-dx, nk-ngay | mẫu không có; thêm theo TKY-16 |
+| goc (sáu góc) | khác, có entry TKY-25 |
+| mon-ban | khớp; Danh sách bày % đổi, có entry TKY-05 |
+| mon-doi, mon-ngon | khớp |
+| kh-nhom, kh-can, kh-quen, kh-sao | khớp |
+| kh-hoi | khác, có entry TKY-09 (ba câu vào một ghi chú) |
+| tt-troi, tt-thu, tt-gio | khác cách tính lệch, có entry TKY-06; bố cục khớp |
+| nl-dung | khớp |
+| nl-gia | khác giá gốc, có entry TKY-07 |
+| nl-du (trang: nl-mua) | khác, có entry TKY-07 |
+| vh-vuong | khác, có entry TKY-12 |
+| vh-khau | khớp; không có câu khuyên thêm tay ở khâu lâu nhất: phút chờ chưa đủ để biết thêm người thì nhanh hơn |
+| vh-ban, vh-giao, vh-may | khác, có entry TKY-21 |
+| vh-so, vh-nep | khớp |
+| ng-cong (nk-cong) | khác, có entry TKY-22, ADR-187 điểm 8: không nêu từng vai |
+| ng-suat, ng-den, ng-thay, ng-hoc (nk-suat, nk-den, nk-thay, nk-viec) | khớp, không tên ai; có entry TKY-22 |
+| tc-hv, tc-chi, tc-dong, tc-du | khớp |
+| tc-nhip | khớp |
+| tc-thu | khác, có entry TKY-23 (tính ở màn) |
+| kt-du, kt-ket, kt-chi | khớp |
+| kt-tra | khớp |
+| kt-no | khác: chỉ có tổng, tên khách nợ không bày ở trang tổng kết; tên từng mối có lối sang Khoản chi |
+| kt-thue | khác, có entry TKY-24 |
+| bh-sua, bh-rui, bh-bai, bh-ghi | khớp; có entry TKY-13, TKY-14 |
+| mr-dk | khớp ở trạng thái chưa đủ ba tháng, có entry TKY-15 |
+| mr-giao, mr-mon, mr-gio, mr-hai | chưa nhìn được trên trang thật: dữ liệu thử chưa đủ ba tháng trọn; chỉ có `mo-rong.test.tsx` |
+| Ngày: dải số | khác: ô Két chờ P4-11; không có ô Chuyện vì khối ấy là chữ, không có một con số |
+| Ngày: dòng ngày khác chưa đối soát | khác: danh sách ấy ở *Đề xuất* và *Két khớp hay lệch* của kỳ Tuần, Tháng |
+| Ngày: ket-dau, ket-dem, ket-so, ket-giay, ket-vet, ket-ck | khác, có entry TKY-04: chờ P4-11 |
+| Ngày: ban-mon | khác: hợp đồng một ngày không trả số tuần trước của từng món, món lên xuống có ở kỳ Tuần; tên Combo có entry |
+| Ngày: ban-gio | khớp |
+| Ngày: ban-kenh, ban-huy | khác, có entry TKY-04: chưa có nguồn |
+| Ngày: lai-khoan | khác: khoản tháng gộp một dòng, chạm thì mở ngăn có từng khoản |
+| Ngày: lai-nl (nl-tien) | khớp |
+| Ngày: lai-chi | khác: chạm dòng *Chi khác* thì ngăn có từng khoản và lối mở Khoản chi |
+| Ngày: người làm | khớp; thiếu lý do người vắng, có entry TKY-04 |
+| Ngày: ch-troi, ch-sao, ch-ghi | khớp |
+
+**Để lại, ngoài lane.** Câu *Cần bán thêm … mới đủ tiền chi* ở khối Lời lãi (`loi-lai-ngay.tsx`, dùng chung với Quản lý hôm nay) chưa tính nguyên liệu của phần bán thêm, nên thấp hơn thật; chưa có owner nào định câu này. Hai chỗ chữ còn để: *281 bàn, kỳ trước 282: tốt hơn*, và ngày không có bàn nào thì `vh-ban` ghi là có lượt không ghi giờ ngồi.
 
 <a id="tky-18"></a>
 ## TKY-18 — Cửa đóng ngày cũ không đếm két
@@ -587,9 +656,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 **Đã làm 2026-12-28.** Không cửa mới; hợp đồng 0.160.0 thêm `angle` vào sáu cửa, `channels`, `staffing`, `risks`. A1: `TestQC14_MocCuaSauGoc` kiểm mốc ở đúng ngưỡng và lệch một đơn vị; sáu ca *TKY-25 A1* chạm góc thì mở đúng phần, tiêu điểm tới tiêu đề. A2: mỗi cửa tự xét góc của mình; ca *năm cửa kia lỗi*; mốc lãi là `MocLai` của TKY-15. A3: `TestI054_ChoDeKhungLaiVaKenhCuaKy` có số tính tay, `bai-hoc.test.tsx`. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Suy của Claude, lời chủ quán chưa nói: dưới 5 lượt chấm sao (theo bản mẫu) hay còn ngày đóng không đếm két thì là *Chưa đủ số*; còn khoản chưa trừ mà lãi từ 20% cũng vậy, vì lãi thật thấp hơn. Khác bản mẫu: câu góc Bán hàng không nêu món bán nhiều nhất, để góc ấy chỉ dựa một cửa.
 - **Duyệt 2026-12-28:** cùng lượt với TKY-23. Đã sửa: hôm nay còn đang bán thì góc Bán hàng và Tài chính xét các ngày đã xong (`angle_basis`, hợp đồng 0.162.0; trước đó sáng nào cũng *Để ý*); chạm góc Bán hàng khi cửa món lỗi thì tới khối Món; mỗi cửa có test giữ nhãn góc của nó (`TestI054_SauCuaTraDungNhanGoc`, `TestI054_GocKhongXetNgayDangBan`). Người duyệt đọc lại bản sửa: nhập được, thêm ba điểm nhẹ, đã sửa cả ba (lời từ chối nói đúng khoản mua nợ; góc Tài chính buổi sáng vẫn nói *còn khoản chưa trừ*; năm chỗ test chưa giữ). Cài lại 28 lỗi vào mã, cả 28 làm test đỏ. Lượt đọc thứ ba (2026-12-29, cùng phiên `duyet`, sau khi dựng nhánh lên T-583 và VDB-03): nhập được; đã thêm test giữ `missing_costs` và sửa bốn tham chiếu cũ. *Xét ngày đã xong* là suy của Claude theo cách ba góc kia đang làm; chủ quán chưa nói.
 
-[mau]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html
-[ngay]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html
-[sf]: ../master_plan/shop-facts.md
-[adr]: ../docs/decisions.md
-[khung]: ../docs/product/4-fe/01-khung-fe.md
-[api]: ../docs/product/3-be/openapi.yaml
+[mau]: ../../docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html
+[ngay]: ../../docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html
+[sf]: ../../master_plan/shop-facts.md
+[adr]: ../../docs/decisions.md
+[khung]: ../../docs/product/4-fe/01-khung-fe.md
+[api]: ../../docs/product/3-be/openapi.yaml

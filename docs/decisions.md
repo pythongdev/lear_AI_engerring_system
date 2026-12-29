@@ -11018,6 +11018,8 @@ dưới đây là ý định; migration thắng (ADR-053).
    thứ Bảy là chọn của Claude, để tổng luôn đúng bằng số đã điền.
    *Thêm 2026-12-25 (`TQ3-21`, chọn của Claude, chủ repo chưa xem):* thứ Bảy phải gánh số tuần mà chính nó đã có số riêng thì cộng cả hai, vì bỏ số tuần là một khoản
    chi không ngày nào trừ. Số gợi ý luôn là *tạm tính*, kể cả khi đủ giờ: chủ quán chưa điền.
+   *Thêm 2026-12-29 (`TKY-17`, suy luận của Claude từ điểm 12, chủ repo chưa xem):* vế (d) nói về một người. Ngày có tiền bán mà **không ai** có khoản nào, tuần ấy cũng chưa
+   có số tuần của ai, thì tiền công của ngày là *còn thiếu* (`null`), không phải 0 đồng đã chốt: quên tick công không được làm lãi trông đủ số. Ngày chủ quán bán một mình cũng rơi vào đây: `U-174`.
 10. **Chia không mất đồng nào.** Phần thứ *i* khi chia số tiền *A* theo trọng số là `floor(A × cộng dồn tới i ÷ tổng) − floor(A × cộng dồn tới i−1 ÷ tổng)`. Áp cho
     tháng, số ngày chia và tuần công: cộng mọi phần lại đúng bằng *A*.
 11. **Phần trăm** tính trên tiền bán, số nguyên. Lãi ≥ 0 thì phần trăm của các khoản và của lãi cộng đúng 100, chia phần dư cho số lẻ lớn nhất. Lãi âm thì từng
@@ -11153,7 +11155,7 @@ mai* không còn. `fe/src/app/chu-quan/canh-bao.test.tsx` thành phép kiểm ch
 
 **Sửa đổi 2026-12-29** (Claude Code, `TKY-16`, theo ADR-186 điểm 10; lời chủ repo ở `master_plan/shop-facts.md` §8.6 điểm 22). Điểm 1: còn **năm khối** gập được, *Tuần này, tháng này* là một thẻ không
 gập ở cuối cột phải. Điểm 6 không còn: thẻ ấy chỉ có tiền tuần, phần trăm đổi, số ngày chưa đối soát, số đề xuất và hai nút mở Tổng kết. Điểm 4 vẫn đúng: thẻ không ẩn được nên cờ luôn thấy, và
-nguồn cờ lỗi thì gọi tên. Chỗ mới của từng thứ: `work/backlog-tong-ket-ky.md`, mục `TKY-16`.
+nguồn cờ lỗi thì gọi tên. Chỗ mới của từng thứ: `work/backlog_done/backlog-tong-ket-ky.md`, mục `TKY-16`.
 
 **Applies to:** `T-571` · `HNG-01`…`HNG-10` (`work/backlog_done/backlog-quan-ly-hom-nay-gon.md`) · ADR-152 · ADR-175 · ADR-176 · ADR-182 · `docs/product/4-fe/01-khung-fe.md` §1,
 §2 dòng `/chu-quan/hom-nay`, §6 hàng *Nhìn gọn*.
@@ -11207,6 +11209,7 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
 3. **Một phép tính.** Tiền bán cả kỳ dùng chính truy vấn của một ngày trên khoảng ngày (ADR-149 điểm 3); lãi cả kỳ bằng **tổng lãi từng ngày** của ADR-182. Test
    so tổng kỳ với tổng các ngày, lệch một đồng là đỏ. Tính lúc đọc, không cất; chậm thì viết truy vấn theo khoảng, giữ nguyên test ấy.
    Ngày trước ngày đầu tiên có số không vào lãi kỳ: lúc ấy quán chưa ghi vào máy, trừ tiền nhà của chúng là lỗ giả; `profit.from` nói lãi tính từ ngày nào *(Claude, `TKY-02`, 2026-12-26)*.
+   Cũng từ ngày ấy mới nhắc chưa đối soát, đóng mà không đếm két và chưa đặt số người; quán chưa bán lần nào thì chỉ nhắc hôm nay *(Claude, `TKY-17`, 2026-12-29)*.
 4. **So kỳ trước.** Cùng số ngày, theo ADR-149 điểm 2. Hai kỳ khác số ngày **có bán** (nghỉ Tết, tháng thiếu) thì so tiền mỗi ngày bán và nói cả hai số ngày. Năm đầu
    không có năm trước thì nói chưa có, không so.
 5. **Chưa ghi khác với không có.** Mỗi điều kiện vận hành có ba giá trị: đạt, vướng, **chưa ghi**. Ngày còn điều kiện chưa ghi thì không phải ngày trơn tru, cũng không
@@ -11234,7 +11237,7 @@ số người POS khai, dừng nhận đơn, huỷ đơn, hoàn tiền, đếm k
 **Consequences:** thêm khoảng bảy cửa đọc, một bảng và ba cửa của sổ bài học, qua mười bảy bước `TKY`. Khối vận hành và phần mở rộng còn nhiều *chưa đủ số* tới khi có màn nhập
 (`TKY-10`, `P4-08`, `P4-11`). Năm đầu dùng máy chưa có so sánh năm.
 
-**Applies to:** `T-575` · `TKY-01`…`TKY-17` (`work/backlog-tong-ket-ky.md`) · ADR-149 · ADR-152 · ADR-182 · ADR-184 · `docs/product/4-fe/01-khung-fe.md` §2 dòng
+**Applies to:** `T-575` · `TKY-01`…`TKY-17` (`work/backlog_done/backlog-tong-ket-ky.md`) · ADR-149 · ADR-152 · ADR-182 · ADR-184 · `docs/product/4-fe/01-khung-fe.md` §2 dòng
 `/chu-quan/tong-ket` · `P4-11`.
 
 ## ADR-187 — Lãi trừ cả tiền thuê nhà và công của chủ quán qua loại chi trả theo tháng; ngày quên đếm két đóng được mà không gọi là khớp; trang Tổng kết nhìn quán từ sáu góc
@@ -11253,6 +11256,8 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
    đổi lãi. Loại mang cờ không được trả từ két. Thêm ở `TKY-23`.
    Dựng ở `TKY-23` (2026-12-28), các chỗ sau là chọn của Claude: cờ có cửa bật tắt riêng, loại mang cờ không ghi mua nợ; máy không ghi lúc trả công nên coi công của kỳ đã trả đủ, và màn nói thẳng điều ấy;
    hoà vốn, nhịp lãi chỉ tính ngày đã hết giờ bán; ước hết kỳ lấy trung bình cùng thứ trong 28 ngày, mỗi thứ cần 3 ngày, thứ quán không bán thì bỏ qua; *một tháng* của phép thử là 30 ngày bán.
+   Mức hoà vốn và phép thử chỉ hiện khi nguyên liệu và tiền công mỗi thứ có tiền ở ít nhất **50%** ngày bán đã xong (`PhanNgayCoChi`); ít hơn thì nói chưa đủ số, vì khoản mới ghi vài ngày chia cho cả kỳ ra mức hoà vốn
+   thấp giả *(chọn của Claude, `TKY-17`, 2026-12-29)*.
    Phép *Thử đổi một thứ* tính ở màn, bằng **một** hàm có test trên hệ số backend trả, không ghi gì: ngoại lệ duy nhất của ADR-102 điểm 3, khai đích danh file ở `scripts/check-fe-rules.ignore`.
    Lược đồ `docs/product/2-db/54-luoc-do-cong-chu-quan.md`.
 3. **Đóng ngày không đếm két** là một kết cục riêng cạnh *đối soát xong*: chỉ chủ quán, chỉ ngày bán đã qua và chưa có số đếm, bắt buộc lý do. Ngày ấy khoá như ngày đã đối soát *(chọn của Claude)*, nhưng không

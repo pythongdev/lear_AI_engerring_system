@@ -196,7 +196,7 @@ type Khoan = LaiKy["items"][number];
 const MAU: Record<Khoan["code"], string[]> = { supplies: ["bg-brand"], wages: ["bg-brand/60"], monthly_expenses: ["bg-foreground/80", "bg-foreground/65", "bg-foreground/50"],
   other_expenses: ["bg-foreground/35", "bg-foreground/25"], holiday_bonuses: ["bg-foreground/15"] };
 const TEN: Partial<Record<Khoan["code"], string>> = { supplies: "Nguyên liệu", wages: "Tiền công người làm", holiday_bonuses: "Tiền thưởng" };
-export const THIEU: Record<LaiKy["missing"][number]["code"], string> = { supplies: "giá hoặc lượng dùng của", wages: "giờ làm hoặc mức giờ của người làm", monthly_expenses: "hoá đơn của" };
+export const THIEU: Record<LaiKy["missing"][number]["code"], string> = { supplies: "giá hoặc lượng dùng của", wages: "tick công, giờ làm hoặc mức giờ của người làm", monthly_expenses: "hoá đơn của" };
 const maKhoan = (x: Khoan) => `${x.code}${x.expense_category_id ?? ""}`;
 
 function TienDiDau({ x, truoc }: { x: LaiKy; truoc: LaiKy | null }) {
@@ -243,7 +243,7 @@ function Dong({ mau, ten, phu, pt }: { mau: string; ten: string; phu: (string | 
 export function oNhinChung(d: NhinChungKy) {
   const p = d.period.previous_comparable ? d.change.revenue_percent : null, x = d.profit;
   return [
-    { ma: "nhin-nhip", ten: "Bán", khoi: "Nhìn chung", so: tienGon(d.current.revenue.total_vnd), duoi: p === null ? `${d.period.sale_days} ngày` : doiPhanTram(p) },
+    { ma: "nhin-nhip", ten: "Bán", khoi: "Nhìn chung", ...(d.period.sale_days === 0 ? { so: "–", duoi: "chưa có" } : { so: tienGon(d.current.revenue.total_vnd), duoi: p === null ? `${d.period.sale_days} ngày` : doiPhanTram(p) }) },
     ...(x && d.period.sale_days > 0 ? [{ ma: "nhin-lai", ten: "Lãi", khoi: "Nhìn chung", so: x.profit_vnd < 0 ? "Lỗ" : x.profit_percent === null ? "–" : `${x.profit_percent}%`,
       duoi: x.status === "missing" ? "thiếu số" : x.status === "provisional" ? "tạm tính" : "tiền bán", can: x.profit_vnd < 0 }] : []),
     ...(d.current.orders_per_sale_day !== null ? [{ ma: "nhin", ten: "Đơn", khoi: "Nhìn chung", so: so(d.current.orders_per_sale_day), duoi: "một ngày" }] : []),

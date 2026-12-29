@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.166.0
+  version: 0.167.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -11718,7 +11718,7 @@ components:
       type: object
       description: >-
         Khối Tài chính của một kỳ. Mọi khoản lấy từ lãi của kỳ (ADR-186 điểm 3); null khi kỳ chưa có số nào.
-      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, angle, angle_basis, read_at]
+      required: [period, rules, profit, break_even, break_even_status, costs, pace, cash, has_owner_wage, forecast, what_if, angle, angle_basis, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11732,7 +11732,13 @@ components:
           anyOf:
             - $ref: '#/components/schemas/OwnerPeriodBreakEven'
             - type: 'null'
-          description: "null khi chưa có ngày bán xong, chưa có tiền nguyên liệu, hoặc tiền bán không đủ tiền nguyên liệu."
+          description: "Chỉ có khi break_even_status là known."
+        break_even_status:
+          type: string
+          enum: [known, below_supplies, not_enough]
+          description: >-
+            below_supplies: tiền bán không đủ tiền nguyên liệu nên không có mức hoà vốn. not_enough: chưa có ngày bán xong, hoặc nguyên liệu hay
+            tiền công chưa có tiền ở đủ rules.min_cost_days_percent phần trăm ngày bán.
         costs:
           anyOf:
             - $ref: '#/components/schemas/OwnerPeriodHeavyCosts'
@@ -11764,7 +11770,7 @@ components:
       type: object
       description: >-
         Các mốc của khối, là hằng số ở backend.
-      required: [month_days, forecast_days, min_weekday_days]
+      required: [month_days, forecast_days, min_weekday_days, min_cost_days_percent]
       properties:
         month_days:
           type: integer
@@ -11778,6 +11784,10 @@ components:
           type: integer
           format: int64
           description: "Một thứ cần chừng này ngày bán mới ước."
+        min_cost_days_percent:
+          type: integer
+          format: int64
+          description: "Nguyên liệu và tiền công mỗi thứ phải có tiền ở ít nhất chừng này phần trăm ngày bán mới nói mức hoà vốn."
     OwnerPeriodBreakEven:
       type: object
       description: >-
@@ -13324,7 +13334,8 @@ components:
           type: array
           maxItems: 31
           description: >-
-            Mỗi ngày bán của kỳ này from đến to một dòng, tăng dần, đúng period.days dòng. Cùng nguồn với R4 và R5
+            Mỗi ngày của kỳ này một dòng, tăng dần, tới period.to; bắt đầu từ period.from, hoặc từ ngày đầu có hoá đơn nếu
+            ngày ấy muộn hơn, và chỉ hôm nay khi quán chưa bán lần nào: trước đó quán chưa dùng máy. Cùng nguồn với R4 và R5
             (số tối thiểu của ngày, số khai gần nhất), là căn cứ để bày cạnh đề xuất; chỉ đọc, không tính thêm.
           items:
             $ref: '#/components/schemas/PeriodStaffingDay'
@@ -13332,14 +13343,14 @@ components:
           type: array
           maxItems: 31
           uniqueItems: true
-          description: Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là [].
+          description: Ngày chưa đối soát trong kỳ hiện tại, tăng dần; rỗng là []. Không kể ngày trước ngày đầu có hoá đơn, cùng mốc với staffing_days.
           items:
             $ref: '#/components/schemas/SaleDate'
         uncounted_dates:
           type: array
           maxItems: 31
           uniqueItems: true
-          description: Ngày trong kỳ đã đóng mà không đếm két, tăng dần; rỗng là []. Không nằm trong unreconciled_dates và không phải ngày đã đối soát.
+          description: Ngày trong kỳ đã đóng mà không đếm két, tăng dần; rỗng là []. Không nằm trong unreconciled_dates và không phải ngày đã đối soát. Cùng mốc ngày đầu với unreconciled_dates.
           items:
             $ref: '#/components/schemas/SaleDate'
     PeriodPurchaseTotal:
@@ -16059,7 +16070,7 @@ components:
         amount_vnd:
           type: [integer, 'null']
           format: int64
-          description: null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0.
+          description: null khi có dòng thiếu mà không dòng nào có số; không có dòng nào thì là 0, trừ tiền công của ngày có bán mà không ai được tick công thì là null.
         revenue_percent:
           type: [integer, 'null']
           format: int64
@@ -16070,7 +16081,7 @@ components:
           description: final là số người đã ghi; provisional là số tạm tính; missing là còn phần chưa biết.
         missing_names:
           type: array
-          description: Tên thứ, người hay loại chi còn thiếu số.
+          description: Tên thứ, người hay loại chi còn thiếu số. Rỗng dù status là missing khi có bán mà không ai được tick công và tuần ấy chưa có số tuần.
           items:
             type: string
     DaySuppliesCost:

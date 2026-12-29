@@ -46,7 +46,7 @@ function BangTungNgay({ data }: { data: TongKetKyData }) {
   return <Table className="caption-top text-sm [&_td]:whitespace-normal [&_th]:whitespace-normal [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1">
     <TableCaption className="sr-only">Số người từng ngày</TableCaption>
     <TableHeader><TableRow className="text-left">
-      <TableHead scope="col">Ngày</TableHead><TableHead scope="col">Số tối thiểu</TableHead><TableHead scope="col">Số người POS khai</TableHead><TableHead scope="col">Đề xuất</TableHead>
+      <TableHead scope="col">Ngày</TableHead><TableHead scope="col">Số tối thiểu</TableHead><TableHead scope="col">Số người quầy khai</TableHead><TableHead scope="col">Đề xuất</TableHead>
     </TableRow></TableHeader>
     <TableBody>{data.staffing_days.map((d) => <TableRow key={d.sale_date}>
       <TableHead scope="row" className="text-left font-normal"><Link href={duongSoNgay(d.sale_date)} className="inline-flex min-h-11 items-center underline">{thuNgay(d.sale_date)}</Link></TableHead>

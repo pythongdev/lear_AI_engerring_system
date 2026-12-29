@@ -171,6 +171,22 @@ func TestI054_LaiBangTienBanTruMoiKhoan(t *testing.T) {
 		thieu.Lines[2].Status != TamTinh || thieu.Lines[3].Status != DaChot || tong(thieu) != 100 {
 		t.Fatalf("thiếu số: %+v", thieu)
 	}
+	// Có bán mà không ai được tick công: tiền công là chưa ghi. Không bán, hay tuần đã có số tuần, thì 0 đồng là thật.
+	for _, c := range []struct {
+		ban    int64
+		coTuan bool
+		co     string
+	}{{1000, false, ConThieu}, {0, false, DaChot}, {1000, true, DaChot}} {
+		x := dayDu
+		x.RevenueVnd, x.coTuan, x.Wages = c.ban, c.coTuan, nil
+		if err := x.tinh(thang); err != nil {
+			t.Fatal(err)
+		}
+		kiem(t, x)
+		if x.Status != c.co || x.Lines[1].Status != c.co || (x.Lines[1].AmountVnd == nil) != (c.co == ConThieu) || len(x.Lines[1].MissingNames) != 0 {
+			t.Fatalf("không ai tick, bán %d, có số tuần %v: %+v", c.ban, c.coTuan, x)
+		}
+	}
 	// Khoản mua chưa ghi là thứ gì (T-570): không đổi đồng nào của lãi, chỉ làm dòng nguyên liệu và cả ngày thành tạm tính.
 	chuaGan := dayDu
 	chuaGan.RevenueVnd = 1000

@@ -134,12 +134,22 @@ func khoangKy(period, homNay string) (Ky, error) {
 	}, nil
 }
 
+// dauNhac là ngày sớm nhất được nhắc chưa đối soát hay chưa đặt số người: trước ngày đầu có hoá đơn thì quán chưa dùng máy; chưa bán lần nào thì chỉ nhắc hôm nay
+// (ADR-186 điểm 3; TKY-17).
+func dauNhac(dauCoSo *string, homNay string) string {
+	if dauCoSo == nil {
+		return homNay
+	}
+	return min(*dauCoSo, homNay)
+}
+
 func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out PeriodSummary, err error) {
 	if err = kiemPeriod(period); err != nil {
 		return out, err
 	}
 	var soNguyenLieu []SoNguyenLieuKy
 	var ngayNguoiLam []NgayNguoiLam
+	var tuNgay string
 	err = docChuQuan(ctx, s.pool, nguoi, func(tx pgx.Tx) error {
 		moc, e := ngayban.DongHo(ctx, tx)
 		if e != nil {
@@ -155,6 +165,11 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 			return e
 		}
 		out.Period = KyTongKet{Code: period, Ky: ky}
+		dau, e := repo.docNgayDauCoSo(ctx)
+		if e != nil {
+			return e
+		}
+		tuNgay = dauNhac(dau, homNay)
 		out.Current, e = repo.docKhoang(ctx, ky.From, ky.To)
 		if e != nil {
 			return e
@@ -167,7 +182,7 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 		if e != nil {
 			return e
 		}
-		ngayNguoiLam, e = repo.docNgayNguoiLam(ctx, ky.From, ky.To)
+		ngayNguoiLam, e = repo.docNgayNguoiLam(ctx, max(ky.From, tuNgay), ky.To)
 		return e
 	})
 	if err != nil {
@@ -211,6 +226,9 @@ func (s *Service) DocKy(ctx context.Context, nguoi int64, period string) (out Pe
 	ketSvc := ket.NewService(s.pool)
 	for i := 0; i < out.Period.Days; i++ {
 		ngay := from.AddDate(0, 0, i).Format(time.DateOnly)
+		if ngay < tuNgay {
+			continue
+		}
 		state, e := ketSvc.DocTrangThaiNgay(ctx, ngay)
 		if e != nil {
 			return out, e

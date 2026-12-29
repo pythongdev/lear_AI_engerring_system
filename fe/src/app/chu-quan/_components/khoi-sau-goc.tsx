@@ -49,7 +49,7 @@ function vanHanh(d: K["OwnerPeriodOperations"]) {
 }
 function conNguoi(d: K["OwnerPeriodPeople"]) {
   const x = d.staffing, s = d.stations;
-  return noi([x.days === 0 ? "Chưa có ngày bán nào xong" : x.short_handed_days > 0 ? `Thiếu người ${so(x.short_handed_days)} ngày` : x.unrecorded_days > 0 ? `${so(x.unrecorded_days)} trên ${so(x.days)} ngày chưa khai đủ ai làm` : "Đủ người mọi ngày",
+  return noi([x.days === 0 ? "Chưa có ngày bán nào xong" : x.short_handed_days > 0 ? `Thiếu người ${so(x.short_handed_days)} ngày` : x.unrecorded_days > 0 ? `${so(x.unrecorded_days)} trên ${so(x.days)} ngày chưa khai đủ ai làm` : "Đủ người mọi ngày đã bán xong",
     s.recorded && s.thin_stations > 0 && `${so(s.thin_stations)} việc chưa đủ hai người làm được`]);
 }
 function taiChinh(d: K["OwnerPeriodFinance"]) {

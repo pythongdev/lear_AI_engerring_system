@@ -44,7 +44,7 @@ describe("Kế toán", () => {
   });
   it("A1: ba cách trả và tiền bán đúng số backend; sao kê nói số chuyển vào và trả lại", async () => {
     mo(); const p = await moPhan("Khách trả bằng gì");
-    expect(ds(p, "Khách trả bằng gì")).toEqual(["Tiền mặt3.790.000 đ", "Chuyển khoản2.400.000 đ", "Khách nợ lại111.000 đ", "Tiền bánĐã trừ giảm giá6.290.000 đ", "Đã hoàn lại kháchTrừ khỏi tiền bán khi tính lãi−30.000 đ"]);
+    expect(ds(p, "Khách trả bằng gì")).toEqual(["Tiền mặt3.790.000 đ", "Chuyển khoản2.400.000 đ", "Khách nợ lại111.000 đ", "Tiền bán chưa trừ hoànĐã trừ giảm giá6.290.000 đ", "Đã hoàn lại kháchTrừ khỏi tiền bán khi tính lãi−30.000 đ"]);
     expect(p.getByText(/^Sao kê ngân hàng phải có 2\.530\.000.*chuyển vào, 80\.000.*trả lại khách\.$/)).toBeTruthy();
   });
   it("A2: tiền đã chi ra nói nguồn từng khoản và lời coi như đã trả công; còn phải thu, phải trả không tên ai", async () => {

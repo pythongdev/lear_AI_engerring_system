@@ -34,7 +34,7 @@ describe("đề xuất trong kỳ", () => {
       "Cộng cả kỳ, tiền bán giảm 10% so với kỳ trước (1.000.000 đ).Xem từng ngày",
       "Doanh thu giảm từ 20% trở lên ở: Tại bàn (quét QR và nhân viên đặt hộ), Web đến lấy.Xem bán qua đâu",
       "Còn dùng ít hơn số ngày muốn đủ: Thịt heo, nguyên liệu số 99.Mở Nguyên liệu hôm nay",
-      "1 ngày số người POS khai ít hơn số tối thiểu: 12/10.Xem số người từng ngày",
+      "1 ngày số người quầy khai ít hơn số tối thiểu: 12/10.Xem số người từng ngày",
       "2 ngày chưa nhập số tối thiểu: 13/10, 14/10.Xem số người từng ngày",
       "2 ngày trước hôm nay chưa đối soát: 12/10, 13/10.Xem két",
     ]);
@@ -65,6 +65,12 @@ describe("đề xuất trong kỳ", () => {
     const p = await phan();
     expect(await p.findByText("Không có đề xuất nào trong kỳ này.")).toBeTruthy();
     expect(p.queryByText(/\d đề xuất/)).toBeNull();
+  });
+
+  it("TKY-17: kỳ chưa có hoá đơn thì không dẫn tới phần chưa dựng; câu về két vẫn có lối tới từng ngày", async () => {
+    moKy({ overview: tuan({ sale_days: 0 }), "/owner-period-summary": tongKet([dx("R1"), dx("R5", { dates: ["2026-10-13"] }), dx("R6", { dates: ["2026-10-12"] })]) });
+    const p = await phan(); await p.findByRole("list", { name: "Đề xuất trong kỳ" });
+    expect(p.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/chu-quan/tong-ket?ngay=2026-10-13", "#nk-ngay", "/chu-quan/tong-ket?ngay=2026-10-12"]);
   });
 
   it("cửa ấy lỗi thì chỉ phần này báo, phần khác của khối còn nguyên", async () => {

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
 import type { components } from "@/lib/api/schema";
 
-import { cong, congNgay, congNguoi, duLieuMau, HET_GIO, loiLai, troi, viec } from "../tong-quan.test-utils";
+import { cong, congNgay, congNguoi, dongLai, duLieuMau, HET_GIO, loiLai, troi, viec } from "../tong-quan.test-utils";
 import Page from "./page";
 
 type SaleDaySummary = components["schemas"]["SaleDaySummary"];
@@ -295,5 +295,31 @@ describe("TKY-04 A3: người làm và chuyện trong ngày", () => {
     const k = await khoi("Chuyện trong ngày");
     await waitFor(() => expect(k.getAllByText(/Thời tiết chưa ghi|chưa bàn nào chấm/i).length).toBeGreaterThan(0));
     expect(k.getByText("Chưa ghi")).toBeTruthy();
+  });
+});
+
+describe("TKY-17: cửa hỏng và số chưa ghi", () => {
+  it("cửa tổng kết ngày lỗi thì chỉ Tiền bán và món báo, ba khối kia còn nguyên; đọc lại được", async () => {
+    let hong = true;
+    moTrang({ tongKet: () => hong ? { status: 500, body: { code: "internal_error" } } : hetGio()(), cua: { "/day-wages/2026-10-19": congNgay([congNguoi(2, "Chị Lan")]) } });
+    const k = await khoi("Tiền bán và món"); expect((await k.findByRole("alert")).textContent).toContain("Không đọc được tổng kết"); expect(screen.queryAllByText(/Không đọc được tổng kết/)).toHaveLength(1);
+    expect(k.getByRole("region", { name: /Giờ có khách/ })).toBeTruthy(); expect(await (await khoi("Lời lãi")).findByText(/^Lãi (hôm nay|tới)/)).toBeTruthy(); await khoi("Chuyện trong ngày");
+    const n = await khoi("Người làm"); await n.findByText("Chị Lan"); expect(n.getByRole("alert").textContent).toContain("ô tick công và số máy đếm"); expect(n.queryByText(/0 người đi làm|Chưa có ai/)).toBeNull();
+    expect(within(screen.getByRole("navigation", { name: /Số chính của ngày/ })).getAllByRole("button").map((b) => b.getAttribute("aria-label")!.slice(0, 3))).toEqual(["Lãi"]);
+    hong = false; fireEvent.click(k.getByRole("button", { name: "Đọc lại" })); expect(await screen.findByText(/^38 đơn\./)).toBeTruthy();
+  });
+  it("cửa giờ công lỗi thì thẻ ghi chưa đọc được, không ghi chưa ghi", async () => {
+    moTrang({ tongKet: hetGio(), cua: { "/day-wages/2026-10-19": undefined } }); const k = await khoi("Người làm"); await k.findByRole("alert");
+    const the = k.getAllByRole("listitem")[0].textContent!; expect(the).toContain("Giờ đếnchưa đọc đượcGiờ vềchưa đọc đượcLàmchưa đọc được"); expect(the).not.toContain("chưa ghi");
+  });
+  it("có bán mà không ai được tick công thì nói chưa tick, không ra 0 người và 0 đồng, không khen đủ số", async () => {
+    moTrang({ tongKet: hetGio({ staff: [] }), cua: { "/day-wages/2026-10-19": congNgay([]), "/sale-days/2026-10-19/profit": loiLai({ read_at: HET_GIO, status: "missing", wages: [], lines: [dongLai("supplies", 900_000, 22), dongLai("wages", null, null, "missing")] }) } });
+    const k = await khoi("Người làm"); expect(await k.findByText("Chưa tick công cho ai")).toBeTruthy(); expect(k.getByRole("link", { name: "Mở Nhân viên để tick" })).toBeTruthy(); expect(k.queryByText(/0 người|\b0 đ/)).toBeNull();
+    const l = await khoi("Lời lãi"); expect(await l.findByText("Còn thiếu số")).toBeTruthy(); expect(l.queryByText("Đủ số")).toBeNull(); expect(l.getByText("Chưa tick công cho ai")).toBeTruthy(); expect(l.getByText("tiền công, vì chưa tick công cho ai")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Người: chưa tick/ })).toBeTruthy();
+  });
+  it("lãi tuần trước còn thiếu số thì nói thiếu, không gọi là tạm tính", async () => {
+    moTrang({ tongKet: hetGio(), cua: { "/sale-days/2026-10-12/profit": loiLai({ sale_date: "2026-10-12", status: "missing" }) } });
+    expect(await (await khoi("Lời lãi")).findByText(/^Thứ Hai tuần trước lãi .*, còn thiếu số\.$/)).toBeTruthy();
   });
 });

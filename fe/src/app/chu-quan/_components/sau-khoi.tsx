@@ -16,7 +16,7 @@ import { useBangVanHanh } from "./du-lieu-van-hanh";
 import { useViecDinhKy } from "./du-lieu-viec-dinh-ky";
 import { dinhDangSo, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { NhanKhoi } from "./khoi-ngay";
-import { NhanLoiLai } from "./loi-lai-ngay";
+import { chuaTickCong, NhanLoiLai } from "./loi-lai-ngay";
 import { cauDeXuatNgay, useDeXuatNgay } from "./hieu-qua-ngay";
 import { demThieu, BanBoQuen, LucNay, useBanBoQuen, soDoBan } from "./luc-nay";
 import { nhomMua } from "./nguyen-lieu-ngay";
@@ -114,7 +114,7 @@ export function KhoiLoiLai({ children }: { children: ReactNode }) {
   return <KhoiLon ma="lai" cn="LoiLaiNgay" ten="Lời lãi" nhan={x && <NhanLoiLai x={x} />} tomKhiAn tom={<Tom
     so={!x ? chuaDoc("lời lãi", tongQuan, q) : x.revenue_vnd === 0 ? `Dự tính chi ${tien(x.expense_total_vnd)} cả ngày`
       : x.profit_vnd < 0 ? `Lỗ ${tien(Math.abs(x.profit_vnd))}` : `Lãi ${tien(x.profit_vnd)}${x.profit_percent === null ? "" : `, bằng ${x.profit_percent}% tiền bán`}`}
-    co={[thieu.length > 0 && `Chưa trừ được ${tenGon(thieu, "tên")}`, x && x.supplies.unassigned_purchases.length > 0 && "Có khoản mua chưa ghi là thứ gì"]} />}>{children}</KhoiLon>;
+    co={[x && chuaTickCong(x) && "Chưa tick công cho ai", thieu.length > 0 && `Chưa trừ được ${tenGon(thieu, "tên")}`, x && x.supplies.unassigned_purchases.length > 0 && "Có khoản mua chưa ghi là thứ gì"]} />}>{children}</KhoiLon>;
 }
 
 /** Báo nghỉ chưa xem, N1 và N3 báo mọi lúc; mua cho mai chỉ từ 11:00, trước đó khối *Nguyên liệu* đã nói (HNG-07 A5). */

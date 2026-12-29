@@ -65,6 +65,12 @@ function mo(tra: () => Tra | Promise<Tra> = () => ({ status: 200, body: tuan() }
 const khoi = () => screen.findByRole("region", { name: "Nhìn chung" });
 const nhip = async (ten = "Từng ngày") => within(await khoi()).findByRole("region", { name: ten });
 
+/** Nút khoá bằng aria-disabled để giữ focus (TKY-17), nên bấm phải không đi đâu. */
+function khoa(ten: string) {
+  const nut = screen.getByRole("button", { name: ten }), lan = push.mock.calls.length; fireEvent.click(nut);
+  return nut.getAttribute("aria-disabled") === "true" && !(nut as HTMLButtonElement).disabled && push.mock.calls.length === lan;
+}
+
 describe("A1: bốn kỳ theo URL", () => {
   it("?ngay= cũ mở kỳ Ngày, không gọi cửa theo kỳ", async () => {
     thamSo = "ngay=2026-10-15";
@@ -83,25 +89,25 @@ describe("A1: bốn kỳ theo URL", () => {
   it("hôm nay thì không sang được ngày sau; ngày sai trên URL thì không nút nào đi được", async () => {
     mo();
     await screen.findByRole("region", { name: "Tiền bán và món" });
-    expect((screen.getByRole("button", { name: "Ngày sau" }) as HTMLButtonElement).disabled).toBe(true);
-    cleanup(); thamSo = "ngay=2026-13-40"; mo();
-    expect((await screen.findByRole("button", { name: "Ngày trước" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(khoa("Ngày sau")).toBe(true);
+    cleanup(); thamSo = "ngay=2026-13-40"; mo(); await screen.findByRole("button", { name: "Ngày trước" });
+    expect(khoa("Ngày trước")).toBe(true);
   });
   it("kỳ Tuần: đọc theo ngày trên URL, thiếu thì ngày bán backend trả; nút kỳ trước đi tới ngày liền trước kỳ", async () => {
     thamSo = "ky=tuan";
     const { goi } = mo();
     await nhip();
     expect(goi.filter((g) => g.startsWith("/owner-periods/overview"))).toEqual(["/owner-periods/overview?period=week&date=2026-10-16"]);
-    expect(screen.getByText("Tuần 12/10 tới 18/10/2026")).toBeTruthy();
+    expect(screen.getByText("Tuần 12/10 tới 16/10/2026")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Tuần trước" }));
     expect(push.mock.lastCall![0]).toBe("/chu-quan/tong-ket?ky=tuan&ngay=2026-10-11");
-    expect((screen.getByRole("button", { name: "Tuần sau" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(khoa("Tuần sau")).toBe(true);
   });
   it("tuần đã qua thì sang được tuần sau; tuần đầu tiên có số thì không lùi nữa", async () => {
     thamSo = "ky=tuan&ngay=2026-10-14";
     mo(() => ({ status: 200, body: tuan({}, { today: "2026-10-30", to: "2026-10-18", first_sale_date: "2026-10-12" }) }));
     await nhip();
-    expect((screen.getByRole("button", { name: "Tuần trước" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(khoa("Tuần trước")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Tuần sau" }));
     expect(push.mock.lastCall![0]).toBe("/chu-quan/tong-ket?ky=tuan&ngay=2026-10-19");
   });
@@ -178,7 +184,7 @@ describe("A2: khối Nhìn chung", () => {
     const p = within(screen.getByRole("region", { name: "Tiền đi đâu" }));
     expect(within(p.getByRole("list", { name: /phần trăm tiền bán/ })).getAllByRole("listitem").map((l) => l.textContent)).toEqual([
       "Nguyên liệu3.000.000 đ, kỳ trước 41%39%", "Tiền công người làm2.000.000 đ26%", "Tiền thuê nhà1.000.000 đ14%", "Lãi1.600.000 đ, kỳ trước 18%21%"]);
-    expect(p.getByRole("note").textContent).toContain("Lãi này đang cao hơn thật, vì có ngày chưa trừ được:giá hoặc lượng dùng của Hành khô: 3 ngàygiờ làm hoặc mức giờ của người làm: 1 ngày");
+    expect(p.getByRole("note").textContent).toContain("Lãi này đang cao hơn thật, vì có ngày chưa trừ được:giá hoặc lượng dùng của Hành khô: 3 ngàytick công, giờ làm hoặc mức giờ của người làm: 1 ngày");
     expect(screen.getByText("Còn thiếu số")).toBeTruthy();
   });
   it("kỳ lỗ: nói lỗ, không hiện số âm", async () => {
@@ -222,6 +228,8 @@ describe("A4: từng trạng thái", () => {
     thamSo = "ky=tuan"; const { goi } = mo(undefined, { status: 403, body: { code: "owner_only" } });
     expect((await screen.findByRole("alert")).textContent).toContain("Không đọc được ngày bán hiện tại");
     expect(goi.some((g) => g.startsWith("/owner-periods"))).toBe(false);
+    expect(screen.getByText("Chưa đọc được kỳ")).toBeTruthy(); const lan = goi.length;
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại" })); await waitFor(() => expect(goi.slice(lan)).toEqual(["/owner-overview"]));
   });
   it("máy chưa bán lần nào, và kỳ trước ngày dùng máy: nói rõ, không ra 0 đồng", async () => {
     thamSo = "ky=tuan";
@@ -229,6 +237,7 @@ describe("A4: từng trạng thái", () => {
     mo(() => ({ status: 200, body: tuan(trong, { sale_days: 0, first_sale_date: null, previous_comparable: false }) }));
     expect(await screen.findByText(/Máy chưa có hoá đơn nào/)).toBeTruthy();
     expect((await khoi()).textContent).not.toMatch(/0 đ/);
+    expect(within(screen.getByRole("navigation", { name: /Số chính của kỳ/ })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Bán–chưa có"]);
     cleanup(); mo(() => ({ status: 200, body: tuan(trong, { sale_days: 0, first_sale_date: "2026-11-02", previous_comparable: false }) }));
     expect(await screen.findByText(/Số có từ 02\/11\/2026/)).toBeTruthy();
   });
@@ -273,5 +282,22 @@ describe("A4: từng trạng thái", () => {
     g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" })); expect(await g.findByText(/^Bán 1,5 tr một ngày\. Chưa có kỳ trước để so\.$/)).toBeTruthy(); expect(g.getByText("Chưa đủ số")).toBeTruthy(); expect(g.queryByText("Ổn")).toBeNull();
     cleanup(); mo(() => ({ status: 200, body: tuan({ daily: [], channels: [] }, { sale_days: 0 }) })); g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" }));
     expect(await g.findByText("Kỳ này chưa có hoá đơn nào.")).toBeTruthy(); expect(g.queryByRole("list")).toBeNull();
+  });
+});
+
+describe("TKY-17: thứ tự khối và bàn phím", () => {
+  const cacKhoi = () => [...document.querySelectorAll<HTMLElement>("[data-khoi]")].map((x) => x.dataset.khoi);
+  it("một cột thì đúng thứ tự đọc của bản mẫu; đủ rộng thì hai cột, mỗi cột sáu khối", async () => {
+    thamSo = "ky=tuan"; mo(); await khoi();
+    expect(cacKhoi()).toEqual(["nhin", "goc", "mon", "kh", "tt", "nl", "vh", "nk", "tc", "kt", "bh", "mr"]);
+    cleanup(); const do_ = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 900 } as DOMRect);
+    mo(); await khoi(); expect(cacKhoi()).toEqual(["nhin", "mon", "kh", "tt", "nl", "bh", "goc", "vh", "nk", "tc", "kt", "mr"]); do_.mockRestore();
+  });
+  it("đang đọc kỳ mới thì nút kỳ trước còn giữ focus", async () => {
+    thamSo = "ky=tuan"; let dau = true;
+    const { veLai } = mo(() => dau ? { status: 200, body: tuan() } : new Promise<Tra>(() => {}));
+    await nhip(); const nut = screen.getByRole("button", { name: "Tuần trước" }); nut.focus(); fireEvent.click(nut);
+    dau = false; thamSo = "ky=tuan&ngay=2026-10-11"; veLai(); await screen.findByText("Đang đọc phần Nhìn chung…");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Tuần trước" })); expect(khoa("Tuần trước")).toBe(true);
   });
 });

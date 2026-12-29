@@ -104,6 +104,7 @@ type DayProfit struct {
 	Bonuses         []ThuongNgay          `json:"holiday_bonuses"`
 	ReadAt          time.Time             `json:"read_at"`
 	thang           []khoanchi.KhoanThang
+	coTuan          bool // tuần chứa ngày đã có số tiền công của tuần
 }
 
 // DocLoiLai đọc mọi nguồn trong một giao dịch rồi tính; ngày đã kiểm hình ở cửa.
@@ -152,7 +153,7 @@ func DocLoiLaiKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([]DayProfi
 	if err = repo.docThuongNgay(ctx, dsNgay, viTri); err != nil {
 		return nil, err
 	}
-	cong, err := tiencong.CongVaoLaiKhoang(ctx, tx, tu, den)
+	cong, coTuan, err := tiencong.CongVaTuanKhoang(ctx, tx, tu, den)
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +165,7 @@ func DocLoiLaiKhoang(ctx context.Context, tx pgx.Tx, tu, den string) ([]DayProfi
 		return nil, fmt.Errorf("lời lãi %s–%s: các nguồn khác số ngày", tu, den)
 	}
 	for i := range out {
-		out[i].Wages, out[i].thang = cong[i], thang[i].Items
+		out[i].Wages, out[i].thang, out[i].coTuan = cong[i], thang[i].Items, coTuan[i]
 		if err = out[i].tinh(thang[i]); err != nil {
 			return nil, err
 		}
@@ -233,6 +234,10 @@ func (p *DayProfit) tinh(thang khoanchi.TraThang) error {
 		thuong.them(&x.AmountVnd, "", false)
 	}
 	p.Lines = []DongLai{nl.dong("supplies"), cong.dong("wages"), dien.dong("monthly_expenses"), khac.dong("other_expenses"), thuong.dong("holiday_bonuses")}
+	// Có bán mà không ai được tick công thì tiền công là chưa ghi, không phải 0 đồng (ADR-182 điểm 9, thêm ở TKY-17).
+	if p.RevenueVnd > 0 && len(p.Wages) == 0 && !p.coTuan {
+		p.Lines[1].AmountVnd, p.Lines[1].Status = nil, ConThieu
+	}
 	for _, g := range []gomKhoan{nl, cong, dien, khac, thuong, mua} {
 		if g.err != nil {
 			return g.err
