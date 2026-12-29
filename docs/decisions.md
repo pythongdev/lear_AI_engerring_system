@@ -11258,6 +11258,9 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
    đó là bày lương từng người. Lược đồ `docs/product/2-db/53-luoc-do-tram-lam-duoc.md`.
 9. **Không tính giá vốn hay lãi từng món** (`B22`). **Không tính thuế**, không nói quán phải mở sổ nào: chỉ gom số theo quý để đưa kế toán. Tên mẫu sổ theo Thông tư 152/2025/TT-BTC, kiểm lại văn bản
    lúc dựng `TKY-24`.
+   Dựng ở `TKY-24` (2026-12-28): tên bốn mẫu S2b, S2c, S2d, S2e-HKD đã đối chiếu với Điều 6 của bản đăng Công báo số 51 ngày 23/01/2026. Các chỗ sau là chọn của Claude: tiền trả trước tính theo cách khách đã
+   đưa, vào ngày thành hoá đơn; tiền hoàn khách đứng ngoài *tiền đã chi ra*; công của kỳ coi như đã trả đủ; ngày mở lại két là chưa đối soát; lời giải thích số lệch không hiện vì có thể nêu tên người; tệp tải về là
+   CSV từng ngày, dựng ở trình duyệt từ số backend trả.
 
 **Why:** thiếu tiền nhà và công của chính chủ quán thì lãi trông cao hơn thật, và mọi kết luận dựa vào nó đều lạc quan sai. Điểm 1 dùng đúng thứ đang chạy, nên số đúng từ hôm chủ quán ghi hai khoản.
 

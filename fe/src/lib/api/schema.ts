@@ -928,6 +928,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/accounting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc số kế toán của kỳ chứa một ngày (ADR-187 điểm 3, 5, 9).
+         * @description Lớp chu_quan. Chỉ gom số đã ghi: không thuế suất, không số thuế, không nói quán phải mở sổ nào, không tên khách, mối hay người làm. Tham số kiểm như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodAccounting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner-periods/finance": {
         parameters: {
             query?: never;
@@ -6239,6 +6259,212 @@ export interface components {
             fixes: components["schemas"]["OwnerPeriodFix"][];
             /** Format: date-time */
             read_at: string;
+        };
+        /** @description Khối Kế toán của một kỳ. Tiền bán đã trừ giảm giá (ADR-098 điểm 2). */
+        OwnerPeriodAccounting: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            /** @description Lãi của kỳ, để nói còn khoản nào thiếu hay tạm tính. */
+            profit: components["schemas"]["OwnerPeriodProfit"] | null;
+            till: components["schemas"]["OwnerPeriodAccountingTill"];
+            received: components["schemas"]["OwnerPeriodAccountingReceived"];
+            spent: components["schemas"]["OwnerPeriodAccountingSpent"];
+            open: components["schemas"]["OwnerPeriodAccountingOpen"];
+            year: components["schemas"]["OwnerPeriodAccountingYear"];
+            /** @description Mỗi ngày của kỳ một dòng, kể cả ngày nghỉ, để tải thành tệp. */
+            days: components["schemas"]["OwnerPeriodAccountingDay"][];
+            /** Format: date-time */
+            read_at: string;
+        };
+        /** @description Két của những ngày bán đã xong. matched_days, off_days, uncounted_days và open_days cộng lại bằng days; ngày đóng không đếm không phải khớp hay lệch (I-021). */
+        OwnerPeriodAccountingTill: {
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            matched_days: number;
+            /** Format: int64 */
+            off_days: number;
+            /** Format: int64 */
+            uncounted_days: number;
+            /**
+             * Format: int64
+             * @description Chưa đối soát, kể cả ngày đã mở lại.
+             */
+            open_days: number;
+            /**
+             * Format: int64
+             * @description off_days cộng open_days.
+             */
+            attention_days: number;
+            /**
+             * Format: int64
+             * @description Tổng số lệch của các ngày lệch, âm là thiếu.
+             */
+            gap_vnd: number;
+            /** @description Năm ngày gần nhất. */
+            off: components["schemas"]["OwnerPeriodAccountingGap"][];
+            /** @description Năm ngày gần nhất. */
+            uncounted_on: components["schemas"]["SaleDate"][];
+            /** @description Năm ngày gần nhất. */
+            open_on: components["schemas"]["SaleDate"][];
+        };
+        OwnerPeriodAccountingGap: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            gap_vnd: number;
+        };
+        /** @description cash_vnd, transfer_vnd và debt_vnd cộng lại bằng sales_vnd. Tiền khách trả trước nằm ở cách khách đã đưa. */
+        OwnerPeriodAccountingReceived: {
+            /**
+             * Format: int64
+             * @description Tiền bán trước khi trừ hoàn.
+             */
+            sales_vnd: number;
+            /** Format: int64 */
+            cash_vnd: number;
+            /** Format: int64 */
+            transfer_vnd: number;
+            /**
+             * Format: int64
+             * @description Khách nợ thêm trong kỳ.
+             */
+            debt_vnd: number;
+            /**
+             * Format: int64
+             * @description null khi chưa bán được đồng nào.
+             */
+            cash_percent: number | null;
+            /** Format: int64 */
+            transfer_percent: number | null;
+            /** Format: int64 */
+            refunds_vnd: number;
+            /**
+             * Format: int64
+             * @description Tiền chuyển khoản sao kê phải có: gồm nợ cũ thu được và tiền trả trước nhận trong kỳ.
+             */
+            bank_in_vnd: number;
+            /**
+             * Format: int64
+             * @description Tiền chuyển khoản trả lại khách.
+             */
+            bank_out_vnd: number;
+        };
+        /** @description Tiền đã trả trong kỳ: không gồm mua nợ, công của chủ quán và tiền hoàn khách. Tiền công coi như đã trả đủ, vì máy không ghi lúc trả. */
+        OwnerPeriodAccountingSpent: {
+            items: components["schemas"]["OwnerPeriodAccountingSpentItem"][];
+            /**
+             * Format: int64
+             * @description Bằng hạng tử chi của sổ két trong kỳ (I-021).
+             */
+            till_vnd: number;
+            /** Format: int64 */
+            own_vnd: number;
+            /** Format: int64 */
+            total_vnd: number;
+        };
+        OwnerPeriodAccountingSpentItem: {
+            /** @enum {string} */
+            code: "category" | "supplier_payment" | "advance" | "bonus" | "wages";
+            /**
+             * Format: int64
+             * @description Chỉ có ở category.
+             */
+            expense_category_id: number | null;
+            /** @description Tên loại chi, chỉ có ở category. */
+            name: string | null;
+            from_till: boolean;
+            /** Format: int64 */
+            amount_vnd: number;
+        };
+        /** @description Còn phải thu, phải trả tính tới hết ngày as_of. */
+        OwnerPeriodAccountingOpen: {
+            as_of: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            customer_debt_vnd: number;
+            /**
+             * Format: int64
+             * @description Số hoá đơn còn nợ.
+             */
+            customer_debts: number;
+            oldest_debt_date: components["schemas"]["SaleDate"] | null;
+            /**
+             * Format: int64
+             * @description Khách đã trả trước mà chưa giao món.
+             */
+            prepaid_vnd: number;
+            /** Format: int64 */
+            prepaid_orders: number;
+            /**
+             * Format: int64
+             * @description Âm khi lần trả mang ngày sớm hơn lần mua nợ.
+             */
+            supplier_debt_vnd: number;
+            /**
+             * Format: int64
+             * @description Đã tạm ứng trong kỳ.
+             */
+            advances_vnd: number;
+        };
+        /** @description Tiền bán đã trừ hoàn, từ đầu năm của ngày cuối kỳ tới ngày ấy. */
+        OwnerPeriodAccountingYear: {
+            /** Format: int64 */
+            year: number;
+            /** Format: int64 */
+            revenue_vnd: number;
+            quarters: components["schemas"]["OwnerPeriodAccountingQuarter"][];
+        };
+        /** @description revenue_vnd bằng tổng các tháng. */
+        OwnerPeriodAccountingQuarter: {
+            /** Format: int64 */
+            quarter: number;
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            /** @description Máy chưa có số từ đầu quý. */
+            late_start: boolean;
+            /** @description Quý chưa hết tính tới cuối kỳ. */
+            running: boolean;
+            /** Format: int64 */
+            revenue_vnd: number;
+            months: components["schemas"]["OwnerPeriodAccountingMonth"][];
+        };
+        OwnerPeriodAccountingMonth: {
+            /** @description Dạng YYYY-MM. */
+            month: string;
+            /** Format: int64 */
+            revenue_vnd: number;
+        };
+        OwnerPeriodAccountingDay: {
+            sale_date: components["schemas"]["SaleDate"];
+            /** Format: int64 */
+            order_count: number;
+            /** Format: int64 */
+            sales_vnd: number;
+            /** Format: int64 */
+            refunds_vnd: number;
+            /** Format: int64 */
+            revenue_vnd: number;
+            /** Format: int64 */
+            cash_vnd: number;
+            /** Format: int64 */
+            transfer_vnd: number;
+            /** Format: int64 */
+            debt_vnd: number;
+            /**
+             * Format: int64
+             * @description Tiền chi từ két.
+             */
+            till_vnd: number;
+            /**
+             * Format: int64
+             * @description Tiền riêng đã chi, chưa gồm tiền công.
+             */
+            own_vnd: number;
+            /** @enum {string} */
+            till_status: "reconciled" | "uncounted" | "open";
+            /**
+             * Format: int64
+             * @description null khi ngày chưa đối soát.
+             */
+            gap_vnd: number | null;
         };
         /** @description Khối Tài chính của một kỳ. Mọi khoản lấy từ lãi của kỳ (ADR-186 điểm 3); null khi kỳ chưa có số nào. */
         OwnerPeriodFinance: {
@@ -11949,6 +12175,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodExpansion"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodAccounting: {
+        parameters: {
+            query: {
+                period: "week" | "month" | "year";
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodAccounting"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -20057,6 +20315,7 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const pathsOwnerPeriodsExpansionGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/expansion"]["get"]["parameters"]["query"]["period"]> = ["month", "year"];
+export const pathsOwnerPeriodsAccountingGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/accounting"]["get"]["parameters"]["query"]["period"]> = ["week", "month", "year"];
 export const pathsOwnerPeriodsFinanceGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/finance"]["get"]["parameters"]["query"]["period"]> = ["week", "month", "year"];
 export const pathsOwnerPeriodsPeopleGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/people"]["get"]["parameters"]["query"]["period"]> = ["week", "month", "year"];
 export const pathsAccountsGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/accounts"]["get"]["parameters"]["query"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
@@ -20087,6 +20346,8 @@ export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<c
 export const ownerPeriodCustomerGroupCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCustomerGroup"]["code"]> = ["weekday_quick", "table_other", "delivery", "pickup", "weekend_big_table", "big_preorder"];
 export const improvementMetricValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementMetric"]> = ["peak_wait", "long_wait_tables", "revenue", "delivery_orders", "supplies_percent", "dish_quantity", "unreconciled_days"];
 export const improvementFixCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementFixCode"]> = ["waiting", "supply_price", "short_handed", "dish_down", "cash"];
+export const ownerPeriodAccountingSpentItemCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodAccountingSpentItem"]["code"]> = ["category", "supplier_payment", "advance", "bonus", "wages"];
+export const ownerPeriodAccountingDayTill_statusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodAccountingDay"]["till_status"]> = ["reconciled", "uncounted", "open"];
 export const ownerPeriodBreakEvenStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodBreakEven"]["status"]> = ["final", "provisional", "missing"];
 export const ownerPeriodHeavyCostStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodHeavyCost"]["status"]> = ["final", "provisional", "missing"];
 export const ownerPeriodProfitPaceUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodProfitPace"]["unit"]> = ["day", "week", "month"];

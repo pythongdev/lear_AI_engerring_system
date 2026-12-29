@@ -18,6 +18,8 @@ type (
 	thamTienChi      = sqlcgen.DocTienChiKyParams
 	dongTienThu      = sqlcgen.DocTienThuKyRow
 	dongTienChi      = sqlcgen.DocTienChiKyRow
+	thamChiLoai      = sqlcgen.DocChiTheoLoaiParams
+	thamKeToanNgay   = sqlcgen.DocKeToanNgayParams
 	khoangMuaChuaGan = sqlcgen.DocMuaChuaGanNgayParams
 )
 

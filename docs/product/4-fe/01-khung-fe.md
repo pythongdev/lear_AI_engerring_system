@@ -142,6 +142,7 @@ bày năm ô tick; mỗi lần bấm gửi `PUT /people/{person_id}/stations/{st
 `GET /owner-periods/people`: giờ công và tiền công, một giờ công bán được bao nhiêu, đến muộn và nghỉ, số người của mỗi trạm, việc giao và đánh giá. Khối không có tên ai.
 **Khối *Tài chính* (TKY-23, 2026-12-28, ADR-187 điểm 2).** Ở `/chu-quan/tong-ket`, `khoi-tai-chinh-ky.tsx` (`#tc`, sau *Con người*) đọc `GET /owner-periods/finance`: hoà vốn, hai khoản nặng nhất, lãi lên xuống,
 lãi có thành tiền không, hết kỳ được bao nhiêu (chỉ khi backend ước được) và thử đổi một thứ. Phần cuối là chỗ duy nhất của màn chủ quán tính tiền: một hàm ở `thu-doi-mot-thu.ts`, hệ số do backend trả, không ghi gì.
+Khối *Kế toán* (TKY-24, 2026-12-28, ADR-187 điểm 9): `khoi-ke-toan-ky.tsx` (`#kt`, ngay sau *Tài chính*) đọc `GET /owner-periods/accounting`; tệp từng ngày dựng ở `tep-ke-toan.ts`, không gọi thêm cửa nào.
 Ở `/chu-quan/khoan-chi`, mục tiền riêng không theo dõi lượng có nút *Là công của tôi*, gửi `PUT /expense-categories/{expense_category_id}/owner-wage` kèm lý do.
 ## 3. Lớp gọi API
 

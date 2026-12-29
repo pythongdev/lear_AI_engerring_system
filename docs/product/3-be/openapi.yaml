@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.158.0
+  version: 0.159.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1842,6 +1842,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodExpansion'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/accounting:
+    get:
+      operationId: getOwnerPeriodAccounting
+      tags: [tongket]
+      summary: Chủ quán đọc số kế toán của kỳ chứa một ngày (ADR-187 điểm 3, 5, 9).
+      description: >-
+        Lớp chu_quan. Chỉ gom số đã ghi: không thuế suất, không số thuế, không nói quán phải mở sổ nào, không tên khách, mối hay người làm.
+        Tham số kiểm như /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            type: string
+            enum: [week, month, year]
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodAccounting'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -11280,6 +11313,300 @@ components:
         read_at:
           type: string
           format: date-time
+    OwnerPeriodAccounting:
+      type: object
+      description: "Khối Kế toán của một kỳ. Tiền bán đã trừ giảm giá (ADR-098 điểm 2)."
+      required: [period, profit, till, received, spent, open, year, days, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        profit:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodProfit'
+            - type: 'null'
+          description: "Lãi của kỳ, để nói còn khoản nào thiếu hay tạm tính."
+        till:
+          $ref: '#/components/schemas/OwnerPeriodAccountingTill'
+        received:
+          $ref: '#/components/schemas/OwnerPeriodAccountingReceived'
+        spent:
+          $ref: '#/components/schemas/OwnerPeriodAccountingSpent'
+        open:
+          $ref: '#/components/schemas/OwnerPeriodAccountingOpen'
+        year:
+          $ref: '#/components/schemas/OwnerPeriodAccountingYear'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodAccountingDay'
+          description: "Mỗi ngày của kỳ một dòng, kể cả ngày nghỉ, để tải thành tệp."
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodAccountingTill:
+      type: object
+      description: "Két của những ngày bán đã xong. matched_days, off_days, uncounted_days và open_days cộng lại bằng days; ngày đóng không đếm không phải khớp hay lệch (I-021)."
+      required: [days, matched_days, off_days, uncounted_days, open_days, attention_days, gap_vnd, off, uncounted_on, open_on]
+      properties:
+        days:
+          type: integer
+          format: int64
+          minimum: 0
+        matched_days:
+          type: integer
+          format: int64
+          minimum: 0
+        off_days:
+          type: integer
+          format: int64
+          minimum: 0
+        uncounted_days:
+          type: integer
+          format: int64
+          minimum: 0
+        open_days:
+          type: integer
+          format: int64
+          minimum: 0
+          description: "Chưa đối soát, kể cả ngày đã mở lại."
+        attention_days:
+          type: integer
+          format: int64
+          minimum: 0
+          description: "off_days cộng open_days."
+        gap_vnd:
+          type: integer
+          format: int64
+          description: "Tổng số lệch của các ngày lệch, âm là thiếu."
+        off:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodAccountingGap'
+          description: "Năm ngày gần nhất."
+        uncounted_on:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleDate'
+          description: "Năm ngày gần nhất."
+        open_on:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleDate'
+          description: "Năm ngày gần nhất."
+    OwnerPeriodAccountingGap:
+      type: object
+      required: [sale_date, gap_vnd]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        gap_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodAccountingReceived:
+      type: object
+      description: "cash_vnd, transfer_vnd và debt_vnd cộng lại bằng sales_vnd. Tiền khách trả trước nằm ở cách khách đã đưa."
+      required: [sales_vnd, cash_vnd, transfer_vnd, debt_vnd, cash_percent, transfer_percent, refunds_vnd, bank_in_vnd, bank_out_vnd]
+      properties:
+        sales_vnd:
+          type: integer
+          format: int64
+          description: "Tiền bán trước khi trừ hoàn."
+        cash_vnd:
+          type: integer
+          format: int64
+        transfer_vnd:
+          type: integer
+          format: int64
+        debt_vnd:
+          type: integer
+          format: int64
+          description: "Khách nợ thêm trong kỳ."
+        cash_percent:
+          type: [integer, 'null']
+          format: int64
+          description: "null khi chưa bán được đồng nào."
+        transfer_percent:
+          type: [integer, 'null']
+          format: int64
+        refunds_vnd:
+          type: integer
+          format: int64
+        bank_in_vnd:
+          type: integer
+          format: int64
+          description: "Tiền chuyển khoản sao kê phải có: gồm nợ cũ thu được và tiền trả trước nhận trong kỳ."
+        bank_out_vnd:
+          type: integer
+          format: int64
+          description: "Tiền chuyển khoản trả lại khách."
+    OwnerPeriodAccountingSpent:
+      type: object
+      description: "Tiền đã trả trong kỳ: không gồm mua nợ, công của chủ quán và tiền hoàn khách. Tiền công coi như đã trả đủ, vì máy không ghi lúc trả."
+      required: [items, till_vnd, own_vnd, total_vnd]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodAccountingSpentItem'
+        till_vnd:
+          type: integer
+          format: int64
+          description: "Bằng hạng tử chi của sổ két trong kỳ (I-021)."
+        own_vnd:
+          type: integer
+          format: int64
+        total_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodAccountingSpentItem:
+      type: object
+      required: [code, expense_category_id, name, from_till, amount_vnd]
+      properties:
+        code:
+          type: string
+          enum: [category, supplier_payment, advance, bonus, wages]
+        expense_category_id:
+          type: [integer, 'null']
+          format: int64
+          description: "Chỉ có ở category."
+        name:
+          type: [string, 'null']
+          description: "Tên loại chi, chỉ có ở category."
+        from_till:
+          type: boolean
+        amount_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodAccountingOpen:
+      type: object
+      description: "Còn phải thu, phải trả tính tới hết ngày as_of."
+      required: [as_of, customer_debt_vnd, customer_debts, oldest_debt_date, prepaid_vnd, prepaid_orders, supplier_debt_vnd, advances_vnd]
+      properties:
+        as_of:
+          $ref: '#/components/schemas/SaleDate'
+        customer_debt_vnd:
+          type: integer
+          format: int64
+        customer_debts:
+          type: integer
+          format: int64
+          minimum: 0
+          description: "Số hoá đơn còn nợ."
+        oldest_debt_date:
+          anyOf:
+            - $ref: '#/components/schemas/SaleDate'
+            - type: 'null'
+        prepaid_vnd:
+          type: integer
+          format: int64
+          description: "Khách đã trả trước mà chưa giao món."
+        prepaid_orders:
+          type: integer
+          format: int64
+          minimum: 0
+        supplier_debt_vnd:
+          type: integer
+          format: int64
+          description: "Âm khi lần trả mang ngày sớm hơn lần mua nợ."
+        advances_vnd:
+          type: integer
+          format: int64
+          description: "Đã tạm ứng trong kỳ."
+    OwnerPeriodAccountingYear:
+      type: object
+      description: "Tiền bán đã trừ hoàn, từ đầu năm của ngày cuối kỳ tới ngày ấy."
+      required: [year, revenue_vnd, quarters]
+      properties:
+        year:
+          type: integer
+          format: int64
+          minimum: 0
+        revenue_vnd:
+          type: integer
+          format: int64
+        quarters:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodAccountingQuarter'
+    OwnerPeriodAccountingQuarter:
+      type: object
+      description: "revenue_vnd bằng tổng các tháng."
+      required: [quarter, from, to, late_start, running, revenue_vnd, months]
+      properties:
+        quarter:
+          type: integer
+          format: int64
+          minimum: 0
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        late_start:
+          type: boolean
+          description: "Máy chưa có số từ đầu quý."
+        running:
+          type: boolean
+          description: "Quý chưa hết tính tới cuối kỳ."
+        revenue_vnd:
+          type: integer
+          format: int64
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodAccountingMonth'
+    OwnerPeriodAccountingMonth:
+      type: object
+      required: [month, revenue_vnd]
+      properties:
+        month:
+          type: string
+          description: "Dạng YYYY-MM."
+        revenue_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodAccountingDay:
+      type: object
+      required: [sale_date, order_count, sales_vnd, refunds_vnd, revenue_vnd, cash_vnd, transfer_vnd, debt_vnd, till_vnd, own_vnd, till_status, gap_vnd]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        order_count:
+          type: integer
+          format: int64
+          minimum: 0
+        sales_vnd:
+          type: integer
+          format: int64
+        refunds_vnd:
+          type: integer
+          format: int64
+        revenue_vnd:
+          type: integer
+          format: int64
+        cash_vnd:
+          type: integer
+          format: int64
+        transfer_vnd:
+          type: integer
+          format: int64
+        debt_vnd:
+          type: integer
+          format: int64
+        till_vnd:
+          type: integer
+          format: int64
+          description: "Tiền chi từ két."
+        own_vnd:
+          type: integer
+          format: int64
+          description: "Tiền riêng đã chi, chưa gồm tiền công."
+        till_status:
+          type: string
+          enum: [reconciled, uncounted, open]
+        gap_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: "null khi ngày chưa đối soát."
     OwnerPeriodFinance:
       type: object
       description: >-

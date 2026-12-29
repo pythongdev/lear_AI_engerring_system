@@ -28,6 +28,7 @@ import { ngayDu } from "./khoi-ngay";
 import { KhoiKhachKy, oSao, useKhachKy } from "./khoi-khach-ky";
 import { KhoiConNguoiKy } from "./khoi-con-nguoi-ky";
 import { KhoiTaiChinhKy } from "./khoi-tai-chinh-ky";
+import { KhoiKeToanKy } from "./khoi-ke-toan-ky";
 import { KhoiMoRong } from "./khoi-mo-rong";
 import { KhoiMonThich } from "./khoi-mon-ky";
 import { KhoiNhinChungKy, oNhinChung } from "./khoi-nhin-chung-ky";
@@ -39,8 +40,8 @@ import { DanNguyenLieu, KhoiChuyenNgay, KhoiLaiNgay, KhoiNguoiLam, KhoiTienBan, 
 
 /** Bốn kỳ trên một trang (TKY-03, ADR-186 điểm 1): `?ky=` thiếu là kỳ ngày, giữ nguyên sổ một ngày đang có. Khung Ẩn/Hiện bọc ngoài cả bốn kỳ nên
  * đổi kỳ thì khối đang mở vẫn mở. Khối mới của lane TKY thêm vào `BO_KY`. */
-const BO_KY: BoKhoi = { khoi: ["nhin", "mon", "kh", "tt", "nl", "vh", "nk", "tc", "bh", "mr"], phan: { nhin: ["nhin-nhip", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"], kh: ["kh-nhom", "kh-can", "kh-quen", "kh-sao", "kh-hoi"],
-  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-khau", "vh-ban", "vh-giao", "vh-may", "vh-so", "vh-nep"], nk: ["nk-cong", "nk-suat", "nk-den", "nk-thay", "nk-viec"], tc: ["tc-hv", "tc-chi", "tc-nhip", "tc-dong", "tc-du", "tc-thu"], bh: ["bh-sua", "bh-bai", "bh-ghi"],
+const BO_KY: BoKhoi = { khoi: ["nhin", "mon", "kh", "tt", "nl", "vh", "nk", "tc", "kt", "bh", "mr"], phan: { nhin: ["nhin-nhip", "nhin-lai"], mon: ["mon-ban", "mon-doi", "mon-ngon"], kh: ["kh-nhom", "kh-can", "kh-quen", "kh-sao", "kh-hoi"],
+  tt: ["tt-troi", "tt-thu", "tt-gio"], nl: ["nl-dung", "nl-gia", "nl-mua"], vh: ["vh-vuong", "vh-khau", "vh-ban", "vh-giao", "vh-may", "vh-so", "vh-nep"], nk: ["nk-cong", "nk-suat", "nk-den", "nk-thay", "nk-viec"], tc: ["tc-hv", "tc-chi", "tc-nhip", "tc-dong", "tc-du", "tc-thu"], kt: ["kt-du", "kt-ket", "kt-tra", "kt-chi", "kt-no", "kt-thue"], bh: ["bh-sua", "bh-bai", "bh-ghi"],
   mr: ["mr-dk", "mr-giao", "mr-mon", "mr-gio", "mr-hai"] } };
 const BO_NGAY: BoKhoi = { khoi: ["ban", "lai", "ng", "ch"], phan: { ban: ["ban-mon", "ban-gio"], ng: ["ng-cong"], lai: ["nl-tien"], ch: ["ch-troi", "ch-sao", "ch-ghi"] } };
 const MO_SAN = ["nhin", "nhin-nhip", "ban", "ban-mon", "lai", "ng", "ch", "ch-troi"];
@@ -58,7 +59,7 @@ export function TrangTongKet() {
       {!dai ? <SoMotNgay ngay={ngay} loiNgayBan={chuaCoNgay} /> : chuaCoNgay
         ? <Alert role="alert"><AlertDescription>Không đọc được ngày bán hiện tại. Hãy thử lại.</AlertDescription></Alert>
         : <><DongKyDai period={dai} ngay={ngay} /><HaiCot trai={<><KhoiNhinChungKy period={dai} ngay={ngay} /><KhoiMonThich period={dai} ngay={ngay} /><KhoiKhachKy period={dai} ngay={ngay} /></>}
-          phai={<><KhoiNhipKy period={dai} ngay={ngay} /><KhoiNguyenLieuDung period={dai} ngay={ngay} /><KhoiVanHanhKy period={dai} ngay={ngay} /><KhoiConNguoiKy period={dai} ngay={ngay} /><KhoiTaiChinhKy period={dai} ngay={ngay} /><KhoiBaiHoc period={dai} ngay={ngay} /><KhoiMoRong period={dai} ngay={ngay} /></>} /></>}
+          phai={<><KhoiNhipKy period={dai} ngay={ngay} /><KhoiNguyenLieuDung period={dai} ngay={ngay} /><KhoiVanHanhKy period={dai} ngay={ngay} /><KhoiConNguoiKy period={dai} ngay={ngay} /><KhoiTaiChinhKy period={dai} ngay={ngay} /><KhoiKeToanKy period={dai} ngay={ngay} /><KhoiBaiHoc period={dai} ngay={ngay} /><KhoiMoRong period={dai} ngay={ngay} /></>} /></>}
     </KhungAnHien>
   </div>;
 }

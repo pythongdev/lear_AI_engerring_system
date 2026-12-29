@@ -282,7 +282,7 @@ func TestI014_NhinChungBangTongTungNgayVaBangKyCu(t *testing.T) {
 // Mọi cửa /owner-periods/… cùng một phép kiểm hình, phiên và vai; bước sau thêm đường của mình vào đây.
 func TestQC14_CuaTheoKyHinhTruocQuyen(t *testing.T) {
 	m := dungMayKy(t, "1996-03-13")
-	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes"} {
+	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes", "people", "finance", "accounting"} {
 		t.Run(cua, func(t *testing.T) { kiemCuaTheoKy(t, m, "/owner-periods/"+cua, "week") })
 	}
 	// Một tuần chưa đủ để quyết mở rộng: kỳ tuần bị từ chối như tham số sai, trước cả quyền.
@@ -322,7 +322,7 @@ func kiemCuaTheoKy(t *testing.T, m *mayKy, cua, ky string) {
 // Từ lần gọi thứ sáu trên một kết nối, Postgres được chọn kế hoạch chung không biết khoảng ngày, và cửa đọc cả năm treo tới hết 5 giây.
 func TestQC14_DocNhieuLanVanLapKeHoachTheoKhoangNgay(t *testing.T) {
 	m := dungMayKy(t, "1996-03-13")
-	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes", "expansion"} {
+	for _, cua := range []string{"overview", "dishes", "rhythm", "supplies", "customers", "operations", "fixes", "expansion", "people", "finance", "accounting"} {
 		for range 7 {
 			if w := m.goi(m.chu, "/owner-periods/"+cua+"?period=month&date=1996-03-13"); w.Code != 200 {
 				t.Fatalf("%s: %d %s", cua, w.Code, w.Body.String())

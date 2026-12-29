@@ -528,7 +528,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A2 — Tiền đã chi ra tách từ két và tiền riêng; phần từ két khớp sổ két của kỳ. Còn phải thu, phải trả gồm khách nợ, trả trước chưa giao, tạm ứng, nợ mối.
 - A3 — Doanh thu theo quý bằng tổng các tháng. Tải được một tệp có từng ngày. Không thuế suất, không số thuế, không câu nào nói quán phải mở sổ nào; tên mẫu sổ đối chiếu lại văn bản lúc làm. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau TKY-23, TKY-18. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Cửa đọc `GET /owner-periods/accounting`, hợp đồng 0.158.0. A1, A2, A3: `TestI021_KeToanKyKhopSoKet` có số tính tay: ba cách trả cộng đúng tiền bán trước hoàn, ngày đóng không đếm đứng riêng, phần chi từ két bằng hạng tử chi của I-021 và bằng tổng từng ngày, phần tiền riêng bằng đường thứ hai của phép lãi thành tiền, quý bằng tổng các tháng, JSON không có tên người. Màn: `ke-toan-ky.test.tsx`. Tên bốn mẫu sổ đối chiếu với bản Công báo số 51 ngày 23/01/2026, Điều 6. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Thêm luôn cửa `people` và `finance` vào test chung của các cửa theo kỳ, trước đó còn sót. Chưa duyệt.
 
 <a id="tky-25"></a>
 ## TKY-25 — *Quán nhìn từ sáu góc*, *Bán qua đâu*, *Chỗ quán dễ khựng lại*

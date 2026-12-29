@@ -47,6 +47,7 @@ const HINH: Record<string, LucideIcon> = {
   "vh-vuong": Settings, "vh-khau": Flame, "vh-ban": Armchair, "vh-giao": Truck, "vh-may": ShieldCheck, "vh-so": History, "vh-nep": CircleCheck,
   "nk-cong": Coins, "nk-suat": ChartNoAxesColumn, "nk-den": Clock, "nk-thay": ArrowUpDown, "nk-viec": ListChecks,
   "tc-hv": Coins, "tc-chi": Box, "tc-nhip": ChartNoAxesColumn, "tc-dong": ArrowUpDown, "tc-du": Clock, "tc-thu": Settings,
+  "kt-du": CircleCheck, "kt-ket": ShieldCheck, "kt-tra": Coins, "kt-chi": List, "kt-no": History, "kt-thue": BookOpen,
   "bh-sua": Wrench, "bh-bai": BookOpen, "bh-ghi": Pencil,
   "mr-dk": CircleCheck, "mr-giao": Truck, "mr-mon": Plus, "mr-gio": Clock, "mr-hai": Store,
 };

@@ -193,7 +193,7 @@ type Khoan = LaiKy["items"][number];
 const MAU: Record<Khoan["code"], string[]> = { supplies: ["bg-brand"], wages: ["bg-brand/60"], monthly_expenses: ["bg-foreground/80", "bg-foreground/65", "bg-foreground/50"],
   other_expenses: ["bg-foreground/35", "bg-foreground/25"], holiday_bonuses: ["bg-foreground/15"] };
 const TEN: Partial<Record<Khoan["code"], string>> = { supplies: "Nguyên liệu", wages: "Tiền công người làm", holiday_bonuses: "Tiền thưởng" };
-const THIEU: Record<LaiKy["missing"][number]["code"], string> = { supplies: "giá hoặc lượng dùng của", wages: "giờ làm hoặc mức giờ của người làm", monthly_expenses: "hoá đơn của" };
+export const THIEU: Record<LaiKy["missing"][number]["code"], string> = { supplies: "giá hoặc lượng dùng của", wages: "giờ làm hoặc mức giờ của người làm", monthly_expenses: "hoá đơn của" };
 const maKhoan = (x: Khoan) => `${x.code}${x.expense_category_id ?? ""}`;
 
 function TienDiDau({ x, truoc }: { x: LaiKy; truoc: LaiKy | null }) {
