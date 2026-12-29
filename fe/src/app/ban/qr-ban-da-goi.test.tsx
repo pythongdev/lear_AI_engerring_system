@@ -20,10 +20,10 @@ const tp = (ten: string, quantity = 1) => ({ menu_component_id: 1, component_nam
 const dong = (ten: string, quantity: number, comps: ReturnType<typeof tp>[], options: { option_name: string }[] = []) =>
   ({ menu_item_id: 1, item_name: ten, quantity, unit_price_vnd: 0, line_total_vnd: 0, components: comps,
     options: options.map((o, i) => ({ menu_option_id: i, option_group_name: "Nhân", surcharge_vnd: 0, ...o })) });
-const LUOT1 = { round_no: 1, created_at: "2026-12-10T00:12:00Z", status: "kitchen_done", total_vnd: 72000,
+const LUOT1 = { round_no: 1, created_at: "2026-12-10T00:12:00Z", status: "kitchen_done", total_vnd: 72000, items: [],
   lines: [dong("Bánh cuốn", 2, [tp("Bánh cuốn", 3)], [{ option_name: "Thịt" }]), dong("Canh bánh cuốn", 2, [tp("Canh bánh cuốn")])] };
-const LUOT2 = { round_no: 2, created_at: "2026-12-10T00:31:00Z", status: "awaiting_counter", total_vnd: 9000, lines: [dong("Giò bán rời", 1, [tp("Giò")])] };
-const LUOT3 = { round_no: 3, created_at: "2026-12-10T00:40:00Z", status: "awaiting_counter", total_vnd: 10000, lines: [dong("Canh", 1, [])] };
+const LUOT2 = { round_no: 2, created_at: "2026-12-10T00:31:00Z", status: "awaiting_counter", total_vnd: 9000, items: [], lines: [dong("Giò bán rời", 1, [tp("Giò")])] };
+const LUOT3 = { round_no: 3, created_at: "2026-12-10T00:40:00Z", status: "awaiting_counter", total_vnd: 10000, items: [], lines: [dong("Canh", 1, [])] };
 // Tổng đã duyệt của server: chỉ LUOT1 khác awaiting_counter ⇒ 72000 ở mọi bộ lượt dưới đây.
 const tienDo = (rounds: { status: string; total_vnd: number }[]) => ({ table_label: "3", read_at: "2026-12-10T00:41:00Z", session: { tables: ["3"], items: [], lines: [], lines_total_vnd: 72000,
   served_amount_vnd: 0, pending_lines: [], orders_ahead: 0, rounds } });
@@ -61,10 +61,11 @@ it("QR-11: phiên chưa có lượt thì không có thẻ", async () => {
   expect(screen.queryByRole("button", { name: /đã gọi/ })).toBeNull();
 });
 
-it("QR-11: hai lượt — thẻ đếm lượt, món, bát canh, tiền đã duyệt đọc từ server; Theo lượt mới nhất trên cùng, giờ Việt Nam, trạng thái, tiền lượt", async () => {
+it("QR-11: hai lượt — thẻ đếm lượt, món, bát canh; tiền đã duyệt đọc từ server ở khối Bữa này (VDB-09); Theo lượt mới nhất trên cùng, giờ Việt Nam, trạng thái, tiền lượt", async () => {
   await mo([[LUOT1, LUOT2]]);
   await waitFor(() => expect(the().textContent).toContain("Bàn 3 đã gọi 2 lượt"));
-  expect(the().textContent).toContain("3 món · 2 bát canh · 72.000đ đã duyệt");
+  expect(the().textContent).toContain("3 món · 2 bát canh");
+  expect(within(screen.getByText("Tạm tính cả bữa").parentElement!).getByText("72.000đ")).toBeTruthy();
   fireEvent.click(the());
   const ngan = within(screen.getByRole("dialog", { name: "Bàn 3 đã gọi" }));
   expect(ngan.getByRole("tab", { name: "Theo lượt" }).getAttribute("aria-selected")).toBe("true");
@@ -97,6 +98,6 @@ it("QR-11: đọc lại lỗi thì giữ số cũ và báo số có thể đã c
   await mo([[LUOT1, LUOT2], "loi"]);
   await waitFor(() => expect(the().textContent).toContain("2 lượt"));
   await guiMotLuot();
-  expect(await screen.findByText("Chưa đọc lại được các lượt đã gọi — số trên có thể đã cũ.")).toBeTruthy();
+  expect(await screen.findByText("Chưa đọc lại được — đang hiện bản đọc lúc 07:41, có thể đã cũ.")).toBeTruthy();
   expect(the().textContent).toContain("Bàn 3 đã gọi 2 lượt");
 });

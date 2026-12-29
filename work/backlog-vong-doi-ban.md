@@ -348,7 +348,21 @@ thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời 
 - A4 — Trạng thái: chưa gọi, chờ duyệt, bị từ chối, đang ra, đủ món, đã thanh toán, mất mạng. Test từng cái; mất mạng thì giữ bản cũ kèm mốc.
 - A5 — Chủ repo quét mã một bàn, gửi món, thấy số đổi khi quầy bấm *Đem ra*. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau VDB-07. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau VDB-07.
+
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb09` từ `5cc7a36c`, worktree `../lean_wt/vdb09`.
+
+**Chốt trước khi viết code (2026-12-29, chọn của Claude):** khối *Bữa này* thay thẻ *Bàn N đã gọi*, ngăn *Theo lượt · Tổng món* giữ nguyên. Hợp đồng không có tín hiệu *bị từ chối* hay *đã thanh toán*, nên suy từ phiên và lượt như ở dòng `/ban/[ma]` của khung FE; không hiện số tiền đã trả vì không có nguồn.
+
+**Bằng chứng** (2026-12-29; test ở `fe/src/app/ban/qr-bua-nay.test.tsx`, đỏ trước khi sửa):
+- A1 — ca *A1/A4 chờ duyệt*, *A1/A2 đang ra*.
+- A2 — ca *A1/A2 đang ra*, *bánh ra hết mà còn canh*, *đủ món rồi gọi thêm*, *ngăn chi tiết gắn cùng một nhãn*.
+- A3 — ca *A3*.
+- A4 — chưa gọi, chờ duyệt, từ chối một lượt và cả bàn, đang ra, đủ món, đã đóng, mất mạng (đọc lỗi và đọc bị hoãn): mỗi thứ một ca.
+- A5 — chủ repo quét mã một bàn rồi xem số đổi khi quầy bấm *Đem ra*: **chưa làm**.
+- Ax-3 — chụp và đo trang thật với API giả ở 390 px sáng và tối, 360, 1280 px: không cuộn ngang, không chỗ bấm dưới 44 px trong khối, chữ 14 · 16 · 20 px, màu báo kèm chữ.
+
+**Đổi kỳ vọng test, có chủ ý** (`qr-ban-da-goi.test.tsx`): tiền đã duyệt chuyển từ nút xuống dòng *Tạm tính cả bữa*; câu báo đọc lỗi nay kèm mốc đọc.
 
 <a id="vdb-10"></a>
 ## VDB-10 — Nút *Xử lý phiên cũ*

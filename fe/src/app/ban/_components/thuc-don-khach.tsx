@@ -275,7 +275,7 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
       <div className="chips flex min-w-0 flex-1 gap-[6px] overflow-auto">{lines.map((d, i) => <span className="rounded-2xl bg-[var(--field)] px-2 py-1 text-[10px] whitespace-nowrap" key={i}>{d.combo ? d.combo.name : d.mon.item_name} ×{so(d)}</span>)}</div>
       <span className="mb-[6px] whitespace-nowrap text-[14px] text-[var(--accent)]">{total === undefined ? "" : tien(total)}</span>
     </div>}
-    <div data-component="LocDinh" className={maBan === undefined ? undefined : "loc-dinh"}>
+    <div data-component="LocDinh" id={maBan === undefined ? undefined : "thuc-don"} className={maBan === undefined ? undefined : "loc-dinh"}>
       {/* QR-16: trang QR — ô tìm 48 px có kính lúp. T-474: chip danh mục một hàng riêng (không chung hàng với nút đổi dạng nên
           không bị cắt chữ); nút đổi dạng xuống dòng tiêu đề "Thực đơn · N món" ngoài khối dính. Trang web giữ cũ. */}
       {maBan === undefined
