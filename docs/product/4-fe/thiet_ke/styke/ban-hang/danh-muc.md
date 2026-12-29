@@ -1,6 +1,6 @@
 # Danh mục: menu khách xếp thành mấy nhóm
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung (T-590) và bản bấm thử (T-593) cùng ngày; trang thật dựng ở lane `SMN`. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4.9 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày
 > 2026-12-29, có đúng một danh mục là *Món lẻ*.
 
@@ -113,12 +113,14 @@ Giữ danh sách nhóm và số món mỗi nhóm, bỏ danh sách từng món k�
 
 Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 đổi dữ liệu nên phải có người khác duyệt.
 
-| Thứ tự | Việc | Mức | Cần gì trước |
-|---|---|---|---|
-| 1 | Bỏ nút *Chuyển danh mục* khi chỉ có một nhóm; chỗ bấm đúng cỡ; nói rõ món vẫn bán khi ẩn nhóm | L1 | Không |
-| 2 | Đưa ba việc vào trang Sản phẩm; `/chu-quan/danh-muc` chuyển hướng về đó | L1 | Làm cùng việc 6 của [san-pham.md](san-pham.md) |
-| 3 | Chủ quán xếp thứ tự nhóm và món; mọi trang theo cùng thứ tự | L2, có ADR | Dữ liệu cần thêm chỗ giữ thứ tự |
-| 4 | Hiện lại danh mục đã ẩn, món về chỗ cũ | L2 | Không, đã chọn |
+Đã chia thành bước ngày 2026-12-29 (T-593), sổ ở [backlog-soan-menu.md](../../../../../../work/backlog-soan-menu.md). Thứ tự làm thật theo sổ ấy, không theo cột đầu.
+
+| Thứ tự | Việc | Mức | Cần gì trước | Bước |
+|---|---|---|---|---|
+| 1 | Bỏ nút *Chuyển danh mục* khi chỉ có một nhóm; chỗ bấm đúng cỡ; nói rõ món vẫn bán khi ẩn nhóm | L1 | Không | SMN-07 |
+| 2 | Đưa ba việc vào trang Sản phẩm; `/chu-quan/danh-muc` chuyển hướng về đó | L1 | Làm cùng việc 6 của [san-pham.md](san-pham.md) | SMN-07 |
+| 3 | Chủ quán xếp thứ tự nhóm và món; mọi trang theo cùng thứ tự | L2, có ADR | Dữ liệu cần thêm chỗ giữ thứ tự | SMN-12 |
+| 4 | Hiện lại danh mục đã ẩn, món về chỗ cũ | L2 | Không, đã chọn | SMN-13 |
 
 <a id="cau-hoi"></a>
 ## 7. Câu đã chọn

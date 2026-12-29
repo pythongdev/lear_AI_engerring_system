@@ -1,6 +1,6 @@
 # Topping: khách chọn thêm được gì, mỗi thứ cộng bao nhiêu
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung (T-590) và bản bấm thử (T-593) cùng ngày; trang thật dựng ở lane `SMN`. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4.4, §4.6 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày
 > 2026-12-29, có ba nhóm và chín lựa chọn.
 
@@ -139,13 +139,15 @@ Lý do              [                     ]
 
 Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ liệu nên phải có người khác duyệt.
 
-| Thứ tự | Việc | Mức | Cần gì trước |
-|---|---|---|---|
-| 1 | Khoá ô *cho chọn thêm*: chỉ nhóm vốn đã có điều kiện mới tích được, chặn ở cả máy chủ và màn hình | L2 (tiền) | Không |
-| 2 | Đổi phụ thu ngay tại trang, nêu món đổi theo và combo không đổi theo | L1 | Không. Làm cùng việc 3 của [menu-gia.md](menu-gia.md) |
-| 3 | Thẻ gọn, biểu mẫu thêm chỉ mở khi bấm, cỡ chỗ bấm, chữ của nhóm Rau | L1 | Không |
-| 4 | Báo combo chưa đặt mức cho lựa chọn mới | L1 | Không. Làm cùng việc 3 của [combo.md](combo.md) |
-| 5 | Đổi tên lựa chọn; đổi mặc định của nhóm | L2, có ADR | Cửa mới ở máy chủ. §8.9 ghi muốn ẩn lựa chọn mặc định thì phải đổi mặc định trước; đó là cách đọc của phiên, chưa ai xác nhận |
+Đã chia thành bước ngày 2026-12-29 (T-593), sổ ở [backlog-soan-menu.md](../../../../../../work/backlog-soan-menu.md). Thứ tự làm thật theo sổ ấy, không theo cột đầu.
+
+| Thứ tự | Việc | Mức | Cần gì trước | Bước |
+|---|---|---|---|---|
+| 1 | Khoá ô *cho chọn thêm*: chỉ nhóm vốn đã có điều kiện mới tích được, chặn ở cả máy chủ và màn hình | L2 (tiền) | Không | SMN-02 |
+| 2 | Đổi phụ thu ngay tại trang, nêu món đổi theo và combo không đổi theo | L1 | Không. Làm cùng việc 3 của [menu-gia.md](menu-gia.md) | SMN-08 |
+| 3 | Thẻ gọn, biểu mẫu thêm chỉ mở khi bấm, cỡ chỗ bấm, chữ của nhóm Rau | L1 | Không | SMN-08 |
+| 4 | Báo combo chưa đặt mức cho lựa chọn mới | L1 | Không. Làm cùng việc 3 của [combo.md](combo.md) | SMN-08 |
+| 5 | Đổi tên lựa chọn; đổi mặc định của nhóm | L2, có ADR | Cửa mới ở máy chủ. §8.9 ghi muốn ẩn lựa chọn mặc định thì phải đổi mặc định trước; đó là cách đọc của phiên, chưa ai xác nhận | SMN-18 |
 
 Từ giờ tới lúc việc 1 xong: thêm lựa chọn vào nhóm *Nhân* thì chỉ tích *Lượng nhân*; thêm vào hai nhóm kia thì đừng tích gì.
 

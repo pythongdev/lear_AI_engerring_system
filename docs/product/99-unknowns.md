@@ -213,6 +213,10 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
 - **U-174** — Ngày có bán mà **không ai được tick công** thì hiểu là quên tick, hay hôm ấy chủ quán tự bán một mình? Và tiền công điền **theo tuần** cho người không tick ngày nào có nên chia đều bảy
   ngày, thay vì dồn cả vào thứ Bảy? (Mở 2026-12-29, Claude, ở `TKY-17`.) Đang làm tạm: coi là quên tick, nên ngày ấy và cả kỳ báo *còn thiếu số*; số tuần dồn thứ Bảy (**ADR-182** điểm 9).
   Người trả lời: chủ quán. Không chặn việc nào; nhưng ngày bán một mình sẽ báo thiếu mãi, và kỳ kết thúc trước thứ Bảy có thể ghi lãi cao hơn thật.
+<a id="u-178"></a>
+- **U-178** — Chủ quán có được **đổi lựa chọn mặc định** của một nhóm không, ví dụ hết thịt thì nhóm *Nhân* mặc định thành *Chay*, và đổi thì có hiệu lực ngay giữa giờ bán không? (Mở 2026-12-29, Claude, T-593.)
+  Mặc định hôm nay chốt ở `master_plan/shop-facts.md` §4.6; nó quyết giá hiện sẵn trên menu khách, và lựa chọn đang là mặc định thì không ẩn được. Claude đề xuất: cho đổi, có lý do, áp dụng từ lượt gọi sau như phụ thu
+  (§6.17), và máy nói trước giá mặc định của món nào đổi theo. Ai trả lời: chủ repo hoặc chủ quán. Chặn gì: riêng phần đổi mặc định của `SMN-18`; phần đổi tên lựa chọn làm được ngay.
 
 **Ngày 2026-12-29, T-585 mở U-171, U-172, U-173 — đóng cùng ngày (T-587)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md` §8.7
 *Lượt 2026-12-29*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).

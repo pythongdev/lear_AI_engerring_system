@@ -2760,7 +2760,7 @@ nguyên. *Cách đọc của phiên, chưa phải lời chủ repo* (**F-004**):
    giữ nguyên.
 
 *Cách đọc của phiên, chưa ai xác nhận:* lựa chọn đang là mặc định của nhóm (§4.6 luật 8) không ẩn được — ẩn nó thì màn gọi
-món chọn sẵn một thứ khách không chọn được; muốn ẩn thì đổi mặc định trước (chưa có cửa đổi mặc định).
+món chọn sẵn một thứ khách không chọn được; muốn ẩn thì đổi mặc định trước (chưa có cửa đổi mặc định; hỏi ở `U-178`).
 
 **Lượt năm 2026-10-14 — GIÁ COMBO ĐẶT RIÊNG** (T-187, đóng `U-092`; chủ repo trả lời trong hội thoại: *"Giá combo đặt
 riêng"*). Chủ quán đặt **một giá riêng** cho mỗi combo; giá ấy **không** cộng từ giá các món trong combo — câu *giá
@@ -2820,6 +2820,9 @@ chủ quán). Claude nêu ba câu, mỗi câu kèm một đề xuất; chủ rep
 
 Lời ngắn hơn quyết định: chủ repo nhận cả gói, không nói riêng từng câu. Cách làm từng trang, gồm trạng thái *chưa bán* của món và combo mới, vẫn là đề xuất của Claude ở
 `docs/product/4-fe/thiet_ke/styke/ban-hang/`.
+
+*Cùng ngày, sau khi có bản bấm thử bốn trang (T-593):* chủ repo nói *"ok hãy làm backlog"*, đáp lại câu *"Nếu ưng, tôi chia thành từng bước để dựng trang thật"*. **Suy ra của Claude:** nhận bản thử làm mẫu để dựng, gồm món và combo mới
+bắt đầu ở *chưa bán*, nút gỡ thứ gắn nhầm, và danh sách combo cần xem lại giá. Lời không nhắc riêng từng thứ ấy. Cách làm ở **ADR-190**. Đổi lựa chọn mặc định của một nhóm không có trong bản thử nên chưa có lời: **U-178**.
 
 
 ### 8.10 Tài chính — câu trả lời E44–E51

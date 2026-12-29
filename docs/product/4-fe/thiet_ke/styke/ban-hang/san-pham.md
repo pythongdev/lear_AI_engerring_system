@@ -1,6 +1,6 @@
 # Sản phẩm: quán bán món gì, mỗi món làm từ những gì
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung (T-590) và bản bấm thử (T-593) cùng ngày; trang thật dựng ở lane `SMN`. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4, §6.17 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev
 > ngày 2026-12-29, có sáu món, bảy combo và một danh mục.
 
@@ -207,14 +207,16 @@ Lưu xong, máy hiện giá từng lựa chọn để bạn soát, kèm nút th�
 
 Xếp theo thứ tự nên làm. Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 đổi dữ liệu hoặc cách quán làm việc nên phải có người khác duyệt.
 
-| Thứ tự | Việc | Mức | Cần gì trước |
-|---|---|---|---|
-| 1 | *Thêm món* hỏi trạm và nhóm lựa chọn, dùng được thành phần có sẵn; thành phần mới gắn được nhiều trạm | L2, có ADR | Máy chủ và dữ liệu phải đổi: gắn nhóm lựa chọn chưa để lại vết (ADR-130) |
-| 2 | Danh sách thay bảng ở điện thoại, chữ và chỗ bấm đúng cỡ, *Xem như khách* | L1 | Không |
-| 3 | Ngăn một món mở từng phần; đưa *Đổi số lượng* về đây, bỏ biểu mẫu giá gốc trùng | L1 | Làm cùng việc 3 của [menu-gia.md](menu-gia.md) |
-| 4 | Báo combo nghỉ theo trước khi ngừng bán, và combo trở lại khi bán lại | L1 | Không, dữ liệu đã có |
-| 5 | Món mới ở trạng thái *chưa bán*; nút gỡ thành phần | L2 | Việc 1 |
-| 6 | Gộp Danh mục, đổi tên nhóm và thứ tự trên thanh điều hướng | L1 | Không, đã chọn |
+Đã chia thành bước ngày 2026-12-29 (T-593), sổ ở [backlog-soan-menu.md](../../../../../../work/backlog-soan-menu.md). Thứ tự làm thật theo sổ ấy, không theo cột đầu.
+
+| Thứ tự | Việc | Mức | Cần gì trước | Bước |
+|---|---|---|---|---|
+| 1 | *Thêm món* hỏi trạm và nhóm lựa chọn, dùng được thành phần có sẵn; thành phần mới gắn được nhiều trạm | L2, có ADR | Máy chủ và dữ liệu phải đổi: gắn nhóm lựa chọn chưa để lại vết (ADR-130) | SMN-01 |
+| 2 | Danh sách thay bảng ở điện thoại, chữ và chỗ bấm đúng cỡ, *Xem như khách* | L1 | Không | SMN-05 |
+| 3 | Ngăn một món mở từng phần; đưa *Đổi số lượng* về đây, bỏ biểu mẫu giá gốc trùng | L1 | Làm cùng việc 3 của [menu-gia.md](menu-gia.md) | SMN-06, SMN-11 |
+| 4 | Báo combo nghỉ theo trước khi ngừng bán, và combo trở lại khi bán lại | L1 | Không, dữ liệu đã có | SMN-06 |
+| 5 | Món mới ở trạng thái *chưa bán*; nút gỡ thành phần | L2 | Việc 1 | SMN-14, SMN-17 |
+| 6 | Gộp Danh mục, đổi tên nhóm và thứ tự trên thanh điều hướng | L1 | Không, đã chọn | SMN-07 |
 
 Từ giờ tới lúc việc 1 xong, nên cho nút *Thêm món* hiện một câu cảnh báo.
 

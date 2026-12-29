@@ -113,6 +113,25 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
 - [ ] DTN-09 **Kho bài học trống lúc mới mở** — L1 · Sonnet medium, sau DTN-03 và lúc chủ repo rà xong 27 bài gợi ý, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-09)
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
+- [ ] SMN-01 **Món mới lên menu mà bếp không nhận việc, khách không chọn được nhân** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-01)
+- [ ] SMN-02 **Tích nhầm một ô ở Topping là mọi món mất phần chọn nhân** — L2 · Opus high (tiền, BE rồi FE), làm được ngay, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-02)
+- [ ] SMN-03 **Đổi giá món xong combo vẫn bán giá cũ mà không ai nói** — L1 · Sonnet high (FE), làm được ngay, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-03)
+- [ ] SMN-04 **Combo lập trong giờ bán cộng 0đ phụ thu tới hết buổi** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), làm được ngay, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-04)
+- [ ] SMN-05 **Trang Sản phẩm phải kéo ngang mới sửa được món trên điện thoại** — L1 · Sonnet high (FE), sau SMN-01, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-05)
+- [ ] SMN-06 **Sửa một món phải dò sáu biểu mẫu, chạm ra ngoài là mất chữ** — L1 · Sonnet high (FE), sau SMN-05, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-06)
+- [ ] SMN-07 **Danh mục là danh sách thứ hai của cùng các món, nhóm trang chưa mang tên *Thực đơn*** — L1 · Sonnet high (FE), sau SMN-06, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-07)
+- [ ] SMN-08 **Topping hiện mức cộng mà không cho sửa** — L1 · Sonnet high (FE), sau SMN-02, SMN-03, SMN-06, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-08)
+- [ ] SMN-09 **Combo ghi *Hiển thị* cả khi khách không thấy** — L1 · Sonnet high (FE), sau SMN-04, SMN-06, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-09)
+- [ ] SMN-10 **Hộp *Sửa combo* cho điền hết rồi mới từ chối** — L1 · Sonnet high (FE), sau SMN-09, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-10)
+- [ ] SMN-11 **Menu & giá không có giá combo, mỗi món lặp bảy dòng** — L1 · Sonnet high (FE), sau SMN-06, SMN-08, SMN-10, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-11)
+- [ ] SMN-12 **Khách thấy món theo thứ tự máy tự xếp** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-12)
+- [ ] SMN-13 **Ẩn nhầm combo hay danh mục thì phải làm lại từ đầu** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07, SMN-10, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-13)
+- [ ] SMN-14 **Món và combo mới lên menu khách ngay lúc bấm lưu, chưa kịp soát** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-01, SMN-04, SMN-13, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-14)
+- [ ] SMN-15 **Lời nhắc combo chưa đổi giá mất ngay khi đóng ngăn** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-11, SMN-13, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-15)
+- [ ] SMN-16 **Máy giữ mọi lần đổi giá mà không trang nào đọc lại được** — L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-10, SMN-11, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-16)
+- [ ] SMN-17 **Gắn nhầm thành phần hay nhóm lựa chọn vào món thì không gỡ được** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-06, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-17)
+- [ ] SMN-18 **Gõ sai tên lựa chọn phải ẩn rồi thêm lại; hết thịt không ẩn được *Thịt*** — L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-08; một phần chờ U-178, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-18)
+- [ ] SMN-19 **Bốn trang soạn menu chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước SMN, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-19)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
@@ -123,8 +142,9 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] VDB-08 **Một việc của bàn có hai chỗ bấm, không biết nên làm bàn nào trước** — L2 · Opus high (FE), sau VDB-05, VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-08); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, subagent `duyet`), sửa một lỗi: *Làm trước* bỏ sót khách mới ngồi vào bàn bỏ quên; còn chờ chủ repo mở trang làm hết một bàn (A6)
-- [x] T-592 **Bản thử bốn trang soạn menu: chạm ra ngoài là mất phần đang ghi, nút lùi không đóng ngăn** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-592); **xong 2026-12-29**: sửa 17 chỗ skill `ui-ux-pro-max` chỉ ra; vẫn đợi chủ repo xem rồi mới chia bước dựng thật
-- [x] T-591 **Bốn trang soạn menu mới có lời, chưa có gì để bấm thử** — L1 · Opus high (thiết kế), Claude, chủ repo đồng ý 2026-12-29 · [chi tiết](#t-591); **xong 2026-12-29**: một file `styke/ban-hang/ban-hang.html`, bốn trang chung một bộ số; đợi chủ repo xem rồi mới chia bước dựng thật
+- [x] T-593 **Bản thử bốn trang soạn menu đã được nhận mà chưa có bước nào để dựng trang thật** — L3 (chỉ thiết kế, ADR-190) · Opus high, Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-593); **xong 2026-12-29**: mở lane `SMN-01`…`SMN-19`, bốn bước đầu làm được ngay; mở U-178; ADR-190 chưa có người duyệt độc lập
+- [x] T-592 **Bản thử bốn trang soạn menu: chạm ra ngoài là mất phần đang ghi, nút lùi không đóng ngăn** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-592); **xong 2026-12-29**: sửa 17 chỗ skill `ui-ux-pro-max` chỉ ra; dựng thật ở `SMN-01`…`SMN-19`
+- [x] T-591 **Bốn trang soạn menu mới có lời, chưa có gì để bấm thử** — L1 · Opus high (thiết kế), Claude, chủ repo đồng ý 2026-12-29 · [chi tiết](#t-591); **xong 2026-12-29**: một file `styke/ban-hang/ban-hang.html`, bốn trang chung một bộ số; dựng thật ở `SMN-01`…`SMN-19`
 - [x] T-590 **Ba câu về nhóm trang soạn menu đã có lời nhưng chưa vào sổ** — L1 · Opus high, Claude, chủ repo nhận đề xuất 2026-12-29 · [chi tiết](#t-590); **xong 2026-12-29**: đóng U-175, U-176, U-177; bốn trang, tên nhóm *Thực đơn*
 - [x] T-589 **Năm trang nhóm Bán hàng của chủ quán chia việc chồng nhau, chưa trang nào có bản đề xuất** — L1 · Opus high (thiết kế, chỉ tài liệu), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-589); **xong 2026-12-29**: năm file ở `styke/ban-hang/`, đề xuất còn bốn trang, mở U-175, U-176, U-177; chưa dựng gì
 - [x] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog_done/backlog-tong-ket-ky.md#tky-17); **xong 2026-12-29**, chủ repo: "được rồi"
@@ -316,6 +336,26 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-593"></a>
+### T-593 — Chia bước dựng bốn trang soạn menu thật
+
+**Vì sao.** Chủ repo 2026-12-29: *"ok hãy làm backlog"*, đáp lại câu *"Nếu ưng, tôi chia thành từng bước để dựng trang thật, bắt đầu từ hai lỗi có sẵn: món mới không xuống bếp và ô cho chọn thêm ở Topping"*. Mức L3
+vì các bước đổi dữ liệu, hợp đồng và chạm tiền; lượt này chỉ thiết kế và chia việc, không đổi `fe/`, `be/`, `db/`.
+
+**Acceptance** (viết 2026-12-29, trước khi viết sổ):
+- E1 — Mọi dòng trong năm bảng *Phải dựng thêm gì* ở `docs/product/4-fe/thiet_ke/styke/ban-hang/` thuộc đúng một bước, không dòng nào rơi; hai lỗi có sẵn là hai bước đầu và làm được ngay.
+- E2 — ADR nêu phương án chọn, phương án bị loại và ADR cũ nào đổi vế nào; chỗ nào là Claude suy ra thì ghi rõ.
+- E3 — Mỗi bước có entry đủ cho phiên mới bắt đầu bằng *Làm SMN-01*: đọc gì, sửa gì, không đụng gì, thấy gì thì xong. Bước L2 nêu invariant phải giữ và có người khác duyệt.
+- E4 — Lời chủ repo vào `master_plan/shop-facts.md` §8.9; câu chưa có lời thành U-XXX, không bước nào tự quyết thay; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29). Đối chiếu với code ở `5cc7a36c`, hợp đồng `0.169.0`, và nguồn của bản bấm thử.
+- E1 — năm bảng có thêm cột *Bước*, 27 dòng đều có bước. Lần soát cuối bắt được hai chỗ rơi, đã bù vào `SMN-01`, `SMN-04`: giá mua rời, và form ba bước của *Thêm món*, *Lập combo*.
+- E2 — ADR-190, bảy phương án bị loại; ADR-122 và ADR-130 có dòng trỏ tới điểm đổi.
+- E3 — so bằng script: 19 dòng sổ khớp 19 entry, cùng thứ tự phụ thuộc; mười bước L2 đều có *Giữ nguyên* và *Người khác duyệt*.
+- E4 — `master_plan/shop-facts.md` §8.9 lượt mười tách lời khỏi suy ra; U-178 mở cho việc đổi lựa chọn mặc định.
+- Bản bấm thử có hai chỗ trang thật không được chép y: nó tự nhân mức gợi ý và tự trừ hai giá trên màn. `SMN-04` để backend tính, ADR-190 điểm 4 chỉ cho một hàm so.
+- Chưa có người duyệt độc lập: người duyệt `SMN-01` soát ADR-190.
 
 <a id="t-592"></a>
 ### T-592 — Rà bản thử bốn trang soạn menu bằng skill ui-ux-pro-max

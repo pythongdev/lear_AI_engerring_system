@@ -1,6 +1,6 @@
 # Menu & giá: khách trả bao nhiêu, xem hết trên một trang
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung (T-590) và bản bấm thử (T-593) cùng ngày; trang thật dựng ở lane `SMN`. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4, §6.17 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Giá trong file là giá của §4.3, trùng với máy dev
 > ngày 2026-12-29.
 
@@ -150,13 +150,15 @@ Mức *tăng 1.000đ* là hiệu của hai giá gốc, để bạn bắt đượ
 
 Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ liệu nên phải có người khác duyệt.
 
-| Thứ tự | Việc | Mức | Cần gì trước |
-|---|---|---|---|
-| 1 | Ngăn đổi giá nêu tên món đổi theo và combo không đổi theo | L1 | Không, danh sách combo đã đọc được |
-| 2 | Bảng giá ba cột, có combo; một cách viết tiền | L1 | Không, giá combo lấy qua cửa tính thử đang có |
-| 3 | Bỏ *Ngừng bán*, *Đổi số lượng* và *Đổi phụ thu* khỏi trang | L1 | Làm cùng việc 3 của [san-pham.md](san-pham.md) và việc 2 của [topping.md](topping.md), để không việc nào mất chỗ bấm |
-| 4 | Dòng *combo cần xem lại giá* ở lại tới khi xử lý, và nút *Giữ giá cũ* | L2 | Máy chủ phải so được lần đổi giá gốc với lần đổi giá combo |
-| 5 | Lịch sử giá | L2 | Đường đọc vết mới ở máy chủ |
+Đã chia thành bước ngày 2026-12-29 (T-593), sổ ở [backlog-soan-menu.md](../../../../../../work/backlog-soan-menu.md). Thứ tự làm thật theo sổ ấy, không theo cột đầu.
+
+| Thứ tự | Việc | Mức | Cần gì trước | Bước |
+|---|---|---|---|---|
+| 1 | Ngăn đổi giá nêu tên món đổi theo và combo không đổi theo | L1 | Không, danh sách combo đã đọc được | SMN-03 |
+| 2 | Bảng giá ba cột, có combo; một cách viết tiền | L1 | Không, giá combo lấy qua cửa tính thử đang có | SMN-11 |
+| 3 | Bỏ *Ngừng bán*, *Đổi số lượng* và *Đổi phụ thu* khỏi trang | L1 | Làm cùng việc 3 của [san-pham.md](san-pham.md) và việc 2 của [topping.md](topping.md), để không việc nào mất chỗ bấm | SMN-11 |
+| 4 | Dòng *combo cần xem lại giá* ở lại tới khi xử lý, và nút *Giữ giá cũ* | L2 | Máy chủ phải so được lần đổi giá gốc với lần đổi giá combo | SMN-15 |
+| 5 | Lịch sử giá | L2 | Đường đọc vết mới ở máy chủ | SMN-16 |
 
 Việc 1 nên làm đầu tiên: nhỏ nhất mà chặn đúng chỗ dễ mất tiền nhất.
 

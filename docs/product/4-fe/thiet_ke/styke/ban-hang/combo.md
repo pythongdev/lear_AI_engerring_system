@@ -1,6 +1,6 @@
 # Combo: vài món bán chung một giá
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung (T-590) và bản bấm thử (T-593) cùng ngày; trang thật dựng ở lane `SMN`. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày 2026-12-29,
 > có bảy combo.
 
@@ -125,15 +125,17 @@ Chay, Thường                 0đ          0đ
 
 Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ liệu nên phải có người khác duyệt.
 
-| Thứ tự | Việc | Mức | Cần gì trước |
-|---|---|---|---|
-| 1 | Lập combo kèm phụ thu trong cùng một lần lưu | L2 (tiền) | Cửa lập combo ở máy chủ nhận thêm mức phụ thu |
-| 2 | Nhãn *Khách không thấy* kèm lý do; ô lọc riêng | L1 | Không, dữ liệu đã có |
-| 3 | Bảng phụ thu, nút *Lấy mức của món lẻ*, báo lựa chọn chưa đặt mức | L1 | Không |
-| 4 | Báo trước khi đang giờ bán; lưu một phần không đóng hộp thoại | L1 | Không. Biết giờ bán qua đường đọc trạng thái nhận đơn đang có; lúc quán tạm dừng nhận đơn thì đường ấy không nói giờ, khi đó giữ câu nhắc như hôm nay |
-| 5 | Cỡ chữ, chạm cả dòng để mở, giá theo nhân, một cách viết tiền | L1 | Không |
-| 6 | Hiện lại combo đã ẩn | L2 | Không, đã chọn |
-| 7 | Combo *chưa bán*; chặn tên trùng; giá mua rời | L2 | Việc 1 |
+Đã chia thành bước ngày 2026-12-29 (T-593), sổ ở [backlog-soan-menu.md](../../../../../../work/backlog-soan-menu.md). Thứ tự làm thật theo sổ ấy, không theo cột đầu.
+
+| Thứ tự | Việc | Mức | Cần gì trước | Bước |
+|---|---|---|---|---|
+| 1 | Lập combo kèm phụ thu trong cùng một lần lưu | L2 (tiền) | Cửa lập combo ở máy chủ nhận thêm mức phụ thu | SMN-04 |
+| 2 | Nhãn *Khách không thấy* kèm lý do; ô lọc riêng | L1 | Không, dữ liệu đã có | SMN-09 |
+| 3 | Bảng phụ thu, nút *Lấy mức của món lẻ*, báo lựa chọn chưa đặt mức | L1 | Không | SMN-10 |
+| 4 | Báo trước khi đang giờ bán; lưu một phần không đóng hộp thoại | L1 | Không. Biết giờ bán qua đường đọc trạng thái nhận đơn đang có; lúc quán tạm dừng nhận đơn thì đường ấy không nói giờ, khi đó giữ câu nhắc như hôm nay | SMN-10 |
+| 5 | Cỡ chữ, chạm cả dòng để mở, giá theo nhân, một cách viết tiền | L1 | Không | SMN-09 |
+| 6 | Hiện lại combo đã ẩn | L2 | Không, đã chọn | SMN-13 |
+| 7 | Combo *chưa bán*; chặn tên trùng; giá mua rời | L2 | Việc 1 | SMN-14, SMN-13, SMN-04 |
 
 Trong lúc chờ việc 1, cách an toàn là lập combo mới sau 11 giờ rồi đặt phụ thu ngay.
 

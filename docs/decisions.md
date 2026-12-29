@@ -7978,6 +7978,8 @@ và bật lại được.
    bán trên giấy nên lựa chọn ẩn sau ngày ấy vẫn nhập được.
 4. Lựa chọn đang là mặc định không ẩn được (`menu_option_is_default`) — cách đọc của phiên, ghi ở §8.9.
 
+*Thêm theo **ADR-190** điểm 3, từ khi `SMN-02` xong (2026-12-29, Claude):* chỉ tích được nhóm vốn đã có điều kiện.
+
 **Rejected alternatives:** *xoá lựa chọn* — mất mã gốc mà ảnh chụp đơn cũ trỏ tới; *hai cửa ẩn · bật lại* — hai cửa chung một ô;
 *nhóm mới do chủ quán tạo* — chủ repo không chọn.
 
@@ -8192,6 +8194,8 @@ khai lý do rồi gọi cửa nội bộ trong cùng giao dịch. Hành vi và h
 **Alternatives:** (a) thư mục cửa riêng `menu/them_thanh_phan` — Gate 1f đỏ vì hai cửa chung ô *thêm* `menu_item_component`, bỏ. (b) FE gọi `POST /price-quotes` từng món lúc tải trang để lấy thành phần — trái test hồi quy P4A-04 (*không tính thử khi chưa mở ngăn*), bỏ. (c) Gắn nhóm lựa chọn có sẵn vào món trong cùng đợt — `menu_item_option_group` chưa có vết thêm dòng con nên lần gắn không giữ được I-018; để sau, nhóm *Rau* của canh đi qua seed (T-255).
 
 **Consequences:** hợp đồng tăng phiên bản phụ; ma trận quyền không thêm dòng (cửa cũ); món đã ngừng bán bị từ chối `menu_item_discontinued`; thành phần đã có trong món bị từ chối bằng ràng buộc khoá đôi của bảng (tên từ chối ánh xạ trong hợp đồng). `POST /menu-items` vẫn tạo thành phần **không** trạm — khoảng trống có từ trước, chưa sửa ở đây.
+
+*Đổi theo **ADR-190** điểm 2, từ khi `SMN-01` xong (2026-12-29, Claude):* món mới bắt buộc trạm, một thành phần nhiều trạm, nhóm lựa chọn gắn được và có vết.
 
 ## ADR-131 — Đăng nhập bằng số điện thoại hoặc Gmail; khách có tài khoản riêng, tách hẳn khỏi tài khoản người làm
 
@@ -11381,3 +11385,49 @@ mất nội dung.
 chỉ viết trong bài. Hợp đồng tăng ở `DTN-01`, `DTN-02`, `DTN-08`. Lúc mới mở, mọi người đều là *chưa học*: chủ quán dùng *Đánh dấu nhanh* cho người đã làm lâu.
 
 **Applies to:** `T-585` · `T-586` · `T-587` · `DTN-01`…`DTN-10` (`work/backlog-dao-tao.md`) · ADR-105 · ADR-107 · ADR-114 · ADR-172 · ADR-187 · I-018 · I-031 · U-171 · U-172 · U-173.
+
+## ADR-190 — Bốn trang soạn menu: món và combo mới đủ trạm, đủ phụ thu ngay lúc tạo; *chưa bán* là ngừng bán từ đầu; máy nhắc xem lại giá combo chứ không tự đổi
+
+**Status:** **Đã chốt** 2026-12-29 (Claude Code viết ở `T-593`, mức **L3**, chỉ thiết kế; thi công ở `SMN-01`…`SMN-19`). Chủ repo xem bản bấm thử rồi nói *"ok hãy làm backlog"*. Lời về luật quán ở
+`master_plan/shop-facts.md` §8.9 lượt mười; mọi điểm dưới đây là thiết kế hay suy ra của Claude, trừ chỗ ghi lời. Bản mẫu: `docs/product/4-fe/thiet_ke/styke/ban-hang/`. Mỗi điểm sửa ADR cũ có hiệu lực **từ khi bước
+ghi trong ngoặc xong**. **Chưa có người duyệt độc lập:** người duyệt `SMN-01` soát mục này.
+
+**Context:** *Thêm món* tạo thành phần không trạm, nên bếp không nhận việc mà tiền vẫn thu được (hở từ **ADR-130**). Một ô tích ở Topping khoá được phần chọn nhân của mọi món (**ADR-122** không chặn). Combo mới bán ngay với phụ
+thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc không động tới giá combo, và không gì nhắc. Năm việc bấm được ở hai trang. Không chỗ nào giữ thứ tự, combo và danh mục đã ẩn không có đường về.
+
+**Decision:**
+1. **Bốn trang, mỗi việc một chỗ sửa** (U-175). Bảng *Mỗi việc một trang* ở `san-pham.md` §2 là bố cục; trang khác chỉ hiện số và trỏ sang. `/chu-quan/danh-muc` chuyển hướng về Sản phẩm. (`SMN-06`, `SMN-07`, `SMN-08`, `SMN-11`)
+2. **Món mới khai đủ trong một giao dịch:** thành phần mới có ít nhất một trạm, nhiều trạm được; dùng lại được thành phần có sẵn; các nhóm lựa chọn gắn cùng lúc. Có phần nhận nhân thì phải có nhóm lựa chọn; nhóm chỉ hiện sau
+   một lựa chọn khác thì nhóm chứa lựa chọn ấy phải đi cùng. Gắn thêm trạm hay nhóm cho thứ đã có thì để vết trên thành phần hay món, cùng khuôn `record_revision_capture_added_line`. Sửa **ADR-130**: vế *một trạm*, vế
+   gác lại nhóm lựa chọn, và câu *`POST /menu-items` vẫn tạo thành phần không trạm*. (`SMN-01`)
+3. **Lựa chọn mới chỉ mở được nhóm vốn đã có điều kiện.** Nhóm đang luôn hiện thì backend từ chối. Thêm vào **ADR-122** điểm 1. (`SMN-02`)
+4. **Một hàm so hai số, và chỉ một.** Form đổi giá được nói *tăng 1.000đ*, và hỏi lại khi giá mới từ gấp đôi trở lên hoặc từ một nửa trở xuống. Hàm nằm một file riêng, miễn luật `cong-tien` theo khuôn **ADR-187** điểm 2; kết
+   quả của nó không bao giờ là số khách phải trả. (`SMN-03`)
+5. **Lập combo mang luôn mức phụ thu** trong cùng giao dịch. Không gửi thì vẫn là 0đ như §8.9 lượt tám. Số gợi ý theo món lẻ do backend tính, vì nó nhân mức với số phần nhận nhân của món. (`SMN-04`)
+6. **Thứ tự là một cột vị trí** ở `menu_category` và ở `menu_item_category`; chưa xếp thì đứng cuối, theo lúc tạo. Một cửa lưu cả menu một lần. Không hỏi lý do: cửa tự khai lý do cho vết. Backend xếp, mọi màn theo; luật *canh
+   cuối cùng* viết cứng ở màn khách chuyển thành vị trí ban đầu. Combo ở dưới, theo tên (§4.9). (`SMN-12`)
+7. **Hiện lại là xoá mốc ẩn trên chính dòng cũ**, có lý do, như bán lại món (**ADR-126**). Làm được cả trong giờ bán, vì lập combo mới cũng vậy. Combo đang hiện không được trùng tên nhau. (`SMN-13`)
+8. ***Chưa bán* không phải trạng thái thứ ba.** Món mới sinh ra đã ngừng bán, combo mới sinh ra đã ẩn, cộng một cột ghi lúc bán lần đầu, còn trống nghĩa là chưa bán bao giờ. Mọi chỗ đang chặn món ngừng, combo ẩn chạy đúng mà không
+   phải sửa. *Bắt đầu bán* đi qua cửa bán lại, hiện lại; không hỏi lý do. (`SMN-14`)
+9. **Combo cần xem lại giá là phép suy**, không cất cờ: so giá gốc và phụ thu món lẻ hôm nay với lúc chủ quán quyết giá combo ấy lần cuối, đọc qua vết. Về lại như cũ thì hết nhắc. Combo vừa hiện lại cũng vào danh sách. *Giữ giá cũ* và
+   *Hoàn tác* là hai dòng của một sổ chỉ thêm, dòng sau cùng thắng. Lần đổi giá trước khi cửa này chạy thì không nhắc. (`SMN-15`)
+10. **Lịch sử giá đọc thẳng `record_revision`**, một cửa đọc cho giá gốc, phụ thu và giá combo, chỉ chủ quán. (`SMN-16`)
+11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. (`SMN-17`)
+12. **Đổi tên lựa chọn** như đổi tên món. **Đổi lựa chọn mặc định** chờ **U-178**. (`SMN-18`)
+
+**Why:** bắt khai đủ ngay lúc tạo thì không có khoảng thời gian nào món bán được mà bếp hay két chưa biết. Dùng lại mốc ngừng và mốc ẩn cho *chưa bán* thì không chỗ đọc nào có thể quên trạng thái mới. Suy lời nhắc từ vết thì hai
+trang không thể nói khác nhau về một combo.
+
+**Rejected alternatives:**
+- *Tự đổi giá combo theo giá gốc.* Trái lời §8.9: giá combo do chủ quán đặt.
+- *Cho thêm món trước, gắn trạm sau, kèm cảnh báo.* Vẫn còn lúc bán được mà bếp không thấy, tức là lỗi đang có.
+- *Cột trạng thái ba giá trị cho món và combo.* Mọi câu đọc `discontinued_at`, `hidden_at` phải học lại, sót một chỗ là khách đặt được món chưa bán.
+- *Cờ "cần xem lại" cất trên combo.* Đổi giá rồi đổi về thì cờ sai, và mỗi cửa đổi giá phải nhớ bật nó.
+- *Bảng lịch sử giá riêng.* Hai nguồn cho một chuyện, vết đã giữ đủ.
+- *Đọc thứ tự từ một danh sách cất nguyên khối.* Thêm món là danh sách cũ ngay, và câu SQL không nối được.
+- *Giữ năm trang, hoặc một trang bốn thẻ.* Hai cách B và C ở `san-pham.md` §2; chủ repo nhận A.
+
+**Consequences:** hợp đồng tăng ở `SMN-01`, `SMN-04`, `SMN-12`…`SMN-18`. `POST /menu-items` thôi nhận thành phần không trạm, là thay đổi vỡ với bên gọi cũ, mà bên gọi duy nhất là form của chính app. `quality/invariants.md` I-032 đổi ở
+`SMN-12`, `SMN-13`, `SMN-14`. Món mới thêm một lần bấm mới lên menu.
+
+**Applies to:** `T-589`…`T-593` · `SMN-01`…`SMN-19` (`work/backlog-soan-menu.md`) · ADR-117 · ADR-122 · ADR-126 · ADR-130 · ADR-142 · ADR-152 · ADR-187 · I-004 · I-009 · I-010 · I-018 · I-032 · I-034 · U-175 · U-176 · U-177 · U-178.
