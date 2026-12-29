@@ -15,7 +15,7 @@ const thu = (component_name: string, nhan?: string, extra: Partial<ThuVanHanh> =
 const items = [thu("Bánh cuốn", "Thịt", { extra_filling: true }), thu("Bánh cuốn", "Thịt + mộc nhĩ"), thu("Bánh cuốn", "Chay"), thu("Trứng tái"), thu("Trứng chín"), thu("Canh bánh cuốn"), thu("Giò")];
 // VH3-07: phiên đang phục vụ mang session_status "serving" như backend (bàn đủ món mới lên Đủ món, như phienCanThu).
 const phien = (id: number, service_group: BangVanHanh["sessions"][number]["service_group"], label: string, its = [items[0]]): BangVanHanh["sessions"][number] => ({
-  table_session_id: id, session_status: service_group === "serving" ? "serving" : "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 91123, first_ordered_at: null,
+  table_session_id: id, session_status: service_group === "serving" ? "serving" : "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 91123, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
 });
 type Dong = BangVanHanh["sessions"][number]["lines"][number];
 const dong = (item_name: string, extra: Partial<Dong> = {}): Dong => ({
@@ -34,7 +34,7 @@ const data: BangVanHanh = {
   sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   sessions: [phien(28, "serving", "D"), { ...phien(21, "serving", "A", items), tables: [{ dining_table_id: 21, label: "A" }, { dining_table_id: 22, label: "B" }] }, phien(31, "waiting", "C", [thu("Bánh cuốn", "Thịt", { ordered: 11, served: 0, missing: 11 })]), phien(41, "no_order", "E", [])],
   empty_tables: [{ dining_table_id: 51, label: "F" }],
-  serve_history: [hist("2025-02-03T03:16:12Z", "Món mới"), hist("2025-02-03T03:16:12Z", "Món cùng lần"), hist("2025-02-03T02:11:03Z", "Món cũ")],
+  queue: [], cleaning_tables: [], serve_history: [hist("2025-02-03T03:16:12Z", "Món mới"), hist("2025-02-03T03:16:12Z", "Món cùng lần"), hist("2025-02-03T02:11:03Z", "Món cũ")],
 };
 const hangRong: HangChoChuQuan = { read_at: data.read_at, poll_interval_seconds: 20, paused_since: null, blind_since: null, orders: [], active_orders: [] };
 type TraLoi = { status: number; body: unknown };

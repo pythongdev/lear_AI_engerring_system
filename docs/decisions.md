@@ -9216,7 +9216,8 @@ liệu. Lùi: mỗi migration lùi được tới lúc có dòng dùng cột m�
 
 **Status:** **Đã chốt** 2026-11-23 — Claude Code thiết kế ở `T-372` (mức **L2**) theo yêu cầu của chủ repo; bốn điểm sản phẩm là
 lời chủ repo ghi ở `T-369` (câu hỏi có sẵn phương án), bảng số bánh và đơn đã đặt thu gọn ở `T-370`. Chưa phải lời chủ quán.
-Điểm 3 đổi sang đếm theo giờ khách tới khi `VDB-07` xong (**ADR-188** điểm 3); điểm 5 được thiết kế lại ở `VDB-14`.
+Điểm 3 **đã đổi** 2026-12-29 (`VDB-07`, **ADR-188** điểm 3): `orders_ahead` đếm trên hàng chờ chung mà màn quán bày, xếp đơn gấp trước, rồi giờ khách tới, rồi giờ gửi;
+phiên không có đơn nào của ngày bán hiện tại trong hàng thì `null`. Phần còn lại của điểm 3 (chỉ để tham khảo, không hứa giờ) giữ nguyên. Điểm 5 được thiết kế lại ở `VDB-14`.
 
 **Context:** Khách ngồi bàn quét QR, đặt món, rồi không biết quán đã nhận chưa, còn bao nhiêu lượt trước mình, đã ra bao
 nhiêu bánh, còn thiếu gì. Trang Vận hành (`GET /service-board`, ADR-124, ADR-125) đã tính đúng các con số ấy cho từng phiên
@@ -9913,7 +9914,8 @@ nổ không có việc trạm, nên các phép đếm lượt (đòi còn việc
 2. **Hai cửa ghi, lớp `quay_hoac_chu_quan`** (cùng lớp với *đã ra bàn*, ADR-090 sửa đổi T-308): `POST /sales-orders/{id}/urgency`
    (thân `{reason: "staff" | "late_pickup"}`) và `POST /sales-orders/{id}/urgency/clear`. Bấm lại khi đã gấp ⇒ 200, không ghi
    dòng mới; bỏ khi không gấp ⇒ 200. Đơn không hợp lệ ⇒ lời từ chối có tên ở migration, ánh xạ mã như ADR-084.
-3. **Một khoá xếp hàng chung, một chỗ định nghĩa:** đơn gấp đứng trước đơn thường; giữa các đơn gấp, ai bấm trước đứng
+3. *(Thứ tự giữa đơn thường đổi 2026-12-29, `VDB-07`: giờ khách tới, rồi giờ gửi, rồi id — ADR-188 điểm 3. Đơn gấp giữ nguyên.)*
+   **Một khoá xếp hàng chung, một chỗ định nghĩa:** đơn gấp đứng trước đơn thường; giữa các đơn gấp, ai bấm trước đứng
    trước; giữa đơn thường, `created_at` rồi id như hôm nay. Khoá đặt ở **một** hàm SQL (hay một view) trong lược đồ, và mọi
    chỗ xếp hay đếm đều đọc nó: hàng chờ của quầy (`orders`, `active_orders`), bảng Vận hành, `LuotTruoc` và `LuotTruocDon`
    (đếm đơn có khoá **nhỏ hơn** khoá của đơn này, thay cho `created_at <`). Đơn gấp vì thế làm số *lượt trước bạn* của khách
@@ -11301,8 +11303,8 @@ tiền, giao xong hay huỷ được. Bàn 03 mở từ 15/12 vẫn cộng 42 c�
    trạng thái đang có, không cất vào database *(chọn của Claude)*. Mục *Từng bàn* chia năm nhóm ấy; *Sơ đồ* chia bốn nhóm theo lời chủ repo. (`VDB-02`, `VDB-03`)
 2. **Mỗi việc một chỗ bấm, là thẻ bàn.** *Việc tiếp theo* chỉ còn đơn web và khách cần gọi lại. Đầu trang có một dòng *Làm trước*, chạm là tới thẻ, không có nút làm ngay tại dòng. Sửa **ADR-176**
    điểm 1. (`VDB-08`) *Cộng thử* có thêm ở thẻ bàn, cùng một phép tính với *Thử thêm bàn*; sửa **ADR-176** điểm 2. (`VDB-02`)
-3. **Một hàng chờ, xếp theo giờ khách tới.** Giờ khách tới của một phiên là giờ tạo sớm nhất của mọi đơn chưa huỷ, kể cả lượt chưa duyệt; của đơn lẻ là giờ đặt. Trong một bàn thì lượt gửi trước ra
-   trước. Đơn gấp đứng đầu. Backend xếp một lần cho cả hai màn; `orders_ahead` đếm theo đúng hàng ấy. Sửa **ADR-148** điểm 3. (`VDB-07`) Máy chỉ bày thứ tự, bưng cho ai vẫn do người đứng quầy (§6.24).
+3. **Một hàng chờ, xếp theo giờ khách tới.** Giờ khách tới của một phiên là giờ tạo sớm nhất của mọi đơn chưa huỷ, kể cả lượt chưa duyệt; của đơn lẻ là giờ đặt. Để xếp hàng thì chỉ kể đơn
+   cùng ngày bán, nên khách mới ngồi vào bàn bỏ quên không đứng trước cả quán *(suy ra của Claude, `VDB-07`, 2026-12-29)*. Trong một bàn thì lượt gửi trước ra trước. Đơn gấp đứng đầu. Backend xếp một lần cho cả hai màn; `orders_ahead` đếm theo đúng hàng ấy. Sửa **ADR-148** điểm 3. (`VDB-07`) Máy chỉ bày thứ tự, bưng cho ai vẫn do người đứng quầy (§6.24).
 4. **Báo vàng khi quá 7 phút, đỏ khi quá 15 phút.** Tính từ việc chờ lâu nhất của bàn: lượt chưa duyệt hoặc chưa ra đủ, khách mới đợi bàn, chờ trả tiền, chờ dọn. Khách đang ăn thì không báo
    *(mốc bắt đầu là chọn của Claude)*.
 5. **Bàn bỏ quên** là phiên mở từ trước ngày bán hiện tại do backend trả. Báo đỏ ở Vận hành và Quản lý hôm nay; món chưa ra của nó không cộng vào số bếp phải làm mà ghi riêng một dòng. Máy không

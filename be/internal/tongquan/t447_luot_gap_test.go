@@ -7,7 +7,8 @@ import (
 // T-447 · ADR-158 điểm 3 (Claude viết trước, 2026-12-11; Codex làm cho xanh, KHÔNG sửa kỳ vọng): LuotTruoc (bàn QR) và
 // LuotTruocDon (đơn web) đếm theo khoá xếp hàng chung sales_order_queue_key của T-446 thay cho created_at — đơn gấp
 // đứng đầu và được đếm vào lượt của người khác (shop-facts §6.24 lượt hai). Cùng fixture với
-// TestI004_TheoDoiLuotTruocChiDemDonDaDuyetConViec: mốc A = now(), B = -5s, đơn đến lấy P1 (0900000001) = -10s.
+// TestI004_TheoDoiLuotTruocChiDemDonDaDuyetConViec: khách A tới now(), B tới -5s (hai đơn còn chờ), đơn đến lấy P1
+// (0900000001) -10s. Từ VDB-07 đơn thường xếp theo giờ khách tới (ADR-188 điểm 3), nên A thấy cả hai đơn của B.
 func TestI004_LuotTruocDemDonGapTheoKhoaChung(t *testing.T) {
 	c := theoDoiDung(t)
 	luotBan := func(code string) int64 {
@@ -42,7 +43,7 @@ func TestI004_LuotTruocDemDonGapTheoKhoaChung(t *testing.T) {
 			t.Fatalf("%s: đơn web P1 orders_ahead %d, muốn %d", buoc, got, p)
 		}
 	}
-	kiem("chưa đơn nào gấp", 2, 1, 0)
+	kiem("chưa đơn nào gấp", 3, 1, 0)
 
 	// Quầy bấm gấp mọi đơn đã duyệt còn việc của bàn A (tạo sau cùng): A lên đầu; B1 và P1 thấy thêm một lượt.
 	if _, err := c.tx.Exec(c.ctx, `
@@ -62,12 +63,12 @@ VALUES ($1, 'late_pickup', now() - interval '1 second')`, p1); err != nil {
 	}
 	kiem("P1 gấp trước A", 1, 2, 0)
 
-	// Bỏ dấu của bàn A: A về chỗ theo created_at, sau B và sau P1 (vẫn gấp).
+	// Bỏ dấu của bàn A: A về chỗ theo giờ khách tới, sau hai đơn của B và sau P1 (vẫn gấp).
 	if _, err := c.tx.Exec(c.ctx, `UPDATE sales_order_urgency u SET cleared_at = now(),
   cleared_by_person_id = (SELECT min(id) FROM person)
 FROM sales_order o JOIN dining_table d ON d.id = o.dining_table_id
 WHERE u.sales_order_id = o.id AND d.label = 'test-t225-A' AND u.cleared_at IS NULL`); err != nil {
 		t.Fatal(err)
 	}
-	kiem("bỏ gấp bàn A", 2, 1, 0)
+	kiem("bỏ gấp bàn A", 3, 1, 0)
 }

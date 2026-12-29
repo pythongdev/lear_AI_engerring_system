@@ -33,7 +33,8 @@ SET CONSTRAINTS ALL IMMEDIATE;`); err != nil {
 		muon  *int64
 		vi    string
 	}{
-		{"0900000006", so(2), "đơn bàn B1 -5s và đơn đến lấy P1 -10s; P7 chưa duyệt không tính"},
+		// VDB-07 (ADR-188 điểm 3): đơn gốc của bàn B tạo now(), sau P6, nhưng khách B tới -5s nên vẫn đứng trước P6.
+		{"0900000006", so(3), "hai đơn của bàn B (khách tới -5s) và đơn đến lấy P1 -10s; P7 chưa duyệt không tính"},
 		{"0900000001", so(0), "không đơn nào còn chờ món trước P1 trong ngày bán"},
 		{"0900000002", nil, "đơn đã huỷ không có lượt"},
 		{"0900000003", nil, "đơn đã xong không có lượt"},

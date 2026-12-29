@@ -13,7 +13,7 @@ const don = (id: number, extra: Partial<Don> = {}): Don => ({
   urgent_since: null, customer_phone: "0900", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null,
   total_vnd: 41000, unserved_jobs: 4, pending_jobs: 4, made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, prepaid_surplus_vnd: 0, lines: [], ...extra,
 });
-const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [] };
+const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [], queue: [], cleaning_tables: [] };
 type TraLoi = { status: number; body: unknown };
 function mo(active: Don[] | ((n: number) => Don[]), { ghi = () => ({ status: 200, body: {} }), ghiDuoc = true }: { ghi?: () => TraLoi | Promise<TraLoi>; ghiDuoc?: boolean } = {}) {
   let hn = 0;

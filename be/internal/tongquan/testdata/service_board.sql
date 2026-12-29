@@ -113,3 +113,5 @@ BEGIN
  UPDATE station_job SET status='served' WHERE id = ANY(served_later);
 END $$;
 SET CONSTRAINTS ALL IMMEDIATE;
+-- VDB-07: có thống kê thì bộ lập kế hoạch không đoán sai, mỗi lần đọc bảng nhanh hơn hàng chục lần.
+ANALYZE;

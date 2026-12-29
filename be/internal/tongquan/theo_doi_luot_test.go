@@ -70,7 +70,7 @@ func docLuot(t *testing.T, c theoDoiCanh, code string) (phienWire, []luotWire) {
 	if err := json.Unmarshal(wire.Session.Rounds, &ds); err != nil {
 		t.Fatalf("%s: rounds không đúng hình: %v", code, err)
 	}
-	// Mỗi lượt đúng năm khoá — không lộ id đơn, người hay bàn.
+	// Mỗi lượt đúng sáu khoá (items từ VDB-07) — không lộ id đơn, người hay bàn.
 	var tho []map[string]json.RawMessage
 	_ = json.Unmarshal(wire.Session.Rounds, &tho)
 	for _, m := range tho {
@@ -79,8 +79,8 @@ func docLuot(t *testing.T, c theoDoiCanh, code string) (phienWire, []luotWire) {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
-		if !reflect.DeepEqual(keys, []string{"created_at", "lines", "round_no", "status", "total_vnd"}) {
-			t.Fatalf("%s: một lượt phải có đúng năm khoá created_at, lines, round_no, status, total_vnd; có %v", code, keys)
+		if !reflect.DeepEqual(keys, []string{"created_at", "items", "lines", "round_no", "status", "total_vnd"}) {
+			t.Fatalf("%s: một lượt phải có đúng sáu khoá created_at, items, lines, round_no, status, total_vnd; có %v", code, keys)
 		}
 	}
 	return *wire.Session, ds

@@ -12,12 +12,12 @@ const thit = (missing: number): ThuVanHanh => ({ menu_component_id: 81, componen
   options: [{ option_group_name: "Nhân", option_name: "Thịt" }], extra_filling: false, ordered: 4, served: 4 - missing, missing });
 const phien = (id: number, ban: number, session_status: string, missing = 0, first_ordered_at: string | null = null): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status, service_group: "serving", tables: [{ dining_table_id: ban, label: String(ban) }],
-  order_total_vnd: 40000, served_amount_vnd: 30000, items: [thit(missing)], lines: [], lines_total_vnd: 40000, first_ordered_at,
+  order_total_vnd: 40000, served_amount_vnd: 30000, items: [thit(missing)], lines: [], lines_total_vnd: 40000, first_ordered_at, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
 });
 const data: BangVanHanh = { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   // Bàn 01 còn thiếu (nhóm Bàn đang phục vụ), Bàn 02 chờ thanh toán, Bàn 03 chưa gọi, Bàn 06 đủ món chưa tính tiền.
   sessions: [phien(11, 1, "serving", 1), phien(12, 2, "awaiting_payment"), phien(13, 3, "open"), phien(14, 6, "serving")],
-  empty_tables: [{ dining_table_id: 4, label: "4" }, { dining_table_id: 5, label: "5" }], serve_history: [] };
+  empty_tables: [{ dining_table_id: 4, label: "4" }, { dining_table_id: 5, label: "5" }], queue: [], cleaning_tables: [], serve_history: [] };
 const banQuan = { tables: [
   { dining_table_id: 4, label: "4", state: "needs_cleaning" }, { dining_table_id: 5, label: "5", state: "empty" },
 ] };

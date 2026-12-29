@@ -11,10 +11,10 @@ afterEach(cleanup);
 type NhanXet = components["schemas"]["TableSessionFeedback"];
 const phien = (id: number, ban: number, session_status: string): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status, service_group: "serving", tables: [{ dining_table_id: ban, label: String(ban) }],
-  order_total_vnd: 40000, served_amount_vnd: 30000, items: [], lines: [], lines_total_vnd: 40000, first_ordered_at: null,
+  order_total_vnd: 40000, served_amount_vnd: 30000, items: [], lines: [], lines_total_vnd: 40000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
 });
 const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
-  sessions: [phien(11, 1, "serving"), phien(13, 3, "open")], empty_tables: [], serve_history: [] };
+  sessions: [phien(11, 1, "serving"), phien(13, 3, "open")], empty_tables: [], serve_history: [], queue: [], cleaning_tables: [] };
 const sao = (id: number, stars: number, luc: string, an?: string) => ({ table_session_rating_id: id, stars, created_at: luc,
   hidden_at: an ? "2025-02-03T04:00:00Z" : null, hidden_by_person_id: an ? 7 : null, hidden_reason: an ?? null });
 const chu = (id: number, phienId: number, body: string, an?: string) => ({ table_session_note_id: id, table_session_id: phienId,

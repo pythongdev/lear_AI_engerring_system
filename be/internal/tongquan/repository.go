@@ -63,13 +63,31 @@ func (r repository) bang(ctx context.Context, ngay string) (out BangVanHanh, err
 	return
 }
 
-// gioGoi: VH-02 — null khi phiên chưa có đơn đã duyệt, chưa huỷ.
-func (r repository) gioGoi(ctx context.Context, sessionID int64) (*time.Time, error) {
-	moc, err := r.q.GioGoiPhien(ctx, sessionID)
-	if err != nil || !moc.Valid {
-		return nil, err
+// mocCacPhien: các mốc của mọi phiên chưa đóng (VH-02, VDB-07); mốc nào không có là nil.
+func (r repository) mocCacPhien(ctx context.Context) (map[int64]mocPhien, error) {
+	rows, err := r.q.MocCacPhien(ctx)
+	out := make(map[int64]mocPhien, len(rows))
+	for _, x := range rows {
+		out[x.TableSessionID] = mocPhien{openedAt: x.OpenedAt.Time, arrivedAt: moc(x.ArrivedAt),
+			firstOrderedAt: moc(x.FirstOrderedAt), awaitingPaymentSince: moc(x.AwaitingPaymentSince)}
 	}
-	return &moc.Time, nil
+	return out, err
+}
+
+func (r repository) banChoDon(ctx context.Context) ([]BanChoDon, error) {
+	rows, err := r.q.BanChoDon(ctx)
+	out := make([]BanChoDon, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, BanChoDon{DiningTableID: x.DiningTableID, ClosedAt: x.ClosedAt.Time})
+	}
+	return out, err
+}
+
+func moc(t pgtype.Timestamptz) *time.Time {
+	if !t.Valid {
+		return nil
+	}
+	return &t.Time
 }
 
 // luaChonLichSu: VH-24 — tên lựa chọn đã chụp của các việc đã đem ra trong ngày bán, để ghép vào serve_history.
@@ -88,26 +106,54 @@ func (r repository) luaChonLichSu(ctx context.Context, saleDate string) ([]luaCh
 	return out, err
 }
 
-// luotCuaPhien: ADR-153 điểm 1 — mỗi đơn chưa huỷ của phiên một lượt; dòng chờ duyệt suy từ đây (ADR-148 điểm 4).
-func (r repository) luotCuaPhien(ctx context.Context, sessionID int64) ([]donCuaPhien, error) {
-	rows, err := r.q.LuotCuaPhien(ctx, pgtype.Int8{Int64: sessionID, Valid: true})
+// luotCacPhien: ADR-153 điểm 1, VDB-07 — mỗi đơn chưa huỷ của một phiên chưa đóng là một lượt, kèm số đã đặt và đã ra theo từng thứ.
+func (r repository) luotCacPhien(ctx context.Context) ([]donCuaPhien, error) {
+	rows, err := r.q.LuotCacPhien(ctx)
+	if err != nil {
+		return nil, err
+	}
+	mon, err := r.q.MonTungLuot(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make(map[int64][]ThuCuaBan, len(mon))
+	for _, m := range mon {
+		var ds []ThuCuaBan
+		if err := json.Unmarshal(m.Items, &ds); err != nil {
+			return nil, err
+		}
+		items[m.SalesOrderID] = ds
+	}
 	out := make([]donCuaPhien, 0, len(rows))
 	for _, x := range rows {
-		out = append(out, donCuaPhien{CreatedAt: x.CreatedAt.Time, Approved: x.Approved,
-			HasPendingJob: x.HasPendingJob, Lines: json.RawMessage(x.Lines), TotalVnd: x.TotalVnd})
+		d := donCuaPhien{TableSessionID: x.TableSessionID, SalesOrderID: x.SalesOrderID, CreatedAt: x.CreatedAt.Time, Approved: x.Approved,
+			HasPendingJob: x.HasPendingJob, UrgentSince: moc(x.UrgentSince), Lines: json.RawMessage(x.Lines), Items: items[x.SalesOrderID], TotalVnd: x.TotalVnd}
+		if err := json.Unmarshal(x.Takeaway, &d.Takeaway); err != nil {
+			return nil, err
+		}
+		if d.Items == nil {
+			d.Items = []ThuCuaBan{}
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+// hangChung: VDB-07 — hàng chờ chung của ngày bán, đã xếp; số lượt trong bàn do docBang điền.
+func (r repository) hangChung(ctx context.Context, ngay string) ([]MucHang, error) {
+	rows, err := r.q.HangChung(ctx, ngay)
+	out := make([]MucHang, 0, len(rows))
+	for _, x := range rows {
+		h := MucHang{SalesOrderID: x.SalesOrderID, ChannelCode: x.ChannelCode, ArrivedAt: x.ArrivedAt.Time, SentAt: x.SentAt.Time, UrgentSince: moc(x.UrgentSince)}
+		if x.TableSessionID.Valid {
+			h.TableSessionID = &x.TableSessionID.Int64
+		}
+		out = append(out, h)
 	}
 	return out, err
 }
 
-func (r repository) luotTruoc(ctx context.Context, sessionID int64, ngay string) (*int64, error) {
-	row, err := r.q.LuotTruoc(ctx, sqlcgen.LuotTruocParams{Column1: sessionID, Column2: ngay})
-	if err != nil || !row.HasAnchor {
-		return nil, err
-	}
-	return &row.OrdersAhead, nil
-}
-
-// luotTruocDon: DKL-02 · ADR-157 — như luotTruoc, mốc là chính đơn.
+// luotTruocDon: DKL-02 · ADR-157 — cùng hàng với hangChung, mốc là chính đơn.
 func (r repository) luotTruocDon(ctx context.Context, salesOrderID int64, ngay string) (*int64, error) {
 	row, err := r.q.LuotTruocDon(ctx, sqlcgen.LuotTruocDonParams{Column1: salesOrderID, Column2: ngay})
 	if err != nil || !row.HasAnchor {

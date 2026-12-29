@@ -156,23 +156,39 @@ func TestI019_DonChoMangSoCaiNhuBangPhucVu(t *testing.T) {
 		t.Helper()
 		f.request("POST", fmt.Sprintf("/orders/%d/approval", int64(id)), f.counter, map[string]any{}, 200)
 	}
-	bang := func() []any {
+	phien := func() map[string]any {
 		t.Helper()
 		_, b := f.request("GET", "/service-board", f.counter, nil, 200)
 		for _, v := range b["sessions"].([]any) {
 			s := v.(map[string]any)
 			for _, x := range s["tables"].([]any) {
 				if x.(map[string]any)["dining_table_id"] == float64(f.table) {
-					return s["items"].([]any)
+					return s
 				}
 			}
 		}
 		t.Fatalf("bàn %d không có phiên trên bảng phục vụ: %v", f.table, b["sessions"])
 		return nil
 	}
+	bang := func() []any { t.Helper(); return phien()["items"].([]any) }
+	// VDB-07: lượt trên bảng phục vụ mang đúng items ấy cả trước lẫn sau khi duyệt.
+	luot := func() any {
+		t.Helper()
+		r := rtTim(t, phien()["rounds"], "sales_order_id", don)
+		if r == nil {
+			t.Fatalf("đơn %v không có lượt nào trên bảng phục vụ", don)
+		}
+		return r["items"]
+	}
+	if x := luot(); !reflect.DeepEqual(any(cho), x) {
+		t.Fatalf("items của lượt chưa duyệt lệch hàng chờ:\n hàng chờ %v\n lượt     %v", cho, x)
+	}
 	duyet(don)
 	if sau := bang(); !reflect.DeepEqual(cho, sau) {
 		t.Fatalf("items của đơn chờ lệch bảng phục vụ sau khi duyệt:\n hàng chờ %v\n bảng     %v", cho, sau)
+	}
+	if x := luot(); !reflect.DeepEqual(any(cho), x) {
+		t.Fatalf("items của lượt lệch sau khi duyệt:\n trước %v\n sau   %v", cho, x)
 	}
 
 	// Gọi thêm: hàng chờ chỉ đếm đơn mới, không lẫn phần của phiên; duyệt xong bảng = cũ + đơn thêm.

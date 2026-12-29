@@ -3,6 +3,7 @@ package tongquan
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"time"
 
 	"banhcuon/be/internal/authz"
@@ -36,40 +37,87 @@ type LuotGoi struct {
 	CreatedAt time.Time       `json:"created_at"`
 	Status    string          `json:"status"`
 	Lines     json.RawMessage `json:"lines"`
+	Items     []ThuCuaBan     `json:"items"`
 	TotalVnd  int64           `json:"total_vnd"`
 }
 
+const luotChoDuyet = "awaiting_counter"
+
 // donCuaPhien: một đơn chưa huỷ của phiên như repository đọc ra.
 type donCuaPhien struct {
-	CreatedAt     time.Time
-	Approved      bool
-	HasPendingJob bool
-	Lines         json.RawMessage
-	TotalVnd      int64
+	TableSessionID int64
+	SalesOrderID   int64
+	CreatedAt      time.Time
+	Approved       bool
+	HasPendingJob  bool
+	UrgentSince    *time.Time
+	Lines          json.RawMessage
+	Takeaway       []bool
+	Items          []ThuCuaBan
+	TotalVnd       int64
 }
 
-// chiaLuot đánh số lượt và nối dòng các lượt chưa duyệt thành pending_lines (cùng hình lines, rỗng là []).
-func chiaLuot(rows []donCuaPhien) ([]LuotGoi, json.RawMessage, error) {
-	luot := make([]LuotGoi, 0, len(rows))
-	cho := []json.RawMessage{}
-	for i, r := range rows {
+// chiaLuot chia đơn (đã xếp theo giờ gửi) về từng phiên và đánh số lượt; trả thêm số lượt theo mã đơn.
+func chiaLuot(dons []donCuaPhien) (map[int64][]LuotCuaBan, map[int64]int, error) {
+	luot, so := map[int64][]LuotCuaBan{}, make(map[int64]int, len(dons))
+	for _, r := range dons {
 		status := "kitchen_done"
 		switch {
 		case !r.Approved:
-			status = "awaiting_counter"
-			var ds []json.RawMessage
-			if err := json.Unmarshal(r.Lines, &ds); err != nil {
-				return nil, nil, err
-			}
-			cho = append(cho, ds...)
+			status = luotChoDuyet
 		case r.HasPendingJob:
 			status = "in_kitchen"
 		}
-		luot = append(luot, LuotGoi{RoundNo: i + 1, CreatedAt: r.CreatedAt, Status: status,
-			Lines: r.Lines, TotalVnd: r.TotalVnd})
+		lines, err := ganMangVe(r.Lines, r.Takeaway)
+		if err != nil {
+			return nil, nil, err
+		}
+		no := len(luot[r.TableSessionID]) + 1
+		so[r.SalesOrderID] = no
+		luot[r.TableSessionID] = append(luot[r.TableSessionID], LuotCuaBan{SalesOrderID: r.SalesOrderID, RoundNo: no, CreatedAt: r.CreatedAt,
+			Status: status, UrgentSince: r.UrgentSince, Lines: lines, Items: r.Items, TotalVnd: r.TotalVnd, dongGoc: r.Lines})
+	}
+	return luot, so, nil
+}
+
+// ganMangVe gắn is_takeaway vào từng dòng gốc; hai mảng cùng thứ tự.
+func ganMangVe(lines json.RawMessage, mang []bool) (json.RawMessage, error) {
+	var ds []map[string]json.RawMessage
+	if err := json.Unmarshal(lines, &ds); err != nil {
+		return nil, err
+	}
+	for i := range ds {
+		ds[i]["is_takeaway"] = json.RawMessage(strconv.FormatBool(mang[i]))
+	}
+	return json.Marshal(ds)
+}
+
+// luotKhach chiếu lượt của bảng quán sang điện thoại khách, và nối dòng các lượt chưa duyệt thành pending_lines (cùng hình lines, rỗng là []).
+func luotKhach(luot []LuotCuaBan) ([]LuotGoi, json.RawMessage, error) {
+	out, cho := make([]LuotGoi, 0, len(luot)), []json.RawMessage{}
+	for _, r := range luot {
+		if r.Status == luotChoDuyet {
+			var ds []json.RawMessage
+			if err := json.Unmarshal(r.dongGoc, &ds); err != nil {
+				return nil, nil, err
+			}
+			cho = append(cho, ds...)
+		}
+		out = append(out, LuotGoi{RoundNo: r.RoundNo, CreatedAt: r.CreatedAt, Status: r.Status, Lines: r.dongGoc, Items: r.Items, TotalVnd: r.TotalVnd})
 	}
 	pending, err := json.Marshal(cho)
-	return luot, pending, err
+	return out, pending, err
+}
+
+// luotTruoc: ADR-188 điểm 3 — số đơn đứng trước lượt đầu tiên của phiên trong hàng chờ chung; nil khi phiên không có đơn nào trong hàng.
+func luotTruoc(hang []MucHang, phien int64) *int64 {
+	for i, h := range hang {
+		if h.TableSessionID != nil && *h.TableSessionID == phien {
+			n := int64(i)
+			return &n
+		}
+	}
+	return nil
 }
 
 // TheoDoi chỉ đọc; mã hiện hành là lối vào công khai, không cần danh tính.
@@ -106,15 +154,7 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 				continue
 			}
 			repo := newRepository(tx)
-			rows, err := repo.luotCuaPhien(ctx, phien.TableSessionID)
-			if err != nil {
-				return out, err
-			}
-			rounds, pending, err := chiaLuot(rows)
-			if err != nil {
-				return out, err
-			}
-			ahead, err := repo.luotTruoc(ctx, phien.TableSessionID, ngay)
+			rounds, pending, err := luotKhach(phien.Rounds)
 			if err != nil {
 				return out, err
 			}
@@ -129,7 +169,7 @@ func theoDoi(ctx context.Context, tx pgx.Tx, ngay, code string) (TheoDoiBan, err
 			out.Session = &PhienTheoDoi{
 				Tables: labels, Items: phien.Items, Lines: phien.Lines,
 				LinesTotalVnd: phien.LinesTotalVnd, ServedAmountVnd: phien.ServedAmountVnd,
-				PendingLines: pending, OrdersAhead: ahead, Rounds: rounds, RatingRef: ref,
+				PendingLines: pending, OrdersAhead: luotTruoc(bang.Queue, phien.TableSessionID), Rounds: rounds, RatingRef: ref,
 			}
 			return out, nil
 		}

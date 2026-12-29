@@ -91,7 +91,7 @@ func TestYC15_BangVanHanhQuayHoacChuQuan(t *testing.T) {
 		if err := json.Unmarshal(call(person, 200, ""), &out); err != nil {
 			t.Fatal(err)
 		}
-		for _, key := range []string{"sale_date", "read_at", "sessions", "empty_tables", "serve_history"} {
+		for _, key := range []string{"sale_date", "read_at", "sessions", "empty_tables", "serve_history", "queue", "cleaning_tables"} {
 			if v, ok := out[key]; !ok || string(v) == "null" {
 				t.Fatalf("thiếu %s (danh sách rỗng là []): %v", key, out)
 			}

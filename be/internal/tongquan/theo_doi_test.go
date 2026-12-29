@@ -148,9 +148,10 @@ func TestI004_TheoDoiLuotTruocChiDemDonDaDuyetConViec(t *testing.T) {
 		muon int64
 		vi   string
 	}{
-		// Mốc A = now() (đơn S1). Trước A: đơn B tạo -5s, P1 (đến lấy) -10s. Không tính: đơn gốc của S2 (cùng mốc now()),
-		// P2 huỷ, P3 xong, P4 mọi việc đã served, P5 của ngày trước, đơn chờ duyệt của A và F.
-		{"test-t372-A", 2, "đơn bàn B -5s và đơn đến lấy P1 -10s"},
+		// Khách A tới now(). Trước A: P1 (đến lấy) -10s và cả hai đơn của bàn B, vì khách B tới -5s (VDB-07, ADR-188 điểm 3: đơn gốc của
+		// S2 tạo now() đứng theo giờ khách tới; trước đó không tính). Không tính: P2 huỷ, P3 xong, P4 mọi việc đã served, P5 của ngày
+		// trước, đơn chờ duyệt của A và F.
+		{"test-t372-A", 3, "hai đơn của bàn B (khách tới -5s) và đơn đến lấy P1 -10s"},
 		// Mốc B = -5s (đơn sớm nhất còn chờ của phiên B). Trước B: chỉ P1.
 		{"test-t372-B1", 1, "chỉ đơn đến lấy P1 -10s"},
 	}

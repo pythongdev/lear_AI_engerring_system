@@ -21,6 +21,9 @@ Chỉ mục duy nhất một phần `sales_order_urgency_one_live_key` giữ t�
 
 ## 2. Khoá hàng đợi và quyền
 
+**Khoá này đã thay ở bước 83** (VDB-07, 2026-12-29): thứ tự đang chạy ở [`55-luoc-do-hang-theo-gio-khach-toi.md`](55-luoc-do-hang-theo-gio-khach-toi.md). Đoạn dưới tả
+bản của bước 60.
+
 `sales_order_queue_position` có ba phần `is_regular`, `at`, `sales_order_id`. Hàm STABLE
 `sales_order_queue_key(p_sales_order_id)` trả `(false, marked_at, id)` khi đơn có dấu chưa bỏ, còn nếu không thì trả
 `(true, created_at, id)`. So sánh hai giá trị ghép theo thứ tự trường cho ra thứ tự dùng chung. Theo ADR-158 điểm 3, định

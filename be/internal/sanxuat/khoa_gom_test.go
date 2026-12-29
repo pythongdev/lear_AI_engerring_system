@@ -31,24 +31,27 @@ func TestI019_KhoaGomMotDinhNghia(t *testing.T) {
 	gom := doanKhoaGom(t, "sql/gom.sql")
 	// viec_quay.sql (T-217, F-073): đường đọc việc trạm của quầy trả khoá gom của từng việc — bản thứ ba.
 	// bang_van_hanh.sql (T-225, ADR-124 điểm 3): bảng từng bàn của trang Vận hành — bản thứ tư.
-	for _, file := range []string{"sql/chon_da_lam.sql", "sql/viec_quay.sql", "../tongquan/sql/bang_van_hanh.sql"} {
+	// mon_tung_luot.sql (VDB-07, ADR-188): số của từng lượt trên bảng ấy — bản thứ năm.
+	for _, file := range []string{"sql/chon_da_lam.sql", "sql/viec_quay.sql", "../tongquan/sql/bang_van_hanh.sql", "../tongquan/sql/mon_tung_luot.sql"} {
 		if ra := doanKhoaGom(t, file); gom != ra {
 			t.Fatalf("khoá gom lệch giữa sql/gom.sql và %s (I-019 tầng 3: một định nghĩa):\n--- gom.sql\n%s\n--- %s\n%s", file, gom, file, ra)
 		}
 	}
-	// hang_cho.sql (VH3-10, ADR-174): đơn chờ chưa có việc trạm nên không chép được cả đoạn; riêng tập tuỳ chọn nhân
+	// hang_cho.sql (VH3-10, ADR-174) và lượt chưa duyệt ở mon_tung_luot.sql: đơn chờ chưa có việc trạm nên không chép được cả đoạn; riêng tập tuỳ chọn nhân
 	// phải là cùng một phép, chỉ khác nguồn mã dòng (l.id thay j.order_line_id).
 	i, j := strings.Index(gom, "CASE WHEN c.takes_filling"), strings.Index(gom, "END AS filling_option_ids")
 	if i < 0 || j < i {
 		t.Fatal("đoạn khoá gom không còn phép tập tuỳ chọn nhân")
 	}
 	nhan := strings.Replace(gom[i:j], "j.order_line_id", "l.id", 1)
-	hangCho, err := os.ReadFile("../nhandon/sql/hang_cho.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(hangCho), nhan) {
-		t.Fatalf("../nhandon/sql/hang_cho.sql: tập tuỳ chọn nhân lệch khoá gom (I-019 tầng 3), muốn:\n%s", nhan)
+	for _, file := range []string{"../nhandon/sql/hang_cho.sql", "../tongquan/sql/mon_tung_luot.sql"} {
+		cau, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(cau), nhan) {
+			t.Fatalf("%s: tập tuỳ chọn nhân của đơn chờ lệch khoá gom (I-019 tầng 3), muốn:\n%s", file, nhan)
+		}
 	}
 	for _, phan := range []string{"j.station_code", "c.menu_component_id", "filling_option_ids", "c.takes_filling"} {
 		if !strings.Contains(gom, phan) {

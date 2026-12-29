@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VDB-07 (2026-12-29, Claude Code, ADR-188 điểm 3, 9):** tăng MINOR `0.165.0` → `0.166.0`, chỉ thêm trường. `GET /service-board`: mỗi phiên thêm `rounds`, `opened_at`, `arrived_at`, `unserved_since`, `awaiting_payment_since`; gốc thêm `queue` (hàng chờ chung đã xếp) và `cleaning_tables`. `GET /qr-codes/{code}/progress`: mỗi `rounds[]` thêm `items`. `PriceLine` thêm ô không bắt buộc `is_takeaway`, chỉ có ở lượt của bảng quán. `orders_ahead` giữ hình nhưng đổi nghĩa: đếm theo giờ khách tới, đúng hàng mà màn quán bày; bàn bỏ quên từ hôm trước nay nhận null, trừ khi hôm nay có lượt mới trong hàng. Không cửa mới, không mã lỗi mới.
+
 **VDB-05, bản sửa sau duyệt (2026-12-29, Claude Code, ADR-188):** tăng MINOR `0.164.0` → `0.165.0`. `active_orders[]` của `GET /counter/queue` thêm trường bắt buộc `prepaid_surplus_vnd`: tiền khách trả trước vượt tổng đơn. Trước đó hai phần trả trước chỉ tính tới tổng đơn, nên màn không biết quán còn nợ lại khách bao nhiêu.
 
 **VDB-06 (2026-12-29, Claude Code, ADR-091 sửa đổi):** tăng MINOR `0.163.0` → `0.164.0`; mở lớp `quay_hoac_chu_quan` cho `POST /preorder-releases`, để trang Vận hành do chủ quán chưa nhận ca mở cũng nhả được đơn hẹn. Không đổi hình dữ liệu, không thêm mã lỗi.

@@ -16,9 +16,10 @@
 --                                                  'confirmed' hoặc 'in_progress'
 --   sales_order_urgency_cleared_once_check         trigger BEFORE UPDATE, check_violation: cleared_at đã có thì không
 --                                                  đổi, không bỏ
---   kiểu sales_order_queue_position (is_regular boolean, at timestamptz, sales_order_id bigint) và hàm
+--   kiểu sales_order_queue_position (is_regular boolean, at timestamptz, sent_at timestamptz, sales_order_id bigint) và hàm
 --   sales_order_queue_key(p_sales_order_id bigint) RETURNS sales_order_queue_position, STABLE: đơn có dấu sống ⇒
---   (false, marked_at của dấu ấy, id); không ⇒ (true, created_at, id). So hai khoá bằng < của kiểu ghép.
+--   (false, marked_at của dấu ấy, created_at, id); không ⇒ (true, giờ khách tới, created_at, id). So hai khoá bằng < của
+--   kiểu ghép. Ô sent_at và giờ khách tới có từ VDB-07 (ADR-188 điểm 3); đơn lẻ thì giờ khách tới là created_at.
 -- Vai ghi shop_app: SELECT, INSERT; UPDATE chỉ (cleared_at, cleared_by_person_id); không DELETE/TRUNCATE (QD-50);
 -- EXECUTE hàm khoá. Vết: sales_order_urgency_record_revision_trg (QD-52).
 DO $$ BEGIN PERFORM set_config('shop.revision_reason', 'test-t446_order_urgency_queue_key', true); END $$;
@@ -63,7 +64,7 @@ BEGIN
     RAISE EXCEPTION 'T-446: đơn thường không xếp theo created_at rồi id';
   END IF;
   k1 := sales_order_queue_key(o_cu);
-  IF k1 IS DISTINCT FROM ROW(true, t0, o_cu)::sales_order_queue_position THEN
+  IF k1 IS DISTINCT FROM ROW(true, t0, t0, o_cu)::sales_order_queue_position THEN
     RAISE EXCEPTION 'T-446: khoá đơn thường sai hình: %', k1;
   END IF;
 
@@ -80,7 +81,7 @@ BEGIN
   IF NOT (sales_order_queue_key(o_ba) < sales_order_queue_key(o_cu)) THEN
     RAISE EXCEPTION 'T-446: đơn gấp tạo sau không đứng trước đơn thường tạo trước';
   END IF;
-  IF sales_order_queue_key(o_ba) IS DISTINCT FROM ROW(false, t0 + interval '20 min', o_ba)::sales_order_queue_position THEN
+  IF sales_order_queue_key(o_ba) IS DISTINCT FROM ROW(false, t0 + interval '20 min', t0 + interval '10 min', o_ba)::sales_order_queue_position THEN
     RAISE EXCEPTION 'T-446: khoá đơn gấp không lấy marked_at của dấu sống: %', sales_order_queue_key(o_ba);
   END IF;
 
@@ -138,7 +139,7 @@ BEGIN
   IF NOT (sales_order_queue_key(o_moi) < sales_order_queue_key(o_ba)
           AND sales_order_queue_key(o_ba) < sales_order_queue_key(o_bon))
      OR sales_order_queue_key(o_ba) IS DISTINCT FROM
-        ROW(true, t0 + interval '10 min', o_ba)::sales_order_queue_position THEN
+        ROW(true, t0 + interval '10 min', t0 + interval '10 min', o_ba)::sales_order_queue_position THEN
     RAISE EXCEPTION 'T-446: bỏ dấu không đưa đơn về chỗ theo created_at';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM record_revision WHERE target_table_code = 'sales_order_urgency' AND target_row = u1

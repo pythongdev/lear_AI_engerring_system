@@ -1,6 +1,6 @@
 -- DKL-02 · ADR-157 · ADR-158: mốc là khoá chung của chính đơn (đơn web theo dõi ở /khach/don). Không mốc khi đơn chưa duyệt, đã huỷ, đang giao
 -- hay xong, không còn việc pending/made, hoặc thuộc ngày bán khác. Lượt trước là đơn khác, mọi kênh, cùng điều kiện
--- với LuotTruoc của bàn QR (ADR-153 điểm 3), chỉ thay "khác phiên" bằng "khác đơn".
+-- với HangChung ở theo_doi.sql, hàng mà bảng quán bày và bàn QR đếm.
 -- name: LuotTruocDon :one
 WITH moc AS (
  SELECT (

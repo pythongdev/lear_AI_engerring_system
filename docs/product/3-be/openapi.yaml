@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.165.0
+  version: 0.166.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2363,6 +2363,9 @@ paths:
         empty_tables không thuộc phiên chưa đóng nào. serve_history đọc vết made → served
         trong ngày bán, kể cả phiên đã đóng; gom theo mốc, người, bàn, trạm và khoá gom,
         quantity đếm việc, mới nhất trước. Mọi danh sách rỗng là [].
+        VDB-07 (ADR-188): sessions[].rounds tách phiên theo lượt gọi; cộng các lượt khác awaiting_counter ra đúng items
+        và lines_total_vnd. queue là hàng chờ chung của ngày bán, một thứ tự cho màn quán và điện thoại khách.
+        cleaning_tables là bàn đã đóng phiên chưa dọn, cũng nằm trong empty_tables.
       responses:
         '200':
           description: Phiên bàn hiện tại, bàn trống và lịch sử đem ra.
@@ -13711,10 +13714,9 @@ components:
           format: int64
           minimum: 0
           description: >-
-            Mốc là created_at sớm nhất của đơn đã duyệt chưa huỷ trong phiên còn việc pending hoặc made;
-            không có mốc thì null. Đếm đơn khác phiên, mọi kênh, đã duyệt, không cancelled/delivering/completed,
-            còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán hiện tại của service-board
-            (quy created_at bằng múi giờ giao dịch).
+            Số đơn đứng trước lượt đầu tiên của phiên trong hàng chờ chung (queue của service-board, VDB-07, ADR-188 điểm 3);
+            vị trí ở hàng của quán là số này cộng một. Hàng xếp đơn gấp trước, rồi giờ khách tới, rồi giờ gửi. Null khi phiên không có
+            đơn nào trong hàng: chưa duyệt, đã ra hết, hoặc đơn thuộc ngày bán khác.
         rounds:
           type: array
           description: >-
@@ -13921,7 +13923,7 @@ components:
     TableProgressRound:
       type: object
       additionalProperties: false
-      required: [round_no, created_at, status, lines, total_vnd]
+      required: [round_no, created_at, status, lines, items, total_vnd]
       properties:
         round_no:
           type: integer
@@ -13941,12 +13943,19 @@ components:
           description: Dòng gốc của đơn, cùng hình PriceLine với lines và pending_lines; combo có portions.
           items:
             $ref: '#/components/schemas/PriceLine'
+        items:
+          type: array
+          description: >-
+            VDB-07: đã đặt và đã ra theo từng thứ của lượt này, đúng bằng items của cùng lượt ở service-board. Lượt awaiting_counter
+            đếm từ dòng đơn, served là 0.
+          items:
+            $ref: '#/components/schemas/ServiceBoardItem'
         total_vnd:
           $ref: '#/components/schemas/MoneyVnd'
     ServiceBoard:
       type: object
       additionalProperties: false
-      required: [sale_date, read_at, sessions, empty_tables, serve_history]
+      required: [sale_date, read_at, sessions, empty_tables, serve_history, queue, cleaning_tables]
       properties:
         sale_date:
           $ref: '#/components/schemas/SaleDate'
@@ -13964,10 +13973,101 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ServiceBoardHistory'
+        queue:
+          type: array
+          description: >-
+            VDB-07 (ADR-188 điểm 3): hàng chờ chung, đã xếp; vị trí là thứ tự trong mảng. Gồm mọi đơn mọi kênh đã duyệt, không
+            cancelled/delivering/completed, còn việc pending hoặc made, tạo trong ngày bán hiện tại. Đơn gấp trước (ai bấm trước đứng
+            trước), rồi arrived_at, rồi sent_at, rồi mã đơn. Lượt chưa duyệt không ở đây. Bàn bỏ quên từ hôm trước: lượt của hôm
+            trước không ở đây; khách mới gọi hôm nay thì có, xếp theo lượt đầu của hôm nay.
+          items:
+            $ref: '#/components/schemas/ServiceBoardQueueEntry'
+        cleaning_tables:
+          type: array
+          description: Bàn đã đóng phiên mà chưa dọn, cùng điều kiện với needs_cleaning của dining-tables.
+          items:
+            $ref: '#/components/schemas/ServiceBoardCleaningTable'
+    ServiceBoardQueueEntry:
+      type: object
+      additionalProperties: false
+      required: [sales_order_id, channel_code, table_session_id, round_no, arrived_at, sent_at, urgent_since]
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        channel_code:
+          type: string
+        table_session_id:
+          type: [integer, 'null']
+          format: int64
+          description: Phiên của lượt; null khi đơn ngoài bàn.
+        round_no:
+          type: [integer, 'null']
+          format: int32
+          description: >-
+            Số lượt trong rounds của phiên; null khi đơn ngoài bàn, hoặc khi lượt vừa tạo xen giữa lúc đọc (lần đọc sau có số).
+        arrived_at:
+          $ref: '#/components/schemas/Instant'
+          description: >-
+            Giờ khách tới dùng để xếp: giờ tạo sớm nhất của đơn chưa huỷ cùng phiên, cùng ngày bán; đơn ngoài bàn là giờ đặt.
+            Bằng arrived_at của phiên, trừ bàn bỏ quên từ hôm trước.
+        sent_at:
+          $ref: '#/components/schemas/Instant'
+        urgent_since:
+          type: [string, 'null']
+          format: date-time
+    ServiceBoardCleaningTable:
+      type: object
+      additionalProperties: false
+      required: [dining_table_id, closed_at]
+      properties:
+        dining_table_id:
+          type: integer
+          format: int64
+        closed_at:
+          $ref: '#/components/schemas/Instant'
+          description: Lúc đóng phiên gần nhất của bàn, mốc bắt đầu chờ dọn.
+    ServiceBoardRound:
+      type: object
+      additionalProperties: false
+      required: [sales_order_id, round_no, created_at, status, urgent_since, lines, items, total_vnd]
+      properties:
+        sales_order_id:
+          type: integer
+          format: int64
+        round_no:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Số thứ tự 1, 2, 3… theo created_at rồi mã đơn, cùng số với rounds trên điện thoại khách.
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        status:
+          type: string
+          enum: [awaiting_counter, in_kitchen, kitchen_done]
+          description: Cùng nghĩa với TableProgressRound.status; awaiting_counter là chưa duyệt.
+        urgent_since:
+          type: [string, 'null']
+          format: date-time
+          description: Lúc bấm gấp của dấu gấp còn sống; null khi không gấp.
+        lines:
+          type: array
+          description: Dòng gốc của đơn, mỗi dòng luôn có is_takeaway; combo có portions.
+          items:
+            $ref: '#/components/schemas/PriceLine'
+        items:
+          type: array
+          description: >-
+            Đã đặt và đã ra theo từng thứ của riêng lượt này, cùng phép với items của phiên. Lượt awaiting_counter chưa vào items của
+            phiên; số của nó đếm từ dòng đơn như items của counter/queue, served là 0.
+          items:
+            $ref: '#/components/schemas/ServiceBoardItem'
+        total_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
     ServiceBoardSession:
       type: object
       additionalProperties: false
-      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd, first_ordered_at]
+      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd, first_ordered_at, rounds, opened_at, arrived_at, unserved_since, awaiting_payment_since]
       properties:
         table_session_id:
           type: integer
@@ -14002,6 +14102,28 @@ components:
           description: >-
             Giờ khách gọi của phiên (VH-02, 2026-12-10): created_at sớm nhất của các đơn đã duyệt, chưa huỷ — cùng tập đơn
             với lines; null khi phiên chưa có đơn như thế. Đơn chờ duyệt và đơn huỷ không tính.
+        rounds:
+          type: array
+          description: Mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi mã đơn (VDB-07). Rỗng là [].
+          items:
+            $ref: '#/components/schemas/ServiceBoardRound'
+        opened_at:
+          $ref: '#/components/schemas/Instant'
+          description: Giờ mở phiên, có cả khi phiên chưa có đơn nào.
+        arrived_at:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ khách tới — created_at sớm nhất của đơn chưa huỷ, kể cả lượt chưa duyệt; null khi phiên không có đơn như thế.
+        unserved_since:
+          type: [string, 'null']
+          format: date-time
+          description: Giờ gửi của lượt đã duyệt sớm nhất còn thứ chưa ra; null khi mọi thứ đã ra hay chưa có lượt nào được duyệt.
+        awaiting_payment_since:
+          type: [string, 'null']
+          format: date-time
+          description: >-
+            Lần bấm Tính tiền gần nhất, chỉ khi session_status là awaiting_payment. Đọc từ vết sửa của phiên; phiên không có vết ấy
+            thì null, màn không đoán.
     ServiceBoardTable:
       type: object
       additionalProperties: false
@@ -18916,6 +19038,9 @@ components:
         menu_combo_id:
           type: integer
           format: int64
+        is_takeaway:
+          type: boolean
+          description: Suất gói mang về (shop-facts §6.15). Chỉ có ở lines của sessions[].rounds trong service-board (VDB-07); chỗ khác vắng mặt.
         portions:
           type: array
           items:

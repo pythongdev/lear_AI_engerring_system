@@ -17,6 +17,9 @@ type BangVanHanh struct {
 	Sessions     []PhienBan `json:"sessions"`
 	EmptyTables  []BanTrong `json:"empty_tables"`
 	ServeHistory []LanDemRa `json:"serve_history"`
+	// VDB-07 (ADR-188 điểm 3): hàng chờ chung đã xếp, và bàn đã đóng phiên chờ dọn.
+	Queue          []MucHang   `json:"queue"`
+	CleaningTables []BanChoDon `json:"cleaning_tables"`
 }
 
 type PhienBan struct {
@@ -30,6 +33,47 @@ type PhienBan struct {
 	Lines           json.RawMessage `json:"lines"`
 	LinesTotalVnd   int64           `json:"lines_total_vnd"`
 	FirstOrderedAt  *time.Time      `json:"first_ordered_at"`
+	// VDB-07: từng lượt và các mốc bắt đầu chờ; mốc nào không có là null.
+	Rounds               []LuotCuaBan `json:"rounds"`
+	OpenedAt             time.Time    `json:"opened_at"`
+	ArrivedAt            *time.Time   `json:"arrived_at"`
+	UnservedSince        *time.Time   `json:"unserved_since"`
+	AwaitingPaymentSince *time.Time   `json:"awaiting_payment_since"`
+}
+
+// LuotCuaBan: một đơn chưa huỷ của phiên trên bảng quán. Điện thoại khách nhận bản chiếu LuotGoi của chính lượt này.
+type LuotCuaBan struct {
+	SalesOrderID int64           `json:"sales_order_id"`
+	RoundNo      int             `json:"round_no"`
+	CreatedAt    time.Time       `json:"created_at"`
+	Status       string          `json:"status"`
+	UrgentSince  *time.Time      `json:"urgent_since"`
+	Lines        json.RawMessage `json:"lines"`
+	Items        []ThuCuaBan     `json:"items"`
+	TotalVnd     int64           `json:"total_vnd"`
+	// dongGoc: lines chưa gắn is_takeaway, đúng hình lines của phiên, cho điện thoại khách.
+	dongGoc json.RawMessage
+}
+
+// MucHang: một đơn trong hàng chờ chung; vị trí là thứ tự trong mảng. Đơn ngoài bàn không có phiên và số lượt.
+type MucHang struct {
+	SalesOrderID   int64      `json:"sales_order_id"`
+	ChannelCode    string     `json:"channel_code"`
+	TableSessionID *int64     `json:"table_session_id"`
+	RoundNo        *int       `json:"round_no"`
+	ArrivedAt      time.Time  `json:"arrived_at"`
+	SentAt         time.Time  `json:"sent_at"`
+	UrgentSince    *time.Time `json:"urgent_since"`
+}
+
+type BanChoDon struct {
+	DiningTableID int64     `json:"dining_table_id"`
+	ClosedAt      time.Time `json:"closed_at"`
+}
+
+type mocPhien struct {
+	openedAt                                        time.Time
+	arrivedAt, firstOrderedAt, awaitingPaymentSince *time.Time
 }
 
 type BanTrong struct {
@@ -86,23 +130,53 @@ func (s *Service) DocBang(ctx context.Context, nguoi int64) (out BangVanHanh, er
 
 // docBang giữ một nguồn tính tiền phiên: mọi số tiền đơn đi qua phien.TongTien.
 func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, error) {
-	out, err := newRepository(tx).bang(ctx, saleDate)
+	repo := newRepository(tx)
+	out, err := repo.bang(ctx, saleDate)
+	if err != nil {
+		return out, err
+	}
+	// Các mốc, lượt và hàng đọc riêng để câu bảng (T-347, so từng byte) không đổi.
+	mocs, err := repo.mocCacPhien(ctx)
+	if err != nil {
+		return out, err
+	}
+	// Các câu đọc không chung một ảnh: phiên vừa đóng giữa hai câu thì không còn mốc, bỏ khỏi bảng thay vì trả giờ mở rỗng.
+	out.Sessions = slices.DeleteFunc(out.Sessions, func(s PhienBan) bool { _, con := mocs[s.TableSessionID]; return !con })
+	dons, err := repo.luotCacPhien(ctx)
+	if err != nil {
+		return out, err
+	}
+	luot, soLuot, err := chiaLuot(dons)
 	if err != nil {
 		return out, err
 	}
 	for i := range out.Sessions {
-		out.Sessions[i].OrderTotalVnd, err = phien.TongTien(ctx, tx, out.Sessions[i].TableSessionID)
+		s := &out.Sessions[i]
+		s.OrderTotalVnd, err = phien.TongTien(ctx, tx, s.TableSessionID)
 		if err != nil {
 			return out, err
 		}
-		// VH-02: giờ khách gọi đọc riêng để câu bảng (T-347, so từng byte) không đổi.
-		out.Sessions[i].FirstOrderedAt, err = newRepository(tx).gioGoi(ctx, out.Sessions[i].TableSessionID)
-		if err != nil {
-			return out, err
+		m := mocs[s.TableSessionID]
+		s.OpenedAt, s.ArrivedAt, s.FirstOrderedAt, s.AwaitingPaymentSince = m.openedAt, m.arrivedAt, m.firstOrderedAt, m.awaitingPaymentSince
+		s.Rounds = luot[s.TableSessionID]
+		if s.Rounds == nil {
+			s.Rounds = []LuotCuaBan{}
+		}
+		s.UnservedSince = choMonTu(s.Rounds)
+	}
+	if out.Queue, err = repo.hangChung(ctx, saleDate); err != nil {
+		return out, err
+	}
+	for i := range out.Queue {
+		if n, ok := soLuot[out.Queue[i].SalesOrderID]; ok {
+			out.Queue[i].RoundNo = &n
 		}
 	}
+	if out.CleaningTables, err = repo.banChoDon(ctx); err != nil {
+		return out, err
+	}
 	// VH-24: tên lựa chọn của từng mục lịch sử đọc riêng, cùng lý do như giờ gọi.
-	lc, err := newRepository(tx).luaChonLichSu(ctx, saleDate)
+	lc, err := repo.luaChonLichSu(ctx, saleDate)
 	if err != nil {
 		return out, err
 	}
@@ -110,6 +184,16 @@ func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, erro
 		out.ServeHistory[i].Options = ganLuaChon(out.ServeHistory[i], lc)
 	}
 	return out, nil
+}
+
+// choMonTu: giờ gửi của lượt đã duyệt sớm nhất còn thứ chưa ra; nil khi mọi thứ đã ra.
+func choMonTu(luot []LuotCuaBan) *time.Time {
+	for _, r := range luot {
+		if r.Status != luotChoDuyet && slices.ContainsFunc(r.Items, func(i ThuCuaBan) bool { return i.Missing > 0 }) {
+			return &r.CreatedAt
+		}
+	}
+	return nil
 }
 
 // ganLuaChon: lựa chọn của mục lịch sử = lựa chọn đã chụp của các việc cùng mốc, người, bàn, trạm, thành phần và có tập

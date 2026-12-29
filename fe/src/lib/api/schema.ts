@@ -1209,7 +1209,7 @@ export interface paths {
         };
         /**
          * Tình hình từng phiên bàn và lịch sử đem ra của trang Vận hành.
-         * @description ADR-124: lớp quay_hoac_chu_quan; không phiên trả unauthenticated, người ngoài quầy không phải chủ quán trả not_on_counter_duty. Ảnh hiện tại, ngày bán quy như owner-overview; không nhận ngày lịch sử. sessions gồm mọi phiên chưa closed và mọi bàn ghép của phiên, bỏ đơn cancelled. lines là dòng gốc đã chụp của mọi đơn đã duyệt (id_if_approved khác null) chưa huỷ trong phiên, xếp theo sales_order_id rồi id dòng tăng, suất combo lồng trong portions, cùng hình PriceLine của counter/queue. lines_total_vnd là tổng line_total_vnd của mọi dòng các đơn ấy, kể cả dòng suất (như total_vnd của counter/queue); không phải số phải thu — số phải thu vẫn là order_total_vnd (ADR-125). serving khi có đơn vị ra hết, waiting khi có đơn chưa huỷ nhưng chưa đơn vị nào ra, no_order khi không có đơn chưa huỷ. Items gom thành phần và tập tuỳ chọn nhân, bỏ trạm; một đơn vị là (order_line_component_id, position), việc không thành phần là đơn vị riêng. served khi mọi trạm served; missing = ordered - served. Options là tên đã chụp; extra_filling khi có lựa chọn nhóm Lượng nhân không mặc định. ADR-125: order_total_vnd và served_amount_vnd dùng cùng đoạn tiền theo suất với phien.TongTien và owner-overview; bằng due_vnd trước giảm giá khi đóng phiên. Suất ra dở không thu; thành phần không trạm không chặn thu. Đơn cancelled không vào tiền. empty_tables không thuộc phiên chưa đóng nào. serve_history đọc vết made → served trong ngày bán, kể cả phiên đã đóng; gom theo mốc, người, bàn, trạm và khoá gom, quantity đếm việc, mới nhất trước. Mọi danh sách rỗng là [].
+         * @description ADR-124: lớp quay_hoac_chu_quan; không phiên trả unauthenticated, người ngoài quầy không phải chủ quán trả not_on_counter_duty. Ảnh hiện tại, ngày bán quy như owner-overview; không nhận ngày lịch sử. sessions gồm mọi phiên chưa closed và mọi bàn ghép của phiên, bỏ đơn cancelled. lines là dòng gốc đã chụp của mọi đơn đã duyệt (id_if_approved khác null) chưa huỷ trong phiên, xếp theo sales_order_id rồi id dòng tăng, suất combo lồng trong portions, cùng hình PriceLine của counter/queue. lines_total_vnd là tổng line_total_vnd của mọi dòng các đơn ấy, kể cả dòng suất (như total_vnd của counter/queue); không phải số phải thu — số phải thu vẫn là order_total_vnd (ADR-125). serving khi có đơn vị ra hết, waiting khi có đơn chưa huỷ nhưng chưa đơn vị nào ra, no_order khi không có đơn chưa huỷ. Items gom thành phần và tập tuỳ chọn nhân, bỏ trạm; một đơn vị là (order_line_component_id, position), việc không thành phần là đơn vị riêng. served khi mọi trạm served; missing = ordered - served. Options là tên đã chụp; extra_filling khi có lựa chọn nhóm Lượng nhân không mặc định. ADR-125: order_total_vnd và served_amount_vnd dùng cùng đoạn tiền theo suất với phien.TongTien và owner-overview; bằng due_vnd trước giảm giá khi đóng phiên. Suất ra dở không thu; thành phần không trạm không chặn thu. Đơn cancelled không vào tiền. empty_tables không thuộc phiên chưa đóng nào. serve_history đọc vết made → served trong ngày bán, kể cả phiên đã đóng; gom theo mốc, người, bàn, trạm và khoá gom, quantity đếm việc, mới nhất trước. Mọi danh sách rỗng là []. VDB-07 (ADR-188): sessions[].rounds tách phiên theo lượt gọi; cộng các lượt khác awaiting_counter ra đúng items và lines_total_vnd. queue là hàng chờ chung của ngày bán, một thứ tự cho màn quán và điện thoại khách. cleaning_tables là bàn đã đóng phiên chưa dọn, cũng nằm trong empty_tables.
          */
         get: operations["getServiceBoard"];
         put?: never;
@@ -7847,7 +7847,7 @@ export interface components {
             pending_lines: components["schemas"]["PriceLine"][];
             /**
              * Format: int64
-             * @description Mốc là created_at sớm nhất của đơn đã duyệt chưa huỷ trong phiên còn việc pending hoặc made; không có mốc thì null. Đếm đơn khác phiên, mọi kênh, đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, created_at trước hẳn mốc và thuộc ngày bán hiện tại của service-board (quy created_at bằng múi giờ giao dịch).
+             * @description Số đơn đứng trước lượt đầu tiên của phiên trong hàng chờ chung (queue của service-board, VDB-07, ADR-188 điểm 3); vị trí ở hàng của quán là số này cộng một. Hàng xếp đơn gấp trước, rồi giờ khách tới, rồi giờ gửi. Null khi phiên không có đơn nào trong hàng: chưa duyệt, đã ra hết, hoặc đơn thuộc ngày bán khác.
              */
             orders_ahead: number | null;
             /** @description ADR-153 điểm 1 (QR-02): mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi id đơn tăng dần. Tổng total_vnd các lượt khác awaiting_counter bằng lines_total_vnd. Rỗng là []. */
@@ -7956,6 +7956,8 @@ export interface components {
             status: "awaiting_counter" | "in_kitchen" | "kitchen_done";
             /** @description Dòng gốc của đơn, cùng hình PriceLine với lines và pending_lines; combo có portions. */
             lines: components["schemas"]["PriceLine"][];
+            /** @description VDB-07: đã đặt và đã ra theo từng thứ của lượt này, đúng bằng items của cùng lượt ở service-board. Lượt awaiting_counter đếm từ dòng đơn, served là 0. */
+            items: components["schemas"]["ServiceBoardItem"][];
             total_vnd: components["schemas"]["MoneyVnd"];
         };
         ServiceBoard: {
@@ -7964,6 +7966,61 @@ export interface components {
             sessions: components["schemas"]["ServiceBoardSession"][];
             empty_tables: components["schemas"]["ServiceBoardTable"][];
             serve_history: components["schemas"]["ServiceBoardHistory"][];
+            /** @description VDB-07 (ADR-188 điểm 3): hàng chờ chung, đã xếp; vị trí là thứ tự trong mảng. Gồm mọi đơn mọi kênh đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, tạo trong ngày bán hiện tại. Đơn gấp trước (ai bấm trước đứng trước), rồi arrived_at, rồi sent_at, rồi mã đơn. Lượt chưa duyệt không ở đây. Bàn bỏ quên từ hôm trước: lượt của hôm trước không ở đây; khách mới gọi hôm nay thì có, xếp theo lượt đầu của hôm nay. */
+            queue: components["schemas"]["ServiceBoardQueueEntry"][];
+            /** @description Bàn đã đóng phiên mà chưa dọn, cùng điều kiện với needs_cleaning của dining-tables. */
+            cleaning_tables: components["schemas"]["ServiceBoardCleaningTable"][];
+        };
+        ServiceBoardQueueEntry: {
+            /** Format: int64 */
+            sales_order_id: number;
+            channel_code: string;
+            /**
+             * Format: int64
+             * @description Phiên của lượt; null khi đơn ngoài bàn.
+             */
+            table_session_id: number | null;
+            /**
+             * Format: int32
+             * @description Số lượt trong rounds của phiên; null khi đơn ngoài bàn, hoặc khi lượt vừa tạo xen giữa lúc đọc (lần đọc sau có số).
+             */
+            round_no: number | null;
+            /** @description Giờ khách tới dùng để xếp: giờ tạo sớm nhất của đơn chưa huỷ cùng phiên, cùng ngày bán; đơn ngoài bàn là giờ đặt. Bằng arrived_at của phiên, trừ bàn bỏ quên từ hôm trước. */
+            arrived_at: components["schemas"]["Instant"];
+            sent_at: components["schemas"]["Instant"];
+            /** Format: date-time */
+            urgent_since: string | null;
+        };
+        ServiceBoardCleaningTable: {
+            /** Format: int64 */
+            dining_table_id: number;
+            /** @description Lúc đóng phiên gần nhất của bàn, mốc bắt đầu chờ dọn. */
+            closed_at: components["schemas"]["Instant"];
+        };
+        ServiceBoardRound: {
+            /** Format: int64 */
+            sales_order_id: number;
+            /**
+             * Format: int32
+             * @description Số thứ tự 1, 2, 3… theo created_at rồi mã đơn, cùng số với rounds trên điện thoại khách.
+             */
+            round_no: number;
+            created_at: components["schemas"]["Instant"];
+            /**
+             * @description Cùng nghĩa với TableProgressRound.status; awaiting_counter là chưa duyệt.
+             * @enum {string}
+             */
+            status: "awaiting_counter" | "in_kitchen" | "kitchen_done";
+            /**
+             * Format: date-time
+             * @description Lúc bấm gấp của dấu gấp còn sống; null khi không gấp.
+             */
+            urgent_since: string | null;
+            /** @description Dòng gốc của đơn, mỗi dòng luôn có is_takeaway; combo có portions. */
+            lines: components["schemas"]["PriceLine"][];
+            /** @description Đã đặt và đã ra theo từng thứ của riêng lượt này, cùng phép với items của phiên. Lượt awaiting_counter chưa vào items của phiên; số của nó đếm từ dòng đơn như items của counter/queue, served là 0. */
+            items: components["schemas"]["ServiceBoardItem"][];
+            total_vnd: components["schemas"]["MoneyVnd"];
         };
         ServiceBoardSession: {
             /** Format: int64 */
@@ -7982,6 +8039,25 @@ export interface components {
              * @description Giờ khách gọi của phiên (VH-02, 2026-12-10): created_at sớm nhất của các đơn đã duyệt, chưa huỷ — cùng tập đơn với lines; null khi phiên chưa có đơn như thế. Đơn chờ duyệt và đơn huỷ không tính.
              */
             first_ordered_at: string | null;
+            /** @description Mỗi đơn chưa huỷ của phiên là một lượt, theo created_at rồi mã đơn (VDB-07). Rỗng là []. */
+            rounds: components["schemas"]["ServiceBoardRound"][];
+            /** @description Giờ mở phiên, có cả khi phiên chưa có đơn nào. */
+            opened_at: components["schemas"]["Instant"];
+            /**
+             * Format: date-time
+             * @description Giờ khách tới — created_at sớm nhất của đơn chưa huỷ, kể cả lượt chưa duyệt; null khi phiên không có đơn như thế.
+             */
+            arrived_at: string | null;
+            /**
+             * Format: date-time
+             * @description Giờ gửi của lượt đã duyệt sớm nhất còn thứ chưa ra; null khi mọi thứ đã ra hay chưa có lượt nào được duyệt.
+             */
+            unserved_since: string | null;
+            /**
+             * Format: date-time
+             * @description Lần bấm Tính tiền gần nhất, chỉ khi session_status là awaiting_payment. Đọc từ vết sửa của phiên; phiên không có vết ấy thì null, màn không đoán.
+             */
+            awaiting_payment_since: string | null;
         };
         ServiceBoardTable: {
             /** Format: int64 */
@@ -10303,6 +10379,8 @@ export interface components {
             menu_item_id?: number;
             /** Format: int64 */
             menu_combo_id?: number;
+            /** @description Suất gói mang về (shop-facts §6.15). Chỉ có ở lines của sessions[].rounds trong service-board (VDB-07); chỗ khác vắng mặt. */
+            is_takeaway?: boolean;
             portions?: components["schemas"]["PriceLine"][];
             item_name: string;
             /** Format: int32 */
@@ -20497,6 +20575,7 @@ export const ownerPeriodStageCodeValues: ReadonlyArray<FlattenedDeepRequired<com
 export const ownerPeriodConditionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCondition"]["code"]> = ["workers", "waiting", "cancellations", "refunds", "wrong_makes", "intake_pauses", "cash"];
 export const dayProposalRule_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DayProposal"]["rule_code"]> = ["N1", "N2", "N3", "N4", "N5", "N6", "N7"];
 export const tableProgressRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TableProgressRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
+export const serviceBoardRoundStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardRound"]["status"]> = ["awaiting_counter", "in_kitchen", "kitchen_done"];
 export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceBoardSession"]["service_group"]> = ["serving", "waiting", "no_order"];
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];

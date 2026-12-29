@@ -250,7 +250,24 @@ nhưng trình duyệt có thể giãn còn khoảng một phút một lần; ch�
 - A5 — Lượt khách thấy (`rounds`) có thêm đã đặt và đã ra. Khách không nhận mã đơn hay giờ của bàn khác.
 - A6 — Chỉ thêm trường, màn cũ vẫn chạy. Đo thời gian đọc với 15 bàn, mỗi bàn 4 lượt, trước và sau; chậm hơn gấp đôi thì sửa truy vấn. ADR-148 điểm 3 ghi đã đổi. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng), sau VDB-04. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng), sau VDB-04. Người khác duyệt.
+
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb` từ `14bfcc6f`.
+
+**Bằng chứng (2026-12-29).** A1: `TestI019_LuotCuaBanCongRaDungPhien`, và `TestI019_DonChoMangSoCaiNhuBangPhucVu` so lượt chưa duyệt với hàng chờ quầy. A2: `TestI004_MocChoCuaBan`. A3: `db/tests/vdb07_queue_by_arrival.sql`,
+`TestI004_HangChoTheoGioKhachToi`. A4: `TestI004_LuotTruocKhopViTriHangQuan`. A5: `TestI002_LuotKhachCungSoVoiBangQuan`. A6: 15 bàn, mỗi bàn 4 lượt, 10 đơn đến lấy, trung vị 63 ms trước, 77 ms sau; đo lại 90 ms sau khi sửa lỗi người duyệt tìm ra (máy đang tải), vẫn dưới gấp đôi. Ca Ax-2 về ghi
+(gửi lại, hai người bấm cùng lúc) không áp dụng vì bước này không mở cửa ghi nào; sai vai và không phiên: `TestYC15_BangVanHanhQuayHoacChuQuan`.
+
+**Kỳ vọng cũ đã đổi theo ADR-188 điểm 3:** ba test đếm lượt trước (`theo_doi_test.go`, `t447_luot_gap_test.go`, `luot_truoc_don_test.go`) tăng một, vì lượt gọi thêm của khách tới trước nay đứng trước khách tới sau.
+
+**Bốn mốc VDB-02 cần:** món chưa ra là `unserved_since`, chờ trả tiền là `awaiting_payment_since`, chờ dọn là `cleaning_tables[].closed_at`, mở mà chưa gọi là `opened_at`. `VDB-08` dùng chúng ở `doiTuCua` và `moTuTruoc`.
+
+**Suy ra của Claude, người duyệt xem lại.** (1) Lượt chưa duyệt không vào `queue`; giờ của nó vẫn tính vào giờ khách tới. (2) Giữa hai đơn gấp vẫn là ai được bấm trước (ADR-158), không theo giờ khách tới. (3) Bàn bỏ quên không ở
+trong hàng nên khách của nó nhận `null` thay vì 0; khách mới gọi hôm nay ở bàn ấy thì có chỗ, tính từ lượt đầu của hôm nay. (4) Các câu đọc của bảng không chung một ảnh: có người bấm đúng lúc đang đọc thì một lần đọc có thể lệch giữa lượt và phiên, lần đọc sau tự khớp.
+
+**Duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết; duyệt hai lượt). Lượt đầu tìm ra một lỗi: bàn bỏ quên từ hôm trước có khách mới gọi hôm nay thì khách ấy đứng trước cả quán. Đã sửa bằng `sales_order_arrived_at` (chỉ kể
+đơn cùng ngày bán); `TestI004_BanBoQuenCoKhachMoiKhongChenHang` đỏ trước, xanh sau. Bốn suy ra trên đều được đồng ý. Khách mới ngồi vào bàn chưa đóng trong **cùng ngày** vẫn hưởng giờ của khách cũ; ca ấy thuộc `VDB-14`.
+Chưa kiểm: đọc và ghi đồng thời trên dữ liệu thật, tốc độ khi bảng đơn đã nhiều tháng.
 
 <a id="vdb-08"></a>
 ## VDB-08 — Mỗi lượt một dòng, nút chỉ ở thẻ bàn, có dòng *Làm trước*
@@ -386,7 +403,8 @@ tiên và chi tính tiên khách mới khi cửa hàng đã xác nhận rằng k
 - A1 — ADR có phương án chọn, phương án loại và lý do, cho bốn câu: món chờ cất ở đâu mà không phá I-001 và ràng buộc *đơn tại bàn luôn thuộc một phiên*; máy phân biệt điện thoại đi cùng với điện thoại vừa tới bằng gì khi khách
   không đăng nhập; ai thấy gì; gộp nhầm nhóm thì sửa thế nào.
 - A2 — Bảng trạng thái của một lượt chờ: vào, được nhận, bị từ chối, khách bỏ đi, hết ngày. Mỗi cạnh nói ai bấm và ghi gì. Không cạnh nào để món mất im lặng hay vào hoá đơn sai.
-- A3 — Phủ đủ: nhiều điện thoại cùng nhóm mới; khách cũ gọi thêm trong lúc khách mới đợi; bàn đã thu chưa dọn (`dining_table_needs_cleaning`); bàn ghép; bàn bỏ quên; quán tạm dừng nhận đơn; giá đổi giữa lúc gửi và lúc nhận; người ngoài quán quét mã cũ.
+- A3 — Phủ đủ: nhiều điện thoại cùng nhóm mới; khách cũ gọi thêm trong lúc khách mới đợi; bàn đã thu chưa dọn (`dining_table_needs_cleaning`); bàn ghép; bàn bỏ quên; quán tạm dừng nhận đơn; giá đổi giữa lúc gửi và lúc nhận; người ngoài quán quét mã cũ;
+  chỗ của khách mới trong hàng chờ, vì từ `VDB-07` họ hưởng giờ khách tới của khách cũ khi bàn chưa đóng trong cùng ngày.
 - A4 — Invariant mới có mã và câu đối chiếu. Migration có đường lùi. `VDB-15`, `VDB-16` được soát lại theo ADR, tách thêm nếu một phiên không đủ.
 - A5 — Câu nghiệp vụ còn hở thành `U-XXX` và được hỏi; không câu nào chặn `VDB-15`. Một phiên khác duyệt thiết kế trước khi viết code.
 
