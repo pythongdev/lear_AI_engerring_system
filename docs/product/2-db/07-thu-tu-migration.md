@@ -107,6 +107,7 @@ ngược từ dưới lên, **từng bước một**.
 | 79 | `20261229120000_viec_dinh_ky` | `TKY-20` | `recurring_task` giữ tên việc và khoảng cách ngày, tên không trùng giữa các việc chưa ẩn; `recurring_task_completion` giữ mỗi ngày một lần làm còn tính, không nhận ngày chưa tới; ẩn và bỏ đánh dấu đều có vết (ADR-187 điểm 6). Lùi khoá hai bảng, từ chối khi còn việc nào; rỗng mới gỡ | 2 · 8 · 26 |
 | 80 | `20261229130000_no_moi` | `TKY-19` | `supplier` giữ tên mối, không trùng giữa các mối chưa ẩn; `expense` thêm mối, số chứng từ và cờ mua nợ; `supplier_payment` giữ từng lần trả, dấu lần gửi không trùng, xoá mềm; `supplier_debt_guard()` giữ tổng trả không vượt tổng mua nợ và mối ẩn không còn nợ (I-055, ADR-187 điểm 5). Lùi khoá ba bảng, từ chối khi còn mối, lần trả, số chứng từ hay cờ mua nợ; rỗng mới gỡ | 2 · 8 · 13 |
 | 81 | `20261229140000_tram_lam_duoc` | `TKY-22` | `station_skill` giữ dấu người này làm được trạm này, mỗi người mỗi trạm nhiều nhất một dấu còn tính, bỏ tick là ẩn dòng và có vết (ADR-187 điểm 8). Lùi khoá bảng, từ chối khi còn dấu nào; rỗng mới gỡ | 2 · 8 |
+| 82 | `20261229150000_cong_chu_quan` | `TKY-23` | `expense_category` thêm cờ công của chủ quán, mặc định tắt; loại trả từ két hay theo dõi lượng không mang cờ được (ADR-187 điểm 2). Lùi khoá bảng, từ chối khi còn loại mang cờ; không còn mới gỡ cột | 2 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

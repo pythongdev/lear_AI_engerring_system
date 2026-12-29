@@ -9,16 +9,16 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams()
 afterEach(cleanup);
 type K = components["schemas"];
 type Goi = { method: string; path: string; body: unknown };
-const muc = (id: number, name: string, p: Partial<K["ExpenseCategory"]> = {}): K["ExpenseCategory"] => ({ expense_category_id: id, name, paid_from_till: true, tracks_supply: false, billed_monthly: false, items: [], ...p });
-const cacMuc = [muc(1, "Điện", { billed_monthly: true }), muc(2, "Quảng cáo"), muc(3, "Rau", { tracks_supply: true })];
+const muc = (id: number, name: string, p: Partial<K["ExpenseCategory"]> = {}): K["ExpenseCategory"] => ({ expense_category_id: id, name, paid_from_till: true, tracks_supply: false, billed_monthly: false, owner_wage: false, items: [], ...p });
+const cacMuc = [muc(1, "Điện", { billed_monthly: true, owner_wage: false }), muc(2, "Quảng cáo"), muc(3, "Rau", { tracks_supply: true })];
 const khoan = (p: Partial<K["Expense"]> = {}): K["Expense"] => ({ expense_id: 9, expense_category_id: 2, category_name: "Quảng cáo", paid_from_till: true, amount_vnd: 900000, paid_date: "2026-10-18",
   received_date: null, bill_month: null, spread_days: 1, supplier_id: null, supplier_name: null, document_no: null, on_credit: false, person_id: 1, person_name: "Hoa", created_at: "2026-10-18T01:00:00Z", ...p });
-function mo(k = khoan(), ghi: (g: Goi) => { status: number; body: unknown } = () => ({ status: 200, body: k })) {
+function mo(k = khoan(), ghi: (g: Goi) => { status: number; body: unknown } = () => ({ status: 200, body: k }), them: K["ExpenseCategory"][] = []) {
   const goi: Goi[] = [];
   render(<ApiProvider fetch={async (req: Request) => {
     const chu = await req.text(), g = { method: req.method, path: new URL(req.url).pathname.replace(/^\/api/, ""), body: chu ? JSON.parse(chu) : undefined };
     goi.push(g);
-    const doc: Record<string, unknown> = { "/owner-overview": { sale_date: "2026-10-19" }, "/expense-categories": { expense_categories: cacMuc }, "/supply-items": { supply_items: [] },
+    const doc: Record<string, unknown> = { "/owner-overview": { sale_date: "2026-10-19" }, "/expense-categories": { expense_categories: [...cacMuc, ...them] }, "/supply-items": { supply_items: [] },
       "/expenses": { from: "2026-10-19", to: "2026-10-19", expenses: [k], credit_total_vnd: 0, total_vnd: 1, day_totals: [] } };
     const r = g.method === "GET" ? { status: 200, body: doc[g.path] } : ghi(g);
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
@@ -118,5 +118,17 @@ describe("cờ trả theo tháng của mục chi", () => {
     expect(within(f).queryByLabelText("Trả theo tháng")).toBeNull();
     dat(f, "Theo dõi lượng", "khong"); dat(f, "Trả theo tháng", "co"); fireEvent.submit(f);
     await waitFor(() => expect(ghi()).toEqual([["POST", "/expense-categories", { name: "Wifi", paid_from_till: true, tracks_supply: false, billed_monthly: true }]]));
+  });
+});
+
+describe("cờ công của chủ quán (TKY-23)", () => {
+  it("đánh dấu cần lý do; mục từ két và mục theo dõi lượng không có nút", async () => {
+    const ghi = mo(undefined, undefined, [muc(4, "Công của Hoa", { paid_from_till: false }), muc(5, "Công tháng", { paid_from_till: false, owner_wage: true })]); await screen.findByRole("list", { name: "Danh sách loại chi" });
+    const nut = screen.getAllByRole("button", { name: "Là công của tôi" }); expect(nut).toHaveLength(1); expect(screen.getAllByRole("button", { name: "Bỏ dấu công của tôi" })).toHaveLength(1);
+    fireEvent.click(nut[0]); const f = screen.getByRole("form", { name: "Đánh dấu là công của tôi" });
+    fireEvent.submit(f); expect(await within(f).findByText("Không được để trống.")).toBeTruthy(); expect(ghi()).toEqual([]);
+    dat(f, "Lý do", "lương tháng của tôi"); fireEvent.submit(f);
+    await screen.findByText("Công của Hoa nay là công của bạn.");
+    expect(ghi()).toEqual([["PUT", "/expense-categories/4/owner-wage", { owner_wage: true, reason: "lương tháng của tôi" }]]);
   });
 });

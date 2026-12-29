@@ -10,18 +10,24 @@ import (
 )
 
 const timLoai = `-- name: TimLoai :one
-SELECT paid_from_till, tracks_supply, billed_monthly FROM expense_category WHERE id = $1 AND deleted_at IS NULL FOR SHARE
+SELECT paid_from_till, tracks_supply, billed_monthly, owner_wage FROM expense_category WHERE id = $1 AND deleted_at IS NULL FOR SHARE
 `
 
 type TimLoaiRow struct {
 	PaidFromTill  bool
 	TracksSupply  bool
 	BilledMonthly bool
+	OwnerWage     bool
 }
 
 func (q *Queries) TimLoai(ctx context.Context, id int64) (TimLoaiRow, error) {
 	row := q.db.QueryRow(ctx, timLoai, id)
 	var i TimLoaiRow
-	err := row.Scan(&i.PaidFromTill, &i.TracksSupply, &i.BilledMonthly)
+	err := row.Scan(
+		&i.PaidFromTill,
+		&i.TracksSupply,
+		&i.BilledMonthly,
+		&i.OwnerWage,
+	)
 	return i, err
 }

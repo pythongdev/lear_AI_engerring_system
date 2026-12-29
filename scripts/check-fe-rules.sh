@@ -11,7 +11,8 @@
 #   ma-mau đọc thêm *.css dưới src/, trừ src/app/globals.css (nơi token sống)
 #   và file *.test.*; danh sách miễn: FE_RULES_IGNORE (mặc định
 #   scripts/check-fe-rules.ignore), mỗi dòng một đường tương đối gốc FE kèm
-#   `# <MÃ-TASK> — lý do`.
+#   `# <MÃ-TASK> — lý do`. Dòng mở đầu bằng `cong-tien:` miễn luật cong-tien cho
+#   đúng một file (TKY-23, ADR-187 điểm 2); dòng không có chữ ấy chỉ miễn ma-mau.
 # ĐỎ KHI NÀO: mẫu số học với tên tiền, UI ngoài shadcn, cache Next,
 #   gọi setQueryData/setQueriesData, hoặc có file *.module.css (dùng CSS thường
 #   có lớp gốc). Mỗi lỗi ghi đường tương đối; lỗi nội dung ghi thêm dòng.
@@ -167,12 +168,15 @@ for my $f (sort @files) {
     while ($code =~ /(?=(?<![\w\$])($id)\s*([+*\/-]=?)(?![+*\/=\-])|(?<![+*\/<>=\-])([+*\/-]=?)\s*($id))/g) {
         my $offset = $-[0];
         my $name = defined $1 ? $1 : $4;
-        $report->($offset, 'cong-tien', "số học với $name") if $is_money->($name);
+        next unless $is_money->($name);
+        if (exists $ignore{"cong-tien:$rel"}) { $ignore{"cong-tien:$rel"}++; next; }
+        $report->($offset, 'cong-tien', "số học với $name");
     }
 }
 for my $rel (@ignore_order) {
     next if $ignore{$rel};
-    print "$rel: ma-mau — dòng miễn hết khớp (file không còn mã màu viết thẳng hoặc không còn): gỡ khỏi $ignore_file\n";
+    if ($rel =~ s/^cong-tien://) { print "$rel: cong-tien — dòng miễn hết khớp (file không còn tính tiền hoặc không còn): gỡ khỏi $ignore_file\n"; }
+    else { print "$rel: ma-mau — dòng miễn hết khớp (file không còn mã màu viết thẳng hoặc không còn): gỡ khỏi $ignore_file\n"; }
     $failed = 1;
 }
 print $failed ? "check-fe-rules: FAIL — vi phạm luật frontend\n" : "check-fe-rules: PASS\n";

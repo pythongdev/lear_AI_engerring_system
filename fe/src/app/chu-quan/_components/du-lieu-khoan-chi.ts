@@ -77,6 +77,10 @@ export function useDatTheoThang(expense_category_id: number) {
   const api = useApi();
   return useGhi((body: KieuKhoanChi["SetBilledMonthly"]) => call(api.PUT("/expense-categories/{expense_category_id}/billed-monthly", { params: { path: { expense_category_id } }, body })), "expense-categories");
 }
+export function useDatCongChuQuan(expense_category_id: number) {
+  const api = useApi();
+  return useGhi((body: KieuKhoanChi["SetOwnerWage"]) => call(api.PUT("/expense-categories/{expense_category_id}/owner-wage", { params: { path: { expense_category_id } }, body })), "expense-categories");
+}
 export function useThemKhoanCon() {
   const api = useApi();
   return useGhi((body: KieuKhoanChi["CreateExpenseItem"]) => call(api.POST("/expense-items", { body })), "expense-categories");

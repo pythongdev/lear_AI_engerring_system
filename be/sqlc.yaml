@@ -249,6 +249,7 @@ sql:
       - internal/khoanchi/sql/xoa
       - internal/khoanchi/sql/chuyen_muc
       - internal/khoanchi/sql/dat_tra_thang
+      - internal/khoanchi/sql/dat_cong_chu_quan
     gen:
       go:
         package: sqlcgen

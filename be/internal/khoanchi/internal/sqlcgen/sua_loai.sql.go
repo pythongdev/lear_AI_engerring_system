@@ -10,7 +10,7 @@ import (
 )
 
 const suaLoai = `-- name: SuaLoai :one
-UPDATE expense_category SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, name, paid_from_till, tracks_supply, billed_monthly
+UPDATE expense_category SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, name, paid_from_till, tracks_supply, billed_monthly, owner_wage
 `
 
 type SuaLoaiParams struct {
@@ -24,6 +24,7 @@ type SuaLoaiRow struct {
 	PaidFromTill  bool
 	TracksSupply  bool
 	BilledMonthly bool
+	OwnerWage     bool
 }
 
 func (q *Queries) SuaLoai(ctx context.Context, arg SuaLoaiParams) (SuaLoaiRow, error) {
@@ -35,6 +36,7 @@ func (q *Queries) SuaLoai(ctx context.Context, arg SuaLoaiParams) (SuaLoaiRow, e
 		&i.PaidFromTill,
 		&i.TracksSupply,
 		&i.BilledMonthly,
+		&i.OwnerWage,
 	)
 	return i, err
 }

@@ -201,6 +201,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
 | `GET /owner-periods/people` | `chu_quan` | ADR-187 điểm 8; TKY-22; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc giờ công, tiền công, đánh giá, việc giao, chỉ trả con số, không tên, không mã người |
+| `GET /owner-periods/finance` | `chu_quan` | ADR-187 điểm 1, 2; TKY-23; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc lãi, tiền thu và tiền chi của kỳ |
 | `GET /improvement-trials` | `chu_quan` | ADR-186 điểm 9; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /suppliers` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /suppliers/{supplier_id}/ledger` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
@@ -292,6 +293,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `khoanchi/xoa` | `chu_quan` | Chủ repo 2026-10-24, T-248: danh mục khoản con, đổi tên và xoá mềm có lý do. |
 | `khoanchi/chuyen_muc` | `chu_quan` | `shop-facts.md` §8.10, lượt 2026-11-22; ADR-147 điểm 12: chuyển mục cùng nguồn và cùng cờ theo dõi. |
 | `khoanchi/dat_tra_thang` | `chu_quan` | `shop-facts.md` §8.6 điểm 14; ADR-182 điểm 5: chủ quán bật cờ trả theo tháng cho loại chi, có lý do. |
+| `khoanchi/dat_cong_chu_quan` | `chu_quan` | ADR-187 điểm 2; TKY-23: chủ quán bật cờ công của chính mình trên loại chi trả bằng tiền riêng, có lý do. |
 | `daotao/gan_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/sua_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/an_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |

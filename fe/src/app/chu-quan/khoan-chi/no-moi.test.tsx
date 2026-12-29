@@ -24,7 +24,7 @@ function mo(tra: (g: Goi) => { status: number; body?: unknown } | undefined = ()
     const text = await req.text(), u = new URL(req.url), g = { method: req.method, path: u.pathname.replace(/^\/api/, "") + u.search, body: text ? JSON.parse(text) : undefined };
     goi.push(g);
     const r = tra(g) ?? (g.path === "/owner-overview" ? { status: 200, body: { sale_date: "2026-12-28" } }
-      : g.path === "/expense-categories" ? { status: 200, body: { expense_categories: [{ expense_category_id: 2, name: "Tiền chợ", paid_from_till: true, tracks_supply: false, billed_monthly: false }, { expense_category_id: 3, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: true }] } }
+      : g.path === "/expense-categories" ? { status: 200, body: { expense_categories: [{ expense_category_id: 2, name: "Tiền chợ", paid_from_till: true, tracks_supply: false, billed_monthly: false, owner_wage: false }, { expense_category_id: 3, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: true, owner_wage: false }] } }
       : g.path.startsWith("/expenses?") ? { status: 200, body: { from: "2026-12-28", to: "2026-12-28", expenses: [khoan({})], total_vnd: 125000, credit_total_vnd: 125000, day_totals: [] } }
       : g.path === "/suppliers" && g.method === "GET" ? { status: 200, body: dsMoi } : g.path === "/suppliers/1/ledger" ? { status: 200, body: soNo }
       : g.path === "/supply-items" ? { status: 200, body: { supply_items: [] } } : { status: 500, body: { code: "internal" } });

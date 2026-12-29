@@ -48,7 +48,8 @@ func kiemChia(loai loaiDaTim, cu *khoanDangKhoa, p *YeuCau) error {
 	if p.BillMonth != nil && (p.OnCredit || cu != nil && cu.OnCredit) {
 		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "bill_month"}
 	}
-	if p.OnCredit && loai.BilledMonthly {
+	// Công của chủ quán không phải tiền nợ ai.
+	if p.OnCredit && loai.BilledMonthly || loai.OwnerWage && (p.OnCredit || cu != nil && cu.OnCredit) {
 		return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "on_credit"}
 	}
 	cungLoai := cu != nil && cu.ExpenseCategoryID == p.CategoryID

@@ -22,7 +22,7 @@ type repository struct{ q *sqlcgen.Queries }
 func newRepository(tx pgx.Tx) repository { return repository{q: sqlcgen.New(tx)} }
 func (r repository) themLoai(ctx context.Context, ten string, ket, tracks, thang bool) (Loai, error) {
 	row, err := r.q.ThemLoai(ctx, sqlcgen.ThemLoaiParams{Name: ten, PaidFromTill: ket, TracksSupply: tracks, BilledMonthly: thang})
-	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, Items: []KhoanCon{}}, err
+	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, OwnerWage: row.OwnerWage, Items: []KhoanCon{}}, err
 }
 func (r repository) docLoai(ctx context.Context) ([]Loai, error) {
 	rows, err := r.q.DocLoai(ctx)
@@ -31,7 +31,7 @@ func (r repository) docLoai(ctx context.Context) ([]Loai, error) {
 	}
 	out := make([]Loai, 0, len(rows))
 	for _, row := range rows {
-		out = append(out, Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, Items: []KhoanCon{}, LastPaidDate: ngayHoacNil(row.LastPaidDate)})
+		out = append(out, Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, OwnerWage: row.OwnerWage, Items: []KhoanCon{}, LastPaidDate: ngayHoacNil(row.LastPaidDate)})
 	}
 	items, err := r.q.DocKhoanCon(ctx)
 	if err != nil {
@@ -139,7 +139,7 @@ func (r repository) conDangDung(ctx context.Context, id int64) (bool, error) {
 }
 func (r repository) doiTenLoai(ctx context.Context, id int64, name string) (Loai, error) {
 	row, err := r.q.SuaLoai(ctx, sqlcgen.SuaLoaiParams{ID: id, Name: name})
-	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, Items: []KhoanCon{}}, err
+	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, OwnerWage: row.OwnerWage, Items: []KhoanCon{}}, err
 }
 func (r repository) themCon(ctx context.Context, category int64, name string, supply *int64) (KhoanCon, error) {
 	row, err := r.q.ThemKhoanCon(ctx, sqlcgen.ThemKhoanConParams{ExpenseCategoryID: category, Name: name, TracksSupply: supply != nil, SupplyItemID: nullableID(supply)})
@@ -194,7 +194,11 @@ func soNgayChia(p YeuCau) int32 {
 }
 func (r repository) datTraThang(ctx context.Context, id int64, bat bool) (Loai, error) {
 	row, err := r.q.DatTraThang(ctx, sqlcgen.DatTraThangParams{ID: id, BilledMonthly: bat})
-	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, Items: []KhoanCon{}}, err
+	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, OwnerWage: row.OwnerWage, Items: []KhoanCon{}}, err
+}
+func (r repository) datCongChuQuan(ctx context.Context, id int64, bat bool) (Loai, error) {
+	row, err := r.q.DatCongChuQuan(ctx, sqlcgen.DatCongChuQuanParams{ID: id, OwnerWage: bat})
+	return Loai{ID: row.ID, Name: row.Name, PaidFromTill: row.PaidFromTill, TracksSupply: row.TracksSupply, Monthly: row.BilledMonthly, OwnerWage: row.OwnerWage, Items: []KhoanCon{}}, err
 }
 func (r repository) docTraThang(ctx context.Context, thang string) ([]sqlcgen.DocTraThangRow, error) {
 	return r.q.DocTraThang(ctx, thang)

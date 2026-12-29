@@ -15,3 +15,6 @@
 
 # --- vĩnh viễn: primitive shadcn không sửa tay (ADR-100) ---------------------------------------------
 src/components/ui/dialog.tsx                          # ADR-100 — lớp phủ bg-black/10 của primitive Dialog
+
+# --- miễn luật cong-tien, từng file một (ADR-187 điểm 2) ----------------------------------------------
+cong-tien:src/app/chu-quan/_components/thu-doi-mot-thu.ts   # TKY-23 — phép thử của chủ quán, hệ số do backend trả, không ghi gì

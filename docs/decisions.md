@@ -11238,6 +11238,10 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
    *Điện, nước, wifi*, sửa ở `TKY-04`. Chủ quán không có dòng ở sổ tiền công (ADR-182 điểm 3 đứng nguyên) *(chọn của Claude)*.
 2. **Công của chủ quán mang một cờ trên loại chi** *(chọn của Claude)*, vì đó là khoản trừ trên sổ mà tiền không rời tay chủ quán. Cờ chỉ dùng cho phép *lãi có thành tiền không* và *tiền đã chi ra*, không
    đổi lãi. Loại mang cờ không được trả từ két. Thêm ở `TKY-23`.
+   Dựng ở `TKY-23` (2026-12-28), các chỗ sau là chọn của Claude: cờ có cửa bật tắt riêng, loại mang cờ không ghi mua nợ; máy không ghi lúc trả công nên coi công của kỳ đã trả đủ, và màn nói thẳng điều ấy;
+   hoà vốn, nhịp lãi chỉ tính ngày đã hết giờ bán; ước hết kỳ lấy trung bình cùng thứ trong 28 ngày, mỗi thứ cần 3 ngày, thứ quán không bán thì bỏ qua; *một tháng* của phép thử là 30 ngày bán.
+   Phép *Thử đổi một thứ* tính ở màn, bằng **một** hàm có test trên hệ số backend trả, không ghi gì: ngoại lệ duy nhất của ADR-102 điểm 3, khai đích danh file ở `scripts/check-fe-rules.ignore`.
+   Lược đồ `docs/product/2-db/54-luoc-do-cong-chu-quan.md`.
 3. **Đóng ngày không đếm két** là một kết cục riêng cạnh *đối soát xong*: chỉ chủ quán, chỉ ngày bán đã qua và chưa có số đếm, bắt buộc lý do. Ngày ấy khoá như ngày đã đối soát *(chọn của Claude)*, nhưng không
    có số lệch, không bao giờ hiện là *khớp*, và không là ngày trơn tru: điều kiện két của ADR-186 điểm 5 ở giá trị *chưa ghi*. Còn lượt bán trên giấy chưa nhập thì chưa đóng được.
 4. **Đếm két** giữ quyền đang có: người đứng quầy hoặc chủ quán. Màn đếm có ở cả hai nơi.

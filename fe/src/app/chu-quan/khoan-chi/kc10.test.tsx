@@ -27,12 +27,12 @@ type Tra = { status: number; body?: unknown } | "mat-ket-noi";
 type GoiDen = { method: string; path: string; query: URLSearchParams; body: unknown };
 
 const loai: K["ExpenseCategory"][] = [
-  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false, last_paid_date: "2026-10-19", items: [
+  { expense_category_id: 2, name: "Điện", paid_from_till: true, tracks_supply: false, billed_monthly: false, owner_wage: false, last_paid_date: "2026-10-19", items: [
     { expense_item_id: 21, expense_category_id: 2, name: "Hoá đơn tháng 10", supply_item_id: null, last_paid_date: "2026-10-19" },
     { expense_item_id: 22, expense_category_id: 2, name: "Sửa đồng hồ", supply_item_id: null, last_paid_date: "2026-09-01" },
     { expense_item_id: 23, expense_category_id: 2, name: "Dây điện mới", supply_item_id: null, last_paid_date: null },
   ] },
-  { expense_category_id: 3, name: "Nguyên liệu", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: "2026-10-18", items: [
+  { expense_category_id: 3, name: "Nguyên liệu", paid_from_till: false, tracks_supply: true, billed_monthly: false, owner_wage: false, last_paid_date: "2026-10-18", items: [
     { expense_item_id: 31, expense_category_id: 3, name: "Bột gạo", supply_item_id: 7, last_paid_date: "2026-10-18" },
   ] },
 ];
@@ -89,7 +89,7 @@ async function moChiTiet(muc: string, ten: string) {
 
 describe("KC-10 — thêm mục chi", () => {
   it("bắt buộc chọn theo dõi lượng, không mặc định; gửi đúng cờ; hộp liệt kê các mục hiện có", async () => {
-    const g = mo({ ghi: () => ({ status: 201, body: { expense_category_id: 9, name: "Gia vị", paid_from_till: true, tracks_supply: true, billed_monthly: false } }) });
+    const g = mo({ ghi: () => ({ status: 201, body: { expense_category_id: 9, name: "Gia vị", paid_from_till: true, tracks_supply: true, billed_monthly: false, owner_wage: false } }) });
     await mucCho("Điện");
     fireEvent.click(screen.getByRole("button", { name: "＋ Thêm mục chi" }));
     const hop = screen.getByRole("dialog");

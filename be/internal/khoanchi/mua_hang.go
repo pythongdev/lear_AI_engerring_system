@@ -46,6 +46,15 @@ func (s *Service) DatMuaHang(ctx context.Context, actor, id int64, m MuaHang, re
 		if m.OnCredit && cu.BillMonth != "" {
 			return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "on_credit"}
 		}
+		if m.OnCredit {
+			loai, e := repo.timLoai(ctx, cu.ExpenseCategoryID)
+			if e != nil {
+				return notFound(e, apierr.CodeExpenseCategoryNotFound)
+			}
+			if loai.OwnerWage {
+				return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "on_credit"}
+			}
+		}
 		if cu.CategoryFromTill && cu.OnCredit != m.OnCredit {
 			if e := ngayban.KhoaChuaKy(ctx, tx, cu.PaidDate); e != nil {
 				return e

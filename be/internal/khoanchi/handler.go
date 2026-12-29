@@ -29,6 +29,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.DELETE("/expense-items/:expense_item_id", h.xoaCon)
 	r.DELETE("/expenses/:expense_id", h.xoaKhoan)
 	r.PUT("/expense-categories/:expense_category_id/billed-monthly", h.datTraThang)
+	r.PUT("/expense-categories/:expense_category_id/owner-wage", h.datCongChuQuan)
 	r.PUT("/expenses/:expense_id/allocation", h.chiaKhoan)
 	r.PUT("/expenses/:expense_id/supplier", h.suaMuaHang)
 	r.GET("/monthly-expenses", h.docTraThang)
@@ -488,6 +489,29 @@ func (h handler) datTraThang(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.DatCoTraThang(c.Request.Context(), nguoi(c), id, *p.Monthly, p.Reason)
+	respondCatalog(c, out, err, 200)
+}
+func (h handler) datCongChuQuan(c *gin.Context) {
+	id, ok := readID(c, "expense_category_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		OwnerWage *bool  `json:"owner_wage"`
+		Reason    string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.OwnerWage == nil {
+		sai(c, "owner_wage")
+		return
+	}
+	if p.Reason = strings.TrimSpace(p.Reason); p.Reason == "" {
+		sai(c, "reason")
+		return
+	}
+	out, err := h.svc.DatCongChuQuan(c.Request.Context(), nguoi(c), id, *p.OwnerWage, p.Reason)
 	respondCatalog(c, out, err, 200)
 }
 func (h handler) chiaKhoan(c *gin.Context) {

@@ -27,7 +27,7 @@ type Tra = { status: number; body?: unknown };
 type GoiDen = { method: string; path: string; query: URLSearchParams };
 
 const con = (id: number, name: string, supply: number): K["ExpenseItem"] => ({ expense_item_id: id, expense_category_id: 3, name, supply_item_id: supply, last_paid_date: null });
-const loai: K["ExpenseCategory"][] = [{ expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, last_paid_date: "2026-10-18",
+const loai: K["ExpenseCategory"][] = [{ expense_category_id: 3, name: "Nguyên liệu chính", paid_from_till: false, tracks_supply: true, billed_monthly: false, owner_wage: false, last_paid_date: "2026-10-18",
   items: [con(31, "Bột gạo", 7), con(32, "Hành khô", 8), con(33, "Trứng", 9)] }];
 const uoc: K["SupplyUsageEstimate"] = { status: "no_usage", usage_days: 0, used_in_window: "0", days_left: null };
 const thu = (id: number, name: string, unit: string | null, item: number): K["SupplyItem"] => ({ supply_item_id: id, name, purchase_unit: unit, purchased_total: "10",

@@ -13,7 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
 import { useTongQuan } from "./du-lieu-tong-quan";
-import { useLoaiChi, useKhoanChi, useLichSuKhoanCon, useThemLoaiChi, useGhiKhoanChi, useSuaKhoanChi, useDoiCachChia, useDatTheoThang,
+import { useLoaiChi, useKhoanChi, useLichSuKhoanCon, useThemLoaiChi, useGhiKhoanChi, useSuaKhoanChi, useDoiCachChia, useDatTheoThang, useDatCongChuQuan,
   useThemKhoanCon, useThemKhoanConCoLuong, useLichSuSuaTien, useDoiTenLoai, useDoiTenKhoanCon, useXoaLoai, useXoaKhoanCon, useXoaKhoanChi,
   loiKhoanChi, oLoiKhoanChi, type KieuKhoanChi } from "./du-lieu-khoan-chi";
 import { useNguyenLieu, useSoCacNguyenLieu, useSoNguyenLieu, useDatDonVi, useGhiConSo, useSuaConSo,
@@ -46,7 +46,7 @@ type DuLieu = KieuKhoanChi["Expenses"];
 type NguyenLieu = KieuNguyenLieu["SupplyItem"];
 type DongSo = KieuNguyenLieu["SupplyDayEntry"];
 type Mo = { kind: "tao"; category?: number; item?: number } | { kind: "sua" | "mua-hang"; entry: Khoan } | { kind: "them-loai" } |
-  { kind: "them-con" | "theo-thang"; category: Loai } | { kind: "ten-loai"; category: Loai } | { kind: "ten-con"; item: Con } |
+  { kind: "them-con" | "theo-thang" | "cong-chu"; category: Loai } | { kind: "ten-loai"; category: Loai } | { kind: "ten-con"; item: Con } |
   { kind: "xoa-loai"; category: Loai } | { kind: "xoa-con"; item: Con } | { kind: "xoa-chi"; entry: Khoan } |
   { kind: "ghi-luong" | "dat-don-vi" | "dat-ti-le" | "chuyen-muc" | "xep-muc" | "dung-lai"; supply: NguyenLieu } |
   { kind: "sua-luong"; supply: NguyenLieu; entry: DongSo };
@@ -92,7 +92,7 @@ function baMuoiNgayCuoi(s: string) {
   date.setUTCDate(date.getUTCDate() - 29);
   return date.toISOString().slice(0, 10);
 }
-const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "theo-thang": "Trả theo tháng", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "mua-hang": "Mối và chứng từ", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
+const title = (m: Mo) => m.kind === "xoa-con" && m.item.supply_item_id ? "Ngừng dùng" : ({ tao: "Ghi khoản chi", sua: "Sửa khoản chi", "them-loai": "Thêm mục chi", "them-con": "Thêm khoản con", "theo-thang": "Trả theo tháng", "cong-chu": "Công của tôi", "ten-loai": "Sửa mục chi", "ten-con": "Sửa khoản con", "xoa-loai": "Xoá mục chi", "xoa-con": "Xoá khoản con", "xoa-chi": "Xoá khoản chi", "mua-hang": "Mối và chứng từ", "ghi-luong": "Ghi lượng", "sua-luong": "Sửa con số", "dat-don-vi": "Đặt đơn vị", "dat-ti-le": "Đặt tỉ lệ nhắc", "chuyen-muc": "Chuyển mục", "xep-muc": "Xếp vào mục", "dung-lai": "Dùng lại" })[m.kind];
 
 function ThemLoai({ loai, bao, dong }: { loai: Loai[]; bao: (s: string) => void; dong: () => void }) {
   const luu = useThemLoaiChi();
@@ -200,6 +200,16 @@ function FormTheoThang({ category, dong, bao }: { category: Loai; dong: () => vo
     gui={({ reason }) => luu.mutateAsync({ billed_monthly: bat, reason })} daLuu={() => { bao(bat ? `${category.name} nay trả theo tháng.` : `${category.name} thôi trả theo tháng.`); dong(); }}>
     <p>{bat ? `Khoản mới của ${category.name} sẽ mang tháng của hoá đơn, và chia đều cho từng ngày của tháng khi tính lãi.` : `Khoản mới của ${category.name} sẽ không còn mang tháng của hoá đơn.`}</p>
     <p className="kc-muted">{bat ? "Khoản đã ghi giữ nguyên, tính vào ngày chi cho tới khi khai tháng cho nó." : "Khoản đã mang tháng giữ nguyên tháng ấy."}</p>
+    <OMenu form={form} o="reason" nhan="Lý do" />
+  </FormMenu>;
+}
+function FormCongChu({ category, dong, bao }: { category: Loai; dong: () => void; bao: (s: string) => void }) {
+  const luu = useDatCongChuQuan(category.expense_category_id);
+  const bat = !category.owner_wage;
+  const form = useForm<z.infer<typeof lyDo>>({ resolver: zodResolver(lyDo), defaultValues: { reason: "" } });
+  return <FormMenu {...loi} form={form} ten={bat ? "Đánh dấu là công của tôi" : "Bỏ dấu công của tôi"} nut={bat ? "Đánh dấu" : "Bỏ dấu"} dong={dong} cacO={["reason"]}
+    gui={({ reason }) => luu.mutateAsync({ owner_wage: bat, reason })} daLuu={() => { bao(bat ? `${category.name} nay là công của bạn.` : `${category.name} thôi là công của bạn.`); dong(); }}>
+    <p>{bat ? `${category.name} vẫn trừ vào lãi như cũ. Máy chỉ thôi coi nó là tiền đã đưa cho người khác, khi tính lãi có thành tiền trong tay không.` : `Máy sẽ coi ${category.name} là tiền đã trả ra ngoài.`}</p>
     <OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
@@ -543,8 +553,8 @@ function MucChi({ category, data, from, to, selectedCategory, source, mo, deepLi
   const result = invalid || !matches ? undefined : local ? query.data : data;
   const total = result?.category_totals?.find((t) => t.expense_category_id === category.expense_category_id)?.total_vnd;
   return <article className="kc-category"><div className="kc-row"><h3>{category.name}</h3><Button variant="outline" aria-expanded={expanded} aria-controls={`${id}-body`} onClick={() => setExpanded(!expanded)}>{expanded ? "Ẩn mục" : "Hiện mục"}</Button></div>
-    <small className="kc-muted">{(category.items ?? []).length} khoản con · {nguonTien(category.paid_from_till)}{category.billed_monthly && " · Trả theo tháng"}</small>
-    <div id={`${id}-body`} hidden={!expanded}><div className="kc-actions kc-catalog-actions"><Button variant="outline" onClick={() => mo({ kind: "ten-loai", category })}>Sửa mục</Button>{!category.tracks_supply && <Button variant="outline" onClick={() => mo({ kind: "theo-thang", category })}>{category.billed_monthly ? "Thôi trả theo tháng" : "Trả theo tháng"}</Button>}<Button variant="outline" className="kc-danger" onClick={() => mo({ kind: "xoa-loai", category })}>Xoá mục</Button></div>
+    <small className="kc-muted">{(category.items ?? []).length} khoản con · {nguonTien(category.paid_from_till)}{category.billed_monthly && " · Trả theo tháng"}{category.owner_wage && " · Công của tôi"}</small>
+    <div id={`${id}-body`} hidden={!expanded}><div className="kc-actions kc-catalog-actions"><Button variant="outline" onClick={() => mo({ kind: "ten-loai", category })}>Sửa mục</Button>{!category.tracks_supply && <Button variant="outline" onClick={() => mo({ kind: "theo-thang", category })}>{category.billed_monthly ? "Thôi trả theo tháng" : "Trả theo tháng"}</Button>}{!category.tracks_supply && !category.paid_from_till && <Button variant="outline" onClick={() => mo({ kind: "cong-chu", category })}>{category.owner_wage ? "Bỏ dấu công của tôi" : "Là công của tôi"}</Button>}<Button variant="outline" className="kc-danger" onClick={() => mo({ kind: "xoa-loai", category })}>Xoá mục</Button></div>
       <section className="kc-items"><div className="kc-row kc-items-head"><h4>Nguyên liệu / sản phẩm</h4><div className="kc-actions">
         {category.tracks_supply && <Button variant="outline" className="kc-history-jump" onClick={() => { setPurchaseVisible(true); purchaseHeading.current?.scrollIntoView?.(); purchaseHeading.current?.focus(); }}>Lịch sử mua hàng ↓</Button>}
         <Button variant="outline" aria-expanded={visible} aria-controls={`${id}-items`} onClick={() => setVisible(!visible)}>{visible ? "Ẩn khoản con" : "Hiện khoản con"}</Button>
@@ -721,6 +731,7 @@ function NoiDungHopThoai({ opened, categories, bao, dong, suaTien }: { opened: M
     case "mua-hang": return <FormMuaHang khoan={opened.entry} dong={dong} bao={bao} />;
     case "them-loai": return <ThemLoai loai={categories} dong={dong} bao={bao} />;
     case "theo-thang": return <FormTheoThang category={opened.category} dong={dong} bao={bao} />;
+    case "cong-chu": return <FormCongChu category={opened.category} dong={dong} bao={bao} />;
     case "them-con": return <ThemCon category={opened.category} dong={dong} bao={bao} />;
     case "ten-loai": case "ten-con": return <DoiTen target={opened} dong={dong} bao={bao} suaTien={suaTien} />;
     default: return <Xoa target={opened} dong={dong} bao={bao} />;

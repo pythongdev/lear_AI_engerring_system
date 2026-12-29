@@ -23,6 +23,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/owner-periods/fixes", h.docNenSua)
 	r.GET("/owner-periods/expansion", h.docMoRong)
 	r.GET("/owner-periods/people", h.docConNguoi)
+	r.GET("/owner-periods/finance", h.docTaiChinh)
 }
 
 type handler struct{ svc *Service }
@@ -54,6 +55,7 @@ func (h handler) docKhachKy(c *gin.Context) { docKyDai(c, h.svc.DocKhachKy) }
 func (h handler) docVanHanhKy(c *gin.Context) { docKyDai(c, h.svc.DocVanHanhKy) }
 func (h handler) docNenSua(c *gin.Context)    { docKyDai(c, h.svc.DocNenSua) }
 func (h handler) docConNguoi(c *gin.Context)  { docKyDai(c, h.svc.DocConNguoi) }
+func (h handler) docTaiChinh(c *gin.Context)  { docKyDai(c, h.svc.DocTaiChinh) }
 func (h handler) docMoRong(c *gin.Context)    { docKyDai(c, h.svc.DocMoRong) }
 
 // docKyDai là phần chung của mọi cửa đọc theo kỳ: hình của period và date trước, quyền và database sau.

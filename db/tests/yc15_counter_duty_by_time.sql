@@ -83,7 +83,7 @@ BEGIN
     RAISE EXCEPTION 'YC-16: chủ quán đứng quầy mà một trong hai vai biến mất';
   END IF;
 
-  -- YC-17: lát không có bảng trạm-người cho bốn trạm ngoài quầy, nên không gì đòi năm người; buổi
+  -- YC-17: sổ station_skill (TKY-22) tick tuỳ ý, không ghi ai đứng trạm nào, nên không gì đòi năm người; buổi
   -- bán trên chạy với ba người, và chỉ trạm quầy có mốc đổi (U-055).
   RAISE NOTICE 'YC-17 bảng ghi mốc đổi người: % — chỉ trạm quầy; % người đã đứng quầy trong buổi',
     (SELECT string_agg(table_name, ', ') FROM information_schema.tables

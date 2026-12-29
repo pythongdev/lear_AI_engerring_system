@@ -514,7 +514,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A3 — Cờ công chủ quán trên loại chi, theo ADR-187 điểm 2. Khoản mang cờ không nằm trong *tiền đã chi ra*.
 - A4 — *Hết kỳ được bao nhiêu* là ước lượng theo cùng thứ, 28 ngày; chưa đủ thì không hiện. *Thử đổi một thứ*: backend trả hệ số, một hàm có test tính; không ghi gì xuống máy. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau TKY-22, TKY-19. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau TKY-22, TKY-19. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Cờ `expense_category.owner_wage` với cửa `PUT /expense-categories/{expense_category_id}/owner-wage`, cửa đọc `GET /owner-periods/finance`, hợp đồng 0.157.0. A1, A2, A3: `TestI054_TaiChinhKyHoaVonVaTienThat` thay tiền bán bằng mức hoà vốn thì lãi về 0 trong 1 000 đồng, và tính tiền tăng thật hai đường cùng ra 4 000 000 đồng với đủ mua dư, nợ mối, khách nợ và trả, tạm ứng, hoá đơn tháng trước, công chủ quán; `tky23_test.go`, `db/tests/tky23_owner_wage.sql`. A4: `thu-doi-mot-thu.test.ts`, `tai-chinh-ky.test.tsx`. Phép thử tính ở màn nên `check-fe-rules.sh` nhận thêm dòng miễn `cong-tien:` cho đúng một file, có test. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Chưa duyệt.
 
 <a id="tky-24"></a>
 ## TKY-24 — Khối *Kế toán*

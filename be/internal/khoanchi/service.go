@@ -37,6 +37,7 @@ type Loai struct {
 	PaidFromTill bool       `json:"paid_from_till"`
 	TracksSupply bool       `json:"tracks_supply"`
 	Monthly      bool       `json:"billed_monthly"` // trả theo tháng (ADR-182 điểm 5)
+	OwnerWage    bool       `json:"owner_wage"`     // công của chủ quán: trừ vào lãi mà tiền không rời tay (ADR-187 điểm 2)
 }
 type Khoan struct {
 	ItemID       *int64  `json:"expense_item_id"`

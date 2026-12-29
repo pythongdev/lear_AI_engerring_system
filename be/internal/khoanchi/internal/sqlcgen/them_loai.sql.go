@@ -11,7 +11,7 @@ import (
 
 const themLoai = `-- name: ThemLoai :one
 INSERT INTO expense_category (name, paid_from_till, tracks_supply, billed_monthly) VALUES ($1, $2, $3, $4)
-RETURNING id, name, paid_from_till, tracks_supply, billed_monthly
+RETURNING id, name, paid_from_till, tracks_supply, billed_monthly, owner_wage
 `
 
 type ThemLoaiParams struct {
@@ -27,6 +27,7 @@ type ThemLoaiRow struct {
 	PaidFromTill  bool
 	TracksSupply  bool
 	BilledMonthly bool
+	OwnerWage     bool
 }
 
 func (q *Queries) ThemLoai(ctx context.Context, arg ThemLoaiParams) (ThemLoaiRow, error) {
@@ -43,6 +44,7 @@ func (q *Queries) ThemLoai(ctx context.Context, arg ThemLoaiParams) (ThemLoaiRow
 		&i.PaidFromTill,
 		&i.TracksSupply,
 		&i.BilledMonthly,
+		&i.OwnerWage,
 	)
 	return i, err
 }

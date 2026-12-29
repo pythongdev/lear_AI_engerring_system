@@ -233,6 +233,25 @@ CSS
 IGNORE="$IGNORE_FILE" check color_ignore_missing_file src/app/x/khac.css 1 'src/app/x/cu.css: ma-mau — dòng miễn hết khớp' <<'CSS'
 .khac { color: var(--foreground); }
 CSS
+# Miễn riêng luật cong-tien: đúng file ấy, không miễn luật khác, hết dùng thì đỏ.
+MIEN_TIEN="$TEMP_TREE/mien-tien.ignore"
+echo 'cong-tien:src/app/x/thu.ts   # T-999 — phép thử' > "$MIEN_TIEN"
+IGNORE="$MIEN_TIEN" check money_ignored src/app/x/thu.ts 0 'check-fe-rules: PASS' <<'TS'
+export const a = d.price_vnd * 2;
+TS
+IGNORE="$MIEN_TIEN" check money_ignore_other_file src/app/x/khac.ts 1 'src/app/x/khac.ts:1: cong-tien' <<'TS'
+export const a = d.price_vnd * 2;
+TS
+IGNORE="$MIEN_TIEN" check money_ignore_other_rule src/app/x/thu.ts 1 'src/app/x/thu.ts:2: ma-mau' <<'TS'
+export const a = d.price_vnd * 2;
+export const b = "#C2410C";
+TS
+IGNORE="$MIEN_TIEN" check money_ignore_stale src/app/x/thu.ts 1 'src/app/x/thu.ts: cong-tien — dòng miễn hết khớp' <<'TS'
+export const a = 2;
+TS
+IGNORE="$IGNORE_FILE" check color_ignore_not_money src/app/x/cu.css.ts 1 'src/app/x/cu.css.ts:1: cong-tien' <<'TS'
+export const a = d.price_vnd * 2;
+TS
 # Miễn theo file: file khác cùng thư mục vẫn bị bắt.
 mkdir -p "$TEMP_TREE/color_ignore_other_file/src/app/x"
 echo '.cu { background: #FDECDC; }' > "$TEMP_TREE/color_ignore_other_file/src/app/x/cu.css"

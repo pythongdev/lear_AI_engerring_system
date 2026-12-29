@@ -307,6 +307,7 @@ type ExpenseCategory struct {
 	DeletedByPersonID pgtype.Int8
 	TracksSupply      bool
 	BilledMonthly     bool
+	OwnerWage         bool
 }
 
 type ExpenseItem struct {

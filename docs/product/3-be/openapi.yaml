@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.157.0
+  version: 0.158.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -1842,6 +1842,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OwnerPeriodExpansion'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /owner-periods/finance:
+    get:
+      operationId: getOwnerPeriodFinance
+      tags: [tongket]
+      summary: Chủ quán đọc hoà vốn, lãi theo nhịp và lãi có thành tiền không của kỳ chứa một ngày (ADR-187 điểm 1, 2).
+      description: >-
+        Lớp chu_quan. Không có phép lãi thứ hai: mọi khoản lấy từ lãi của kỳ. Không ước tính tiền thuế, không khuyên. Tham số kiểm như
+        /owner-periods/overview.
+      parameters:
+        - in: query
+          name: period
+          required: true
+          schema:
+            type: string
+            enum: [week, month, year]
+        - in: query
+          name: date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Thành công; phần nào chưa có số thì null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPeriodFinance'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -3793,6 +3826,39 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SetBilledMonthly'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /expense-categories/{expense_category_id}/owner-wage:
+    put:
+      operationId: setExpenseCategoryOwnerWage
+      tags: [khoanchi]
+      summary: Bật hoặc tắt cờ công của chủ quán trên loại chi, có lý do (ADR-187 điểm 2).
+      description: Cờ không đổi lãi. Bật cho loại trả từ két hay loại có theo dõi lượng trả invalid_request ở owner_wage.
+      parameters:
+        - name: expense_category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetOwnerWage'
       responses:
         '200':
           description: Thành công.
@@ -11214,6 +11280,372 @@ components:
         read_at:
           type: string
           format: date-time
+    OwnerPeriodFinance:
+      type: object
+      description: >-
+        Khối Tài chính của một kỳ. Mọi khoản lấy từ lãi của kỳ (ADR-186 điểm 3); null khi kỳ chưa có số nào.
+      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, read_at]
+      properties:
+        period:
+          $ref: '#/components/schemas/OwnerPeriodHead'
+        rules:
+          $ref: '#/components/schemas/OwnerPeriodFinanceRules'
+        profit:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodProfit'
+            - type: 'null'
+        break_even:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodBreakEven'
+            - type: 'null'
+          description: "null khi chưa có ngày bán xong, chưa có tiền nguyên liệu, hoặc tiền bán không đủ tiền nguyên liệu."
+        costs:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodHeavyCosts'
+            - type: 'null'
+        pace:
+          $ref: '#/components/schemas/OwnerPeriodProfitPace'
+        cash:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodProfitCash'
+            - type: 'null'
+        has_owner_wage:
+          type: boolean
+          description: "Đã có loại chi mang cờ công của chủ quán chưa."
+        forecast:
+          $ref: '#/components/schemas/OwnerPeriodForecast'
+        what_if:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodWhatIf'
+            - type: 'null'
+          description: "null cùng lúc với break_even."
+        read_at:
+          type: string
+          format: date-time
+    OwnerPeriodFinanceRules:
+      type: object
+      description: >-
+        Các mốc của khối, là hằng số ở backend.
+      required: [month_days, forecast_days, min_weekday_days]
+      properties:
+        month_days:
+          type: integer
+          format: int64
+          description: "Số ngày bán dùng khi quy ra một tháng."
+        forecast_days:
+          type: integer
+          format: int64
+          description: "Số ngày gần nhất dùng để ước."
+        min_weekday_days:
+          type: integer
+          format: int64
+          description: "Một thứ cần chừng này ngày bán mới ước."
+    OwnerPeriodBreakEven:
+      type: object
+      description: >-
+        Bán per_day_vnd một ngày thì lãi bằng 0, khi nguyên liệu đi theo tiền bán và mọi khoản khác đứng yên. Tính trên các ngày đã hết giờ bán.
+      required: [from, to, sale_days, per_day_vnd, orders_per_day, sold_per_day_vnd, fixed_per_day_vnd, kept_percent, reached_by, lowest_day, status]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        sale_days:
+          type: integer
+          format: int64
+        per_day_vnd:
+          type: integer
+          format: int64
+        orders_per_day:
+          type: integer
+          format: int64
+          description: "Làm tròn lên."
+        sold_per_day_vnd:
+          type: integer
+          format: int64
+          description: "Đang bán trung bình một ngày."
+        fixed_per_day_vnd:
+          type: integer
+          format: int64
+          description: "Mọi khoản trừ nguyên liệu, chia cho ngày bán."
+        kept_percent:
+          type: integer
+          format: int64
+          description: "Phần của tiền bán còn lại sau tiền nguyên liệu."
+        reached_by:
+          type: [string, "null"]
+          description: "Giờ hết ô nửa giờ mà tiền bán cộng dồn trung bình đủ mức hoà vốn, HH:MM; null khi cả ngày không đủ."
+        lowest_day:
+          $ref: '#/components/schemas/OwnerPeriodLowestDay'
+        status:
+          type: string
+          enum: [final, provisional, missing]
+    OwnerPeriodLowestDay:
+      type: object
+      description: >-
+        Ngày bán ít nhất.
+      required: [sale_date, revenue_vnd, break_even_percent]
+      properties:
+        sale_date:
+          $ref: '#/components/schemas/SaleDate'
+        revenue_vnd:
+          type: integer
+          format: int64
+        break_even_percent:
+          type: integer
+          format: int64
+          description: "Tiền bán ngày ấy bằng mấy phần trăm mức hoà vốn."
+    OwnerPeriodHeavyCosts:
+      type: object
+      description: >-
+        Hai khoản nặng nhất: nguyên liệu và tiền công.
+      required: [supplies, wages, both_percent, one_percent_month_vnd, monthly, heaviest_month]
+      properties:
+        supplies:
+          $ref: '#/components/schemas/OwnerPeriodHeavyCost'
+        wages:
+          $ref: '#/components/schemas/OwnerPeriodHeavyCost'
+        both_percent:
+          type: [integer, "null"]
+          format: int64
+          description: "null khi một trong hai chưa biết."
+        one_percent_month_vnd:
+          type: [integer, "null"]
+          format: int64
+          description: "Một phần trăm tiền bán của một tháng là bao nhiêu."
+        monthly:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodHeavyMonth'
+          description: "Chỉ có ở kỳ năm."
+        heaviest_month:
+          type: [string, "null"]
+          description: "YYYY-MM."
+    OwnerPeriodHeavyCost:
+      type: object
+      required: [amount_vnd, revenue_percent, previous_percent, status]
+      properties:
+        amount_vnd:
+          type: [integer, "null"]
+          format: int64
+        revenue_percent:
+          type: [integer, "null"]
+          format: int64
+        previous_percent:
+          type: [integer, "null"]
+          format: int64
+          description: "null khi kỳ trước chưa so được."
+        status:
+          type: string
+          enum: [final, provisional, missing]
+    OwnerPeriodHeavyMonth:
+      type: object
+      required: [month, revenue_percent]
+      properties:
+        month:
+          type: string
+          description: "YYYY-MM."
+        revenue_percent:
+          type: [integer, "null"]
+          format: int64
+    OwnerPeriodProfitPace:
+      type: object
+      description: >-
+        Tuần thì từng ngày, tháng thì từng tuần từ thứ Hai, năm thì từng tháng; đoạn không có ngày bán thì không có dòng. Hôm nay chưa hết giờ bán thì đứng ngoài.
+      required: [unit, items, best_from, worst_from, loss_days]
+      properties:
+        unit:
+          type: string
+          enum: [day, week, month]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodPaceItem'
+        best_from:
+          type: [string, "null"]
+          format: date
+          description: "from của đoạn lãi một ngày cao nhất; null khi chưa có hai đoạn khác nhau."
+        worst_from:
+          type: [string, "null"]
+          format: date
+        loss_days:
+          type: integer
+          format: int64
+          description: "Số ngày bán bị lỗ."
+    OwnerPeriodPaceItem:
+      type: object
+      required: [from, to, sale_days, revenue_vnd, profit_vnd, profit_percent, profit_per_day_vnd, status]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        sale_days:
+          type: integer
+          format: int64
+        revenue_vnd:
+          type: integer
+          format: int64
+        profit_vnd:
+          type: integer
+          format: int64
+        profit_percent:
+          type: [integer, "null"]
+          format: int64
+        profit_per_day_vnd:
+          type: integer
+          format: int64
+          description: "Chia cho ngày bán."
+        status:
+          type: string
+          enum: [final, provisional, missing]
+    OwnerPeriodProfitCash:
+      type: object
+      description: >-
+        Tiền tăng thật tính hai đường: profit_vnd cộng steps, và tổng places; hai số luôn bằng nhau. Máy không ghi lúc trả công nên coi tiền công của kỳ là đã trả đủ, tạm ứng là phần trả trước.
+      required: [from, to, profit_vnd, steps, increase_vnd, places, status]
+      properties:
+        from:
+          $ref: '#/components/schemas/SaleDate'
+        to:
+          $ref: '#/components/schemas/SaleDate'
+        profit_vnd:
+          type: integer
+          format: int64
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodCashStep'
+          description: "Mười bước, đúng thứ tự, kể cả bước bằng 0."
+        increase_vnd:
+          type: integer
+          format: int64
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnerPeriodCashPlace'
+        status:
+          type: string
+          enum: [final, provisional, missing]
+    OwnerPeriodCashStep:
+      type: object
+      description: >-
+        Từ lãi trên sổ xuống tiền thật: owner_wage là công của chủ quán, sổ trừ mà tiền không rời tay; supplies_unused là nguyên liệu đã dùng trừ đã mua; monthly_bills, other_spread, bonus_spread là phần sổ tính trừ phần đã trả; bought_on_credit, suppliers_paid là nợ mối; customer_debt là thu nợ trừ nợ mới; prepayments là khách trả trước chưa thành hoá đơn; advances_ahead là tạm ứng vượt tiền công.
+      required: [code, amount_vnd]
+      properties:
+        code:
+          type: string
+          enum: [owner_wage, supplies_unused, monthly_bills, other_spread, bonus_spread, bought_on_credit, suppliers_paid, customer_debt, prepayments, advances_ahead]
+        amount_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodCashPlace:
+      type: object
+      description: >-
+        cash là tiền mặt khách đưa trừ khoản trả từ két; bank là chuyển khoản; own_money là tiền riêng chủ quán bỏ ra, số âm.
+      required: [code, amount_vnd]
+      properties:
+        code:
+          type: string
+          enum: [cash, bank, own_money]
+        amount_vnd:
+          type: integer
+          format: int64
+    OwnerPeriodForecast:
+      type: object
+      description: >-
+        Ước hết kỳ theo trung bình cùng thứ. finished: kỳ đã xong; not_enough: có thứ chưa đủ ngày để ước, các ô ước là null.
+      required: [status, sold_to, sold_vnd, sold_days, remaining_days, per_day_vnd, remaining_vnd, revenue_vnd, profit_vnd, profit_status, whole_previous]
+      properties:
+        status:
+          type: string
+          enum: [estimated, not_enough, finished]
+        sold_to:
+          $ref: '#/components/schemas/SaleDate'
+        sold_vnd:
+          type: integer
+          format: int64
+        sold_days:
+          type: integer
+          format: int64
+        remaining_days:
+          type: integer
+          format: int64
+          description: "Ngày còn lại trừ các thứ quán nghỉ."
+        per_day_vnd:
+          type: [integer, "null"]
+          format: int64
+        remaining_vnd:
+          type: [integer, "null"]
+          format: int64
+        revenue_vnd:
+          type: [integer, "null"]
+          format: int64
+        profit_vnd:
+          type: [integer, "null"]
+          format: int64
+        profit_status:
+          type: [string, "null"]
+          enum: [final, provisional, missing, null]
+        whole_previous:
+          anyOf:
+            - $ref: '#/components/schemas/OwnerPeriodWholePrevious'
+            - type: 'null'
+          description: "null khi máy chưa có số từ ngày đầu kỳ trước."
+    OwnerPeriodWholePrevious:
+      type: object
+      description: >-
+        Trọn kỳ trước.
+      required: [revenue_vnd, sale_days, status, needed_per_day_vnd]
+      properties:
+        revenue_vnd:
+          type: integer
+          format: int64
+        sale_days:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [passed, on_pace, above_pace]
+          description: "passed: đã bán vượt; on_pace: giữ nhịp ước là đủ; above_pace: phải bán hơn nhịp ước."
+        needed_per_day_vnd:
+          type: [integer, "null"]
+          format: int64
+          description: "null khi đã vượt."
+    OwnerPeriodWhatIf:
+      type: object
+      description: >-
+        Tổng của sale_days ngày bán, để màn thử đổi một thứ. Màn không ghi gì về.
+      required: [sale_days, revenue_vnd, supplies_vnd, fixed_vnd, portions, worker_day_vnd, monthly_bills_vnd, status]
+      properties:
+        sale_days:
+          type: integer
+          format: int64
+        revenue_vnd:
+          type: integer
+          format: int64
+        supplies_vnd:
+          type: integer
+          format: int64
+        fixed_vnd:
+          type: integer
+          format: int64
+          description: "Mọi khoản trừ nguyên liệu."
+        portions:
+          type: integer
+          format: int64
+          description: "Số suất đã bán."
+        worker_day_vnd:
+          type: [integer, "null"]
+          format: int64
+          description: "Tiền công trung bình của một người một ngày."
+        monthly_bills_vnd:
+          type: [integer, "null"]
+          format: int64
+          description: "Các khoản trả theo tháng quy về một tháng."
+        status:
+          type: string
+          enum: [final, provisional, missing]
     OwnerPeriodPeople:
       type: object
       description: >-
@@ -14736,7 +15168,7 @@ components:
           description: Loại trả theo tháng (ADR-182 điểm 5); bỏ trống là không. Không đi cùng tracks_supply.
     ExpenseCategory:
       type: object
-      required: [expense_category_id, name, paid_from_till, tracks_supply, billed_monthly]
+      required: [expense_category_id, name, paid_from_till, tracks_supply, billed_monthly, owner_wage]
       properties:
         last_paid_date:
           type: [string, 'null']
@@ -14759,6 +15191,9 @@ components:
         billed_monthly:
           type: boolean
           description: Khoản mới của loại này phải mang tháng của hoá đơn (ADR-182 điểm 5).
+        owner_wage:
+          type: boolean
+          description: Công của chủ quán, trừ vào lãi mà tiền không rời tay (ADR-187 điểm 2). Khoản của loại này không ghi là mua nợ.
     ExpenseCategories:
       type: object
       required: [expense_categories]
@@ -14925,6 +15360,17 @@ components:
       required: [billed_monthly, reason]
       properties:
         billed_monthly:
+          type: boolean
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          description: Cắt khoảng trắng hai đầu, không được rỗng; ghi vào vết sửa.
+    SetOwnerWage:
+      type: object
+      required: [owner_wage, reason]
+      properties:
+        owner_wage:
           type: boolean
         reason:
           maxLength: 500
@@ -19013,6 +19459,8 @@ x-constraint-errors:
   expense_deleted_by_person_fkey: internal
   # TQ3-20 (ADR-182): cửa chặn trước từng ca, nên tên lọt ra ngoài là lỗi của mình.
   expense_category_monthly_not_supply_check: internal
+  expense_category_owner_wage_not_from_till_check: internal
+  expense_category_owner_wage_not_supply_check: internal
   expense_bill_month_first_day_check: internal
   expense_spread_days_range_check: internal
   expense_month_or_spread_check: internal

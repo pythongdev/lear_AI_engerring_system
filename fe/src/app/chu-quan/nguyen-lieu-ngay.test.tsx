@@ -75,7 +75,7 @@ describe("khối Nguyên liệu", () => {
   });
 
   it("A2: đủ dùng nhóm theo loại chi; thứ chưa tính được đứng riêng, gọi tên, không nằm trong số đủ dùng", async () => {
-    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true, billed_monthly: false });
+    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true, billed_monthly: false, owner_wage: false });
     bay([...cacThu, thu({ supply_item_id: 6, name: "Tiêu", balance: "2", usage_estimate: uoc("9.0"), suggested_quantity: "0", check_reminder: true })], undefined, {
       "/expense-categories": { expense_categories: [loai(8, "Gia vị"), loai(9, "Thực phẩm")] },
       "/supply-items": { supply_items: [[4, 9], [6, 8]].map(([supply_item_id, expense_category_id]) => ({ supply_item_id, expense_category_id })) },
@@ -158,7 +158,7 @@ describe("ngăn Nguyên liệu", () => {
   });
 
   it("Tất cả xếp theo loại chi của thứ ấy; thứ chưa có loại đứng cuối, không mất", async () => {
-    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true, billed_monthly: false });
+    const loai = (expense_category_id: number, name: string) => ({ expense_category_id, name, paid_from_till: true, tracks_supply: true, billed_monthly: false, owner_wage: false });
     bay(cacThu, undefined, {
       "/expense-categories": { expense_categories: [loai(8, "Gia vị"), loai(9, "Thực phẩm"), loai(10, "Điện nước")] },
       "/supply-items": { supply_items: [[1, 9], [2, 8], [3, 9], [4, 9], [5, null]].map(([supply_item_id, expense_category_id]) => ({ supply_item_id, expense_category_id })) },

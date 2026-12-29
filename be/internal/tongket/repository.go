@@ -14,6 +14,10 @@ import (
 // Tên trong gói của tham số sinh sẵn, để chỉ file này nhập code sinh (QC-13).
 type (
 	khoangCoLam      = sqlcgen.DocNgayCoLamParams
+	thamTienThu      = sqlcgen.DocTienThuKyParams
+	thamTienChi      = sqlcgen.DocTienChiKyParams
+	dongTienThu      = sqlcgen.DocTienThuKyRow
+	dongTienChi      = sqlcgen.DocTienChiKyRow
 	khoangMuaChuaGan = sqlcgen.DocMuaChuaGanNgayParams
 )
 
