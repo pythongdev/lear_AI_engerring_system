@@ -1,6 +1,6 @@
 # Menu & giá: khách trả bao nhiêu, xem hết trên một trang
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589), chưa được chọn để dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4, §6.17 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Giá trong file là giá của §4.3, trùng với máy dev
 > ngày 2026-12-29.
 
@@ -156,7 +156,7 @@ Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ l
 
 Việc 1 nên làm đầu tiên: nhỏ nhất mà chặn đúng chỗ dễ mất tiền nhất.
 
-## 8. Câu bạn cần chọn
+## 8. Câu đã chọn
 
 Trang này không có câu riêng. Việc giá combo không tự đổi theo giá gốc là luật bạn đã chốt (§8.9), bản này chỉ thêm lời nhắc. Cách chia cả nhóm là
 [U-175](../../../../99-unknowns.md#u-175).

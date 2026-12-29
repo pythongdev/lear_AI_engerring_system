@@ -1757,6 +1757,7 @@ nào**, để phiên sau muốn lật lại một quyết định thì biết đ
 | 2026-12-28 | Chủ repo trả lời trong hội thoại (T-581, đóng **U-164**, **U-166**, **U-167**): khách mới quét mã ở bàn chưa tính tiền thì **vào hàng chờ của bàn**, tính tiền khi quầy xác nhận khách trước đã trả; **khách gọi thêm trước khách mới**; khách ngồi bàn **chỉ chọn và đặt món**; khách đổi bàn thì **quán huỷ bàn cũ**, khách quét mã bàn mới; bàn bỏ quên từ hôm trước **báo đỏ cho người đứng quầy và chủ quán** | §6.13 · §6.16 · §6.24 · §6.25 |
 | 2026-12-28 | Chủ repo nhận bốn đề xuất trong hội thoại (T-584, đóng **U-165**, **U-168**, **U-169**): bàn bỏ quên mà khách đã trả thì tiền tính vào **ngày đóng, kèm ghi chú**; không ai nhớ khách là ai thì ghi **quán mất khoản ấy, kèm lý do**; đổi bàn khi đã ra món thì **thu ngay phần đã ra** rồi huỷ bàn cũ; nút của một bàn **chỉ ở thẻ bàn** (bố cục, ADR-188) | §6.16 · §6.25 |
 | 2026-12-29 | Chủ repo nhận ba đề xuất trong hội thoại (T-587, đóng **U-171**, **U-172**, **U-173**): quán có **bài học chung cho cả vị trí, có link YouTube**, việc giao trỏ tới bài có sẵn; **người học đọc được lời nhận xét của bài mình học**; **chỉ chủ quán thêm, sửa, ẩn bài học** | §8.7 |
+| 2026-12-29 | Chủ repo nhận ba đề xuất trong hội thoại (T-590, đóng **U-175**, **U-176**, **U-177**): nhóm trang soạn menu còn **bốn trang**, *Danh mục* nằm trong *Sản phẩm* (bố cục); **chủ quán tự xếp thứ tự** danh mục và món trên menu khách, combo vẫn dưới món lẻ; **combo và danh mục đã ẩn thì hiện lại được**, có lý do | §8.9 |
 
 ### 7.2 Chỗ suy ra chưa xác nhận — **hai mục, tính tới 2026-10-23**
 
@@ -2726,7 +2727,7 @@ rõ bên dưới chưa đủ để chốt cách thực hiện trong phần mềm
 | D40 | Chủ quán đổi giá. Đây là quyền đổi bảng giá, chưa phải quyền giảm giá riêng cho khách ở D41. |
 | D41 | Đôi khi giảm giá cho khách quen. Chủ quán trả lời U-058 ngày 2026-09-25: “chủ quán” — chủ quán được giảm giá. Bổ sung 2026-09-27 (T-099): “ghi tên người tôi sẽ nhập số tiền giảm gía”; chủ quán làm rõ tên là **tên khách được giảm giá**, số tiền giảm áp dụng **cả đơn**. Chủ quán nhập số tiền giảm, không tính theo phần trăm. **Tái xác nhận 2026-09-27 (T-102): “ghi tên khách được giảm giá; chủ quán nhập số tiền giảm cho cả đơn”.** Chủ quán gửi lại đúng lời ấy lần thứ ba 2026-09-28 (T-118), lần thứ tư 2026-09-30 (T-124) và lần thứ sáu 2026-10-12 (T-173). **Đóng U-058 2026-10-12** — *lời chọn* của chủ repo trong câu hỏi có sẵn phương án: giảm giá cả đơn **có trong bản bán hàng đầu tiên**, **không trần** số tiền giảm, **không bắt ghi lý do**. *Cách đọc của phiên:* số giảm không vượt tổng đơn (tiền phải trả không âm). |
 | D42 | Nguyên văn: “không.” Câu hỏi gồm combo, suất trẻ em, suất lớn / nhỏ. Chủ quán sửa vế combo ngày 2026-09-25 (U-059): “có combos”. Quán có combo; không dùng lời “không” trước đó để xoá suất Đầy đủ ở §4.3–§4.9. Chưa có danh mục combo mới, thành phần hay giá mới. |
-| D43 | Menu QR cho khách cần ảnh món. Chưa chốt quyền sửa ảnh hoặc thứ tự hiển thị. |
+| D43 | Menu QR cho khách cần ảnh món. Chưa chốt quyền sửa ảnh. Thứ tự hiển thị chốt 2026-12-29: chủ quán tự xếp (lượt mười ở cuối mục). |
 
 **Những điều chưa suy ra:** D37–D38 chưa chốt danh mục, giá, thời điểm đưa vào
 phần mềm hay mở chức năng thêm món của §6.12. D39 không tự thay luật được sửa
@@ -2808,6 +2809,17 @@ của §4.6 áp **từng món** — *Chay + Nhiều nhân* vẫn bị từ chố
 
 *Cách đọc của phiên, chưa ai xác nhận:* đổi món trong combo cũng có lý do và có vết như đổi giá combo; đổi **tên** combo
 chưa được hỏi giờ bán.
+
+**Lượt mười 2026-12-29 — BỐN TRANG SOẠN MENU, THỨ TỰ MÓN, HIỆN LẠI CÁI ĐÃ ẨN** (T-589 · T-590; lời của chủ repo, chưa có xác nhận lời đến từ
+chủ quán). Claude nêu ba câu, mỗi câu kèm một đề xuất; chủ repo trả lời trong hội thoại: *"đồng ý hãy tiếp tục"* (sửa chính tả). Đọc là nhận cả ba:
+
+1. **Nhóm trang soạn menu còn bốn trang**, *Danh mục* nằm trong trang *Sản phẩm*; mỗi việc chỉ sửa ở một trang; nhóm đổi tên từ *Bán hàng* thành
+   *Thực đơn* (đóng `U-175`; đây là bố cục trang, không phải luật bán hàng).
+2. **Chủ quán tự xếp thứ tự** danh mục và món trên menu khách; combo vẫn luôn đứng dưới món lẻ như §4.9 (đóng `U-176`, và vế *thứ tự hiển thị* còn mở ở D43).
+3. **Combo và danh mục đã ẩn thì hiện lại được**: hiện lại đúng cái cũ, có lý do; hiện lại combo thì máy nhắc xem lại giá (đóng `U-177`).
+
+Lời ngắn hơn quyết định: chủ repo nhận cả gói, không nói riêng từng câu. Cách làm từng trang, gồm trạng thái *chưa bán* của món và combo mới, vẫn là đề xuất của Claude ở
+`docs/product/4-fe/thiet_ke/styke/ban-hang/`.
 
 
 ### 8.10 Tài chính — câu trả lời E44–E51

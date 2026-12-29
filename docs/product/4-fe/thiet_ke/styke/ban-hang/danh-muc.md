@@ -1,6 +1,6 @@
 # Danh mục: menu khách xếp thành mấy nhóm
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589), chưa được chọn để dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4.9 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày
 > 2026-12-29, có đúng một danh mục là *Món lẻ*.
 
@@ -83,7 +83,7 @@ Món lẻ · 6 món                         [ ⋯ ]
 
 - Bấm ⋯ rồi chọn việc thì ngăn nhỏ mở ra, mỗi lần một biểu mẫu.
 - *Chuyển sang nhóm khác* nằm trong ngăn của từng món, phần *Tên và danh mục*.
-- Nhóm đã ẩn gom vào một dòng *1 nhóm đã ẩn* ở cuối, mở ra có nút *Hiện lại*, nếu bạn chọn cho hiện lại.
+- Nhóm đã ẩn gom vào một dòng *1 nhóm đã ẩn* ở cuối, mở ra có nút *Hiện lại*.
 
 ### Xếp thứ tự
 
@@ -112,14 +112,13 @@ Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 đổi dữ liệu nên ph�
 | Thứ tự | Việc | Mức | Cần gì trước |
 |---|---|---|---|
 | 1 | Bỏ nút *Chuyển danh mục* khi chỉ có một nhóm; chỗ bấm đúng cỡ; nói rõ món vẫn bán khi ẩn nhóm | L1 | Không |
-| 2 | Đưa ba việc vào trang Sản phẩm; `/chu-quan/danh-muc` chuyển hướng về đó | L1 | Bạn chọn U-175, làm cùng việc 6 của [san-pham.md](san-pham.md) |
-| 3 | Chủ quán xếp thứ tự nhóm và món; mọi trang theo cùng thứ tự | L2, có ADR | Bạn chọn U-176. Dữ liệu cần thêm chỗ giữ thứ tự |
-| 4 | Hiện lại danh mục đã ẩn, món về chỗ cũ | L2 | Bạn chọn U-177 |
+| 2 | Đưa ba việc vào trang Sản phẩm; `/chu-quan/danh-muc` chuyển hướng về đó | L1 | Làm cùng việc 6 của [san-pham.md](san-pham.md) |
+| 3 | Chủ quán xếp thứ tự nhóm và món; mọi trang theo cùng thứ tự | L2, có ADR | Dữ liệu cần thêm chỗ giữ thứ tự |
+| 4 | Hiện lại danh mục đã ẩn, món về chỗ cũ | L2 | Không, đã chọn |
 
 <a id="cau-hoi"></a>
-## 7. Câu bạn cần chọn
+## 7. Câu đã chọn
 
-- [U-176](../../../../99-unknowns.md#u-176): thứ tự nhóm và món trên menu khách do ai xếp? Câu hỏi về món (§8.9 D43) có nêu thứ tự hiển thị nhưng chưa có lời. Claude đề
-  xuất chủ quán tự xếp, combo vẫn luôn ở dưới.
-- [U-177](../../../../99-unknowns.md#u-177): danh mục và combo đã ẩn có được hiện lại không? Claude đề xuất có, giống món và topping. Chi tiết ở [combo.md](combo.md#cau-hoi).
-- [U-175](../../../../99-unknowns.md#u-175): Danh mục còn là trang riêng không? Ba cách ở [san-pham.md](san-pham.md#chia-nhom).
+- [U-175](../../../../99-unknowns.md#u-175): *Danh mục* **không còn là trang riêng**, nằm trong trang Sản phẩm.
+- [U-176](../../../../99-unknowns.md#u-176): **chủ quán tự xếp thứ tự** nhóm và món trên menu khách, combo vẫn luôn ở dưới.
+- [U-177](../../../../99-unknowns.md#u-177): danh mục và combo đã ẩn **hiện lại được**, có lý do. Phần của combo ở [combo.md](combo.md#cau-hoi).

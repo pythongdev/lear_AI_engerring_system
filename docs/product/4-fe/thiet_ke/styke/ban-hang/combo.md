@@ -1,6 +1,6 @@
 # Combo: vài món bán chung một giá
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589), chưa được chọn để dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày 2026-12-29,
 > có bảy combo.
 
@@ -128,13 +128,13 @@ Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ l
 | 3 | Bảng phụ thu, nút *Lấy mức của món lẻ*, báo lựa chọn chưa đặt mức | L1 | Không |
 | 4 | Báo trước khi đang giờ bán; lưu một phần không đóng hộp thoại | L1 | Không. Biết giờ bán qua đường đọc trạng thái nhận đơn đang có; lúc quán tạm dừng nhận đơn thì đường ấy không nói giờ, khi đó giữ câu nhắc như hôm nay |
 | 5 | Cỡ chữ, chạm cả dòng để mở, giá theo nhân, một cách viết tiền | L1 | Không |
-| 6 | Hiện lại combo đã ẩn | L2 | Bạn chọn U-177 |
+| 6 | Hiện lại combo đã ẩn | L2 | Không, đã chọn |
 | 7 | Combo *chưa bán*; chặn tên trùng; giá mua rời | L2 | Việc 1 |
 
 Trong lúc chờ việc 1, cách an toàn là lập combo mới sau 11 giờ rồi đặt phụ thu ngay.
 
 <a id="cau-hoi"></a>
-## 7. Câu bạn cần chọn
+## 7. Câu đã chọn
 
-[U-177](../../../../99-unknowns.md#u-177): combo và danh mục đã ẩn có được hiện lại không? Bạn đã cho bán lại món cũ, giữ nguyên tên và lịch sử (§8.9, 2026-10-24), và bật lại
-topping (§8.9, 2026-10-19), nhưng chưa có lời cho combo và danh mục. Claude đề xuất có: hiện lại chính combo ấy, kèm lý do, và máy nhắc xem lại giá vì giá có thể đã cũ.
+[U-177](../../../../99-unknowns.md#u-177): combo và danh mục đã ẩn **hiện lại được**, giống món đã ngừng và topping đã ẩn (§8.9). Hiện lại đúng combo cũ, kèm lý do, và máy
+nhắc xem lại giá vì giá có thể đã cũ.

@@ -1,6 +1,6 @@
 # Topping: khách chọn thêm được gì, mỗi thứ cộng bao nhiêu
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589), chưa được chọn để dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4.4, §4.6 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev ngày
 > 2026-12-29, có ba nhóm và chín lựa chọn.
 
@@ -145,7 +145,7 @@ Mức lấy theo `README.md`: L1 là sửa nhỏ, L2 chạm tiền hoặc dữ l
 
 Từ giờ tới lúc việc 1 xong: thêm lựa chọn vào nhóm *Nhân* thì chỉ tích *Lượng nhân*; thêm vào hai nhóm kia thì đừng tích gì.
 
-## 8. Câu bạn cần chọn
+## 8. Câu đã chọn
 
 Trang này không có câu riêng. Muốn thu tiền rau thì đó là luật mới, vì hôm nay cả ba lựa chọn rau đều 0đ (§4.4); cần thì bạn nói, tôi mở câu hỏi riêng. Cách chia cả nhóm là
 [U-175](../../../../99-unknowns.md#u-175).

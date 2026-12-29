@@ -1,6 +1,6 @@
 # Sản phẩm: quán bán món gì, mỗi món làm từ những gì
 
-> **Đề xuất của Claude ngày 2026-12-29 (T-589), chưa được chọn để dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
+> **Đề xuất của Claude ngày 2026-12-29 (T-589). Chủ repo đã nhận hướng chung cùng ngày (T-590); trang thật chưa dựng. Không phải luật quán, không phải hợp đồng.** Luật quán ở
 > `master_plan/shop-facts.md` §4, §6.17 và §8.9. File này nói khác file ấy ở đâu thì file ấy đúng. Trang được xem là bản đang chạy ở máy dev
 > ngày 2026-12-29, có sáu món, bảy combo và một danh mục.
 
@@ -60,15 +60,15 @@ Giá combo ở lại trang Combo vì bạn đã chọn hộp thoại *Sửa comb
 
 | Cách | Bấm thế nào | Được gì, mất gì |
 |---|---|---|
-| **A. Bốn trang, Danh mục vào trong Sản phẩm** (đề xuất) | Đầu mỗi nhóm món có nút sửa danh mục ngay đó | Bớt một trang trùng. Danh mục không còn lối vào riêng |
+| **A. Bốn trang, Danh mục vào trong Sản phẩm** (đã chọn) | Đầu mỗi nhóm món có nút sửa danh mục ngay đó | Bớt một trang trùng. Danh mục không còn lối vào riêng |
 | B. Giữ năm trang, chỉ vạch lại ranh | Như hôm nay, bỏ biểu mẫu trùng | Ít việc nhất. Danh mục vẫn là danh sách thứ hai của cùng sáu món |
 | C. Một trang *Món* có bốn thẻ | Chuyển thẻ thay vì chuyển trang | Mọi thứ một chỗ. Trang nặng, và combo với món lẻ vẫn là hai danh sách khác nhau |
 
-Claude đề xuất A vì quán có sáu món và một danh mục. Khi quán có vài chục món, B lại hợp hơn. Bạn chọn ở [mục 8](#cau-hoi).
+**Đã chọn A** (chủ repo, 2026-12-29, [U-175](../../../../99-unknowns.md#u-175)). Quán có sáu món và một danh mục; khi quán có vài chục món thì nên xem lại B.
 
 ### Tên nhóm và thứ tự
 
-Nhóm tên là *Bán hàng*, nhưng bán hàng thật diễn ra ở trang Vận hành; bốn trang này chỉ để soạn menu. **Đề xuất** đổi tên nhóm thành *Thực đơn* và xếp *Sản
+Nhóm tên là *Bán hàng*, nhưng bán hàng thật diễn ra ở trang Vận hành; bốn trang này chỉ để soạn menu. Đã chọn cùng lúc: đổi tên nhóm thành *Thực đơn* và xếp *Sản
 phẩm, Combo, Topping, Menu & giá*: soạn món trước, xem giá sau cùng. Tên *Bán hàng* là Claude đặt ngày 2026-12-25 (T-572, T-573), không phải lời bạn.
 
 <a id="bon-chu"></a>
@@ -198,14 +198,14 @@ Xếp theo thứ tự nên làm. Mức lấy theo `README.md`: L1 là sửa nh�
 | 3 | Ngăn một món mở từng phần; đưa *Đổi số lượng* về đây, bỏ biểu mẫu giá gốc trùng | L1 | Làm cùng việc 3 của [menu-gia.md](menu-gia.md) |
 | 4 | Báo combo nghỉ theo trước khi ngừng bán, và combo trở lại khi bán lại | L1 | Không, dữ liệu đã có |
 | 5 | Món mới ở trạng thái *chưa bán*; nút gỡ thành phần | L2 | Việc 1 |
-| 6 | Gộp Danh mục, đổi tên nhóm và thứ tự trên thanh điều hướng | L1 | Bạn chọn U-175 |
+| 6 | Gộp Danh mục, đổi tên nhóm và thứ tự trên thanh điều hướng | L1 | Không, đã chọn |
 
 Từ giờ tới lúc việc 1 xong, nên cho nút *Thêm món* hiện một câu cảnh báo.
 
 <a id="cau-hoi"></a>
-## 8. Câu bạn cần chọn
+## 8. Câu đã chọn
 
-[U-175](../../../../99-unknowns.md#u-175): nhóm này còn bốn trang (A), giữ năm trang (B), hay gộp thành một trang (C)? Claude đề xuất A.
+[U-175](../../../../99-unknowns.md#u-175): nhóm này còn **bốn trang** (A), mỗi việc chỉ sửa ở một trang.
 
 Hai câu khác của nhóm nằm ở trang của nó: thứ tự món trên menu khách ở [danh-muc.md](danh-muc.md#cau-hoi), hiện lại combo đã ẩn ở
 [combo.md](combo.md#cau-hoi).

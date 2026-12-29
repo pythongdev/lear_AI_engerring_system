@@ -14,7 +14,7 @@
      (docs/decisions.md ADR-007 · work/findings.md F-008). Chuyển mấy dòng dưới
      đây xuống dưới tiêu đề ấy là đẻ ra đúng bấy nhiêu câu hỏi ma. -->
 
-- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 về từ chối nhầm mở cùng ngày, đóng 2026-12-28 (T-582). U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581); đóng hết cùng ngày (T-581, T-584). U-170 về khoản quán mất mở cùng ngày (T-584). U-171…U-173 về bài học đào tạo mở 2026-12-29 (T-585). U-175…U-177 về nhóm trang Bán hàng của chủ quán mở 2026-12-29 (T-589).
+- [Đang mở](#dang-mo) — câu chưa có lời giải; `scripts/brief.sh` in mục này vào **mọi phiên mới**. U-097…U-101 về bảng tổng quan mở 2026-10-16 (P3A-09) và đóng cùng ngày (T-198); U-127, U-128 về tổng kết theo kỳ mở 2026-12-01 (T-389) và đóng cùng ngày (TQ-01); U-129, U-130 về trang Nhân viên mở 2026-12-03 (T-393) và đóng cùng ngày (T-394); U-107, U-108, U-126 về tài khoản khách đóng 2026-12-10 (T-435); U-135…U-137 về trang theo dõi đơn khách mở và đóng 2026-12-10 (DKL-01, T-444); U-156 về khoản chi lớn trong lãi ngày mở 2026-12-24 (T-554). U-157 về gỡ Google của người làm mở và đóng 2026-12-25 (T-566); U-158 về từ chối nhầm mở cùng ngày, đóng 2026-12-28 (T-582). U-164…U-169 về vòng đời một bàn mở 2026-12-28 (T-581); đóng hết cùng ngày (T-581, T-584). U-170 về khoản quán mất mở cùng ngày (T-584). U-171…U-173 về bài học đào tạo mở 2026-12-29 (T-585). U-175…U-177 về nhóm trang Bán hàng của chủ quán mở 2026-12-29 (T-589), đóng cùng ngày (T-590).
 - [Cách viết một câu ở đây](#cach-viet) — hợp đồng hình dạng giữa mục này và `scripts/brief.sh`;
   đọc nó trước khi thêm, sửa hay đóng một câu
 - [Đã có lời giải](#da-co-loi-giai) — câu đã đóng, xếp theo lượt trả lời của chủ quán, kèm nguyên
@@ -186,19 +186,8 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   (§6.14), nên khoản này phải đứng riêng. Hướng: không vào doanh thu vì quán không bao giờ nhận, sổ ngày có một dòng *quán mất*; chỉ chủ quán ghi được, như
   giảm giá cả đơn (ADR-098) (Claude đề xuất cả hai); hay vẫn vào doanh thu như nợ rồi trừ ra ở dòng mất, và người đứng quầy cũng ghi được. Ai trả lời: chủ
   quán. Chặn gì: riêng lựa chọn *Không ai nhớ khách là ai* của `VDB-10`; hai lựa chọn kia làm được ngay.
-<a id="u-175"></a>
-- **U-175** — Nhóm trang **Bán hàng** của chủ quán còn mấy trang: gộp *Danh mục* vào *Sản phẩm* thành bốn trang, giữ năm trang như hôm nay, hay gộp hết
-  thành một? (Mở 2026-12-29, Claude, T-589. Ba cách và cái được, cái mất: `docs/product/4-fe/thiet_ke/styke/ban-hang/san-pham.md` mục 2.) Hướng: bốn trang,
-  mỗi việc chỉ sửa ở một trang, nhóm đổi tên thành *Thực đơn* (Claude đề xuất). Ai trả lời: chủ repo. Chặn gì: gộp trang và đổi thanh điều hướng; việc sửa
-  từng trang không phải chờ.
-<a id="u-176"></a>
-- **U-176** — Thứ tự danh mục và món trên menu khách do ai xếp: chủ quán tự xếp, hay máy xếp như hôm nay (danh mục theo tên, món theo lúc tạo)? (Mở 2026-12-29,
-  Claude, T-589. `master_plan/shop-facts.md` §8.9 D43 có nêu thứ tự hiển thị, ghi là chưa chốt.) Hướng: chủ quán tự xếp, combo vẫn luôn đứng dưới món lẻ (§4.9)
-  (Claude đề xuất). Ai trả lời: chủ quán. Chặn gì: riêng việc xếp thứ tự, vì phải thêm dữ liệu.
-<a id="u-177"></a>
-- **U-177** — Combo và danh mục **đã ẩn** có được hiện lại không? (Mở 2026-12-29, Claude, T-589. Món đã được bán lại và topping đã được bật lại, có lý do,
-  `master_plan/shop-facts.md` §8.9; combo và danh mục thì chưa có lời.) Hướng: có, hiện lại đúng cái cũ kèm lý do, combo thì nhắc xem lại giá (Claude đề xuất);
-  hay ẩn là bỏ hẳn, muốn bán lại thì lập mới. Ai trả lời: chủ quán. Chặn gì: riêng nút *Hiện lại* ở hai chỗ ấy.
+**Ngày 2026-12-29, T-589 mở U-175, U-176, U-177 — đóng cùng ngày (T-590)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md`
+§8.9 *Lượt mười*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-28, T-581 mở U-165, U-168, U-169 — đóng cùng ngày (T-584)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md`
 §6.16, §6.25 và ADR-188. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-24, T-554 mở U-156 — đóng cùng ngày (TQ3-17)** khi chủ repo chọn trong câu hỏi có sẵn phương án. Lời đã vào
@@ -261,6 +250,12 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-29 (T-590), trong hội thoại:** *"đồng ý hãy tiếp tục"*, sau khi Claude nêu ba câu kèm đề xuất. Lời ở `master_plan/shop-facts.md` §8.9 lượt mười. Lời là của chủ repo,
+chưa có xác nhận lời đến từ chủ quán.
+<a id="u-175"></a>**U-175** — nhóm trang soạn menu còn **bốn trang**: Sản phẩm, Combo, Topping, Menu & giá; *Danh mục* nằm trong *Sản phẩm*; nhóm tên *Thực đơn*.
+<a id="u-176"></a>**U-176** — **chủ quán tự xếp thứ tự** danh mục và món trên menu khách; combo vẫn dưới món lẻ (§4.9).
+<a id="u-177"></a>**U-177** — combo và danh mục đã ẩn **hiện lại được**, đúng cái cũ, có lý do; combo thì nhắc xem lại giá.
 
 **Chủ repo trả lời 2026-12-29 (T-587), trong hội thoại:** *"nhận 3 đề xuất"*. Lời ở `master_plan/shop-facts.md` §8.7 lượt 2026-12-29, cách làm ở **ADR-189**. Lời là của chủ repo, chưa có xác nhận
 lời đến từ chủ quán.

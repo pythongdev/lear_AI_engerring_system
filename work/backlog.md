@@ -124,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-590 **Ba câu về nhóm trang soạn menu đã có lời nhưng chưa vào sổ** — L1 · Opus high, Claude, chủ repo nhận đề xuất 2026-12-29 · [chi tiết](#t-590); **xong 2026-12-29**: đóng U-175, U-176, U-177; bốn trang, tên nhóm *Thực đơn*
 - [x] T-589 **Năm trang nhóm Bán hàng của chủ quán chia việc chồng nhau, chưa trang nào có bản đề xuất** — L1 · Opus high (thiết kế, chỉ tài liệu), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-589); **xong 2026-12-29**: năm file ở `styke/ban-hang/`, đề xuất còn bốn trang, mở U-175, U-176, U-177; chưa dựng gì
 - [x] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog_done/backlog-tong-ket-ky.md#tky-17); **xong 2026-12-29**, chủ repo: "được rồi"
 - [x] T-588 **Hai bản thử Đào tạo và Nhân viên mở ra trắng ở máy chủ repo** — L1 · Opus, Claude, chủ repo báo 2026-12-29 kèm ảnh · [chi tiết](#t-588); **xong 2026-12-29**: mỗi trang là một file tự đứng, F-097
@@ -313,6 +314,17 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-590"></a>
+### T-590 — Ghi lời chủ repo về nhóm trang soạn menu
+
+**Vì sao.** Chủ repo 2026-12-29: *"đồng ý hãy tiếp tục"* (sửa chính tả), trả lời báo cáo T-589 có ba câu kèm đề xuất. Chỉ viết tài liệu, không đổi `fe/`, `be/`, `db/`.
+
+**Acceptance** (viết 2026-12-29):
+- C1 — Ba câu đóng; lời vào `master_plan/shop-facts.md` §8.9 lượt mười, nói rõ chủ repo nhận cả gói và phần nào vẫn là đề xuất của Claude.
+- C2 — Năm file ở `styke/ban-hang/` không còn chỗ nào ghi *bạn cần chọn*; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29). `grep` *"Bạn chọn"* và *"cần chọn"* trong `styke/ban-hang/` không còn dòng nào; cổng xanh. Chưa chia bước dựng trang thật: đợi chủ repo xem bản thử của `T-591`.
 
 <a id="t-589"></a>
 ### T-589 — Đánh giá và đề xuất cho năm trang Sản phẩm, Menu & giá, Danh mục, Combo, Topping
