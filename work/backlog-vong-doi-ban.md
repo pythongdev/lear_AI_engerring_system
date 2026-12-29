@@ -227,8 +227,8 @@ thể nằm im tới lúc khách tới lấy.
 `van-hanh/khung-quay.test.tsx`. A2: `TestI004_HaiLanNhaChenNhauNoMotLan` có sẵn (năm máy cùng gọi). A3: ca báo lỗi ở `khung-quay.test.tsx` và `hang-cho.test.tsx`. Trang ẩn sau tab khác: bộ đếm giờ không dừng,
 nhưng trình duyệt có thể giãn còn khoảng một phút một lần; chưa thử trên máy thật. A3 vế chủ repo đặt một đơn hẹn còn chờ.
 
-**Duyệt (2026-12-29, Claude, phiên không viết bước này): đạt.** Mỗi đơn vẫn nhả một lần nhờ khoá dòng, người ngoài quầy vẫn bị từ chối. Nới `don/nha_hen` sang chủ quán là Claude chọn, **chủ repo chưa duyệt riêng**; không nhận thì
-trả cửa về `quay`, khi ấy chủ quán chưa nhận ca sẽ thấy câu bảo nhận ca.
+**Duyệt (2026-12-29, Claude, phiên không viết bước này): đạt.** Mỗi đơn vẫn nhả một lần nhờ khoá dòng, người ngoài quầy vẫn bị từ chối. Nới `don/nha_hen` sang chủ quán là Claude chọn; chủ repo đồng ý
+2026-12-29: *"đồng ý, giữ quyền nhả đơn hẹn cho chủ quán"*.
 
 <a id="vdb-07"></a>
 ## VDB-07 — Dữ liệu tách theo lượt gọi, một hàng chờ theo giờ khách tới

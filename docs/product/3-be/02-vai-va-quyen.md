@@ -239,7 +239,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `don/bo_gap` | `quay_hoac_chu_quan` | ADR-158 điểm 2 — quầy hoặc chủ quán bỏ dấu gấp |
 | `don/doc_goi_lai` | `quay_hoac_chu_quan` | ADR-159 điểm 4 — quầy hoặc chủ quán đọc mọi đơn web chưa gọi lại |
 | `don/da_goi` | `quay_hoac_chu_quan` | ADR-159 điểm 3 — quầy hoặc chủ quán ghi nhận lần gọi đầu |
-| `don/nha_hen` | `quay_hoac_chu_quan` | VDB-06 (2026-12-29, Claude chọn, ADR-091 *Sửa đổi*): máy chạy thay một đơn đã duyệt, chủ quán chưa nhận ca vẫn để máy nhả được; trước đó `quay`. Phiếu T-142 (thiết kế ADR-091, Claude, 2026-10-09); `shop-facts.md` §5.2 điểm 5 — máy POS nhả đơn điện thoại tới giờ nhắc |
+| `don/nha_hen` | `quay_hoac_chu_quan` | VDB-06 (2026-12-29, Claude chọn, chủ repo đồng ý cùng ngày, ADR-091 *Sửa đổi*): máy chạy thay một đơn đã duyệt, chủ quán chưa nhận ca vẫn để máy nhả được; trước đó `quay`. Phiếu T-142 (thiết kế ADR-091, Claude, 2026-10-09); `shop-facts.md` §5.2 điểm 5 — máy POS nhả đơn điện thoại tới giờ nhắc |
 | `don/roi_quan` | `quay` | `05-vong-doi.md` §5.2 dòng *Đang thực hiện → Đang giao*; `shop-facts.md` §6.7 (U-023) |
 | `don/tu_choi` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán từ chối đơn chờ xác nhận |
 | `phien/tinh_tien` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.3 — quầy tính tổng phiên · T-525 (chủ repo chọn 2026-12-22): chủ quán không cần nhận ca |
