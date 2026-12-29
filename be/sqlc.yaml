@@ -295,6 +295,9 @@ sql:
       - internal/daotao/sql/ghi_nhan
       - internal/daotao/sql/sua_ghi_nhan
       - internal/daotao/sql/an_ghi_nhan
+      - internal/daotao/sql/them_bai
+      - internal/daotao/sql/sua_bai
+      - internal/daotao/sql/an_bai
     gen:
       go:
         package: sqlcgen

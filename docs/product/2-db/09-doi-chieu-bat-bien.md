@@ -98,6 +98,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-053` | số > 0 → `I-053/1` · một dòng sống mỗi người mỗi ngày hiệu lực → `I-053/2` · không mức của chủ quán → `I-053/3` · không khoá ngoại ngoài `person` → `I-053/4`; dòng đã bỏ không đổi, vai ghi không đổi người · ngày hiệu lực · người ghi, không xoá → tầng 1 (`db/tests/tq318_leave_time_hourly_rate.sql`); sửa có vết dùng `I-018/1` |
 | `I-054` | mỗi khoản chi còn sống đi đúng một đường vào lãi → `I-054/1` · phần theo ngày của khoản chi cộng đúng cả khoản, tháng hoá đơn là mùng 1 → `I-054/2` · phần theo ngày của khoản thưởng cộng đúng cả khoản → `I-054/3`; số tuần công chia lại đúng bằng số đã điền, và cửa đọc trừ đúng từng khoản → tầng 3 (`be/internal/tongket/tq321_loi_lai_http_test.go`, `be/internal/tiencong/vao_lai_test.go`) |
 | `I-055` | tổng trả một mối không vượt tổng mua nợ → `I-055/1` · mối ẩn không còn nợ → `I-055/2`; ngày của lần trả từ két vào `I-021/1`; cùng lãi như trả ngay → tầng 3 (`be/internal/khoanchi/tky19_test.go`) |
+| `I-056` | thuộc một trong bảy phần, đủ tên, bước, tiêu chí → `I-056/1` · video là một mã YouTube → `I-056/2` · ẩn đủ cặp → `I-056/3`; sửa có vết dùng `I-018/1`; không đè bản mới hơn, chỉ chủ quán ghi → tầng 3 (`be/internal/daotao/dtn01_test.go`) |
 
 Vế mà pha 1 đã nói thẳng là **không có tập** (`I-022` vế ngược, `I-023` vế *không đoán được*, hai vế
 của `I-024`) không có dòng nào ở đây: chúng là kịch bản của `quality/invariants.md`, không phải phép
@@ -123,6 +124,7 @@ T-520 (2026-12-21, Claude Code, ADR-173): `I-052/1…5` ở `db/reconcile/i052.s
 TQ3-18 (2026-12-24, Claude Code, ADR-182): `I-053/1…4` ở `db/reconcile/i053.sql`, thêm `I-027/5` và `I-050/4`; mỗi câu có file lỗi cùng số.
 TQ3-21 (2026-12-25, Claude Code, ADR-182): `I-054/1…3` ở `db/reconcile/i054.sql`; mỗi câu có file lỗi cùng số. Ba câu đọc cách chia khai trên dòng, viết lại phép chia bằng SQL; chúng không gọi code Go, nên phần Go do test tầng 3 giữ.
 TKY-19 (2026-12-28, Claude Code, ADR-187): `I-055/1…2` ở `db/reconcile/i055.sql`; mỗi câu có file lỗi cùng số. Hàm két của `prelude.sql` bỏ khoản mua nợ khỏi *chi từ két* và thêm lần trả nợ từ két.
+DTN-01 (2026-12-29, Claude Code, ADR-189): `I-056/1…3` ở `db/reconcile/i056.sql`; mỗi câu có file lỗi cùng số.
 T-566 (2026-12-25, Claude Code, ADR-183): `I-033/16` … `I-033/18` ở `db/reconcile/i033.sql`, mỗi câu có file lỗi cùng số; `/6`, `/13`, `/16`, `/17`, `/18` thêm file lỗi thứ hai cho vế còn lại. `I-033/6` và `I-033/13` nới cho tài khoản chỉ có Google và cho vết tự gắn; ngày mẫu có cả hai ca.
 T-567 (2026-12-25, Claude Code, ADR-183 điểm 9): `I-033/19` tìm phiên mở từ trước lần gỡ Google mà chưa kết thúc tới lúc ấy, có file lỗi cùng số.
 T-583 (2026-12-28, Claude Code, ADR-183 điểm 10): `I-033/20` tìm lý do từ chối nằm ở tài khoản không phải bị từ chối, hoặc sai hình, có file lỗi cùng số; ngày mẫu có dòng cũ không lý do và dòng duyệt lại.

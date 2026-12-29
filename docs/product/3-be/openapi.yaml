@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.167.0
+  version: 0.168.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3249,6 +3249,136 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainingRecord'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-lessons:
+    get:
+      operationId: listTrainingLessons
+      tags: [daotao]
+      summary: Đọc kho bài học theo vị trí.
+      description: >-
+        Lớp quay_hoac_chu_quan. Thứ tự: phần theo thứ tự của TrainingSection, rồi created_at, id. Include_hidden vắng/false bỏ bài ẩn, true kèm,
+        khác trả invalid_request field=include_hidden trước quyền.
+      parameters:
+        - name: include_hidden
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingLessons'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createTrainingLesson
+      tags: [daotao]
+      summary: Chủ quán thêm một bài học.
+      description: >-
+        Lớp chu_quan. Mọi lỗi hình kiểm trước quyền và database, trả invalid_request kèm field của ô sai. Chữ cắt khoảng trắng hai đầu. Cùng
+        submission_code thì trả 200 bài đã có; bài ấy chưa sửa lần nào mà nội dung khác thì trả submission_code_conflict (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTrainingLesson'
+      responses:
+        '200':
+          description: Gửi lại cùng dấu, trả bài đang có.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingLesson'
+        '201':
+          description: Bài vừa thêm.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingLesson'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-lessons/{training_lesson_id}:
+    put:
+      operationId: updateTrainingLesson
+      tags: [daotao]
+      summary: Chủ quán thay cả bài học.
+      description: >-
+        Lớp chu_quan. Thay mọi ô; youtube_link vắng, null hoặc trắng là gỡ video. Version là số bản người sửa đã đọc, thiếu trả field=version; khác
+        bản đang có trả training_lesson_changed (409) và không ghi gì. Không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden.
+        Sửa có vết với lý do daotao/sua_bai; lưu mà không đổi gì thì version giữ nguyên.
+      parameters:
+        - name: training_lesson_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTrainingLesson'
+      responses:
+        '200':
+          description: Bài sau khi sửa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingLesson'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /training-lessons/{training_lesson_id}/hiding:
+    post:
+      operationId: hideTrainingLesson
+      tags: [daotao]
+      summary: Chủ quán ẩn một bài học.
+      description: >-
+        Lớp chu_quan. Reason cắt khoảng trắng, thiếu/rỗng trả field=reason. Không có trả training_lesson_not_found, đã ẩn trả
+        training_lesson_hidden. Ghi người và mốc ẩn, có vết; không xoá, không bỏ ẩn.
+      parameters:
+        - name: training_lesson_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideTrainingItem'
+      responses:
+        '200':
+          description: Bài vừa ẩn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingLesson'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -15024,6 +15154,131 @@ components:
           format: int64
         hidden_by_name:
           type: [string, 'null']
+    TrainingSection:
+      type: string
+      description: Ai phải học bài — chung là ai cũng học, năm trạm của quán, di_giao là đi giao.
+      enum: [chung, quay, trang_banh, gap_banh, canh, don_ban, di_giao]
+    TrainingLesson:
+      type: object
+      required: [training_lesson_id, section, name, steps, pass_criteria, common_mistakes, youtube_code, version, person_id, person_name, created_at, hidden_at, hidden_by_person_id, hidden_by_name]
+      properties:
+        training_lesson_id:
+          type: integer
+          format: int64
+          minimum: 1
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        steps:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Mỗi dòng một bước.
+        pass_criteria:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Thế nào là làm được.
+        common_mistakes:
+          type: [string, 'null']
+          maxLength: 5000
+          description: Lỗi hay gặp; null là không có.
+        youtube_code:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9_-]{11}$'
+          description: Mã video YouTube; null là chưa có video.
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Số bản, tăng một sau mỗi lần đổi. Gửi lại khi sửa.
+        person_id:
+          type: integer
+          format: int64
+          minimum: 1
+        person_name:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Instant'
+        hidden_at:
+          type: [string, 'null']
+          format: date-time
+        hidden_by_person_id:
+          type: [integer, 'null']
+          format: int64
+        hidden_by_name:
+          type: [string, 'null']
+    TrainingLessons:
+      type: object
+      required: [training_lessons]
+      properties:
+        training_lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingLesson'
+    CreateTrainingLesson:
+      type: object
+      required: [section, name, steps, pass_criteria, submission_code]
+      properties:
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        steps:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Mỗi dòng một bước.
+        pass_criteria:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Thế nào là làm được.
+        common_mistakes:
+          type: [string, 'null']
+          maxLength: 5000
+          description: Lỗi hay gặp; vắng, null hoặc trắng là không có.
+        youtube_link:
+          type: [string, 'null']
+          description: Link một video, dạng youtu.be, watch?v=, shorts hoặc live. Backend chỉ cất mã 11 ký tự; kênh, danh sách phát và trang khác trả field=youtube_link.
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+    UpdateTrainingLesson:
+      type: object
+      required: [section, name, steps, pass_criteria, version]
+      properties:
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        steps:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Mỗi dòng một bước.
+        pass_criteria:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Thế nào là làm được.
+        common_mistakes:
+          type: [string, 'null']
+          maxLength: 5000
+          description: Lỗi hay gặp; vắng, null hoặc trắng là không có.
+        youtube_link:
+          type: [string, 'null']
+          description: Link một video, dạng youtu.be, watch?v=, shorts hoặc live. Backend chỉ cất mã 11 ký tự; kênh, danh sách phát và trang khác trả field=youtube_link.
+        version:
+          type: integer
+          format: int64
+          minimum: 1
     AssignedTaskGuides:
       type: object
       required: [guides]
@@ -18388,6 +18643,9 @@ components:
         - attendance_day_not_found
         - training_record_not_found
         - training_record_hidden
+        - training_lesson_not_found
+        - training_lesson_hidden
+        - training_lesson_changed
         - staff_review_period_taken
         - staff_review_not_found
         - staff_review_hidden
@@ -18584,6 +18842,9 @@ components:
         attendance_day_not_found: 404
         training_record_not_found: 404
         training_record_hidden: 409
+        training_lesson_not_found: 404
+        training_lesson_hidden: 409
+        training_lesson_changed: 409
         staff_review_period_taken: 409
         staff_review_not_found: 404
         staff_review_hidden: 409
@@ -20005,6 +20266,24 @@ x-constraint-errors:
   assigned_task_guide_hidden_by_person_fkey: internal
   assigned_task_guide_person_fkey: internal
   assigned_task_guide_pkey: internal
+  training_lesson_common_mistakes_length_check: invalid_request
+  training_lesson_common_mistakes_not_blank_check: invalid_request
+  training_lesson_hidden_after_created_check: internal
+  training_lesson_hidden_by_person_fkey: internal
+  training_lesson_hidden_pair_check: internal
+  training_lesson_name_length_check: invalid_request
+  training_lesson_name_not_blank_check: invalid_request
+  training_lesson_pass_criteria_length_check: invalid_request
+  training_lesson_pass_criteria_not_blank_check: invalid_request
+  training_lesson_person_fkey: internal
+  training_lesson_pkey: internal
+  training_lesson_section_code_check: invalid_request
+  training_lesson_steps_length_check: invalid_request
+  training_lesson_steps_not_blank_check: invalid_request
+  training_lesson_submission_code_check: invalid_request
+  training_lesson_submission_code_key: submission_code_conflict
+  training_lesson_version_check: internal
+  training_lesson_youtube_code_check: invalid_request
   training_record_hidden_after_created_check: internal
   training_record_hidden_by_iff_hidden_check: internal
   training_record_hidden_by_person_fkey: internal

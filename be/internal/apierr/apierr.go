@@ -81,6 +81,9 @@ const (
 	CodeMenuItemImageMissing            Code = "menu_item_image_missing"
 	CodeTrainingRecordNotFound          Code = "training_record_not_found"
 	CodeTrainingRecordHidden            Code = "training_record_hidden"
+	CodeTrainingLessonNotFound          Code = "training_lesson_not_found"
+	CodeTrainingLessonHidden            Code = "training_lesson_hidden"
+	CodeTrainingLessonChanged           Code = "training_lesson_changed"
 	CodeStaffReviewPeriodTaken          Code = "staff_review_period_taken"
 	CodeStaffReviewNotFound             Code = "staff_review_not_found"
 	CodeStaffReviewHidden               Code = "staff_review_hidden"
@@ -296,6 +299,9 @@ var statusOf = map[Code]int{
 	CodeAttendanceDayNotFound:           404,
 	CodeTrainingRecordNotFound:          404,
 	CodeTrainingRecordHidden:            409,
+	CodeTrainingLessonNotFound:          404,
+	CodeTrainingLessonHidden:            409,
+	CodeTrainingLessonChanged:           409,
 	CodeStaffReviewPeriodTaken:          409,
 	CodeStaffReviewNotFound:             404,
 	CodeStaffReviewHidden:               409,
@@ -595,19 +601,32 @@ var constraintCodes = map[string]Code{
 	"menu_item_category_menu_item_fkey":                CodeMenuItemNotFound,
 	"assigned_task_guide_assigned_task_fkey":           CodeAssignedTaskNotFound,
 	"training_record_trainee_person_fkey":              CodePersonNotFound,
-	"assigned_task_assignee_person_fkey":               CodePersonNotFound,
-	"assigned_task_mark_assigned_task_fkey":            CodeAssignedTaskNotFound,
-	"supply_item_reminder_ratio_range_check":           CodeInvalidRequest,
-	"supply_item_target_days_positive_check":           CodeInvalidRequest,
-	"supply_item_name_key":                             CodeSupplyItemNameTaken,
-	"supply_day_entry_one_kind_per_item_day_key":       CodeSupplyDayEntryAlreadyRecorded,
-	"supply_day_entry_supply_item_fkey":                CodeSupplyItemNotFound,
-	"expense_item_name_key":                            CodeExpenseItemNameTaken,
-	"expense_item_fkey":                                CodeExpenseItemNotFound,
-	"expense_category_name_key":                        CodeExpenseCategoryNameTaken,
-	"expense_category_fkey":                            CodeExpenseCategoryNotFound,
-	"expense_item_supply_item_key":                     CodeSupplyItemAlreadyLinked,
-	"supply_day_entry_supply_item_stopped_check":       CodeSupplyItemStopped,
+	// DTN-01 (ADR-189): bài học — cửa kiểm hình trước.
+	"training_lesson_section_code_check":              CodeInvalidRequest,
+	"training_lesson_name_not_blank_check":            CodeInvalidRequest,
+	"training_lesson_name_length_check":               CodeInvalidRequest,
+	"training_lesson_steps_not_blank_check":           CodeInvalidRequest,
+	"training_lesson_steps_length_check":              CodeInvalidRequest,
+	"training_lesson_pass_criteria_not_blank_check":   CodeInvalidRequest,
+	"training_lesson_pass_criteria_length_check":      CodeInvalidRequest,
+	"training_lesson_common_mistakes_not_blank_check": CodeInvalidRequest,
+	"training_lesson_common_mistakes_length_check":    CodeInvalidRequest,
+	"training_lesson_youtube_code_check":              CodeInvalidRequest,
+	"training_lesson_submission_code_check":           CodeInvalidRequest,
+	"training_lesson_submission_code_key":             CodeSubmissionCodeConflict,
+	"assigned_task_assignee_person_fkey":              CodePersonNotFound,
+	"assigned_task_mark_assigned_task_fkey":           CodeAssignedTaskNotFound,
+	"supply_item_reminder_ratio_range_check":          CodeInvalidRequest,
+	"supply_item_target_days_positive_check":          CodeInvalidRequest,
+	"supply_item_name_key":                            CodeSupplyItemNameTaken,
+	"supply_day_entry_one_kind_per_item_day_key":      CodeSupplyDayEntryAlreadyRecorded,
+	"supply_day_entry_supply_item_fkey":               CodeSupplyItemNotFound,
+	"expense_item_name_key":                           CodeExpenseItemNameTaken,
+	"expense_item_fkey":                               CodeExpenseItemNotFound,
+	"expense_category_name_key":                       CodeExpenseCategoryNameTaken,
+	"expense_category_fkey":                           CodeExpenseCategoryNotFound,
+	"expense_item_supply_item_key":                    CodeSupplyItemAlreadyLinked,
+	"supply_day_entry_supply_item_stopped_check":      CodeSupplyItemStopped,
 
 	"account_username_key":                           CodeUsernameTaken,
 	"account_email_key":                              CodeEmailTaken,

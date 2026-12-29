@@ -295,6 +295,10 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `khoanchi/chuyen_muc` | `chu_quan` | `shop-facts.md` §8.10, lượt 2026-11-22; ADR-147 điểm 12: chuyển mục cùng nguồn và cùng cờ theo dõi. |
 | `khoanchi/dat_tra_thang` | `chu_quan` | `shop-facts.md` §8.6 điểm 14; ADR-182 điểm 5: chủ quán bật cờ trả theo tháng cho loại chi, có lý do. |
 | `khoanchi/dat_cong_chu_quan` | `chu_quan` | ADR-187 điểm 2; TKY-23: chủ quán bật cờ công của chính mình trên loại chi trả bằng tiền riêng, có lý do. |
+| `daotao/them_bai` | `chu_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 điểm 3 (lời đóng `U-173`); ADR-189 điểm 3; DTN-01; thêm bài học, có dấu lần gửi |
+| `daotao/sua_bai` | `chu_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 điểm 3 (lời đóng `U-173`); ADR-189 điểm 3, 7; DTN-01; thay cả bài, có vết, không đè bản mới hơn |
+| `daotao/an_bai` | `chu_quan` | `shop-facts.md` §8.7 lượt 2026-12-29 điểm 3 (lời đóng `U-173`); ADR-189 điểm 3, 7; DTN-01; ẩn có lý do, có vết |
+| `GET /training-lessons` | `quay_hoac_chu_quan` | ADR-189 điểm 3; DTN-01; chỉ đọc, `authz.Read` với `authz.NeedCounterOrOwner`; người làm đọc bài của mình là cửa khác, `DTN-02` |
 | `daotao/gan_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/sua_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/an_huong_dan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |

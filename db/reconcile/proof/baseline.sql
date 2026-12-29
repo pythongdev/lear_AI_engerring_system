@@ -580,6 +580,12 @@ BEGIN
     hidden_by_person_id = chu WHERE id = g;
   UPDATE training_record SET remark = 'Cần rửa lại mép nồi bên trái', hidden_at = pg_temp.bc_luc('08:10'),
     hidden_by_person_id = chu WHERE id = t;
+  -- DTN-01: một bài có video đang dùng, một bài đã sửa rồi ẩn, để I-056 có số thật.
+  INSERT INTO training_lesson (section_code, name, steps, pass_criteria, youtube_code, submission_code, created_at)
+  VALUES ('trang_banh', 'Mẫu tráng bánh mỏng', E'Múc một muôi vừa đủ\nXoay từ trong ra ngoài', 'Mười cái liền không rách', 'dQw4w9WgXcQ',
+          '00000000-0000-0000-0000-000000000561', pg_temp.bc_luc('06:08')),
+         ('chung', 'Mẫu bài bỏ', 'Rửa tay', 'Không cần nhắc', NULL, '00000000-0000-0000-0000-000000000562', pg_temp.bc_luc('06:09'));
+  UPDATE training_lesson SET name = 'Mẫu bài đã bỏ', hidden_at = pg_temp.bc_luc('08:10'), hidden_by_person_id = chu WHERE name = 'Mẫu bài bỏ';
   PERFORM set_config('shop.actor_person_id', coalesce(actor_truoc, ''), true);
   PERFORM set_config('shop.revision_reason', coalesce(ly_do_truoc, ''), true);
 END $$;

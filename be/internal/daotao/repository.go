@@ -131,3 +131,49 @@ func (r repository) ghiNhan(ctx context.Context, id int64) (GhiNhanDaoTao, error
 	}
 	return rows[0], nil
 }
+func (r repository) khoaBai(ctx context.Context, id int64) (int64, error) {
+	h, e := r.q.KhoaBai(ctx, id)
+	return h.Version, locked(e, h.HiddenAt, apierr.CodeTrainingLessonNotFound, apierr.CodeTrainingLessonHidden)
+}
+func (r repository) themBai(ctx context.Context, n noiDungBai, dau string) (int64, error) {
+	return r.q.ThemBai(ctx, sqlcgen.ThemBaiParams{SectionCode: n.Section, Name: n.Name, Steps: n.Steps, PassCriteria: n.PassCriteria,
+		CommonMistakes: text(n.CommonMistakes), YoutubeCode: text(n.YoutubeCode), SubmissionCode: dau})
+}
+func (r repository) baiTheoDau(ctx context.Context, dau string) (int64, error) {
+	return r.q.BaiTheoDau(ctx, dau)
+}
+func (r repository) suaBai(ctx context.Context, id int64, n noiDungBai) error {
+	return r.q.SuaBai(ctx, sqlcgen.SuaBaiParams{ID: id, SectionCode: n.Section, Name: n.Name, Steps: n.Steps, PassCriteria: n.PassCriteria,
+		CommonMistakes: text(n.CommonMistakes), YoutubeCode: text(n.YoutubeCode)})
+}
+func (r repository) anBai(ctx context.Context, id int64) error { return r.q.AnBai(ctx, id) }
+func (r repository) docBai(ctx context.Context, id int64, hidden bool) ([]BaiHoc, error) {
+	rows, e := r.q.DocBai(ctx, sqlcgen.DocBaiParams{Column1: id, Column2: hidden})
+	if e != nil {
+		return nil, e
+	}
+	out := make([]BaiHoc, 0, len(rows))
+	for _, v := range rows {
+		x := BaiHoc{ID: v.ID, Section: v.SectionCode, Name: v.Name, Steps: v.Steps, PassCriteria: v.PassCriteria,
+			CommonMistakes: textPtr(v.CommonMistakes), YoutubeCode: textPtr(v.YoutubeCode), Version: v.Version,
+			PersonID: v.PersonID, PersonName: v.PersonName, CreatedAt: v.CreatedAt.Time, HiddenByName: textPtr(v.HiddenByName)}
+		if v.HiddenAt.Valid {
+			x.HiddenAt = &v.HiddenAt.Time
+		}
+		if v.HiddenByPersonID.Valid {
+			x.HiddenBy = &v.HiddenByPersonID.Int64
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+func (r repository) bai(ctx context.Context, id int64) (BaiHoc, error) {
+	rows, e := r.docBai(ctx, id, true)
+	if e != nil {
+		return BaiHoc{}, e
+	}
+	if len(rows) == 0 {
+		return BaiHoc{}, apierr.Error{Code: apierr.CodeTrainingLessonNotFound}
+	}
+	return rows[0], nil
+}

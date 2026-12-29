@@ -977,6 +977,22 @@ type TableSessionRating struct {
 	HiddenReason     pgtype.Text
 }
 
+type TrainingLesson struct {
+	ID               int64
+	SectionCode      string
+	Name             string
+	Steps            string
+	PassCriteria     string
+	CommonMistakes   pgtype.Text
+	YoutubeCode      pgtype.Text
+	Version          int64
+	SubmissionCode   string
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+}
+
 type TrainingRecord struct {
 	ID               int64
 	TraineePersonID  int64

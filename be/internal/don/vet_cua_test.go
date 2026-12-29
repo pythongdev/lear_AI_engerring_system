@@ -466,6 +466,21 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	// Hai cửa sửa của kho bài học (DTN-01, ADR-189 điểm 7).
+	{"daotao/sua_bai", func(t *testing.T, c canh) dichVet {
+		id := duongBaiHoc(t, &c)
+		return dichVet{"training_lesson", id, c.chu, "name", t.Name(), t.Name() + "-mới", func() {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/training-lessons/%d", id), c.chu, map[string]any{"section": "chung", "name": t.Name() + "-mới", "steps": "a", "pass_criteria": "b", "version": 1})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
+	{"daotao/an_bai", func(t *testing.T, c canh) dichVet {
+		id := duongBaiHoc(t, &c)
+		return dichVet{"training_lesson", id, c.chu, "hidden_at", nil, "mốc", func() {
+			status, body := c.goi(t, "POST", fmt.Sprintf("/training-lessons/%d/hiding", id), c.chu, map[string]any{"reason": "ẩn bài kiểm vết"})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"giaoviec/sua", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
@@ -1730,4 +1745,15 @@ func duongDinhKy(t *testing.T, c *canh) int64 {
 	c.srv = httptest.NewServer(r)
 	t.Cleanup(c.srv.Close)
 	return c.id(t, "INSERT INTO shop.recurring_task(name,interval_days,created_by_person_id) VALUES ('test-việc '||gen_random_uuid(),7,$1) RETURNING id", c.chu)
+}
+
+// duongBaiHoc đổi máy chủ của cảnh sang cửa đào tạo, trả một bài mang tên test.
+func duongBaiHoc(t *testing.T, c *canh) int64 {
+	t.Helper()
+	r := gin.New()
+	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+	daotao.Routes(r, daotao.NewService(c.pool, t.TempDir()))
+	c.srv = httptest.NewServer(r)
+	t.Cleanup(c.srv.Close)
+	return c.id(t, "INSERT INTO shop.training_lesson(section_code,name,steps,pass_criteria,submission_code) VALUES ('chung',$1,'a','b',gen_random_uuid()::text) RETURNING id", t.Name())
 }

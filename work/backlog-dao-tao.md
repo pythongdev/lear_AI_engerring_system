@@ -66,7 +66,18 @@ Bước cùng sửa một trang thì làm **tuần tự**, mỗi bước nhập 
 - A4 — Hai người sửa cùng lúc: người sau được báo bài đã đổi, không đè. Bài ẩn cần lý do, đọc lại được kèm ai ẩn.
 - A5 — Bất biến mới của bài học vào `quality/invariants.md` cùng câu đối chiếu. YouTube thành một dòng ở bảng phụ thuộc ngoài, đường suy giảm: vẫn đọc được các bước. Migration lùi được. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng), làm được ngay. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng), làm được ngay. **Nhận việc:** 2026-12-29, Claude Opus medium, `../lean_wt/DTN`, nhánh `DTN`, từ `f46f639b`.
+
+**Soát ADR-189 trước khi viết (2026-12-29):** không thấy chỗ sai ở điểm 1, 2, 3, 7. Hai chỗ ADR không nói, phiên này chọn: sửa bài không hỏi lý do (vết mang lý do `daotao/sua_bai`), chỉ ẩn mới hỏi; bài đã ẩn không mở lại được.
+
+**Bằng chứng** (`be/internal/daotao/dtn01_test.go`, `db/tests/i056_training_lesson.sql`):
+- A1 → `TestI056_SuaThayDuSauO`, `TestI056_BaiThieuOBiTuChoiDungO`, `TestI056_DanhSachTheoThuTuPhan`, `TestI024_GuiLaiBaiHocKhongRaHaiBai`.
+- A2 → `TestI056_ChiChuQuanGhiBaiQuayChiDoc`: quầy, người làm không đứng quầy, không phiên. Khách không có phiên người quán nên cùng ca không phiên.
+- A3 → `TestI056_LinkYoutubeBonDangChiCatMa`; ràng buộc `training_lesson_youtube_code_check` thử năm chuỗi sai.
+- A4 → `TestI056_HaiNguoiSuaCungLucKhongDe`, `TestI056_AnBaiCanLyDoVaDocLaiDuoc`.
+- A5 → `I-056`, `db/reconcile/i056.sql` với ba lỗi cài, `PT-10`; migration lùi và xuôi lại trong `db-check`.
+- Ax-1, Ax-2 → `verify.sh --only be`, `db`, `fe`, `test` xanh 2026-12-29.
+- **Duyệt:** phiên phụ `duyet` (Opus high) đọc `b5d4c723`. Ba điểm, sửa cả ba: số migration, số hợp đồng trùng VDB-07; thiếu test cho vế sửa; ký tự NUL trả 500. DTN-03 cần biết: gửi lại một lần sửa đã thành công thì nhận `training_lesson_changed`, màn hình đọc lại bài trước khi nói người khác vừa sửa.
 
 <a id="dtn-02"></a>
 ## DTN-02 — Ghi nhận theo bài, lộ trình của từng người

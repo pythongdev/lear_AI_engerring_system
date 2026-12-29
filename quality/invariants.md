@@ -2242,3 +2242,26 @@ Hai quán như nhau, một trả ngay, một mua nợ rồi trả hết ⇒ cùn
 ⇒ đúng một bên thắng. Test hồi quy `be/internal/khoanchi/tky19_test.go`, `db/tests/i055_supplier_debt_never_overpaid.sql`; đối chiếu `db/reconcile/i055.sql` (`I-055/1`, `I-055/2`).
 
 *Viết ở TKY-19, 2026-12-28, Claude Code — từ lời §8.4 `B16` · `B17` và thiết kế **ADR-187** điểm 5.*
+
+### I-056 — Mỗi bài học thuộc ĐÚNG MỘT phần, đủ tên, bước, tiêu chí, nhiều nhất MỘT video cất bằng mã YouTube; chỉ chủ quán ghi; người sửa sau không đè bản người trước vừa sửa
+
+**Invariant:**
+Lời `master_plan/shop-facts.md` §8.7 lượt 2026-12-29 (đóng `U-171`, `U-173`): quán có bài học chung cho cả một vị trí, có link YouTube; chỉ chủ quán thêm, sửa, ẩn. Cách giữ là thiết kế **ADR-189** điểm 1, 2, 3, 7
+*(chọn của Claude ở các chỗ ADR ghi)*. Năm vế:
+
+- Bài thuộc đúng một trong bảy phần: *ai cũng học*, năm trạm, *đi giao*. Bài thiếu tên, thiếu bước hay thiếu tiêu chí *thế nào là làm được* thì không tồn tại.
+- Bài có không hoặc một video, cất bằng **mã 11 ký tự** của YouTube. Không dòng nào cất một địa chỉ web.
+- Chỉ chủ quán thêm, sửa, ẩn. Người đứng quầy đọc được; người khác không đọc được qua cửa này.
+- Hai người cùng sửa một bản thì chỉ một lần được nhận; người sau được báo bài đã đổi.
+- Sửa có vết (`I-018`); *xoá* là ẩn có lý do, bài ẩn đọc lại được kèm ai ẩn, lúc ẩn.
+
+**Mệnh đề không nói** video còn xem được hay đúng nội dung: máy không hỏi YouTube. Nó cũng không nói người làm đọc bài nào: đó là lộ trình, `DTN-02`.
+
+**Why:**
+Bài là thứ người mới làm theo, nên bài không có bước hay không có tiêu chí thì người kèm không có gì để chấm. Cất cả link thì một dòng dán nhầm biến trang của quán thành chỗ dẫn sang trang lạ.
+
+**Verification:**
+Bốn dạng link của một video cho cùng một mã; kênh, danh sách phát, trang khác và tên miền giả bị từ chối, không ghi gì. Sáu lần sửa cùng một bản gửi cùng lúc ⇒ đúng một lần được nhận. Test hồi quy
+`be/internal/daotao/dtn01_test.go`, `db/tests/i056_training_lesson.sql`; đối chiếu `db/reconcile/i056.sql` (`I-056/1…3`).
+
+*Viết ở DTN-01, 2026-12-29, Claude Code — từ lời §8.7 lượt 2026-12-29 và thiết kế **ADR-189**.*

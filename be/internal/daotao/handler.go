@@ -25,6 +25,10 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/training-records", h.ghi)
 	r.PUT("/training-records/:training_record_id", h.suaGhiNhan)
 	r.POST("/training-records/:training_record_id/hiding", h.anGhiNhan)
+	r.GET("/training-lessons", h.docBai)
+	r.POST("/training-lessons", h.themBai)
+	r.PUT("/training-lessons/:training_lesson_id", h.suaBai)
+	r.POST("/training-lessons/:training_lesson_id/hiding", h.anBai)
 }
 
 type handler struct{ svc *Service }
@@ -334,4 +338,48 @@ func (h handler) docGhiNhan(c *gin.Context) {
 	}
 	out, e := h.svc.DocGhiNhan(c.Request.Context(), nguoi(c), trainee, hidden)
 	tra(c, 200, map[string]any{"training_records": out}, e)
+}
+func (h handler) docBai(c *gin.Context) {
+	hidden, ok := kemAn(c)
+	if !ok {
+		return
+	}
+	out, e := h.svc.DocBai(c.Request.Context(), nguoi(c), hidden)
+	tra(c, 200, map[string]any{"training_lessons": out}, e)
+}
+func (h handler) themBai(c *gin.Context) {
+	var p YeuCauBai
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	out, guiLai, e := h.svc.ThemBai(c.Request.Context(), nguoi(c), p)
+	status := 201
+	if guiLai {
+		status = 200
+	}
+	tra(c, status, out, e)
+}
+func (h handler) suaBai(c *gin.Context) {
+	id, ok := ma(c, "training_lesson_id")
+	if !ok {
+		return
+	}
+	var p YeuCauBai
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	out, e := h.svc.SuaBai(c.Request.Context(), nguoi(c), id, p)
+	tra(c, 200, out, e)
+}
+func (h handler) anBai(c *gin.Context) {
+	id, ok := ma(c, "training_lesson_id")
+	if !ok {
+		return
+	}
+	reason, ok := lyDo(c)
+	if !ok {
+		return
+	}
+	out, e := h.svc.AnBai(c.Request.Context(), nguoi(c), id, reason)
+	tra(c, 200, out, e)
 }

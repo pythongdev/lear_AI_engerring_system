@@ -44,7 +44,7 @@ luôn là **người đứng quầy**, không phải một trạm bếp nào.
 
 ---
 
-## 2. Phụ thuộc ngoài — chín thứ nằm ngoài hệ thống mà hệ thống đang dựa vào
+## 2. Phụ thuộc ngoài — mười thứ nằm ngoài hệ thống mà hệ thống đang dựa vào
 
 **Sáu** là **phép đếm của lượt này (2026-09-04), không phải một quyết định** — gặp thứ thứ bảy thì
 thêm vào đây kèm một dòng ở §3, đừng tự thiết kế quanh nó (`work/findings.md` **F-003**, cùng luật
@@ -57,6 +57,8 @@ với `architecture.md` §8).
 *Mở rộng **PT-7** 2026-10-29 (T-270, Claude Code, **ADR-133**): dịch vụ thư nay gửi cả thư xác nhận Gmail của khách. Mất thư thì Gmail khách cứ ở trạng thái chờ; khách vẫn dùng bằng phiên đang mở và số điện thoại, không ai phải bù.*
 
 *Thêm **PT-9** 2026-11-04 (CHAT-03, theo **ADR-139** điểm 12, chủ repo duyệt): dịch vụ model ngôn ngữ; phép đếm thành chín.*
+
+*Thêm **PT-10** 2026-12-29 (DTN-01, theo **ADR-189** điểm 2): YouTube giữ video của bài học; phép đếm thành mười.*
 
 Mã `PT-x` là **nhãn cục bộ của file này**, để §3 và các bước sau (**P1-08** · **P1-10** · **P1-11**)
 trỏ được vào đúng một dòng. Nó không phải một mã dùng chung của repo.
@@ -72,6 +74,7 @@ trỏ được vào đúng một dòng. Nó không phải một mã dùng chung 
 | **PT-7** | **Dịch vụ gửi thư đặt lại mật khẩu** (SMTP; tên dịch vụ là cấu hình triển khai) | người làm quên mật khẩu **tự đặt lại** qua thư tới Gmail của mình | `shop-facts.md` §8.8 (lời đóng `U-088`, 2026-10-14) · `docs/decisions.md` **ADR-109** điểm 8–9 (chủ repo duyệt 2026-10-14) |
 | **PT-8** | **Google Identity Services và khoá ký công khai của Google** (đường cụ thể: **ADR-132** điểm 2–3) | **khách** bấm một nút để đăng ký và đăng nhập bằng tài khoản Google đang mở trên trình duyệt; **người làm** cũng bấm được ở trang đăng nhập nhân viên (ADR-183, 2026-12-25) | `shop-facts.md` §8.8 *lượt bốn* (chủ repo chọn 2026-10-28) · `docs/decisions.md` **ADR-132**, **ADR-183** |
 | **PT-9** | **Dịch vụ model ngôn ngữ** (chưa chọn hãng, `U-112`) | trợ lý chat trả lời từ công cụ đọc; hiện chỉ dùng nhà cung cấp giả cục bộ theo ADR-136 *Sửa đổi 2026-11-04* | **ADR-139** điểm 12, chủ repo duyệt 2026-11-04 |
+| **PT-10** | **YouTube** — nơi giữ và phát video bài học | bài học có thể kèm một video do quán quay; máy chỉ cất mã video, không gọi API của YouTube nên không tự biết video đã bị xoá | `shop-facts.md` §8.7 lượt 2026-12-29 · **ADR-189** điểm 2 |
 
 **PT-1 và PT-2 không phải một thứ**, và chỗ khác nhau của chúng là chỗ dễ thiết kế sai nhất:
 
@@ -116,6 +119,7 @@ thêm dòng.
 | **PT-7** | **Không dừng bán, không ai bị khoá ngoài máy vì thư.** Mọi thứ khác chạy; chỉ người quên mật khẩu không tự đặt lại được. Người ấy báo chủ quán | **Chủ quán** — khoá rồi mở lại tài khoản kèm một **mật khẩu tạm**, người làm phải đổi ở lần đăng nhập kế (**ADR-109** điểm 9) | **Ngay khi người làm báo**; dịch vụ thư sống lại thì đường tự đặt lại dùng tiếp, không có gì phải nhập bù |
 | **PT-8** | **Không dừng bán.** Chỉ nút Google hỏng; khách đặt món không cần đăng nhập (ADR-131 điểm 5), hoặc đăng nhập bằng mật khẩu nếu đã đặt. Người làm có mật khẩu đăng nhập như thường; người làm **chỉ có Google** (ADR-183) không mở được phiên mới cho tới khi đặt mật khẩu bằng *Quên mật khẩu* qua Gmail (PT-7 còn chạy), phiên đang mở không bị ảnh hưởng | **Không ai** — không có gì để bù | **Không có** — Google sống lại thì nút dùng tiếp |
 | **PT-9** | **Không dừng bán.** Ô chat nói thẳng và chỉ sang màn tay khi dịch vụ hỏng, chậm, tắt hoặc hết ngân sách | **Không ai bù** | **Không có gì nhập bù** |
+| **PT-10** | **Không dừng bán, không dừng dạy.** Bài học vẫn đọc được các bước, tiêu chí và lỗi hay gặp bằng chữ; phần video có nút mở thẳng YouTube | **Không ai bù**; video mất hẳn thì chủ quán dán link khác | **Không có gì nhập bù** |
 
 **Sáu dòng đầu KHÔNG cùng một loại: ba dòng là lời chốt, một dòng chốt một nửa, hai dòng là SUY
 RA** (dòng **PT-7** thêm 2026-10-14 xếp ở cuối bảng dưới). Trộn hai loại ấy vào nhau đúng là chỗ `work/findings.md` **F-004** đã ghi, và `CLAUDE.md` §7.2
@@ -130,6 +134,7 @@ RA** (dòng **PT-7** thêm 2026-10-14 xếp ở cuối bảng dưới). Trộn h
 | **PT-5** | **suy ra** | *"hệ thống báo đơn mới về quầy"* và *"người đứng quầy là người nhìn thấy đơn đầu tiên"* là lời chốt (`03-lat-cat.md` §3.2.1 bước 6); *"mất đường báo thì quầy tự mở danh sách"* là **suy ra** — nó đứng được vì đơn chưa duyệt **không sinh việc ở trạm nào** (`shop-facts.md` §6.2), nên chỗ hỏng chỉ nằm ở **khách chờ** |
 | **PT-7** | **thiết kế được duyệt** | *người làm tự đặt lại qua Gmail* là lời chốt (`shop-facts.md` §8.8, lượt hai 2026-10-14); *mất thư thì chủ quán khoá, mở lại kèm mật khẩu tạm* là **suy ra** của phiên, chủ repo xác nhận cùng lần duyệt **ADR-109** (2026-10-14) — chưa hỏi chủ quán |
 | **PT-9** | **thiết kế được duyệt** | **ADR-139** điểm 12; chủ repo duyệt 2026-11-04 |
+| **PT-10** | **thiết kế được duyệt** | **ADR-189** điểm 2; chủ repo nhận đề xuất 2026-12-29 |
 
 **Hai dòng suy ra không được đọc như một lời chốt**, và cách kiểm chúng cũng là cách của quán chứ
 không phải của máy: hỏi chủ quán *"hôm nào điện thoại anh không nhận được tin nhắn ngân hàng, tối
