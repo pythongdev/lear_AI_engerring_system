@@ -9370,6 +9370,125 @@ Bằng chứng: A1 — Claude chạy `./scripts/gate.sh` trong worktree: Gate 1b
 [↑ đầu file](#top)
 ## Chi tiết — việc đã xong
 
+*Chín khối T-305 tới T-289 ngay dưới được đưa vào ngày 2026-12-29 (Claude, chủ repo đồng ý), lấy nguyên văn từ stash ngày
+2026-12-15. Trước đó chúng chưa từng vào git nên T-552 đã gỡ liên kết ở dòng của chúng. T-300 ở đây là việc "Bỏ khung viền
+ngoài bảng canh"; mã T-300 còn một việc khác (nút chat) nên neo của khối này là `t-300-canh`.*
+
+<a id="t-305"></a>
+### T-305 — Giảm nền cam trong hộp xác nhận đặt món
+
+Chủ repo phản hồi 2026-11-05 sau T-304: phần “ĐƠN CỦA BẠN / Xác nhận đặt món / Bàn 3” và “Tổng tạm tính” không cần nền cam vì hộp có quá nhiều màu cam. Mức L1 vì đổi giao diện khách nhìn thấy, không đổi nội dung hay thao tác gửi đơn.
+
+Acceptance ghi trước khi sửa: A1 — phần đầu và tổng tạm tính không còn nền cam; chữ vẫn tương phản ở sáng/tối. A2 — nút xác nhận và các nhấn nhỏ vẫn giúp nhận ra hành động chính, bố cục đọc được trên điện thoại. A3 — kiểm thử QR và `./scripts/gate.sh` đạt.
+
+Phạm vi (`work/scope/T-305.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/thuc-don-khach.css`. Người làm: Codex trên nhánh `P4A-01`; CSS và backlog có thay đổi chưa commit của các việc khác, cần tách khi commit.
+
+Kết quả: phần đầu dùng nền trung tính của hộp, chữ đậm và nhãn bàn viền nhẹ; tổng tạm tính có đường phân cách mảnh, không có nền cam. Tông cam chỉ còn ở chi tiết nhỏ, con số và nút xác nhận. Playwright chụp tại `/ban/3` ở 390 px sáng/tối và 320 px sáng: hộp rộng 362/362/292 px, không tràn màn, không `pageerror`; ảnh ở `/tmp/t304-light390.png`, `/tmp/t304-dark390.png`, `/tmp/t304-light320.png`. Kiểm riêng nút xác nhận trong chế độ tối cho thấy chữ trắng trên nền cam. Test QR 12/12. Gate cuối được báo khi bàn giao; chưa có người duyệt độc lập.
+
+[↑ đầu file](#top)
+
+<a id="t-304"></a>
+### T-304 — Làm hộp xác nhận đặt món trên bàn rõ và có màu hơn
+
+Chủ repo yêu cầu 2026-11-05: “chỉnh sửa pop up để trông đẹp hơn cho có màu sắc hơn” sau khi xem hộp xác nhận của nút Đặt món tại `/ban/3`. Đây là đổi giao diện L1; không đổi thời điểm gửi đơn, giá hay chữ xác nhận.
+
+Acceptance ghi trước khi sửa: A1 — hộp dùng tông cam ấm của menu khách, phân biệt rõ tiêu đề, bàn, từng món và tổng tiền; nút đồng ý là hành động nổi bật, nút không đồng ý vẫn dễ thấy. A2 — hộp đọc được ở bề rộng điện thoại và hai chế độ sáng/tối; không cắt nội dung khi giỏ nhiều món. A3 — test QR hiện có và `./scripts/gate.sh` đạt.
+
+Phạm vi (`work/scope/T-304.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/phieu-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`. Người làm: Codex trên nhánh `P4A-01`; các thay đổi chưa commit của việc khác trong backlog và CSS phải được tách khi commit.
+
+Kết quả: hộp có đầu nền cam chuyển sắc, biểu tượng, nhãn bàn; từng món thành thẻ riêng với số thứ tự và nhãn số lượng; tổng tiền cam nổi bật và hai nút đủ lớn. CSS có biến riêng cho sáng/tối vì hộp Radix nằm ngoài `.khach-menu`; khung giới hạn 88dvh và cuộn dọc khi dài. `npx vitest run src/app/ban/khach-qr.test.tsx` đạt 12/12, `npx tsc --noEmit` đạt. Playwright mở `/ban/3`, thêm một món rồi mở hộp ở 390 px sáng/tối và 320 px sáng: hộp rộng 362/362/292 px, không tràn màn và không có `pageerror`; đã xem ba ảnh `/tmp/t304-light390.png`, `/tmp/t304-dark390.png`, `/tmp/t304-light320.png`. Gate cuối được báo khi bàn giao; chưa có người duyệt độc lập.
+
+[↑ đầu file](#top)
+
+<a id="t-301"></a>
+### T-301 — Chọn số bát canh riêng theo từng mức rau
+
+Chủ repo yêu cầu 2026-11-05 trên thẻ *Canh bánh cuốn*: ba hàng *Không rau*, *Ít rau*, *Nhiều rau* theo dạng “− 8 ＋”; bỏ thanh nút chung “8 bát · 0đ”. Tóm tắt đơn vẫn hiện từng dòng canh và mức rau. Mức L1 vì đổi thao tác chọn số lượng trên giao diện, không đổi giá hay luật món.
+
+Acceptance ghi trước khi sửa: A1 — thẻ canh luôn hiện ba hàng với tên mức rau và bộ đếm − / số bát / ＋ riêng, ban đầu bằng 0; không còn nút chọn rau riêng hoặc thanh tổng 8 bát · 0đ. A2 — cộng/trừ một hàng chỉ đổi số bát của mức rau đó, gửi đúng `option_ids`; khi về 0 dòng tương ứng biến mất khỏi tóm tắt, các mức khác giữ nguyên. A3 — số lượng sửa ở Tóm tắt đơn hàng phản ánh lại đúng bộ đếm trên thẻ; các món khác không đổi. A4 — test giao diện và `./scripts/gate.sh` đạt.
+
+Phạm vi (`work/scope/T-301.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`, `fe/src/app/ban/thuc-don-khach.test.tsx`. Cây có thay đổi chưa commit của task khác trong các file dùng chung; chỉ sửa phần canh của T-301.
+
+Kết quả 2026-11-05: thẻ *Canh bánh cuốn* hiện ba hàng Rau, mỗi hàng có nút bớt, số bát và nút thêm riêng kể cả khi số bát bằng 0; bỏ nút chọn Rau riêng và thanh tổng của canh. Thêm gửi `option_ids` của đúng hàng, bớt chỉ tác động hàng đó; số lượng sửa trong tóm tắt phản ánh lại trên thẻ. Các món khác dùng bộ chọn cũ. Test `npx vitest run src/app/ban/thuc-don-khach.test.tsx` đạt 16/16; `npx tsc --noEmit` đạt. `./scripts/gate.sh` chạy trực tiếp: Gate 3, 1b, 1c, 1e–1h, Gate 1 và gate cuối PASS; Gate 1d và db SKIP vì không đổi phần tương ứng; Gate 3 có NOTE về file chưa theo dõi của việc khác. Chưa có người duyệt độc lập. Các file FE và backlog còn hunk chưa commit của việc khác, cần tách khi commit.
+
+[↑ đầu file](#top)
+
+<a id="t-300-canh"></a>
+### T-300 — Bỏ khung viền ngoài bảng canh đã chọn
+
+Chủ repo yêu cầu 2026-11-05: “bảng hiện thông tin canh không cần khung viền bên ngoài”. Đây là phần *Canh đã chọn* trên thẻ *Canh bánh cuốn* của T-298; mức L1 vì đổi giao diện khách nhìn thấy.
+
+Acceptance ghi trước khi sửa: A1 — bảng *Canh đã chọn* không có viền hoặc nền bao ngoài; tên mức rau và số bát trên từng hàng vẫn rõ, không đổi nội dung hoặc hành vi thêm/bớt. A2 — `./scripts/gate.sh` chạy và kết quả được đọc.
+
+Phạm vi (`work/scope/T-300.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/thuc-don-khach.css`. Cây có thay đổi chưa commit của các task khác trong cùng file; chỉ sửa quy tắc CSS của bảng canh.
+
+Kết quả 2026-11-05: bảng *Canh đã chọn* bỏ viền, nền và khoảng đệm bao ngoài; các hàng mức rau và ô số bát vẫn giữ nguyên. `git diff --check` đạt. `./scripts/gate.sh` chạy trực tiếp: Gate 3, 1b, 1c, 1e–1h, Gate 1 và gate cuối PASS; Gate 1d và db SKIP vì không đổi phần tương ứng; Gate 3 có NOTE về file chưa theo dõi của việc khác. Chưa có người duyệt độc lập. File CSS và backlog đang chứa thay đổi chưa commit của task khác; cần tách khi commit.
+
+[↑ đầu file](#top)
+
+<a id="t-298"></a>
+### T-298 — Thẻ Canh bánh cuốn hiện số bát theo mức rau
+
+Chủ repo làm rõ yêu cầu 2026-11-05: “số lượng canh hiện thông tin ở component Canh bánh cuốn và ở Tóm tắt đơn hàng”. T-297 đã làm phần tóm tắt; lượt này bổ sung thẻ món, giữ phần đã có. Mức L1 vì chỉ đổi cách bày số lượng, không đổi đơn hay giá.
+
+Acceptance ghi trước khi sửa: A1 — thẻ *Canh bánh cuốn* hiện tổng số bát đã chọn và số bát theo từng mức Rau đang có trong giỏ; thêm, bớt hoặc sửa số lượng thì chữ cập nhật từ các dòng đơn hiện tại. Chủ repo bổ sung cùng ngày: từng mức rau và số bát phải hiện lớn, rõ, đẹp hơn dòng chữ nhỏ nối bằng dấu chấm giữa. A2 — tóm tắt đơn vẫn hiện số bát và Rau của từng dòng, các mức khác nhau không bị nhập làm một. A3 — `./scripts/gate.sh` chạy và kết quả được đọc.
+
+Phạm vi (`work/scope/T-298.txt`): `work/backlog.md`, `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/_components/thuc-don-khach.css`, `fe/src/app/ban/thuc-don-khach.test.tsx`, `work/backlog_archive.md`. Cây có thay đổi chưa commit của task khác trong các file dùng chung; chỉ thêm phần T-298.
+
+Kết quả 2026-11-05: thẻ canh hiện tổng số bát trong thanh số lượng và khung *Canh đã chọn* với từng mức rau thành một hàng riêng, số bát nền nhấn rõ ràng; thêm, bớt, sửa số lượng cập nhật theo các dòng đơn. Tóm tắt đơn vẫn ghi số bát và Rau của mỗi dòng. Test `npx vitest run src/app/ban/thuc-don-khach.test.tsx` đạt 16/16; `git diff --check` đạt. `./scripts/gate.sh` chạy trực tiếp: Gate 3, 1b, 1c, 1e–1h, Gate 1 và gate cuối PASS; Gate 1d và db SKIP vì không đổi phần tương ứng; Gate 3 có NOTE về file chưa theo dõi của việc khác. Chưa có người duyệt độc lập. Các file FE và backlog có hunk chưa commit của task khác, cần tách khi commit.
+
+[↑ đầu file](#top)
+
+<a id="t-297"></a>
+### T-297 — Tóm tắt canh bánh cuốn hiện số bát và mức rau
+
+Chủ repo yêu cầu 2026-11-05 tại `/ban/3`: “component trên khi khách cần hiện số lượng canh với thông tin rau”. Mức L1: chỉ đổi cách trình bày nháp đơn của khách. Dòng canh đã có ô sửa số lượng nhưng chưa có nhãn đơn vị bát và chưa hiện mức rau đã chọn; các dòng rau khác nhau được giữ tách riêng.
+
+Acceptance ghi trước khi sửa: A1 — mỗi dòng *Canh bánh cuốn* trong tóm tắt hiện số bát của chính dòng đó và tên lựa chọn Rau từ `option_ids`; khi sửa số lượng, chữ số cập nhật. A2 — hai dòng canh khác mức rau vẫn cho khách phân biệt rõ; món khác và dữ liệu gửi đơn không đổi. A3 — `./scripts/gate.sh` được chạy và đọc kết quả.
+
+Phạm vi (`work/scope/T-297.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/thuc-don-khach.tsx`, `fe/src/app/ban/thuc-don-khach.test.tsx`. Cây đang có thay đổi chưa commit của việc khác ở chính các file này; chỉ thêm phần của T-297.
+
+Kết quả 2026-11-05: tóm tắt từng dòng canh hiện số bát và mức Rau lấy từ lựa chọn đã ghi; sửa số lượng cập nhật số bát của đúng dòng. Ba mức Rau ở ba dòng riêng vẫn phân biệt được; không đổi cách gửi đơn. Test `npx vitest run src/app/ban/thuc-don-khach.test.tsx` đạt 16/16. `./scripts/gate.sh` chạy trực tiếp exit 0, Gate 3, 1b, 1c, 1e–1h, Gate 1 và gate cuối PASS; Gate 1d và db SKIP đúng phạm vi; Gate 3 có NOTE về file chưa theo dõi của việc khác. Chưa có người duyệt độc lập. Phần thay đổi này nằm trong các file đang có thay đổi chưa commit của các task khác, nên cần tách hunk khi commit.
+
+[↑ đầu file](#top)
+
+<a id="t-291"></a>
+### T-291 — Ảnh thẻ món và combo cao 220 px, hiện trọn ảnh
+
+Chủ repo yêu cầu 2026-11-04 sau khi hỏi kích thước ảnh Suất giò trên `/ban/3`: tăng chiều cao ảnh Suất giò và mọi ảnh món/combo trong cùng khối thẻ lên 220 px, ảnh nằm trọn trong khung. Mức L1: thay đổi trình bày menu khách, không đổi dữ liệu hay đơn hàng.
+
+Acceptance ghi trước khi sửa: A1 — mọi `menu-photo` trong `ThucDonKhach` cao 220 px trên màn nhỏ và lớn. A2 — ảnh trong khung dùng `object-fit: contain`; không bị phóng/cắt khi hover, không ảnh hưởng ảnh ở trang quản trị hay ảnh giới thiệu quán. A3 — `./scripts/gate.sh` không có cổng đỏ do thay đổi này.
+
+Phạm vi (`work/scope/T-291.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/ban/_components/thuc-don-khach.css`.
+
+Người làm: Codex trên nhánh `P4A-01`; chưa có người duyệt độc lập. CSS của menu khách đặt khung `220px`, ảnh `object-fit: contain` và bỏ phóng khi hover. Cây có thay đổi chưa commit của T-290 và các việc khác; giữ riêng các thay đổi này.
+
+[↑ đầu file](#top)
+
+<a id="t-290"></a>
+### T-290 — Bản HTML xem trước trang giới thiệu kể chuyện theo cuộn
+
+Chủ repo yêu cầu 2026-11-04 làm bản xem trước cho `/gioi-thieu?ban=3` bằng ảnh `docs/private/anh/Vibrant Vietnamese Rice Roll Feast.png`, lấy cảm hứng từ `docs/private/video-paris-scroll`. Mức L1 vì thay đổi thiết kế trải nghiệm; chỉ tạo HTML tĩnh và bản sao ảnh trong thư mục thiết kế, chưa sửa trang đang chạy. Codex thực hiện trên nhánh `P4A-01`; chưa duyệt độc lập.
+
+Phạm vi (`work/scope/T-290.txt`): `docs/product/4-fe/thiet_ke/khach_hang/gioi_thieu/`, `work/backlog.md`, `work/backlog_archive.md`. Acceptance viết trước khi làm: HTML mở bằng file cục bộ và hiển thị ảnh đúng; cuộn xuống và ngược đổi cảnh bằng chuyển động từ cùng một ảnh, không hứa có chuỗi frame hay video; nút về thực đơn giữ bàn 3; chữ quán, địa chỉ, giờ và điện thoại theo dữ kiện hiện có; màn 390px và desktop đọc được, không tràn ngang, giảm chuyển động vẫn đọc đủ; `./scripts/gate.sh` được chạy và đọc kết quả.
+
+Bằng chứng: Chrome headless mở file cục bộ và chụp ở 1280×900, 390×844; kiểm tra Chrome DevTools ở 390px cho `chapter` 0 → 2 → 0 khi cuộn xuống rồi lên, `overflow=false`, `image=true`, có 3 liên kết `/ban/3`. `node --check /tmp/t290-script.js` và `git diff --check` thoát 0. `./scripts/gate.sh` trên bản sao chỉ chứa phần việc này thoát 0: Gate 3, 1b, 1c, 1e–1h PASS; Gate 1d và Gate 1 SKIP đúng vì chỉ tài liệu thiết kế đổi. Gate cây chính bị dừng sau hơn 10 phút mắc ở DB do các thay đổi khác cùng cây; bản HTML không có code ứng dụng, BE hay DB. Người duyệt độc lập: chưa có.
+
+[↑ đầu file](#top)
+
+<a id="t-289"></a>
+### T-289 — Dùng ảnh ngang mới cho Suất giò
+
+Chủ repo yêu cầu 2026-11-04: dùng `docs/private/anh/anh-ngang/suat-gio-anh-ngang.png` làm ảnh Suất giò. Mức L1: chỉ đổi tài nguyên trình bày và ánh xạ ảnh, không đổi dữ liệu món hoặc đơn hàng.
+
+Acceptance ghi trước khi sửa: A1 — Suất giò lấy đúng ảnh mới ở cả nơi dùng chung `AnhSanPham`; các món khác giữ ánh xạ cũ. A2 — ảnh mới được phục vụ từ `fe/public/images/san-pham/`; trang khách đọc được ảnh. A3 — `./scripts/gate.sh` không có cổng đỏ do thay đổi này.
+
+Phạm vi (`work/scope/T-289.txt`): `work/backlog.md`, `work/backlog_archive.md`, `fe/src/app/chu-quan/_components/anh-san-pham.tsx`, `fe/public/images/san-pham/suat-gio.png`.
+
+Người làm: Codex trên nhánh `P4A-01`; chưa có người duyệt độc lập. Ảnh công khai có cùng SHA-256 với nguồn (`6a06ba00932f61e32cfc27323cd462096e1a8a6ff5f1b4581c984c58564e9fa1`) và trả HTTP 200 `image/png`; ánh xạ `suat gio` trỏ file mới. `./scripts/gate.sh` PASS Gate 3, 1b, 1c, 1e–1h và verify; không cổng đỏ. Gate 1d, be, db SKIP vì không đổi phạm vi liên quan. Cây có thay đổi chưa commit của việc khác; không gộp vào task này.
+
+[↑ đầu file](#top)
+
 <a id="t-302"></a>
 ### T-302 — Khách xem lại đơn trước khi đặt tại bàn
 
