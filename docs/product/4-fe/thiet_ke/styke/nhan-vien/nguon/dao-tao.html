@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đào tạo: bài học theo vị trí, có video</title>
+<!--
+  BẢN THỬ, đề xuất của Claude 2026-12-29 (T-585), số minh hoạ, không phải hợp đồng. Không đọc API.
+  Chủ repo yêu cầu: liệt kê nội dung cần đào tạo, quay video để trên YouTube rồi dán link cho nhân viên xem, nối với trang Nhân viên.
+  Trang thật đang chạy: /chu-quan/dao-tao (fe/src/app/chu-quan/_components/dao-tao.tsx). Trang đi cùng: nhan-vien.html.
+  Kiểu dáng ở dung-chung.css, hình ở tranh.js và anh/, bài học, dữ liệu mẫu và ngăn dùng chung ở dung-chung.js: nguồn ở nguon/, chạy nguon/dong-goi.py để gói lại.
+  T-586: trang rộng hết cửa sổ. Thanh trên cùng là của bản thử, trang thật dùng ThanhDieuHuong. Câu chờ chủ quán chọn: U-171, U-172, U-173 (docs/product/99-unknowns.md).
+-->
+<link rel="stylesheet" href="dung-chung.css">
+<style>
+.hoc-tiep{width:100%;padding:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);text-align:left;display:block}
+.hoc-tiep .phim{border-radius:0}.hoc-tiep>span:last-child{display:block;padding:12px}
+.hoc-tiep b{display:block;font-size:20px;line-height:28px}.hoc-tiep small{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+</style>
+</head>
+<body>
+<header class="tren"><img src="anh/trang.webp" alt=""><nav aria-label="Hai trang"><a href="dao-tao.html" aria-current="page">Đào tạo</a><a href="nhan-vien.html">Nhân viên</a></nav>
+  <button type="button" class="nut nho" id="doi-may"></button>
+  <details class="ban-thu"><summary class="nut nho" aria-label="Bản thử"><span aria-hidden="true" class="ba-cham">⋯</span><span class="chu-dai">Bản thử</span></summary><div><p class="nhe">Đây là đề xuất. Người và số chỉ để minh hoạ.</p><label><input type="checkbox" id="toi">Chế độ tối</label><button type="button" class="nut" id="mo-dien">Diễn thử từng bước</button><button type="button" class="nut" id="lam-lai">Làm lại từ đầu</button></div></details></header>
+<section class="dien" id="dien" aria-label="Diễn thử" hidden>
+  <div><select id="chon-kb" aria-label="Chọn tình huống"></select><button type="button" class="nut vuong" id="kb-lai" aria-label="Diễn lại từ đầu"></button><button type="button" class="nut vuong" id="dong-dien" aria-label="Đóng diễn thử"></button></div>
+  <div><ol class="kb" id="kb" aria-live="polite"></ol><button type="button" class="nut cam nho" id="lam-ho">Làm hộ</button></div>
+</section>
+<main style="display:contents">
+  <div class="may rong" id="may-chu"></div>
+  <div class="nen-go" id="cot-hoc" hidden><div class="ai" id="chon-hoc" role="group" aria-label="Xem bằng điện thoại của ai"></div><div class="may khung" id="may-hoc"></div></div>
+</main>
+<script src="tranh.js"></script>
+<script src="dung-chung.js"></script>
+<script>
+"use strict";
+/* ---------- Điện thoại chủ quán ---------- */
+const choKem = (p) => baiCua(p).map((b) => ({ b, t: trangThai(p.id, b.id) })).filter((x) => x.t === "xem" || x.t === "kem");
+/* Bài nên quay trước: chưa có video và nhiều người chưa làm được nhất; bằng nhau thì theo thứ tự lộ trình. */
+const canQuay = () => baiSong().filter((b) => !b.video).map((b) => ({ b, so: nguoiHoc(b).filter((p) => trangThai(p.id, b.id) !== "duoc").length })).filter((x) => x.so).sort((a, b) => b.so - a.so);
+const dem2 = (ds) => [[ds.filter((x) => x.t === "xem").length, "chờ kèm"], [ds.filter((x) => x.t === "kem").length, "cần kèm thêm"]].filter(([n]) => n).map(([n, t]) => `${n} bài ${t}`).join(", ");
+
+function nenLam() {
+  const ds = S.nguoi.filter(coMat).map((p) => ({ p, cho: choKem(p) })).filter((x) => x.cho.length), q = canQuay();
+  if (!ds.length && !q.length) return "";
+  return `<section class="khoi" aria-label="Hôm nay nên làm"><div class="khoi-dau"><h3>Hôm nay nên làm</h3></div><ul class="nen">
+    ${ds.map(({ p, cho }) => `<li><button type="button" data-a="moKem|${p.id}">${vong(p)}<span class="giua"><b>Kèm ${sach(p.ten)}</b><small>${dem2(cho)}</small></span>${I.mui}</button></li>`).join("")}
+    ${q.length ? `<li><button type="button" data-a="moBai|${q[0].b.id}">${phimNho(q[0].b)}<span class="giua"><small>Quay video, ${q[0].so} người đang cần</small><b>${sach(q[0].b.ten)}</b></span>${I.mui}</button></li>` : ""}</ul></section>`;
+}
+HD.moKem = (m, id) => m.mo(nganKem, { id });
+function nganKem(m, n) {
+  const p = ai(n.id), cho = choKem(p);
+  return { dau: `Kèm ${p.ten}`, phu: `${tenVai(p)}, ${lamBaoLau(p.tu)}`,
+    truoc: vong(p), than: cho.length ? `<ul class="ds">${cho.map(({ b, t }) => `<li><button type="button" class="mo" data-a="moBai|${b.id}">${phimNho(b, t)}<span class="giua"><b>${sach(b.ten)}</b><small>${sach(viSao(p, { b, t }))}</small></span></button><button type="button" class="nut nho" data-a="moGhi|${p.id}|${b.id}" aria-label="Ghi nhận bài ${sach(b.ten)}">Ghi nhận</button></li>`).join("")}</ul>` : '<p>Không còn bài nào chờ kèm.</p>',
+    chan: `<a class="nut" href="nhan-vien.html?nguoi=${p.id}">Mở hồ sơ ${sach(p.ten)}</a>` };
+}
+const soDuoc = (b) => { const h = nguoiHoc(b); return h.length ? `${h.filter((p) => trangThai(p.id, b.id) === "duoc").length} trên ${h.length} người làm được` : "Chưa ai học"; };
+const chuPhim = (b) => b.video ? (b.video.dai ? `Video ${b.video.dai}` : "Có video") : "Chưa có video";
+function dongBai(b, dang) {
+  if (dang === "gon") return `<li><button type="button" class="mo" data-a="moBai|${b.id}"><span class="giua"><b>${sach(b.ten)}</b></span><small>${b.video ? "Có video" : "Chưa quay"}</small></button></li>`;
+  if (dang === "the") { const h = nguoiHoc(b), d = h.filter((p) => trangThai(p.id, b.id) === "duoc"); return `<li><button type="button" class="bai" data-a="moBai|${b.id}">${phimVua(b)}<span><b>${sach(b.ten)}</b><small><span>${h.length ? `${d.length} trên ${h.length} làm được` : "Chưa ai học"}</span>${d.length ? chum(d) : ""}</small></span></button></li>`; }
+  return `<li><button type="button" class="mo" data-a="moBai|${b.id}">${phimNho(b)}<span class="giua"><b>${sach(b.ten)}</b><small>${chuPhim(b)}<br>${soDuoc(b)}</small></span>${I.mui}</button></li>`;
+}
+const loai = (d, the) => (d === "the" ? the : "ds" + (d === "gon" ? " gon" : ""));
+function mucBai(m) {
+  const tt = m.tt, ds = baiSong(), loc = ds.filter((b) => (tt.tram === "tat" || b.tram === tt.tram) && (!tt.chua || !b.video));
+  const o = (k, ten, hinh, so) => `<button type="button" data-a="locTram|${k}" aria-pressed="${tt.tram === k}"><span class="o-tram">${hinh}</span><span>${ten}</span><small>${so} bài</small></button>`;
+  return `<div class="cac-tram" role="group" aria-label="Chọn vị trí">${o("tat", "Tất cả", anh("bia"), ds.length)}${Object.entries(TRAM).map(([k, t]) => o(k, t, biaTram(k), ds.filter((b) => b.tram === k).length)).join("")}</div>
+    <div class="cong-cu" style="margin-top:8px"><button type="button" class="nut nho" data-a="locChua" aria-pressed="${!!tt.chua}">${I.quayphim}Chưa có video: ${ds.filter((b) => !b.video).length} bài</button>${chonDang(m, "bài học")}</div>
+    ${loc.length ? Object.keys(TRAM).filter((k) => loc.some((b) => b.tram === k)).map((k) => { const x = loc.filter((b) => b.tram === k); return `<section class="nhom"><h4>${I[k]}${TRAM[k]}<small>${x.length} bài</small></h4><ul class="${loai(tt.dang, "luoi")}">${x.map((b) => dongBai(b, tt.dang)).join("")}</ul></section>`; }).join("") : '<p class="trong">Không có bài nào ở đây.</p>'}`;
+}
+HD.locTram = (m, k) => { m.tt.tram = k; };
+HD.locChua = (m) => { m.tt.chua = !m.tt.chua; };
+function mucNguoi(m) {
+  const d = m.tt.dang, den = (p) => `nhan-vien.html?nguoi=${p.id}`;
+  return `<section aria-label="Ai thay được ai"><div class="khoi-dau"><h3>Ai thay được ai</h3></div><ul class="thay">${NAM_TRAM.map((t) => { const x = lamDuoc(t); return `<li>${biaTram(t)}${x.length < 2 ? '<span class="nhan cam">Thiếu người thay</span>' : ""}${chum(x)}<b>${TRAM[t]}</b><span style="font-size:14px;line-height:20px">${x.length ? x.map((p) => sach(p.ten)).join(", ") : "Chưa ai được tick"}</span></li>`; }).join("")}</ul></section>
+  <section class="khoi" aria-label="Từng người"><div class="cong-cu"><h3 style="font-size:20px;line-height:28px">Từng người</h3>${chonDang(m, "người học")}</div><ul class="${loai(d, "nguoi")}">${S.nguoi.map((p) => {
+    const h = demHoc(p), tom = `${h.duoc} trên ${h.tong} bài làm được`, cho = dem2(choKem(p)), k = dayTiep(p);
+    if (d === "gon") return `<li><a class="mo" href="${den(p)}"><span class="giua"><b>${sach(p.ten)}</b></span><small>${h.duoc} trên ${h.tong}</small>${I.mui}</a></li>`;
+    if (d === "the") return theNguoi(p, { dong: `${tom}${cho ? `, ${cho}` : ""}`, day: k && `<button type="button" class="day" data-a="moBai|${k.b.id}">${phimNho(k.b, k.t)}<span><small>Dạy tiếp</small><b>${sach(k.b.ten)}</b></span></button>`, chan: `<a class="nut" href="${den(p)}">Mở hồ sơ</a>` });
+    return `<li><a class="mo" href="${den(p)}">${vong(p, "nho")}<span class="giua"><b>${sach(p.ten)}</b><small>${tenVai(p)}<br>${tom}${cho ? `<br>${cho}` : ""}</small></span>${I.mui}</a></li>`;
+  }).join("")}</ul></section>`;
+}
+const manChu = (m) => { const ds = baiSong(); return `<header class="bia">${anh("bia")}<div class="bia-hang"><div><h2>Đào tạo</h2><p>${ds.length} bài, ${ds.filter((b) => b.video).length} bài có video</p></div><button type="button" class="nut cam" data-a="themBai|${m.tt.tram}">${I.them}Thêm bài</button></div></header>
+  ${nenLam()}<div class="cong-cu"><div class="chon" role="group" aria-label="Xem theo">${[["bai", "Bài học"], ["nguoi", "Người học"]].map(([k, t]) => `<button type="button" data-a="dat|muc|${k}" aria-pressed="${m.tt.muc === k}">${t}</button>`).join("")}</div></div>${m.tt.muc === "bai" ? mucBai(m) : mucNguoi(m)}`; };
+
+/* ---------- Điện thoại người học: mục Bài học trong trang Cá nhân ---------- */
+const chuHoc = { duoc: "Bạn đã làm được bài này.", kem: "Chủ quán sẽ kèm lại bài này cho bạn.", xem: "Đã báo chủ quán. Lúc vắng khách bạn sẽ được làm thử." };
+function manHoc(m) {
+  const p = ai(m.tt.ng), h = demHoc(p), k = ["chua", "kem", "xem"].map((t) => ({ t, b: baiCua(p).filter((b) => trangThai(p.id, b.id) === t).sort((a, b) => !!b.video - !!a.video)[0] })).find((x) => x.b);
+  return `<header class="bia">${p.vai ? biaTram(VAI_HOC[p.vai][0]) : anh("bia")}<div class="bia-hang"><div><h2>Bài học của tôi</h2><p>${sach(p.ten)}, làm được ${h.duoc} trên ${h.tong} bài</p></div>${vong(p, "to")}</div></header>
+    ${k ? `<section class="khoi" aria-label="Học tiếp"><div class="khoi-dau"><h3>Học tiếp</h3></div><div class="tr"><button type="button" class="hoc-tiep" data-a="moHoc|${k.b.id}">${phimVua(k.b)}<span><b>${sach(k.b.ten)}</b><small>${k.b.buoc.length} bước${k.b.video ? "" : ", chưa có video"}</small></span></button></div></section>` : ""}
+    ${nhomHoc(p).map((n) => `<section class="nhom khoi"><h4>${I[n.tram]}${TRAM[n.tram]}<small>${n.them ? "Học thêm, " : ""}${n.bai.filter((b) => trangThai(p.id, b.id) === "duoc").length} trên ${n.bai.length}</small></h4><ul class="luoi" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${n.bai.map((b) => { const t = trangThai(p.id, b.id); return `<li><button type="button" class="bai" data-a="moHoc|${b.id}">${phimVua(b, t)}<span><b>${sach(b.ten)}</b><small>${TT[t]}</small></span></button></li>`; }).join("")}</ul></section>`).join("")}`;
+}
+HD.moHoc = (m, id) => m.mo(nganHoc, { id });
+function nganHoc(m, n) {
+  const b = bai(n.id), t = trangThai(m.tt.ng, b.id);
+  return { dau: b.ten, phu: TRAM[b.tram], cao: true,
+    than: `<div class="tran">${phimLon(b, n.choi)}</div><h4>Các bước</h4>${cacBuoc(b)}<h4>Thế nào là làm được</h4>${tieuChi(b)}${b.loi.length ? `<h4>Lỗi hay gặp</h4>${b.loi.map((x) => `<p>${sach(x)}</p>`).join("")}` : ""}${t === "chua" ? "" : `<div class="o"><div class="cac-nhan">${nhanTT(t)}</div><p>${chuHoc[t]}</p></div>`}`,
+    chan: t === "chua" ? `<button type="button" class="nut cam" data-a="daXem|${b.id}">Tôi đã xem, nhờ kèm</button>` : "" };
+}
+HD.daXem = (m, id) => { (S.xem[m.tt.ng] ||= {})[id] = NAY; m.bao("Đã báo chủ quán."); };
+
+const chu = new May($("#may-chu"), manChu, { muc: "bai", tram: "tat", dang: "the" });
+const hoc = new May($("#may-hoc"), manHoc, { ng: "ma" });
+
+/* ---------- Diễn thử ---------- */
+const boBai = (ng, b) => { S.ghi = S.ghi.filter((g) => !(g.ng === ng && g.bai === b)); if (S.xem[ng]) delete S.xem[ng][b]; };
+const NOP = "Ghi đồ sắp hết";
+const KB = [
+  { ten: "1. Quay video, kèm người mới", dau() { boBai("ma", "t-me"); if (!bai("t-me").video?.id) bai("t-me").video = null; chu.tt = { muc: "bai", tram: "trang_banh", dang: "the" }; hoc.tt.ng = "ma"; }, buoc: [
+    ["chu", "Mở bài Làm theo mẻ khi nhiều bàn gọi, dán link YouTube.", () => { chu.dongHet(); HD.moBai(chu, "t-me"); bai("t-me").video = mau("3:20"); }, () => !!bai("t-me").video],
+    ["hoc", "Nguyễn Minh Anh mở bài ấy ra xem.", () => { hoc.dongHet(); HD.moHoc(hoc, "t-me"); }, () => hoc.n?.id === "t-me"],
+    ["hoc", "Xem xong bấm Tôi đã xem, nhờ kèm.", () => HD.daXem(hoc, "t-me"), () => trangThai("ma", "t-me") !== "chua"],
+    ["chu", "Đầu trang nhắc Kèm Nguyễn Minh Anh. Mở ra, bấm Ghi nhận ở bài ấy.", () => { chu.dongHet(); HD.moKem(chu, "ma"); HD.moGhi(chu, "ma", "t-me"); }, () => chu.n?.b === "t-me"],
+    ["chu", "Lần đầu chưa được: chọn Cần kèm thêm, ghi chỗ chưa được.", () => { if (chu.n?.b !== "t-me") HD.moGhi(chu, "ma", "t-me"); Object.assign(chu.n, { kq: "chua", chu: "Còn làm từng suất một, chưa gom trứng." }); HD.luuGhi(chu); }, () => trangThai("ma", "t-me") === "kem"],
+    ["chu", "Kèm lại, lần này ghi Làm được.", () => { if (chu.n?.b !== "t-me") HD.moGhi(chu, "ma", "t-me"); Object.assign(chu.n, { kq: "duoc", chu: "Sáu suất gọi cùng lúc, gom đúng mẻ." }); HD.luuGhi(chu); }, () => trangThai("ma", "t-me") === "duoc"],
+    ["chu", "Mở hồ sơ Nguyễn Minh Anh ở trang Nhân viên, hai lần ghi đều nằm trong đó.", () => { location.href = "nhan-vien.html?nguoi=ma&bai=t-me"; }],
+  ] },
+  { ten: "2. Thêm một bài mới", dau() { S.bai = S.bai.filter((b) => b.ten !== NOP); chu.tt = { muc: "bai", tram: "tat", dang: "the" }; hoc.tt.ng = "ma"; }, buoc: [
+    ["chu", "Bấm Thêm bài, điền tên, các bước, thế nào là làm được.", () => { HD.themBai(chu, "chung"); Object.assign(chu.n, { ten: NOP, buoc: "Cuối buổi xem trạm mình còn bao nhiêu.\nThứ nào không đủ cho ngày mai thì báo chủ quán.", dat: "Sáng hôm sau không thiếu đồ." }); }, () => chu.n && "sai" in chu.n && !chu.n.id && !!chu.n.dat],
+    ["chu", "Bấm Thêm bài để lưu. Chưa quay video thì để trống.", () => HD.luuBai(chu), () => S.bai.some((b) => b.ten === NOP)],
+    ["hoc", "Bài mới hiện ngay trong phần Ai cũng học của mọi người.", () => { hoc.dongHet(); HD.moHoc(hoc, S.bai.find((b) => b.ten === NOP).id); }, () => bai(hoc.n?.id)?.ten === NOP],
+  ] },
+  { ten: "3. Dạy người gấp bánh đứng quầy", dau() { boBai("hh", "q-thu"); S.xem.hh["q-thu"] = "2026-12-27"; chu.tt = { muc: "bai", tram: "tat", dang: "the" }; hoc.tt.ng = "hh"; }, buoc: [
+    ["chu", "Mở Người học. Đứng quầy chỉ có một người làm được.", () => { chu.dongHet(); chu.tt.muc = "nguoi"; }, () => chu.tt.muc === "nguoi"],
+    ["hoc", "Thu Hà làm gấp bánh, có thêm phần Đứng quầy ghi là Học thêm. Mở bài Thu tiền.", () => { hoc.dongHet(); HD.moHoc(hoc, "q-thu"); }, () => hoc.n?.id === "q-thu"],
+    ["chu", "Cho Thu Hà làm thử, rồi ghi nhận bài Thu tiền.", () => { chu.dongHet(); HD.moGhi(chu, "hh", "q-thu"); Object.assign(chu.n, { kq: "duoc", chu: "Thu mười khách không lệch." }); HD.luuGhi(chu); }, () => trangThai("hh", "q-thu") === "duoc"],
+  ] },
+];
+let kb = 0, buoc = 0;
+/* Đổi giữa trang chủ quán và điện thoại người học */
+let xem = "chu";
+const nutMay = () => { $("#doi-may").innerHTML = xem === "chu" ? `${I.mat}<span>Người học<span class="chu-dai"> thấy gì</span></span>` : `${I.lui}<span><span class="chu-dai">Trang của c</span><span class="chu-ngan">C</span>hủ quán</span>`; };
+function datXem(v) { xem = v; $("#may-chu").hidden = v !== "chu"; $("#cot-hoc").hidden = v !== "hoc"; nutMay(); }
+$("#doi-may").addEventListener("click", () => datXem(xem === "chu" ? "hoc" : "chu"));
+function batDau(i) { kb = i; buoc = 0; chu.dongHet(); hoc.dongHet(); chu.veDau = hoc.veDau = true; KB[i].dau(); cat(); veHet(); datXem(KB[i].buoc[0][0]); }
+sauVe = () => {
+  const k = KB[kb]; while (k.buoc[buoc]?.[3]?.()) buoc++;
+  const b = k.buoc[buoc];
+  $("#kb").innerHTML = k.buoc.map(([a, c], i) => `<li class="${i < buoc ? "xong" : i === buoc ? "dang" : ""}"${i === buoc ? ' aria-current="step"' : ""}><i>${i < buoc ? I.xong : i + 1}</i><span><b>${a === "chu" ? "Chủ quán" : "Người học"}</b> ${c}</span></li>`).join("") + (b ? "" : "<li>Xong tình huống này.</li>");
+  $("#lam-ho").disabled = !b;
+  $("#chon-hoc").innerHTML = ["ma", "hh", "mt"].map((id) => `<button type="button" data-ng="${id}" aria-pressed="${hoc.tt.ng === id}">${vong(ai(id), "li-ti")}${sach(tenGoi(ai(id)))}</button>`).join("");
+};
+$("#kb-lai").innerHTML = I.lai; $("#dong-dien").innerHTML = I.x;
+$("#chon-kb").innerHTML = KB.map((k, i) => `<option value="${i}">${k.ten}</option>`).join("");
+$("#chon-kb").addEventListener("change", (e) => batDau(+e.target.value));
+$("#kb-lai").addEventListener("click", () => batDau(kb));
+$("#mo-dien").addEventListener("click", () => { $("#dien").hidden = false; $(".ban-thu").open = false; batDau(kb); $("#lam-ho").focus(); });
+$("#dong-dien").addEventListener("click", () => { $("#dien").hidden = true; datXem("chu"); });
+$("#lam-ho").addEventListener("click", () => { const b = KB[kb].buoc[buoc]; if (!b) return; datXem(b[0]); b[2](); if (!b[3]) buoc++; cat(); veHet(); });
+$("#chon-hoc").addEventListener("click", (e) => { const n = e.target.closest("[data-ng]"); if (!n) return; hoc.dongHet(); hoc.tt.ng = n.dataset.ng; hoc.veDau = true; veHet(); $(`[data-ng="${n.dataset.ng}"]`).focus(); });
+nutMay();
+congTac();
+const mo = new URLSearchParams(location.search).get("bai");
+veHet();
+if (mo && bai(mo) && !bai(mo).an) { HD.moBai(chu, mo); veHet(); }
+</script>
+</body>
+</html>

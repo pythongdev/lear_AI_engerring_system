@@ -126,6 +126,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-588 **Hai bản thử Đào tạo và Nhân viên mở ra trắng ở máy chủ repo** — L1 · Opus, Claude, chủ repo báo 2026-12-29 kèm ảnh · [chi tiết](#t-588); **xong 2026-12-29**: mỗi trang là một file tự đứng, F-097
 - [x] T-587 **Ba câu về bài học chưa có lời nên chưa dựng được trang thật** — L3 (chỉ thiết kế, ADR-189) · Opus, Claude, chủ repo nhận ba đề xuất 2026-12-29 · [chi tiết](#t-587); **xong 2026-12-29**: đóng U-171, U-172, U-173, mở lane `DTN-01`…`DTN-10`; ADR-189 chưa có người duyệt độc lập
 - [x] T-586 **Hai bản thử Đào tạo và Nhân viên toàn chữ, trang thật bị nhỏ giữa các bảng giải thích** — L1 · Opus (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-586); **xong 2026-12-29**: trang rộng hết cửa sổ, bài nào cũng có hình bìa, người nào cũng có hình và vòng tiến độ; dựng thật ở `DTN-01`…`DTN-10`
 - [x] T-585 **Trang Đào tạo không cho biết quán cần dạy gì; hồ sơ nhân viên không nói vị trí ấy còn phải học gì** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-585); **xong 2026-12-29**: hai bản bấm thử nối nhau, 27 bài học gợi ý; dựng thật ở `DTN-01`…`DTN-10`
@@ -311,6 +312,18 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-588"></a>
+### T-588 — Bản thử mở bằng một file là thấy đủ
+
+**Vì sao.** Chủ repo 2026-12-29 gửi ảnh: `nhan-vien.html` chỉ có hai link và chữ *Bản thử*, trang Đào tạo cũng trắng. macOS chỉ cho Chrome đọc file được mở, CSS, JS và ảnh nằm cạnh bị chặn (F-097).
+
+**Acceptance** (viết 2026-12-29, trước khi sửa):
+- D1 — Chặn mọi file khác ngoài file đang mở, hai trang vẫn hiện đủ hình, nút và đi qua lại được.
+- D2 — Các phép đo của T-586 vẫn đạt trong điều kiện chặn ấy; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29; công cụ ở `../lean_wt/_claude_logs/T-588/`). `tai-hien.js` chặn file ngoài: bản cũ 0 nút, trắng như ảnh; bản mới 61 và 36 nút. `kiem.js` 109 màn mỗi cỡ, luồng 32/32, đều chặn
+file ngoài. Nguồn dời vào `nguon/`, gói lại bằng `nguon/dong-goi.py`; ảnh thu nhỏ còn khoảng 400 KB.
 
 <a id="t-587"></a>
 ### T-587 — Ghi lời chủ repo về bài học, chia bước dựng trang thật

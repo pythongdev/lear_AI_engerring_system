@@ -326,7 +326,7 @@ HD.luuGhi = (m) => {
 /* Công cụ thử ở thanh trên: tối, làm lại */
 function congTac() {
   $("#toi").addEventListener("change", (e) => document.documentElement.classList.toggle("dark", e.target.checked));
-  $("#lam-lai").addEventListener("click", () => { try { localStorage.removeItem(KHOA); } catch { /* không có gì để xoá */ } location.href = location.pathname; });
+  $("#lam-lai").addEventListener("click", () => { try { localStorage.removeItem(KHOA); } catch { /* không có gì để xoá */ } const t = new URLSearchParams(location.search).get("trang"); location.href = location.pathname + (t ? `?trang=${t}` : ""); });
   document.addEventListener("click", (e) => { const d = $(".ban-thu"); if (d.open && !e.target.closest(".ban-thu")) d.open = false; });
   document.addEventListener("keydown", (e) => { const d = $(".ban-thu"); if (e.key === "Escape" && d.open) { d.open = false; $("summary", d).focus(); } });
 }

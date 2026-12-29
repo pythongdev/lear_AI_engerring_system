@@ -5666,3 +5666,22 @@ Hỏi một biến thì viết `grep -q mẫu <<<"$biến"`; hỏi đầu ra c�
 
 **Status:**
 Fixed
+
+### F-097 — Bản thử HTML có CSS, JS hay ảnh để file rời thì mở ở Chrome của chủ repo ra trắng, còn máy kiểm vẫn xanh
+
+**Problem:**
+2026-12-29 (Claude Code, T-585, T-586). `open -a "Google Chrome" <file>` chỉ cho Chrome quyền đọc đúng file ấy (dấu `com.apple.macl` nằm trên file), khi Chrome chưa được cấp quyền vào thư mục Desktop. File
+nằm cạnh bị chặn. Playwright chạy từ terminal đã có quyền nên không gặp, kể cả khi dùng chính Google Chrome.
+
+**Impact:**
+Chủ repo báo hai lần, *"chỉ nhìn thấy chữ"* rồi *"không xem được"*. Lần đầu Claude kiểm bằng Chrome chạy từ terminal, thấy đủ, nên kết luận sai là lỗi thẩm mỹ.
+
+**Decision / Fix:**
+Bản thử để chủ repo mở phải là **một file tự đứng**: CSS, JS, ảnh nằm trong file, link sang trang khác cũng ở trong chính file ấy. Nguồn nhiều file thì có bước gói, mẫu ở
+`docs/product/4-fe/thiet_ke/styke/nhan-vien/nguon/dong-goi.py`. Khi kiểm thì chặn mọi yêu cầu ngoài file đang mở (`page.route`).
+
+**Related task:**
+`T-588` (sửa); liên quan `T-585`, `T-586`
+
+**Status:**
+Fixed

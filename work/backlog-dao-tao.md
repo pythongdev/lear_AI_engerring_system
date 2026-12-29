@@ -4,7 +4,7 @@
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ. Mở **2026-12-29 bởi T-587**. Mỗi entry là prompt của bước ấy: phiên mới chỉ cần câu *Làm DTN-01*. **Nhận việc** để trống tới lúc nhận.
 
 **Bản mẫu, nguồn so duy nhất của lane:** [dao-tao.html][dt] và [nhan-vien.html][nv]. Mở ở 390 px và trên máy tính, sáng và tối; nút *Người học thấy gì* mở điện thoại của người làm, nút *Bản thử* có
-diễn thử từng bước. Người và số trong bản mẫu là minh hoạ. Thanh trên cùng là của bản thử, trang thật giữ `ThanhDieuHuong`. Bản mẫu quyết bố cục; luật quán ở [shop-facts][sf] §8.7; cơ chế ở [ADR-189][adr].
+diễn thử từng bước. Người và số trong bản mẫu là minh hoạ. Thanh trên cùng là của bản thử, trang thật giữ `ThanhDieuHuong`. Hai file ấy là file sinh ra, đọc mã ở `nguon/` cạnh chúng. Bản mẫu quyết bố cục; luật quán ở [shop-facts][sf] §8.7; cơ chế ở [ADR-189][adr].
 
 ## Chung cho mọi bước
 
@@ -73,7 +73,7 @@ Bước cùng sửa một trang thì làm **tuần tự**, mỗi bước nhập 
 
 **Vì sao.** Ghi nhận hôm nay là lời rời về một người, nên không trả lời được *còn thiếu bài nào, vướng ở đâu, dạy gì tiếp*. Người chưa có tài khoản thì không có vai, nên không biết phải dạy gì.
 
-**Đọc:** ADR-189 điểm 4, 5, 6 · hàm `trangThai`, `nhomHoc`, `dayTiep` trong `dung-chung.js` của bản mẫu · `be/internal/daotao/service.go` · `be/internal/nhanvien/` phần trạm · `be/internal/troly/ghi_dao_tao.go`.
+**Đọc:** ADR-189 điểm 4, 5, 6 · hàm `trangThai`, `nhomHoc`, `dayTiep` trong [dung-chung.js][js] của bản mẫu · `be/internal/daotao/service.go` · `be/internal/nhanvien/` phần trạm · `be/internal/troly/ghi_dao_tao.go`.
 
 **Được sửa:** như DTN-01, thêm `be/internal/troly/` nếu cửa ghi đổi chữ ký. **Không đụng:** nghĩa của ghi nhận cũ không gắn bài; dấu *tự làm được* chỉ chủ quán tick.
 
@@ -95,7 +95,7 @@ Bước cùng sửa một trang thì làm **tuần tự**, mỗi bước nhập 
 
 **Vì sao.** Trang đang chạy là danh sách lời ghi và một ô chọn việc để gắn hướng dẫn; mở ra không biết quán cần dạy những gì.
 
-**Đọc:** [dao-tao.html][dt], `tranh.js`, `dung-chung.css` cùng thư mục · `fe/src/app/chu-quan/_components/dao-tao.tsx`, `dao-tao-form.tsx`, `du-lieu-dao-tao.ts` · `fe/src/app/quay/dao-tao/page.tsx`.
+**Đọc:** [dao-tao.html][dt], `tranh.js`, `dung-chung.css` ở thư mục `nguon/` cạnh nó · `fe/src/app/chu-quan/_components/dao-tao.tsx`, `dao-tao-form.tsx`, `du-lieu-dao-tao.ts` · `fe/src/app/quay/dao-tao/page.tsx`.
 
 **Được sửa:** các file trên và test, component mới cạnh đó, ảnh ở `fe/public/images/`. **Không đụng:** backend; hướng dẫn gắn việc giao vẫn mở được từ trang này.
 
@@ -230,7 +230,7 @@ Bước cùng sửa một trang thì làm **tuần tự**, mỗi bước nhập 
 
 [dt]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/dao-tao.html
 [nv]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/nhan-vien.html
-[js]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/dung-chung.js
+[js]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/nguon/dung-chung.js
 [sf]: ../master_plan/shop-facts.md
 [adr]: ../docs/decisions.md
 [khung]: ../docs/product/4-fe/01-khung-fe.md

@@ -29,6 +29,6 @@ const VE = {
 };
 const VE_TRAM = { chung: "c-gio", quay: "q-thu", don_ban: "d-ban", di_giao: "s-giao" };
 const tranh = (ma, tram) => `<svg class="tranh" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${NEN[tram][0]}" d="M0 0h320v180H0z"/><circle cx="160" cy="92" r="112" fill="${NEN[tram][1]}"/>${VE[ma]}</svg>`;
-const anh = (ten) => `<img class="tranh" src="anh/${ten}.webp" alt="" loading="lazy">`;
+const anh = (ten) => `<img class="tranh" src="${ANH[ten]}" alt="" loading="lazy">`;
 const biaTram = (t) => (ANH_TRAM[t] ? anh(ANH_TRAM[t]) : tranh(VE_TRAM[t], t));
 const biaBai = (b) => (b.video?.id ? `<img class="tranh" src="https://i.ytimg.com/vi/${b.video.id}/hqdefault.jpg" alt="">` : ANH_BAI[b.id] ? anh(ANH_BAI[b.id]) : VE[b.id] ? tranh(b.id, b.tram) : biaTram(b.tram));
