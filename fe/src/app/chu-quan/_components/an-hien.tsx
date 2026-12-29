@@ -5,7 +5,7 @@
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Armchair, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List, RotateCcw, Star, History, Settings, BookOpen, Wrench, Truck, Flame, ShieldCheck,
+  Armchair, Box, CircleAlert, ChartNoAxesColumn, ChevronDown, CircleCheck, Clock, Coins, Lightbulb, ListChecks, Moon, Pencil, Plus, Send, ShoppingCart, Store, Sun, User, type LucideIcon, ArrowUpDown, Heart, List, RotateCcw, Star, History, Settings, BookOpen, Wrench, Truck, Flame, ShieldCheck,
 } from "lucide-react";
 import { cn } from "cn";
 
@@ -39,7 +39,7 @@ const HINH: Record<string, LucideIcon> = {
   "nl-gap": ShoppingCart, "nl-them": Plus, "nl-du": CircleCheck, "nl-tien": Coins, "ng-mat": User, "ng-viec": ListChecks, "ng-cong": Coins, "ng-nhac": Send, "ng-hq": ChartNoAxesColumn,
   "ban-ban": Armchair, "ban-thu": Store, "ban-gio": Clock, "cuoi-dong": Moon, "cuoi-mai": Sun, "cuoi-dinhky": RotateCcw, "cuoi-ghi": Pencil,
   "ky-kenh": Store, "ky-mon": ChartNoAxesColumn, "ky-nguoi": User, "ky-nl": Box, "ky-ds": CircleCheck, "ky-dx": Lightbulb,
-  "nhin-nhip": ChartNoAxesColumn, "nhin-lai": Coins,
+  "nhin-nhip": ChartNoAxesColumn, "nhin-kenh": Store, "nhin-lai": Coins,
   "mon-ban": List, "mon-doi": ArrowUpDown, "mon-ngon": Heart,
   "kh-nhom": User, "kh-can": Lightbulb, "kh-quen": RotateCcw, "kh-sao": Star, "kh-hoi": Pencil,
   "tt-troi": Sun, "tt-thu": ChartNoAxesColumn, "tt-gio": Clock,
@@ -47,6 +47,7 @@ const HINH: Record<string, LucideIcon> = {
   "vh-vuong": Settings, "vh-khau": Flame, "vh-ban": Armchair, "vh-giao": Truck, "vh-may": ShieldCheck, "vh-so": History, "vh-nep": CircleCheck,
   "nk-cong": Coins, "nk-suat": ChartNoAxesColumn, "nk-den": Clock, "nk-thay": ArrowUpDown, "nk-viec": ListChecks,
   "tc-hv": Coins, "tc-chi": Box, "tc-nhip": ChartNoAxesColumn, "tc-dong": ArrowUpDown, "tc-du": Clock, "tc-thu": Settings,
+  "bh-rui": CircleAlert,
   "kt-du": CircleCheck, "kt-ket": ShieldCheck, "kt-tra": Coins, "kt-chi": List, "kt-no": History, "kt-thue": BookOpen,
   "bh-sua": Wrench, "bh-bai": BookOpen, "bh-ghi": Pencil,
   "mr-dk": CircleCheck, "mr-giao": Truck, "mr-mon": Plus, "mr-gio": Clock, "mr-hai": Store,

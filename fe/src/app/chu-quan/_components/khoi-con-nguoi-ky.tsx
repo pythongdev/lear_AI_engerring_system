@@ -29,8 +29,11 @@ function tom(d: ConNguoi) {
   return `${coGio(d.current) ? `${gioLam(m)} công` : "Chưa biết giờ công"}${w && w.amount_vnd !== null ? `, hết ${tienGon(w.amount_vnd)}${w.revenue_percent === null ? "" : `, bằng ${so(w.revenue_percent)}% tiền bán`}` : ", chưa tính được tiền công"}`;
 }
 
+export const useConNguoiKy = (period: MaKyDai, ngay: string | undefined) =>
+  useCuaKy<ConNguoi>("people", period, ngay, (api, query) => api.GET("/owner-periods/people", { params: { query } }));
+
 export function KhoiConNguoiKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
-  const q = useCuaKy<ConNguoi>("people", period, ngay, (api, query) => api.GET("/owner-periods/people", { params: { query } }));
+  const q = useConNguoiKy(period, ngay);
   return <KhoiKy ma="nk" cn="ConNguoiKy" ten="Con người" chuKhoi="giờ công và người làm" q={q} ngay={ngay} tom={tom}
     nhan={(d) => d.current.uncounted_cells > 0 && <NhanKhoi kieu="info">Thiếu {so(d.current.uncounted_cells)} ô giờ</NhanKhoi>}>
     {(d) => <><GioVaTien d={d} /><MotGioCong d={d} /><DenVaNghi d={d} /><AiThayDuocAi d={d} /><ViecVaDanhGia d={d} /></>}

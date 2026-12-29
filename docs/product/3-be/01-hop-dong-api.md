@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**TKY-25 (2026-12-28, Claude Code, ADR-187 điểm 7):** tăng MINOR `0.159.0` → `0.160.0`, chỉ thêm ô. Sáu cửa `overview`, `customers`, `operations`, `people`, `finance`, `accounting` của `/owner-periods` thêm `angle` (`ok`, `watch`, `not_enough`), mỗi cửa xét góc của chính nó nên một cửa lỗi không làm sai góc khác. `overview` thêm `channels`; `people` thêm `staffing`; `fixes` thêm `risks`. Không cửa mới, không mã lỗi mới.
+
 **TKY-24 (2026-12-28, Claude Code, ADR-187 điểm 3, 5, 9):** tăng MINOR `0.158.0` → `0.159.0`. Thêm `GET /owner-periods/accounting?period=&date=` (`getOwnerPeriodAccounting`, chỉ đọc): két theo ngày, khách trả bằng gì, tiền đã chi ra, còn phải thu và phải trả, tiền bán theo quý, từng ngày của kỳ để tải tệp. Không thuế suất, không số thuế, không tên người. Không đổi cửa cũ.
 
 **TKY-23 (2026-12-28, Claude Code, ADR-187 điểm 1, 2):** tăng MINOR `0.157.0` → `0.158.0`. Thêm `GET /owner-periods/finance?period=&date=` (`getOwnerPeriodFinance`, chỉ đọc): hoà vốn, hai khoản nặng nhất, lãi theo nhịp, tiền tăng thật tính hai đường, ước hết kỳ, hệ số để thử đổi một thứ. Thêm cờ công của chủ quán: `ExpenseCategory.owner_wage` và `PUT /expense-categories/{expense_category_id}/owner-wage` (`khoanchi/dat_cong_chu_quan`). Lớp `chu_quan`, không mã lỗi mới. Từ T-580, mọi `revenue` và `total_vnd` của Tổng kết đã trừ tiền giảm cả đơn (ADR-098 điểm 2).

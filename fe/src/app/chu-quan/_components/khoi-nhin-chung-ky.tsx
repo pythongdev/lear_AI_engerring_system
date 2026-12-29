@@ -16,7 +16,7 @@ import { loiDocHomNay, phaTu, tenThoiTiet, thuCua } from "./du-lieu-hom-nay";
 import {
   doiPhanTram, duongKy, laNgaySai, ngayCaoThap, ngayGon, soKyTruoc, soTrieu, thuNgay, tienGon, useNhinChungKy, type LaiKy, type MaKyDai, type NgayKy, type NhinChungKy,
 } from "./du-lieu-tong-ket-dai";
-import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
+import { dinhDangSo as so, dinhDangTien as tien, tenKenh } from "./khoi-doanh-thu-ky";
 import { dieuVanHanh, useVanHanhKy } from "./khoi-van-hanh-ky";
 import { gioPhut, leTrong, ngayDu, NhanKhoi } from "./khoi-ngay";
 
@@ -35,6 +35,7 @@ export function KhoiNhinChungKy({ period, ngay }: { period: MaKyDai; ngay: strin
     {d && !coBan && <ChuaBan d={d} />}
     {d && coBan && <TongQuat d={d} period={period} ngay={ngay} />}
     {d && coBan && <Nhip key={`${d.period.code}${d.period.from}`} d={d} />}
+    {d && coBan && <QuaDau d={d} />}
     {d?.profit && coBan && <TienDiDau x={d.profit} truoc={d.period.previous_comparable ? d.previous_profit : null} />}
   </KhoiLon>;
 }
@@ -216,6 +217,18 @@ function TienDiDau({ x, truoc }: { x: LaiKy; truoc: LaiKy | null }) {
       <p className="text-sm text-muted-foreground">Phần trăm tính trên tiền bán.</p>
     </div>
   </PhanGap>;
+}
+/** Bán qua đâu (TKY-25): bốn kênh của backend, thứ tự cố định; kênh không có đơn vẫn có dòng, vì không bán được cũng là một điều đáng biết. */
+function QuaDau({ d }: { d: NhinChungKy }) {
+  const ban = d.channels.find((k) => k.group_code === "table_session");
+  return <PhanGap id="nhin-kenh" ma="BanQuaDau" ten="Bán qua đâu" tom={ban?.percent == null ? "Chưa có tiền bán" : `Tại bàn ${ban.percent}% tiền bán, còn lại là khách mang đi`}><div className="space-y-2 px-3 pb-3 tabular-nums">
+    <ul aria-label="Bán qua đâu" className="divide-y">{d.channels.map((k) => <li key={k.group_code} className="flex min-h-14 items-center gap-3 py-2">
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><span className="block font-medium">{tenKenh[k.group_code]}</span>
+        <span className="block text-sm text-muted-foreground">{k.order_count === 0 ? "Chưa có đơn nào" : [`${so(k.order_count)} đơn`, k.per_order_vnd !== null && `mỗi đơn ${tien(k.per_order_vnd)}`, k.change_percent !== null && doiPhanTram(k.change_percent)].filter(Boolean).join(", ")}</span>
+        <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-brand" style={{ width: `${k.percent ?? 0}%` }} /></span>
+      <span className="shrink-0 text-right"><b className="block">{k.percent === null ? "–" : `${k.percent}%`}</b><span className="block text-sm text-muted-foreground">{tienGon(k.total_vnd)}</span></span></li>)}</ul>
+    {d.period.previous_comparable && <p className="text-sm text-muted-foreground">{d.change.basis === "total" ? "Tăng giảm so với cả kỳ trước." : "Tăng giảm tính theo tiền bán mỗi ngày."}</p>}
+  </div></PhanGap>;
 }
 const truocDo = (pt: number | null | undefined) => pt === null || pt === undefined ? null : `kỳ trước ${pt}%`;
 function Dong({ mau, ten, phu, pt }: { mau: string; ten: string; phu: (string | null)[]; pt: number | null }) {

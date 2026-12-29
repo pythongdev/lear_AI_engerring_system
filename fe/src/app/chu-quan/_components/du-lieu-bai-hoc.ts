@@ -11,6 +11,7 @@ import { useCuaKy } from "./khoi-ky";
 type K = components["schemas"];
 export type NenSua = K["OwnerPeriodFixes"];
 export type ViecSua = K["OwnerPeriodFix"];
+export type RuiRo = K["OwnerPeriodRisk"];
 export type SoBaiHoc = K["ImprovementTrials"];
 export type ViecThu = K["ImprovementTrial"];
 export type SoDo = K["ImprovementMetric"];

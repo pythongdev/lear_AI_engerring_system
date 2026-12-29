@@ -11,11 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 import { KhoiLon, PhanGap } from "./an-hien";
-import { loiBaiHoc, useBaiHoc, useNenSua, useSuaBaiHoc, type SoDo, type ThanViec, type ViecSua, type ViecThu } from "./du-lieu-bai-hoc";
+import { loiBaiHoc, useBaiHoc, useNenSua, useSuaBaiHoc, type SoDo, type ThanViec, type RuiRo, type ViecSua, type ViecThu } from "./du-lieu-bai-hoc";
 import { loiDocHomNay } from "./du-lieu-hom-nay";
-import { laNgaySai, ngayGon, thuNgay, type MaKyDai } from "./du-lieu-tong-ket-dai";
+import { laNgaySai, ngayGon, thuNgay, tienGon, type MaKyDai } from "./du-lieu-tong-ket-dai";
 import { dinhDangSo as so, dinhDangTien as tien, soThapPhan } from "./khoi-doanh-thu-ky";
 import { DongSo, NhanKhoi, type KieuNhan } from "./khoi-ngay";
+import { TEN_TRAM } from "./nhan-vien-tram";
 
 const TEN = "Bài học và việc cần sửa", phu = "text-sm text-muted-foreground";
 const le = (s: string) => soThapPhan(s.replace(/\.0$/, ""));
@@ -45,6 +46,18 @@ function cauSua(f: ViecSua): { ten: string; chung: string; thu: string } {
     case "short_handed": return { ten: "Thiếu người là chậm ngay", chung: `${so(n)} ngày thiếu người${f.peak_wait_minutes === null ? "." : `, khách chờ trung bình ${le(f.peak_wait_minutes)} phút giờ đông.`}`, thu: "Chỉ cho một người biết làm thay trạm gấp bánh" };
     case "dish_down": return { ten: `${ten} bán chậm dần`, chung: `Từ ${le(f.base_per_sale_day ?? "0")} xuống ${le(f.per_sale_day ?? "0")} suất một ngày.`, thu: `Hỏi vài khách quen vì sao bớt gọi ${ten}, rồi mới quyết giữ hay bỏ` };
     case "cash": return { ten: "Còn ngày chưa đối soát két", chung: `${so(n)} ngày, gần nhất ${f.dates.map(ngayGon).join(", ")}.`, thu: "Đặt một câu nhắc đếm két vào buổi tối" };
+  }
+}
+const thuong = (s: string) => s[0].toLowerCase() + s.slice(1);
+/** Câu của từng chỗ dễ khựng lại (TKY-25): điều có thể xảy ra, số làm chứng, việc phòng sẵn. Nói theo việc, không nêu tên người. */
+function cauRui(r: RuiRo): { ten: string; chung: string; phong: string } {
+  const ten = r.name ?? "Thứ tốn nhất", tram = r.station_codes.map((x) => TEN_TRAM[x]), viec = tram.map(thuong).join("; ");
+  switch (r.code) {
+    case "one_person_station": return { ten: tram.length === 1 ? `Người làm việc ${viec} nghỉ` : "Người giữ việc không ai thay nghỉ", chung: `Chỉ một người làm được: ${viec}. Nghỉ một ngày thì cả ngày bán ${tienGon(r.amount_vnd ?? 0)} dễ bị ảnh hưởng.`,
+      phong: `Cho thêm một người học ${tram.length === 1 ? "việc này" : "từng việc"} lúc quán vắng` };
+    case "top_supply": return { ten: `${ten} lên giá hoặc hết hàng`, chung: `${ten} chiếm ${r.percent}% tiền nguyên liệu. Lên ${r.rise_percent}% thì 30 ngày bán lãi bớt ${tienGon(r.amount_vnd ?? 0)}.`, phong: `Có sẵn số của thêm một mối ${thuong(ten)}` };
+    case "weekend": return { ten: "Cuối tuần gặp mưa to", chung: `Thứ Bảy và Chủ nhật mang về ${r.percent}% tiền bán.`, phong: "Hôm ấy báo khách quen là quán vẫn nhận giao" };
+    case "closure": return { ten: "Phải đóng cửa dài ngày", chung: `${r.amount_vnd === null ? "" : `Mất bảy ngày bán thì lãi bớt khoảng ${tienGon(r.amount_vnd)}. `}Các khoản trả theo tháng vẫn hết ${tienGon(r.monthly_vnd ?? 0)} một tháng.`, phong: `Để riêng ít nhất ${tienGon(r.monthly_vnd ?? 0)}, chỉ dùng khi quán phải nghỉ` };
   }
 }
 const dangThu = (x: ViecThu) => x.result.outcome === "trying" && !x.result.finished;
@@ -93,7 +106,7 @@ export function KhoiBaiHoc({ period, ngay }: { period: MaKyDai; ngay: string | u
   if (laNgaySai(nen.error)) return null;
   return <KhoiLon ma="bh" cn="BaiHocVaCaiThien" ten={TEN} nhan={!!ds?.length && <NhanKhoi kieu="info">{ds.length} việc</NhanKhoi>}
     tom={ds?.[0] ? `Sửa trước: ${cauSua(ds[0]).ten.replace(/^Khách|^Thiếu|^Còn/, (x) => x.toLowerCase())}` : ds && "Chưa thấy việc nào cần sửa"}>
-    <PhanNenSua q={nen} bai={bai.data?.trials} g={g} /><PhanDaThu q={bai} g={g} /><PhanGhi g={g} />
+    <PhanNenSua q={nen} bai={bai.data?.trials} g={g} /><PhanDeKhung q={nen} /><PhanDaThu q={bai} g={g} /><PhanGhi g={g} />
   </KhoiLon>;
 }
 
@@ -112,6 +125,15 @@ function PhanNenSua({ q, bai, g }: { q: ReturnType<typeof useNenSua>; bai: ViecT
         <Button type="button" variant="outline" className="min-h-11" disabled={g.dang || !bai || da} aria-label={`${da ? "Đang thử" : "Thử việc này"}: ${c.ten}`}
           onClick={() => void g.them(f.code, { body: c.thu, metric_code: f.metric_code, fix_code: f.code, menu_item_id: f.menu_item_id, menu_combo_id: f.menu_combo_id })}>{da ? "Đang thử" : "Thử việc này"}</Button>
         <Bao g={g} o={f.code} /></li>; })}</ol>}
+  </div></PhanGap>;
+}
+
+function PhanDeKhung({ q }: { q: ReturnType<typeof useNenSua> }) {
+  const ds = q.data?.risks;
+  return <PhanGap id="bh-rui" ma="ChoDeKhungLai" ten="Chỗ quán dễ khựng lại" tom={!ds ? undefined : ds.length ? `${ds.length} điều nên phòng sẵn` : "Chưa đủ số để nói"}><div className="space-y-2 px-3 pb-3 tabular-nums">
+    <Doc q={q} chu="chỗ quán dễ khựng lại" />
+    {ds?.length === 0 && <p>Kỳ này chưa đủ số để nói chỗ nào dễ khựng lại.</p>}
+    {!!ds?.length && <ul aria-label="Chỗ quán dễ khựng lại" className="space-y-2">{ds.map((r) => { const c = cauRui(r); return <li key={r.code} className="space-y-1 rounded-lg border p-3 [overflow-wrap:anywhere]"><p className="font-semibold">{c.ten}</p><p className={phu}>{c.chung}</p><p>Phòng sẵn: {thuong(c.phong)}.</p></li>; })}</ul>}
   </div></PhanGap>;
 }
 

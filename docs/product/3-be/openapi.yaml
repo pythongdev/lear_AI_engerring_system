@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.159.0
+  version: 0.160.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -10668,6 +10668,85 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OwnerPeriodChannelChange'
+    OwnerPeriodAngle:
+      type: string
+      enum: [ok, watch, not_enough]
+      description: >-
+        Quán nhìn từ góc của cửa này (ADR-187 điểm 7). watch khi: tiền bán giảm từ 5%; dưới 4 sao; dưới 60% ngày trơn tru; có ngày thiếu người; lãi dưới
+        20%; còn ngày chưa đối soát hoặc két lệch. not_enough khi thiếu nguồn mà chưa chắc là watch; không bao giờ trả ok thay cho thiếu.
+    OwnerPeriodChannel:
+      type: object
+      required: [group_code, total_vnd, order_count, percent, per_order_vnd, change_percent]
+      properties:
+        group_code:
+          type: string
+          enum: [table_session, delivery, pickup, phone_preorder]
+        total_vnd:
+          type: integer
+          format: int64
+        order_count:
+          type: integer
+          format: int64
+        percent:
+          type: [integer, 'null']
+          format: int64
+          description: Trên tiền bán của kỳ; null khi kỳ không bán được đồng nào.
+        per_order_vnd:
+          type: [integer, 'null']
+          format: int64
+        change_percent:
+          type: [integer, 'null']
+          format: int64
+          description: Bằng change_percent của kênh ấy ở change.by_channel.
+    OwnerPeriodStaffing:
+      type: object
+      description: Đủ người của các ngày bán đã xong, cùng phép với điều kiện workers của /owner-periods/operations.
+      required: [days, short_handed_days, unrecorded_days]
+      properties:
+        days:
+          type: integer
+          format: int64
+        short_handed_days:
+          type: integer
+          format: int64
+        unrecorded_days:
+          type: integer
+          format: int64
+          description: Chưa khai ai làm hoặc chưa đặt mức cần, nên chưa biết đủ hay thiếu.
+    OwnerPeriodRisk:
+      type: object
+      required: [code, station_codes, name, percent, rise_percent, amount_vnd, monthly_vnd]
+      description: Ô không thuộc mã của dòng là null, station_codes là rỗng. Không mang tên người.
+      properties:
+        code:
+          type: string
+          enum: [one_person_station, top_supply, weekend, closure]
+        station_codes:
+          type: array
+          description: one_person_station, các trạm chỉ một người làm được.
+          items:
+            $ref: '#/components/schemas/StaffStationCode'
+        name:
+          type: [string, 'null']
+          description: top_supply, tên thứ tốn tiền nhất.
+        percent:
+          type: [integer, 'null']
+          format: int64
+          description: top_supply là phần của tiền nguyên liệu; weekend là phần tiền bán rơi vào thứ Bảy, Chủ nhật.
+        rise_percent:
+          type: [integer, 'null']
+          format: int64
+          description: top_supply, mức lên giá đem thử.
+        amount_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: >-
+            one_person_station là tiền bán trung bình một ngày bán; top_supply là lãi bớt trong 30 ngày bán nếu lên giá; closure là lãi bớt khi nghỉ bảy ngày
+            bán, null khi lãi còn thiếu số.
+        monthly_vnd:
+          type: [integer, 'null']
+          format: int64
+          description: closure, các khoản trả theo tháng tính cho 30 ngày.
     OwnerPeriodChannelChange:
       type: object
       required: [group_code, change_percent]
@@ -11214,7 +11293,7 @@ components:
           format: int64
     OwnerPeriodCustomers:
       type: object
-      required: [period, rules, groups, returning, needs, ratings, read_at]
+      required: [period, rules, groups, returning, needs, ratings, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11231,6 +11310,8 @@ components:
           $ref: '#/components/schemas/OwnerPeriodNeeds'
         ratings:
           $ref: '#/components/schemas/OwnerPeriodRatings'
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time
@@ -11301,7 +11382,7 @@ components:
             $ref: '#/components/schemas/SaleDate'
     OwnerPeriodFixes:
       type: object
-      required: [period, fixes, read_at]
+      required: [period, fixes, risks, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11310,13 +11391,19 @@ components:
           maxItems: 4
           items:
             $ref: '#/components/schemas/OwnerPeriodFix'
+        risks:
+          type: array
+          maxItems: 4
+          description: Chỗ quán dễ khựng lại, theo thứ tự cố định; chỗ chưa có số thì không có dòng.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodRisk'
         read_at:
           type: string
           format: date-time
     OwnerPeriodAccounting:
       type: object
       description: "Khối Kế toán của một kỳ. Tiền bán đã trừ giảm giá (ADR-098 điểm 2)."
-      required: [period, profit, till, received, spent, open, year, days, read_at]
+      required: [period, profit, till, received, spent, open, year, days, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11340,6 +11427,8 @@ components:
           items:
             $ref: '#/components/schemas/OwnerPeriodAccountingDay'
           description: "Mỗi ngày của kỳ một dòng, kể cả ngày nghỉ, để tải thành tệp."
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time
@@ -11611,7 +11700,7 @@ components:
       type: object
       description: >-
         Khối Tài chính của một kỳ. Mọi khoản lấy từ lãi của kỳ (ADR-186 điểm 3); null khi kỳ chưa có số nào.
-      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, read_at]
+      required: [period, rules, profit, break_even, costs, pace, cash, has_owner_wage, forecast, what_if, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -11646,6 +11735,8 @@ components:
             - $ref: '#/components/schemas/OwnerPeriodWhatIf'
             - type: 'null'
           description: "null cùng lúc với break_even."
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time
@@ -11977,7 +12068,7 @@ components:
       type: object
       description: >-
         Khối Con người của một kỳ. Không trường nào mang tên hay mã người.
-      required: [period, rules, current, previous, revenue_per_hour_percent, rhythm, leave, stations, tasks, reviews, read_at]
+      required: [period, rules, current, previous, revenue_per_hour_percent, rhythm, leave, stations, tasks, reviews, staffing, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -12003,6 +12094,10 @@ components:
           $ref: '#/components/schemas/OwnerPeriodTasks'
         reviews:
           $ref: '#/components/schemas/OwnerPeriodReviews'
+        staffing:
+          $ref: '#/components/schemas/OwnerPeriodStaffing'
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time
@@ -12838,7 +12933,7 @@ components:
           format: date-time
     OwnerPeriodOperations:
       type: object
-      required: [period, rules, current, previous, conditions, habits, stages, tables, deliveries, outages, read_at]
+      required: [period, rules, current, previous, conditions, habits, stages, tables, deliveries, outages, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -12899,6 +12994,8 @@ components:
           $ref: '#/components/schemas/OwnerPeriodDeliveries'
         outages:
           $ref: '#/components/schemas/OwnerPeriodOutages'
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time
@@ -13122,7 +13219,7 @@ components:
           format: int64
     OwnerPeriodOverview:
       type: object
-      required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, read_at]
+      required: [period, current, previous, change, profit, previous_profit, daily, previous_daily, monthly, channels, angle, read_at]
       properties:
         period:
           $ref: '#/components/schemas/OwnerPeriodHead'
@@ -13155,6 +13252,13 @@ components:
           description: Chỉ kỳ năm có; tuần và tháng trả [].
           items:
             $ref: '#/components/schemas/OwnerPeriodMonth'
+        channels:
+          type: array
+          description: Bốn kênh theo thứ tự cố định, cộng lại bằng tiền bán của kỳ.
+          items:
+            $ref: '#/components/schemas/OwnerPeriodChannel'
+        angle:
+          $ref: '#/components/schemas/OwnerPeriodAngle'
         read_at:
           type: string
           format: date-time

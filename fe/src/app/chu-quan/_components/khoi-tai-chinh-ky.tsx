@@ -40,8 +40,11 @@ function tom(d: TaiChinh) {
   return banDuoiVon(d) ? DUOI_VON : "Chưa đủ số để nói bán bao nhiêu thì hoà vốn";
 }
 
+export const useTaiChinhKy = (period: MaKyDai, ngay: string | undefined) =>
+  useCuaKy<TaiChinh>("finance", period, ngay, (api, query) => api.GET("/owner-periods/finance", { params: { query } }));
+
 export function KhoiTaiChinhKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
-  const q = useCuaKy<TaiChinh>("finance", period, ngay, (api, query) => api.GET("/owner-periods/finance", { params: { query } }));
+  const q = useTaiChinhKy(period, ngay);
   return <KhoiKy ma="tc" cn="TaiChinhKy" ten="Tài chính" chuKhoi="phần tài chính" q={q} ngay={ngay} tom={tom}
     nhan={(d) => d.profit?.profit_percent != null && <NhanKhoi kieu="info">{d.profit.profit_vnd < 0 ? "Đang lỗ" : `Lãi ${so(d.profit.profit_percent)}%`}</NhanKhoi>}>
     {(d) => <><HoaVon d={d} /><HaiKhoan d={d} /><LenXuong d={d} /><ThanhTien d={d} /><HetKy d={d} />{d.what_if && <ThuDoi key={`${d.period.code} ${d.period.from}`} h={d.what_if} ngayThang={d.rules.month_days} />}</>}

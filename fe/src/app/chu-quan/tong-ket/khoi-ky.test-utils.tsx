@@ -1,6 +1,7 @@
 // Backend giả và phần đầu kỳ mẫu cho test các khối của tuần, tháng, năm (lane TKY). Không phải file test. Khối nào không khai thì cửa của nó trả 500,
 // nên một ca cũng canh luôn điều: khối khác lỗi không làm hỏng khối đang xét.
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { expect } from "vitest";
 
 import { ApiProvider } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
@@ -29,3 +30,10 @@ export function moKy(cua: Record<string, unknown | ((req: Request) => Tra | Prom
 }
 export const vungKhoi = async (ten: string) => within(await screen.findByRole("region", { name: ten }));
 export const dongCuaDs = (ds: HTMLElement) => within(ds).getAllByRole("listitem").map((l) => l.textContent);
+/** TKY-25 A1: chạm một góc thì phần `phan` mở ra và tiêu đề của nó nhận tiêu điểm. `chu` là câu của góc. */
+export async function chamGoc(ten: string, chu: RegExp, phan: string) {
+  const nut = await (await vungKhoi("Quán nhìn từ sáu góc")).findByRole("button", { name: new RegExp(`^${ten}(Ổn|Để ý|Chưa đủ số|Chưa đọc được)`) });
+  await waitFor(() => expect(nut.textContent!.replace(/\s/g, " ")).toMatch(chu)); await screen.findByRole("region", { name: phan, hidden: true });
+  fireEvent.click(nut); await screen.findByRole("button", { name: `Ẩn ${phan}` });
+  await waitFor(() => { expect(document.activeElement?.tagName).toBe("H3"); expect(document.activeElement?.textContent).toContain(phan); });
+}

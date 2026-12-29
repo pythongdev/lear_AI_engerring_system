@@ -5810,6 +5810,72 @@ export interface components {
             order_percent: number | null;
             by_channel: components["schemas"]["OwnerPeriodChannelChange"][];
         };
+        /**
+         * @description Quán nhìn từ góc của cửa này (ADR-187 điểm 7). watch khi: tiền bán giảm từ 5%; dưới 4 sao; dưới 60% ngày trơn tru; có ngày thiếu người; lãi dưới 20%; còn ngày chưa đối soát hoặc két lệch. not_enough khi thiếu nguồn mà chưa chắc là watch; không bao giờ trả ok thay cho thiếu.
+         * @enum {string}
+         */
+        OwnerPeriodAngle: "ok" | "watch" | "not_enough";
+        OwnerPeriodChannel: {
+            /** @enum {string} */
+            group_code: "table_session" | "delivery" | "pickup" | "phone_preorder";
+            /** Format: int64 */
+            total_vnd: number;
+            /** Format: int64 */
+            order_count: number;
+            /**
+             * Format: int64
+             * @description Trên tiền bán của kỳ; null khi kỳ không bán được đồng nào.
+             */
+            percent: number | null;
+            /** Format: int64 */
+            per_order_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Bằng change_percent của kênh ấy ở change.by_channel.
+             */
+            change_percent: number | null;
+        };
+        /** @description Đủ người của các ngày bán đã xong, cùng phép với điều kiện workers của /owner-periods/operations. */
+        OwnerPeriodStaffing: {
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            short_handed_days: number;
+            /**
+             * Format: int64
+             * @description Chưa khai ai làm hoặc chưa đặt mức cần, nên chưa biết đủ hay thiếu.
+             */
+            unrecorded_days: number;
+        };
+        /** @description Ô không thuộc mã của dòng là null, station_codes là rỗng. Không mang tên người. */
+        OwnerPeriodRisk: {
+            /** @enum {string} */
+            code: "one_person_station" | "top_supply" | "weekend" | "closure";
+            /** @description one_person_station, các trạm chỉ một người làm được. */
+            station_codes: components["schemas"]["StaffStationCode"][];
+            /** @description top_supply, tên thứ tốn tiền nhất. */
+            name: string | null;
+            /**
+             * Format: int64
+             * @description top_supply là phần của tiền nguyên liệu; weekend là phần tiền bán rơi vào thứ Bảy, Chủ nhật.
+             */
+            percent: number | null;
+            /**
+             * Format: int64
+             * @description top_supply, mức lên giá đem thử.
+             */
+            rise_percent: number | null;
+            /**
+             * Format: int64
+             * @description one_person_station là tiền bán trung bình một ngày bán; top_supply là lãi bớt trong 30 ngày bán nếu lên giá; closure là lãi bớt khi nghỉ bảy ngày bán, null khi lãi còn thiếu số.
+             */
+            amount_vnd: number | null;
+            /**
+             * Format: int64
+             * @description closure, các khoản trả theo tháng tính cho 30 ngày.
+             */
+            monthly_vnd: number | null;
+        };
         OwnerPeriodChannelChange: {
             /** @enum {string} */
             group_code: "table_session" | "delivery" | "pickup" | "phone_preorder";
@@ -6198,6 +6264,7 @@ export interface components {
             returning: components["schemas"]["OwnerPeriodReturning"];
             needs: components["schemas"]["OwnerPeriodNeeds"];
             ratings: components["schemas"]["OwnerPeriodRatings"];
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -6257,6 +6324,8 @@ export interface components {
         OwnerPeriodFixes: {
             period: components["schemas"]["OwnerPeriodHead"];
             fixes: components["schemas"]["OwnerPeriodFix"][];
+            /** @description Chỗ quán dễ khựng lại, theo thứ tự cố định; chỗ chưa có số thì không có dòng. */
+            risks: components["schemas"]["OwnerPeriodRisk"][];
             /** Format: date-time */
             read_at: string;
         };
@@ -6272,6 +6341,7 @@ export interface components {
             year: components["schemas"]["OwnerPeriodAccountingYear"];
             /** @description Mỗi ngày của kỳ một dòng, kể cả ngày nghỉ, để tải thành tệp. */
             days: components["schemas"]["OwnerPeriodAccountingDay"][];
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -6481,6 +6551,7 @@ export interface components {
             forecast: components["schemas"]["OwnerPeriodForecast"];
             /** @description null cùng lúc với break_even. */
             what_if: components["schemas"]["OwnerPeriodWhatIf"] | null;
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -6741,6 +6812,8 @@ export interface components {
             stations: components["schemas"]["OwnerPeriodStationCover"];
             tasks: components["schemas"]["OwnerPeriodTasks"];
             reviews: components["schemas"]["OwnerPeriodReviews"];
+            staffing: components["schemas"]["OwnerPeriodStaffing"];
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -7324,6 +7397,7 @@ export interface components {
             tables: components["schemas"]["OwnerPeriodTables"];
             deliveries: components["schemas"]["OwnerPeriodDeliveries"];
             outages: components["schemas"]["OwnerPeriodOutages"];
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -7513,6 +7587,9 @@ export interface components {
             previous_daily: components["schemas"]["OwnerPeriodDay"][];
             /** @description Chỉ kỳ năm có; tuần và tháng trả []. */
             monthly: components["schemas"]["OwnerPeriodMonth"][];
+            /** @description Bốn kênh theo thứ tự cố định, cộng lại bằng tiền bán của kỳ. */
+            channels: components["schemas"]["OwnerPeriodChannel"][];
+            angle: components["schemas"]["OwnerPeriodAngle"];
             /** Format: date-time */
             read_at: string;
         };
@@ -20339,6 +20416,9 @@ export const ownerPeriodExpenseCodeValues: ReadonlyArray<FlattenedDeepRequired<c
 export const ownerPeriodExpenseStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodExpense"]["status"]> = ["final", "provisional", "missing"];
 export const ownerPeriodMissingCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodMissing"]["code"]> = ["supplies", "wages", "monthly_expenses"];
 export const ownerPeriodChangeBasisValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChange"]["basis"]> = ["total", "per_sale_day"];
+export const ownerPeriodAngleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodAngle"]> = ["ok", "watch", "not_enough"];
+export const ownerPeriodChannelGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannel"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
+export const ownerPeriodRiskCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodRisk"]["code"]> = ["one_person_station", "top_supply", "weekend", "closure"];
 export const ownerPeriodChannelChangeGroup_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodChannelChange"]["group_code"]> = ["table_session", "delivery", "pickup", "phone_preorder"];
 export const ownerPeriodDishMovementValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDish"]["movement"]> = ["up", "down", "flat", "new", "stopped", "not_sold_before", "no_base"];
 export const ownerPeriodDishLikeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodDishLike"]["kind"]> = ["combo", "item"];

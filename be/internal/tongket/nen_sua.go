@@ -50,6 +50,7 @@ type ViecSua struct {
 type NenSuaKy struct {
 	Period DauKy     `json:"period"`
 	Fixes  []ViecSua `json:"fixes"`
+	Risks  []RuiRo   `json:"risks"`
 	ReadAt time.Time `json:"read_at"`
 }
 
@@ -80,7 +81,13 @@ func docNenSua(ctx context.Context, tx pgx.Tx, moc time.Time, period, date strin
 	if err != nil {
 		return out, err
 	}
-	return NenSuaKy{Period: vh.Period, Fixes: chonViecSua(vh, ngay, nl, mon), ReadAt: moc}, nil
+	out = NenSuaKy{Period: vh.Period, Fixes: chonViecSua(vh, ngay, nl, mon), ReadAt: moc}
+	nay, err := newRepository(tx).docTungNgay(ctx, vh.Period.From, vh.Period.To)
+	if err != nil {
+		return out, err
+	}
+	out.Risks, err = docRuiRo(ctx, tx, vh.Period, nay, int64(len(ngay)))
+	return out, err
 }
 
 func chonViecSua(vh VanHanhKy, ngay []ngayVanHanh, nl NguyenLieuCuaKy, mon MonCuaKy) []ViecSua {

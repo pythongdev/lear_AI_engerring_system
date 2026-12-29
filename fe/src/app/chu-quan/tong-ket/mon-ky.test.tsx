@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+import { chamGoc, dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
 
 type K = components["schemas"];
 let thamSo = "ky=tuan";
@@ -88,5 +88,10 @@ describe("Món khách thích", () => {
     expect(await k.findByRole("button", { name: "Hiện Bán được bao nhiêu" })).toBeTruthy();
     cleanup(); mo({ period: dauKy({ sale_days: 0 }), combos: [], items: [], likes: [] });
     expect(await (await khoi()).findByText("Kỳ này chưa có hoá đơn nào")).toBeTruthy();
+  });
+  it("TKY-25 A1: chạm góc Bán hàng thì mở đúng phần món, tiêu điểm tới tiêu đề", async () => {
+    const so = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1_520_000, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
+    moKy({ dishes: mau(), overview }); await chamGoc("Bán hàng", /^Bán hàngỔnTiền bán tăng 9%/, "Món đang lên, đang xuống");
   });
 });

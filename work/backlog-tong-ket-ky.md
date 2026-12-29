@@ -542,7 +542,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A2 — Một cửa nguồn lỗi thì chỉ góc của nó báo. Mốc lãi dùng chung hằng số với TKY-15.
 - A3 — *Chỗ dễ khựng lại* chỉ nêu điều có số; câu khuyên theo mã, không nêu tên người. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau TKY-24, TKY-09, TKY-14. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Không cửa mới; hợp đồng 0.160.0 thêm `angle` vào sáu cửa, `channels`, `staffing`, `risks`. A1: `TestQC14_MocCuaSauGoc` kiểm mốc ở đúng ngưỡng và lệch một đơn vị; sáu ca *TKY-25 A1* chạm góc thì mở đúng phần, tiêu điểm tới tiêu đề. A2: mỗi cửa tự xét góc của mình; ca *năm cửa kia lỗi*; mốc lãi là `MocLai` của TKY-15. A3: `TestI054_ChoDeKhungLaiVaKenhCuaKy` có số tính tay, `bai-hoc.test.tsx`. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Suy của Claude, lời chủ quán chưa nói: dưới 5 lượt chấm sao (theo bản mẫu) hay còn ngày đóng không đếm két thì là *Chưa đủ số*; còn khoản chưa trừ mà lãi từ 20% cũng vậy, vì lãi thật thấp hơn. Khác bản mẫu: câu góc Bán hàng không nêu món bán nhiều nhất, để góc ấy chỉ dựa một cửa. Chưa duyệt.
 
 [mau]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-tuan-thang-nam.html
 [ngay]: ../docs/product/4-fe/thiet_ke/styke/tong-ket-v2.html

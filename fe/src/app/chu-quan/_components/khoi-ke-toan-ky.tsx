@@ -24,8 +24,11 @@ const chuTien = (n: number) => n < 0 ? `−${tien(-n)}` : tien(n), coDau = (n: n
 const KY: Record<MaKyDai, string> = { week: "tuần", month: "tháng", year: "năm" };
 const Nhom = ({ children }: { children: ReactNode }) => <p className="font-semibold">{children}</p>;
 
+export const useKeToanKy = (period: MaKyDai, ngay: string | undefined) =>
+  useCuaKy<KeToan>("accounting", period, ngay, (api, query) => api.GET("/owner-periods/accounting", { params: { query } }));
+
 export function KhoiKeToanKy({ period, ngay }: { period: MaKyDai; ngay: string | undefined }) {
-  const q = useCuaKy<KeToan>("accounting", period, ngay, (api, query) => api.GET("/owner-periods/accounting", { params: { query } }));
+  const q = useKeToanKy(period, ngay);
   return <KhoiKy ma="kt" cn="KeToanKy" ten="Kế toán" chuKhoi="phần kế toán" q={q} ngay={ngay}
     nhan={(d) => d.till.attention_days > 0 && <NhanKhoi kieu="info">{so(d.till.attention_days)} ngày két cần xem</NhanKhoi>}
     tom={(d) => `Tiền bán ${tienGon(d.received.sales_vnd)}, đã chi ra ${tienGon(d.spent.total_vnd)}`}>

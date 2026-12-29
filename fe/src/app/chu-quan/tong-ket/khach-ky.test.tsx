@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+import { chamGoc, dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
 
 type K = components["schemas"];
 type Khach = K["OwnerPeriodCustomers"];
@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 const nhom = (code: K["OwnerPeriodCustomerGroup"]["code"], order_count: number, order_percent: number, p: Partial<K["OwnerPeriodCustomerGroup"]> = {}): K["OwnerPeriodCustomerGroup"] =>
   ({ code, order_count, order_percent, total_vnd: 3_000_000, per_order_vnd: 45_000, portions_per_order: "1.4", top_combo: "Đầy đủ trứng chín", peak_from: "06:30", peak_to: "07:30", ...p });
-const mau = (p: Partial<Khach> = {}): Khach => ({ period: dauKy(), read_at: MOC, rules: { quick_from: "06:30", quick_to: "08:00", quick_max_portions: 2, big_min_portions: 3 },
+const mau = (p: Partial<Khach> = {}): Khach => ({ period: dauKy(), angle: "ok", read_at: MOC, rules: { quick_from: "06:30", quick_to: "08:00", quick_max_portions: 2, big_min_portions: 3 },
   groups: [nhom("weekday_quick", 60, 60), nhom("delivery", 30, 30), nhom("big_preorder", 10, 10, { peak_from: null, peak_to: null, portions_per_order: "0.0", top_combo: null })],
   returning: { people: 21, orders: 40, orders_per_person: "1.9", unidentified_orders: 2, new_people: 8, returning_orders: 25, returning_percent: 63, previous_returning_percent: 55 },
   needs: { late_delivery_orders: 12, late_from: "07:00", late_to: "09:00", choices: [{ name: "Nhân", quantity: 200, options: [{ name: "Thịt + mộc nhĩ", quantity: 104, percent: 52 }, { name: "Chay", quantity: 96, percent: 48 }] }] },
@@ -80,11 +80,12 @@ describe("Khách và nhu cầu", () => {
   });
   it("A2: ô Sao vào dải số, chạm thì mở phần sao; chưa ai chấm thì không ra số 0", async () => {
     const so = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
-    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], read_at: MOC };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: so, previous: so, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
     moKy({ customers: mau(), overview });
     const nut = await screen.findByRole("button", { name: "Sao: 4,6 8 bàn, tới khối Khách và nhu cầu" }); fireEvent.click(nut);
     expect(await screen.findByRole("button", { name: "Ẩn Khách chấm 4,6 sao" })).toBeTruthy();
     cleanup(); moKy({ customers: mau({ ratings: { ...mau().ratings, average: null, tables: 0, count: 0 } }), overview });
     expect(await screen.findByRole("button", { name: "Sao: chưa chấm, tới khối Khách và nhu cầu" })).toBeTruthy();
   });
+  it("TKY-25 A1: chạm góc Khách thì mở đúng phần, tiêu điểm tới tiêu đề", async () => { moKy({ customers: mau() }); await chamGoc("Khách", /^KháchỔnChấm 4,6 sao, 9 lượt/, "Khách cần gì"); });
 });

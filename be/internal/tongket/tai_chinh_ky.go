@@ -147,6 +147,7 @@ type TaiChinhKy struct {
 	HasOwnerWage bool          `json:"has_owner_wage"`
 	Forecast     UocHetKyNay   `json:"forecast"`
 	WhatIf       *HeSoThu      `json:"what_if"`
+	Angle        string        `json:"angle"`
 	ReadAt       time.Time     `json:"read_at"`
 }
 
@@ -185,6 +186,7 @@ func docTaiChinh(ctx context.Context, tx pgx.Tx, moc time.Time, period, date str
 	if out.Profit, err = GopLai(lai); err != nil {
 		return out, err
 	}
+	out.Angle = gocTaiChinh(out.Profit)
 	ban := map[string]int64{}
 	for _, x := range ky.Nay {
 		ban[x.SaleDate] = x.OrderCount

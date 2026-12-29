@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { components } from "@/lib/api/schema";
 
 import { tepKeToan } from "../_components/tep-ke-toan";
-import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+import { chamGoc, dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
 
 type K = components["schemas"];
 type KT = K["OwnerPeriodAccounting"];
@@ -20,7 +20,7 @@ const CHI: KT["spent"] = { items: [{ code: "wages", expense_category_id: null, n
 const NO: KT["open"] = { as_of: "2026-10-16", customer_debt_vnd: 40_000, customer_debts: 1, oldest_debt_date: "2026-10-01", prepaid_vnd: 70_000, prepaid_orders: 1, supplier_debt_vnd: 220_000, advances_vnd: 200_000 };
 const quy = (p: Partial<K["OwnerPeriodAccountingQuarter"]>): K["OwnerPeriodAccountingQuarter"] => ({ quarter: 3, from: "2026-08-01", to: "2026-09-30", late_start: true, running: false, revenue_vnd: 40_000_000, months: [{ month: "2026-08", revenue_vnd: 1_000_000 }, { month: "2026-09", revenue_vnd: 2_000_000 }], ...p });
 const NGAY: K["OwnerPeriodAccountingDay"] = { sale_date: "2026-10-12", order_count: 12, sales_vnd: 900, refunds_vnd: 30, revenue_vnd: 870, cash_vnd: 500, transfer_vnd: 300, debt_vnd: 100, till_vnd: 50, own_vnd: 60, till_status: "reconciled", gap_vnd: 0 };
-const mau = (p: Partial<KT> = {}): KT => ({ period: dauKy(), read_at: MOC, profit: LAI, till: KET, received: THU, spent: CHI, open: NO, year: { year: 2026, revenue_vnd: 51_000_000, quarters: [quy({}), quy({ quarter: 4, from: "2026-10-01", to: "2026-10-16", late_start: false, running: true, revenue_vnd: 12_000_000, months: [{ month: "2026-10", revenue_vnd: 12_000_000 }] })] },
+const mau = (p: Partial<KT> = {}): KT => ({ period: dauKy(), angle: "watch", read_at: MOC, profit: LAI, till: KET, received: THU, spent: CHI, open: NO, year: { year: 2026, revenue_vnd: 51_000_000, quarters: [quy({}), quy({ quarter: 4, from: "2026-10-01", to: "2026-10-16", late_start: false, running: true, revenue_vnd: 12_000_000, months: [{ month: "2026-10", revenue_vnd: 12_000_000 }] })] },
   days: [NGAY, { ...NGAY, sale_date: "2026-10-13", till_status: "open", gap_vnd: null }], ...p });
 const mo = (p?: Partial<KT>) => moKy({ accounting: mau(p) });
 async function moKhoi() { const k = await vungKhoi("Kế toán"); fireEvent.click(k.getByRole("button", { name: "Hiện Kế toán" })); return k; }
@@ -60,4 +60,5 @@ describe("Kế toán", () => {
     const tao = vi.fn(() => "blob:x"); vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: tao, revokeObjectURL: vi.fn() })); vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     mo(); const p = await moPhan("Số đưa cho kế toán"); fireEvent.click(p.getByRole("button", { name: "Tải số từng ngày của tuần này" })); expect(tao).toHaveBeenCalledTimes(1); expect(p.getByRole("status").textContent).toMatch(/^Đã tải tệp/);
   });
+  it("TKY-25 A1: chạm góc Kế toán thì mở đúng phần, tiêu điểm tới tiêu đề", async () => { mo(); await chamGoc("Kế toán", /^Kế toánĐể ý1 ngày két lệch\. 2 ngày chưa đối soát\. 1 ngày đóng mà không đếm\.$/, "Két khớp hay lệch"); });
 });

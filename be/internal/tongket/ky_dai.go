@@ -90,6 +90,8 @@ type NhinChung struct {
 	Daily          []NgayKy  `json:"daily"`
 	PreviousDaily  []NgayKy  `json:"previous_daily"`
 	Monthly        []ThangKy `json:"monthly"`
+	Channels       []KenhKy  `json:"channels"`
+	Angle          string    `json:"angle"`
 	ReadAt         time.Time `json:"read_at"`
 }
 
@@ -235,6 +237,7 @@ func (s *Service) DocNhinChung(ctx context.Context, nguoi int64, period, date st
 		return out, err
 	}
 	out.Change = doiKy(out.Period, out.Current, out.Previous)
+	out.Channels, out.Angle = kenhKy(out.Current, out.Change), gocBanHang(out.Change.RevenuePercent)
 	if out.Profit, err = GopLai(lai); err != nil {
 		return out, err
 	}

@@ -110,6 +110,7 @@ type VanHanhKy struct {
 	Tables     LuotBanKy    `json:"tables"`
 	Deliveries GiaoKy       `json:"deliveries"`
 	Outages    MatMayKy     `json:"outages"`
+	Angle      string       `json:"angle"`
 	ReadAt     time.Time    `json:"read_at"`
 }
 
@@ -179,6 +180,7 @@ func docVanHanhCacNgay(ctx context.Context, tx pgx.Tx, moc time.Time, period, da
 	}
 	dsNay = chonNgayBan(nay, so)
 	out.Current = gomVanHanh(dsNay)
+	out.Angle = gocVanHanh(out.Current)
 	out.Conditions, out.Habits = gomDieuKien(dsNay), gomNep(dsNay)
 	if d.PreviousComparable {
 		cu := gomVanHanh(chonNgayBan(truoc, so))

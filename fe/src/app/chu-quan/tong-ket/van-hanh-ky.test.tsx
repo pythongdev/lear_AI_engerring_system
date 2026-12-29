@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+import { chamGoc, dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
 
 type K = components["schemas"];
 type VH = K["OwnerPeriodOperations"];
@@ -23,7 +23,7 @@ const chayBan: Pick<VH, "stages" | "tables" | "deliveries" | "outages"> = {
   tables: { tables: 15, turns: 400, turns_per_table: "3.4", unclear_turns: 6, sit_minutes: 31, peak_turns: "41.0", peak_capacity: "55.2", peak_percent: 74, near_full: false, full_days: 2, full_minutes: 12 },
   deliveries: { orders: 40, per_day: "8.0", timed_orders: 36, late_orders: 3, on_time_percent: 91, after_peak_orders: 5 },
   outages: { count: 2, minutes: 25, items: [{ date: "2026-10-16", from: "07:10", minutes: null }, { date: "2026-10-13", from: "08:00", minutes: 25 }] } };
-const mau = (p: Partial<VH> = {}): VH => ({ period: dauKy(), read_at: MOC, rules: { wait_minutes: 10, max_wait_tables: 3, peak_from: "07:00", peak_to: "09:00", condition_count: 7, near_full_percent: 90 }, current: so(), previous: so({ peak_wait_minutes: "8.0", long_wait_tables: 5, short_handed_days: 0 }),
+const mau = (p: Partial<VH> = {}): VH => ({ period: dauKy(), angle: "watch", read_at: MOC, rules: { wait_minutes: 10, max_wait_tables: 3, peak_from: "07:00", peak_to: "09:00", condition_count: 7, near_full_percent: 90 }, current: so(), previous: so({ peak_wait_minutes: "8.0", long_wait_tables: 5, short_handed_days: 0 }),
   conditions: [dk("workers", 1, 2, ["2026-10-14"]), dk("waiting", 6, 0, ["2026-10-15", "2026-10-13", "2026-10-12", "2026-10-11"]), dk("cancellations", 0, 3, [], false), dk("refunds", 1, 0, ["2026-10-13"], false), dk("wrong_makes", 0, 0), dk("intake_pauses", 0, 0, [], false), dk("cash", 0, 3, [], false)],
   habits: [nep("minimum_set", 9), nep("enough_workers", 6), nep("supplies_used", 9), nep("wages", 8), nep("weather", 2), nep("cash", 9)], ...chayBan, ...p });
 const mo = (p?: Partial<VH>, cua: Record<string, unknown> = {}) => moKy({ operations: mau(p), ...cua });
@@ -78,7 +78,7 @@ describe(TEN, () => {
   });
   it("A2: ô Chờ ở dải số và điều vận hành ở Đáng chú ý; thiếu số thì không khen", async () => {
     const n = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 7_600_000 }, order_count: 185, revenue_per_sale_day_vnd: 1, revenue_per_order_vnd: 1, orders_per_sale_day: 37, by_channel: [] };
-    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: n, previous: n, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], read_at: MOC };
+    const overview: K["OwnerPeriodOverview"] = { period: dauKy(), current: n, previous: n, change: { basis: "total", revenue_percent: 9, order_percent: 8, by_channel: [] }, profit: null, previous_profit: null, daily: [], previous_daily: [], monthly: [], channels: [], angle: "ok", read_at: MOC };
     mo({}, { overview });
     const o = await screen.findByRole("button", { name: "Chờ: 7,5 phút, tới khối Quán chạy có trơn tru không" });
     expect(await screen.findByRole("button", { name: /^4 trên 9 ngày chạy trơn tru3 ngày chưa đủ số\. Vướng nhiều nhất/ })).toBeTruthy();
@@ -128,4 +128,5 @@ describe("TKY-21", () => {
     cleanup(); const goi = mo({ period: dauKy({ from: "2026-10-05", to: "2026-10-11", end: "2026-10-11" }) }, { "/recurring-tasks": { tasks: [viec], due_count: 1, read_at: MOC } });
     expect((await moPhan("Điện, mạng, đồ nghề")).queryByText("Việc định kỳ")).toBeNull(); expect(goi).not.toContain("/recurring-tasks");
   });
+  it("TKY-25 A1: chạm góc Vận hành thì mở đúng phần, tiêu điểm tới tiêu đề", async () => { mo(); await chamGoc("Vận hành", /^Vận hànhĐể ý4 trên 9 ngày trơn tru\. 3 ngày chưa đủ số\. Khách chờ 7,5 phút giờ đông\.$/, "Chậm ở khâu nào"); cleanup(); mo({ angle: "not_enough", current: so({ smooth_days: 0, snag_days: 0, incomplete_days: 9 }) }); await chamGoc("Vận hành", /^Vận hànhChưa đủ sốChưa đủ số để nói ngày nào trơn tru\. Khách chờ/, "Chậm ở khâu nào"); });
 });

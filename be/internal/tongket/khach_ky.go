@@ -122,6 +122,7 @@ type KhachCuaKy struct {
 	Returning KhachQuayLai `json:"returning"`
 	Needs     NhuCauKhach  `json:"needs"`
 	Ratings   SaoKy        `json:"ratings"`
+	Angle     string       `json:"angle"`
 	ReadAt    time.Time    `json:"read_at"`
 }
 
@@ -189,6 +190,7 @@ func docKhachKy(ctx context.Context, tx pgx.Tx, moc time.Time, period, date stri
 		return out, err
 	}
 	out.Ratings = gomSao(sao)
+	out.Angle = gocKhach(out.Ratings)
 	if d.PreviousComparable {
 		cu, e := repo.docKhachSao(ctx, d.PreviousFrom, d.PreviousTo)
 		if e != nil {

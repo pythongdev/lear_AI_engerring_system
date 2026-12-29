@@ -137,6 +137,7 @@ type KeToanKy struct {
 	Open     ConLaiKy     `json:"open"`
 	Year     NamKeToan    `json:"year"`
 	Days     []NgayKeToan `json:"days"`
+	Angle    string       `json:"angle"`
 	ReadAt   time.Time    `json:"read_at"`
 }
 
@@ -171,6 +172,7 @@ func docKeToan(ctx context.Context, tx pgx.Tx, moc time.Time, period, date strin
 		return out, err
 	}
 	out.Till, out.Received = ketKy(out.Days, xong), tienVao(out.Days)
+	out.Angle = gocKeToan(out.Till)
 	if tong := out.Received.CashVnd + out.Received.TransferVnd + out.Received.DebtVnd; tong != out.Received.SalesVnd {
 		return out, fmt.Errorf("tiền bán %s–%s: %d, cộng ba cách trả ra %d", d.From, d.To, out.Received.SalesVnd, tong)
 	}

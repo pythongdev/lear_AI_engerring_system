@@ -15,7 +15,7 @@ afterEach(cleanup);
 const f = (p: Partial<Sua> & Pick<Sua, "code" | "metric_code">): Sua => ({ menu_item_id: null, menu_combo_id: null, name: null, long_wait_tables: null, weekend_percent: null, weekend_focus: null, days: null, peak_wait_minutes: null, change_percent: null, revenue_percent: null, base_per_sale_day: null, per_sale_day: null, dates: [], ...p });
 const CHO = f({ code: "waiting", metric_code: "long_wait_tables", long_wait_tables: 6, weekend_percent: 67, weekend_focus: true, days: 1 });
 const XUONG = f({ code: "dish_down", metric_code: "dish_quantity", menu_combo_id: 7, name: "Suất trứng", base_per_sale_day: "20.0", per_sale_day: "15.5", change_percent: -23 });
-const nen = (fixes: Sua[]): K["OwnerPeriodFixes"] => ({ period: dauKy(), fixes, read_at: MOC });
+const nen = (fixes: Sua[], risks: K["OwnerPeriodRisk"][] = []): K["OwnerPeriodFixes"] => ({ period: dauKy(), fixes, risks, read_at: MOC });
 const ben = (days: number, value: string | null) => ({ from: "2026-09-01", to: "2026-09-28", days, value });
 const viec = (id: number, p: Partial<Viec> = {}): Viec => ({ improvement_trial_id: id, body: `Việc ${id}`, start_date: "2026-10-01", metric_code: "peak_wait", menu_item_id: null, menu_combo_id: null, dish_name: null, fix_code: null, created_at: MOC,
   result: { outcome: "trying", before: ben(24, "8.5"), after: null, change_percent: null, finished: false }, ...p });
@@ -109,5 +109,16 @@ describe(TEN, () => {
     expect(await (await moPhan("Nên sửa gì trước")).findByText(/Chưa đọc được việc nên sửa/)).toBeTruthy();
     cleanup(); moKy({ fixes: nen([CHO]) }); const p = await moPhan("Nên sửa gì trước");
     expect((await p.findByRole<HTMLButtonElement>("button", { name: /^Thử việc này/ })).disabled).toBe(true);
+  });
+  it("TKY-25 A3: chỗ dễ khựng lại nói theo việc, chỉ nêu điều có số; lãi thiếu số thì không nói mất bao nhiêu", async () => {
+    const r = (p: Partial<K["OwnerPeriodRisk"]> & Pick<K["OwnerPeriodRisk"], "code">): K["OwnerPeriodRisk"] => ({ station_codes: [], name: null, percent: null, rise_percent: null, amount_vnd: null, monthly_vnd: null, ...p });
+    const RUI = [r({ code: "one_person_station", station_codes: ["trang_banh"], amount_vnd: 1_500_000 }), r({ code: "top_supply", name: "Gạo", percent: 41, rise_percent: 10, amount_vnd: 300_000 }), r({ code: "weekend", percent: 38 }), r({ code: "closure", monthly_vnd: 9_000_000 })];
+    moKy({ fixes: nen([], RUI) }); let p = await moPhan("Chỗ quán dễ khựng lại"); await p.findByRole("list");
+    expect(p.getAllByRole("listitem").map((x) => x.textContent!.replace(/\s/g, " "))).toEqual([
+      "Người làm việc tráng bánh nghỉChỉ một người làm được: tráng bánh. Nghỉ một ngày thì cả ngày bán 1,5 tr dễ bị ảnh hưởng.Phòng sẵn: cho thêm một người học việc này lúc quán vắng.",
+      "Gạo lên giá hoặc hết hàngGạo chiếm 41% tiền nguyên liệu. Lên 10% thì 30 ngày bán lãi bớt 300.000 đ.Phòng sẵn: có sẵn số của thêm một mối gạo.",
+      "Cuối tuần gặp mưa toThứ Bảy và Chủ nhật mang về 38% tiền bán.Phòng sẵn: hôm ấy báo khách quen là quán vẫn nhận giao.",
+      "Phải đóng cửa dài ngàyCác khoản trả theo tháng vẫn hết 9,0 tr một tháng.Phòng sẵn: để riêng ít nhất 9,0 tr, chỉ dùng khi quán phải nghỉ."]);
+    cleanup(); moKy({ fixes: nen([]) }); p = await moPhan("Chỗ quán dễ khựng lại"); expect(await p.findByText("Kỳ này chưa đủ số để nói chỗ nào dễ khựng lại.")).toBeTruthy();
   });
 });

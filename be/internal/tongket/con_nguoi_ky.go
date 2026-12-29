@@ -118,6 +118,8 @@ type ConNguoiKy struct {
 	Stations              TramKy       `json:"stations"`
 	Tasks                 ViecKy       `json:"tasks"`
 	Reviews               DanhGiaKy    `json:"reviews"`
+	Staffing              DuNguoiKy    `json:"staffing"`
+	Angle                 string       `json:"angle"`
 	ReadAt                time.Time    `json:"read_at"`
 }
 
@@ -178,6 +180,17 @@ func docConNguoi(ctx context.Context, tx pgx.Tx, moc time.Time, period, date str
 		return out, err
 	}
 	out.Leave.NoBreakPeople = khongNghi(ky.Nay, theo, nenDen)
+	so, err := repo.docVanHanhNgay(ctx, d.From, d.To)
+	if err != nil {
+		return out, err
+	}
+	// Cùng tập ngày với điều kiện đủ người của khối Quán chạy có trơn tru không: hôm nay chưa xong nên đứng ngoài.
+	xong := ky.Nay
+	if d.To == d.Today {
+		xong = xong[:len(xong)-1]
+	}
+	out.Staffing = duNguoi(chonNgayBan(xong, so))
+	out.Angle = gocConNguoi(out.Staffing)
 	out.Stations, err = repo.docTramNguoi(ctx)
 	return out, err
 }

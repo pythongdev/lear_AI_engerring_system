@@ -1,6 +1,6 @@
 // TKY-03 (ADR-186): bốn kỳ của trang Tổng kết và khối *Nhìn chung*. Số của mẫu cố ý không khớp phép cộng ở những chỗ màn có thể lén tự tính:
 // màn phải bày đúng số backend trả.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiProvider } from "@/lib/api/provider";
@@ -28,6 +28,9 @@ const lai = (p: Partial<K["OwnerPeriodProfit"]> = {}): K["OwnerPeriodProfit"] =>
   from: "2026-10-12", to: "2026-10-16", revenue_vnd: 7_600_000, expense_total_vnd: 6_000_000, profit_vnd: 1_600_000, profit_percent: 21, status: "final", missing_days: 0, provisional_days: 0,
   items: [khoan("supplies", 3_000_000, 39), khoan("wages", 2_000_000, 26), khoan("monthly_expenses", 1_000_000, 14, { expense_category_id: 5, name: "Tiền thuê nhà" })], missing: [], ...p,
 });
+// Phần trăm và tiền cố ý không khớp phép chia, để màn nào tự tính thì đỏ.
+const KENH: NhinChung["channels"] = [{ group_code: "table_session", total_vnd: 5_000_000, order_count: 120, percent: 71, per_order_vnd: 41_000, change_percent: 12 }, { group_code: "delivery", total_vnd: 1_600_000, order_count: 40, percent: 20, per_order_vnd: 39_500, change_percent: -4 },
+  { group_code: "pickup", total_vnd: 900_000, order_count: 25, percent: 9, per_order_vnd: 35_500, change_percent: null }, { group_code: "phone_preorder", total_vnd: 0, order_count: 0, percent: 0, per_order_vnd: null, change_percent: null }];
 /** Tuần 12/10 tới 18/10/2026, đọc hôm thứ Sáu 16/10. */
 function tuan(p: Partial<NhinChung> = {}, ky: Partial<NhinChung["period"]> = {}): NhinChung {
   return {
@@ -38,7 +41,7 @@ function tuan(p: Partial<NhinChung> = {}, ky: Partial<NhinChung["period"]> = {})
     profit: lai(), previous_profit: lai({ profit_percent: 18, items: [khoan("supplies", 2_900_000, 41)] }),
     daily: [ngay("2026-10-12", 1_300_000, 30), ngay("2026-10-13", 1_100_000, 28, ["mua", "ret"]), ngay("2026-10-14", 1_900_000, 45, null), ngay("2026-10-15", 1_500_000, 40), ngay("2026-10-16", 900_000, 20, [])],
     previous_daily: [ngay("2026-10-05", 1_250_000, 30), ngay("2026-10-06", 1_000_000, 28), ngay("2026-10-07", 1_700_000, 45), ngay("2026-10-08", 1_450_000, 40), ngay("2026-10-09", 1_600_000, 27)],
-    monthly: [], read_at: "2026-10-16T01:40:00Z", ...p,
+    monthly: [], channels: KENH, angle: "ok", read_at: "2026-10-16T01:40:00Z", ...p,
   };
 }
 const soNgay: K["SaleDaySummary"] = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1, reconciliation_status: null, paper_entries_pending: 0 },
@@ -238,5 +241,26 @@ describe("A4: từng trạng thái", () => {
     expect(screen.queryByText(/Ít nhất/)).toBeNull();
     expect((await khoi()).textContent).not.toContain("Tuần trước");
     expect((await khoi()).textContent).not.toContain("kỳ trước 18%");
+  });
+  it("TKY-25: Bán qua đâu dùng đúng số backend; kênh không có đơn vẫn có dòng, không nói mỗi đơn 0 đ", async () => {
+    thamSo = "ky=tuan&ngay=2026-10-16"; mo(); fireEvent.click(await within(await khoi()).findByRole("button", { name: "Hiện Bán qua đâu" }));
+    expect(within(screen.getByRole("list", { name: "Bán qua đâu" })).getAllByRole("listitem").map((x) => x.textContent!.replace(/\s/g, " "))).toEqual([
+      "Tại bàn (quét QR và nhân viên đặt hộ)120 đơn, mỗi đơn 41.000 đ, tăng 12%71%5,0 tr", "Web giao hàng40 đơn, mỗi đơn 39.500 đ, giảm 4%20%1,6 tr", "Web đến lấy25 đơn, mỗi đơn 35.500 đ9%900.000 đ", "Đặt trước qua điện thoạiChưa có đơn nào0%0 đ"]);
+  });
+  it("TKY-25 A2: năm cửa kia lỗi thì chỉ năm góc ấy báo, góc Bán hàng vẫn đủ câu", async () => {
+    thamSo = "ky=tuan&ngay=2026-10-16"; mo(); const g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" }));
+    expect(await g.findByText("5 góc chưa đủ số")).toBeTruthy();
+    // Khối dựng sau đọc lại cửa vừa lỗi, nên đợi mọi góc dừng hẳn.
+    await waitFor(() => expect(g.getAllByRole("listitem").map((x) => x.textContent!.replace(/\s/g, " "))).toEqual(["Bán hàngỔnTiền bán tăng 9%. Đang bán 1,5 tr một ngày.", ...["Khách", "Vận hành", "Con người", "Tài chính", "Kế toán"].map((t) => `${t}Chưa đọc đượcChạm để tới chỗ đọc lại.`)]));
+    fireEvent.click(g.getByRole("button", { name: /^Kế toán/ })); await screen.findByRole("button", { name: "Ẩn Kế toán" });
+    await waitFor(() => expect([document.activeElement?.tagName, document.activeElement?.textContent]).toEqual(["H2", "Kế toán"]));
+  });
+  it("TKY-25: góc để ý và góc chưa so được có nhãn riêng; kỳ trống thì không kể góc nào", async () => {
+    thamSo = "ky=tuan&ngay=2026-10-16"; mo(() => ({ status: 200, body: tuan({ angle: "watch", change: { basis: "total", revenue_percent: -5, order_percent: -5, by_channel: [] } }) }));
+    let g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" })); expect(await g.findByText("1 góc cần để ý")).toBeTruthy(); expect(g.getByText("Để ý")).toBeTruthy();
+    cleanup(); mo(() => ({ status: 200, body: tuan({ angle: "not_enough", change: { basis: "total", revenue_percent: null, order_percent: null, by_channel: [] } }, { previous_comparable: false }) }));
+    g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" })); expect(await g.findByText(/^Bán 1,5 tr một ngày\. Chưa có kỳ trước để so\.$/)).toBeTruthy(); expect(g.getByText("Chưa đủ số")).toBeTruthy(); expect(g.queryByText("Ổn")).toBeNull();
+    cleanup(); mo(() => ({ status: 200, body: tuan({ daily: [], channels: [] }, { sale_days: 0 }) })); g = within(await screen.findByRole("region", { name: "Quán nhìn từ sáu góc" }));
+    expect(await g.findByText("Kỳ này chưa có hoá đơn nào.")).toBeTruthy(); expect(g.queryByRole("list")).toBeNull();
   });
 });

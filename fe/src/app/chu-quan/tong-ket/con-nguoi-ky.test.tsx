@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
 
-import { dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
+import { chamGoc, dauKy, dongCuaDs, MOC, moKy, vungKhoi } from "./khoi-ky.test-utils";
 
 type K = components["schemas"];
 type CN = K["OwnerPeriodPeople"];
@@ -16,7 +16,7 @@ const NGHI: K["OwnerPeriodLeave"] = { notices: 2, notice_days: 1, no_break_peopl
 const TRAM: K["OwnerPeriodStationCover"] = { recorded: true, thin_stations: 4, items: [{ station_code: "quay", people: 2 }, { station_code: "trang_banh", people: 1 }, { station_code: "gap_banh", people: 0 }, { station_code: "canh", people: 1 }, { station_code: "don_ban", people: 1 }] };
 const thu = (weekday: number, days: number, revenue_per_hour_vnd: number | null) => ({ weekday, days, revenue_per_hour_vnd });
 const NHIP: K["OwnerPeriodLabourRhythm"] = { from: "2026-09-18", to: "2026-10-15", status: "uneven", weekdays: [thu(1, 4, 150_000), thu(2, 0, null), thu(6, 4, 210_000)], heavy_weekday: 6, light_weekday: 1, gap_percent: 41 };
-const mau = (p: Partial<CN> = {}): CN => ({ period: dauKy(), read_at: MOC, rules: { late_minutes: 5, min_weekday_days: 3, uneven_percent: 12, min_days_for_no_break: 7 }, current: GIO, previous: { ...GIO, work_minutes: 4_000, late_cells: 1, timed_cells: 9 },
+const mau = (p: Partial<CN> = {}): CN => ({ period: dauKy(), staffing: { days: 4, short_handed_days: 1, unrecorded_days: 0 }, angle: "watch", read_at: MOC, rules: { late_minutes: 5, min_weekday_days: 3, uneven_percent: 12, min_days_for_no_break: 7 }, current: GIO, previous: { ...GIO, work_minutes: 4_000, late_cells: 1, timed_cells: 9 },
   revenue_per_hour_percent: -6, rhythm: NHIP, leave: NGHI, stations: TRAM, tasks: { assigned: 8, done: 6, done_percent: 74 }, reviews: { good: 2, ok: 1, needs_work: 0 }, ...p });
 const mo = (p?: Partial<CN>) => moKy({ people: mau(p) });
 async function moKhoi() { const k = await vungKhoi("Con người"); fireEvent.click(k.getByRole("button", { name: "Hiện Con người" })); return k; }
@@ -73,4 +73,5 @@ describe("Con người", () => {
   it("Ax-3: cửa lỗi thì chỉ khối này báo", async () => {
     moKy({}); const k = await moKhoi(); expect(await k.findByText(/Chưa đọc được giờ công và người làm\./)).toBeTruthy(); expect(k.queryByRole("list")).toBeNull();
   });
+  it("TKY-25 A1: chạm góc Con người thì mở đúng phần, tiêu điểm tới tiêu đề", async () => { moKy({ people: mau() }); await chamGoc("Con người", /^Con ngườiĐể ýThiếu người 1 ngày/, "Ai thay được ai"); });
 });
