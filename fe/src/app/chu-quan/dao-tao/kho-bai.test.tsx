@@ -30,6 +30,7 @@ function mo(o: { ds?: () => Bai[]; doc?: () => Tra; ghi?: (g: Goi) => Tra; quay?
     goi.push(g);
     const r: Tra = g.method !== "GET" ? o.ghi?.(g) ?? { status: 200, body: BA[0] }
       : g.path === "/training-lessons" ? o.doc?.() ?? { status: 200, body: { training_lessons: o.ds?.() ?? BA } }
+      : g.path === "/training-progress" ? { status: 200, body: { people: [] } } : g.path.startsWith("/attendance-days") ? { status: 200, body: { attendance_days: [] } }
       : g.path.startsWith("/training-records") ? { status: 200, body: { training_records: [] } } : g.path === "/people" ? { status: 200, body: { people: [] } } : { status: 200, body: { assigned_tasks: [] } };
     if (r === "mat") throw new TypeError("mất mạng");
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });

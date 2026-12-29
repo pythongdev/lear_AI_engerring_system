@@ -31,7 +31,8 @@ export function useHuongDan(viec: number | undefined, an: boolean) {
 function useGhi<B, R>(key: string, gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: gui, retry: false, onSuccess: async (r) => {
-    if (r.ok || daDoi(r.failure)) await qc.invalidateQueries({ queryKey: [key] });
+    // Ghi nhận đổi thì trạng thái bài suy từ nó cũng đổi.
+    if (r.ok || daDoi(r.failure)) await Promise.all((key === "training-records" ? [key, "training-progress"] : [key]).map((k) => qc.invalidateQueries({ queryKey: [k] })));
   } });
 }
 export function useThemGhiNhan() {

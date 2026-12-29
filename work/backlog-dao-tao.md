@@ -156,7 +156,15 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
   không hiện ở quầy, không báo lỗi.
 - A4 — Ghi nhận cũ không gắn bài vẫn đọc, sửa, ẩn được ở một chỗ có tên rõ. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau DTN-02, DTN-03. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau DTN-02, DTN-03. **Nhận việc:** Claude Opus medium, 2026-12-29, worktree DTN, nối tiếp DTN-03 trong một phiên.
+
+**Bằng chứng** (`fe/src/app/chu-quan/dao-tao/nguoi-hoc.test.tsx`):
+- A1 → nhóm *Hôm nay nên làm (A1)*, ba ca: chỉ người có ô công còn sống và có bài chờ kèm; không có gì thì không hiện; ô công chưa đọc được thì nói rõ.
+- A2 → nhóm *Ghi nhận theo bài (A2)*, ba ca: thiếu lời báo ở ô, mất phản hồi không tự gửi lại, quầy ghi được.
+- A3 → *năm trạm, dưới hai người thì thiếu người thay; từng người có tiến độ, bài dạy tiếp, lối sang hồ sơ*. Ca quầy ở nhóm A1 đếm cả việc không gọi cửa của chủ quán.
+- A4 → *ghi nhận cũ không gắn bài vẫn đọc, sửa được*. Mục có tên *Ghi nhận* ở trang Đào tạo.
+- Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, mọi mục, mọi dạng, mọi ngăn: không cuộn ngang, không chỗ bấm dưới 44 px. Ax-4 → dòng `/chu-quan/dao-tao` và `/quay/dao-tao`.
+- Chọn khi thi công: ở quầy không có *Hôm nay nên làm* và *Ai thay được ai*, vì ô công và trạm là cửa của riêng chủ quán.
 
 <a id="dtn-05"></a>
 ## DTN-05 — Người làm có trang Bài học của tôi

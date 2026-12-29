@@ -17,6 +17,9 @@ const coNoiDung = (v: { remark: string; rating: string }) => !!v.remark || !!v.r
 const canNoiDung = { path: ["remark"], message: "Cần ít nhất một nhận xét hoặc đánh giá." };
 const taoSchema = z.object({ ...noiDung, trainee_person_id: soMenu }).refine(coNoiDung, canNoiDung);
 const suaSchema = z.object({ ...noiDung, reason: chuMenu }).refine(coNoiDung, canNoiDung);
+// Ghi nhận gắn bài luôn có đánh giá; cần kèm thêm thì phải nói chỗ nào chưa được (ADR-189 điểm 4).
+const suaTheoBai = suaSchema.refine((v) => v.rating !== "", { path: ["rating"], message: "Chọn làm được hay cần kèm thêm." })
+  .refine((v) => v.rating !== "not_yet" || !!v.remark, { path: ["remark"], message: "Ghi chỗ chưa được để lần sau kèm đúng chỗ." });
 
 function OChon<T extends FieldValues>({ form, o, nhan, children, textarea = false, accept }: {
   form: UseFormReturn<T>; o: FieldPath<T>; nhan: string; children?: ReactNode; textarea?: boolean; accept?: string;
@@ -30,10 +33,10 @@ function OChon<T extends FieldValues>({ form, o, nhan, children, textarea = fals
     {error && <FieldError id={`${id}-loi`}>{error}</FieldError>}
   </Field>;
 }
-function CacOGhiNhan<T extends { remark: string; rating: string }>({ form }: { form: UseFormReturn<T> }) {
+function CacOGhiNhan<T extends { remark: string; rating: string }>({ form, coBai = false }: { form: UseFormReturn<T>; coBai?: boolean }) {
   return <><OChon form={form} o={"remark" as FieldPath<T>} nhan="Nhận xét" textarea />
     <OChon form={form} o={"rating" as FieldPath<T>} nhan="Đánh giá">
-      <option value="">Chưa đánh giá</option><option value="pass">Làm được</option><option value="not_yet">Chưa làm được</option>
+      {!coBai && <option value="">Chưa đánh giá</option>}<option value="pass">Làm được</option><option value="not_yet">{coBai ? "Cần kèm thêm" : "Chưa làm được"}</option>
     </OChon></>;
 }
 export function ThemGhiNhan({ nguoi, bao }: { nguoi: K["Person"][]; bao: Bao }) {
@@ -47,15 +50,15 @@ export function ThemGhiNhan({ nguoi, bao }: { nguoi: K["Person"][]; bao: Bao }) 
   </FormMenu>;
 }
 export function SuaGhiNhan({ t, bao, dong }: { t: K["TrainingRecord"]; bao: Bao; dong: () => void }) {
-  const luu = useSuaGhiNhan(t.training_record_id);
-  const form = useForm<z.infer<typeof suaSchema>>({ resolver: zodResolver(suaSchema), defaultValues: { remark: t.remark ?? "", rating: t.rating ?? "", reason: "" } });
+  const luu = useSuaGhiNhan(t.training_record_id), coBai = t.training_lesson_id !== null;
+  const form = useForm<z.infer<typeof suaSchema>>({ resolver: zodResolver(coBai ? suaTheoBai : suaSchema), defaultValues: { remark: t.remark ?? "", rating: t.rating ?? "", reason: "" } });
   return <FormMenu form={form} ten={`Sửa ghi nhận ${t.training_record_id}`} nut="Lưu thay đổi" cacO={["remark", "rating", "reason"]} {...loi} dong={dong}
     gui={async ({ remark, rating, reason }) => {
       const r = await luu.mutateAsync({ remark: remark || null, rating: rating || null, reason });
       if (!r.ok && daDoi(r.failure)) bao(loiDaoTao(r.failure));
       return r;
     }} daLuu={() => { bao("Đã sửa ghi nhận."); dong(); }}>
-    <CacOGhiNhan form={form} /><OMenu form={form} o="reason" nhan="Lý do" />
+    <CacOGhiNhan form={form} coBai={coBai} /><OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
 const anSchema = z.object({ reason: chuMenu });

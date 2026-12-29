@@ -27,7 +27,7 @@ const cungNoiDung = (a: NoiDung, b: NoiDung) => a.section === b.section && a.nam
 function useGhiBai<B>(gui: (b: B) => Promise<ApiResult<Bai>>) {
   const qc = useQueryClient();
   // Lời từ chối vì bài đã đổi, và lần gửi chưa rõ kết quả, đều cần đọc lại sổ thật.
-  return useMutation({ mutationFn: gui, retry: false, onSettled: () => qc.invalidateQueries({ queryKey: ["training-lessons"] }) });
+  return useMutation({ mutationFn: gui, retry: false, onSettled: () => Promise.all(["training-lessons", "training-progress"].map((k) => qc.invalidateQueries({ queryKey: [k] }))) });
 }
 export function useThemBai() {
   const api = useApi();
