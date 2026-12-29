@@ -459,7 +459,7 @@ bị nhắc những ngày trước khi dùng máy (ADR-186 điểm 3).
   Chưa nhìn được trên trang thật: bốn hướng mở rộng (`mr-giao`, `mr-mon`, `mr-gio`, `mr-hai`) vì cần đủ ba tháng số; mới có `mo-rong.test.tsx`.
 - A2 → từng cửa trả 500 ở cả bốn kỳ: chỉ khối ấy báo. 34 số khớp phản hồi API. Tiền bán, lãi cả tháng bằng cộng tay từng ngày: tháng 11 24.586.000 và −10.483.460, tháng 12 23.645.000 và −9.888.713.
 - A3 → khung FE dòng `/chu-quan/tong-ket` ở §2 và ba dòng §4; sổ này đã chuyển chỗ; cổng đầy đủ ghi ở thân commit.
-- A4 → **chờ chủ repo** mở trang trên điện thoại.
+- A4 → chủ repo, 2026-12-29, trả lời câu *"trang Tổng kết như vậy đã được chưa?"* sau khi nhận lệnh mở trên điện thoại: *"được rồi hãy tiếp tục"*. Không nói xem trên máy nào.
 
 **So với bản mẫu, từng phần.** *Có entry* là lý do đã ghi ở entry của bước ấy; lý do khác do Claude chọn, 2026-12-29.
 
