@@ -7,6 +7,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useNguoi } from "./du-lieu-nhan-vien";
 import { useViec } from "./du-lieu-giao-viec";
 import { useGhiNhan, useHuongDan, useAnGhiNhan, useAnHuongDan, type K } from "./du-lieu-dao-tao";
+import { DauTrangDaoTao, KhoBai } from "./kho-bai";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { ThemGhiNhan, SuaGhiNhan, AnDaoTao, GanHuongDan, SuaHuongDan, type Bao } from "./dao-tao-form";
 
 const luc = (iso: string | number) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -72,7 +74,9 @@ function DanhSachHuongDan({ viec, an }: { viec: number; an: boolean }) {
     </>}
   </div>;
 }
-export function TrangDaoTao() {
+const CAC_MUC = [{ ma: "bai", ten: "Bài học" }, { ma: "ghi-nhan", ten: "Ghi nhận" }, { ma: "viec", ten: "Hướng dẫn theo việc" }];
+/** chiDoc: khung quầy đọc bài học, không thêm, sửa, ẩn (ADR-189 điểm 3). Ghi nhận và hướng dẫn theo việc giữ như cũ ở cả hai khung. */
+export function TrangDaoTao({ chiDoc = false }: { chiDoc?: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const nguoi = soDuong(params.get("nguoi"));
@@ -80,6 +84,9 @@ export function TrangDaoTao() {
   const rawViec = params.get("viec");
   const viec = soDuong(rawViec);
   const anHD = params.get("an-hd") === "1";
+  // Link cũ chỉ có ?viec= hay ?nguoi= vẫn mở đúng mục.
+  const muc = CAC_MUC.find((m) => m.ma === params.get("muc"))?.ma ?? (rawViec !== null ? "viec" : params.has("nguoi") || an ? "ghi-nhan" : "bai");
+  const [them, setThem] = useState(false);
   const q = useGhiNhan(nguoi, an);
   const people = useNguoi();
   const tasks = useViec();
@@ -91,9 +98,11 @@ export function TrangDaoTao() {
     if (value) next.set(key, value); else next.delete(key);
     router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
   }
-  return <div className="mx-auto w-full max-w-4xl space-y-8 p-4 sm:p-6">
-    <h1 className="text-2xl font-semibold">Đào tạo</h1>
-    <section aria-label="Ghi nhận đào tạo" className="space-y-4">
+  return <div className="mx-auto w-full max-w-6xl space-y-6 pb-6 sm:p-6">
+    <DauTrangDaoTao chiDoc={chiDoc} them={() => { if (muc !== "bai") doi("muc", "bai"); setThem(true); }} />
+    <BoChonLocCham nhan="Xem mục" cacMuc={CAC_MUC} dangChon={muc} chon={(m) => doi("muc", m)} className="flex flex-wrap gap-2 px-3 sm:px-0" />
+    {muc === "bai" && <KhoBai chiDoc={chiDoc} bai={soDuong(params.get("bai"))} moBai={(id) => doi("bai", id ? String(id) : "")} them={them} dongThem={() => setThem(false)} />}
+    {muc === "ghi-nhan" && <section aria-label="Ghi nhận đào tạo" className="space-y-4 px-3 sm:px-0">
       <h2 className="text-xl font-semibold">Ghi nhận đào tạo</h2>
       <label className="block">Lọc người <select value={nguoi ?? ""} onChange={(e) => doi("nguoi", e.target.value)} className="rounded-md border bg-background p-2">
         <option value="">Mọi người</option>{(people.data?.people ?? []).map((p) => <option key={p.person_id} value={p.person_id}>{p.display_name}</option>)}
@@ -105,8 +114,8 @@ export function TrangDaoTao() {
       <TrangThai q={q} ten="ghi nhận" daGhi={thongBao.startsWith("Đã ")} />
       {q.data && (q.data.training_records.length === 0 ? <p>Chưa có ghi nhận nào.</p> : <ul aria-label="Danh sách ghi nhận">{q.data.training_records.map((t) => <GhiNhan key={t.training_record_id} t={t} bao={bao} />)}</ul>)}
       <ThemGhiNhan nguoi={people.data?.people ?? []} bao={bao} />
-    </section>
-    <section aria-label="Hướng dẫn theo việc" className="space-y-4">
+    </section>}
+    {muc === "viec" && <section aria-label="Hướng dẫn theo việc" className="space-y-4 px-3 sm:px-0">
       <h2 className="text-xl font-semibold">Hướng dẫn theo việc</h2>
       <TrangThai q={tasks} ten="danh sách việc" />
       <Button variant="outline" disabled={tasks.isFetching} onClick={() => void tasks.refetch()}>Đọc lại danh sách việc</Button>
@@ -118,6 +127,6 @@ export function TrangDaoTao() {
       <label className="block"><input type="checkbox" checked={anHD} onChange={(e) => doi("an-hd", e.target.checked ? "1" : "")} /> Kèm hướng dẫn đã ẩn</label>
       {rawViec === null ? <p>Chọn một việc để xem hướng dẫn.</p> : viec === undefined ? <p role="alert">Không tìm thấy việc này</p>
         : <DanhSachHuongDan key={viec} viec={viec} an={anHD} />}
-    </section>
+    </section>}
   </div>;
 }

@@ -129,7 +129,16 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A4 — Ở `/quay/dao-tao` cùng danh sách, không có nút thêm, sửa, ẩn. Có test.
 - A5 — Chủ repo mở `/chu-quan/dao-tao`, thêm một bài, dán link video thật và xem được trong trang. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau DTN-01. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau DTN-01. **Nhận việc:** 2026-12-29, Claude Opus medium, `../lean_wt/DTN`, nhánh `DTN`, từ DTN-02.
+
+**Bằng chứng** (`fe/src/app/chu-quan/dao-tao/kho-bai.test.tsx`):
+- A1 → nhóm *danh sách (A1)*, năm ca; ảnh hỏng hay video đã mất thì về ảnh của phần.
+- A2 → nhóm *xem một bài (A2)*; mở thử ở máy: khung YouTube phát ngay trong ngăn.
+- A3 → nhóm *chủ quán sửa (A3)*, sáu ca: gửi trùng, mất phản hồi, người khác vừa sửa, dán, gỡ, ẩn.
+- A4 → *quầy đọc cùng danh sách, không có nút thêm, sửa, ẩn hay đổi video*.
+- A5 → **chờ chủ repo mở thử với video thật của quán.**
+- Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, ba dạng, ngăn xem, ngăn sửa: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 20 · 30 px. Ax-4 → hai dòng §2 và dòng `/quay/dao-tao`.
+- Chọn khi thi công: trang chia mục bằng `?muc=`; link cũ `?nguoi=`, `?an=`, `?viec=` vẫn mở đúng mục.
 
 <a id="dtn-04"></a>
 ## DTN-04 — Ghi nhận theo bài ở trang Đào tạo

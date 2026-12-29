@@ -81,6 +81,7 @@ async function formGan() {
 }
 
 describe("Đào tạo — ghi nhận", () => {
+  beforeEach(() => { nav.search = "muc=ghi-nhan"; }); // DTN-03: trang mở sẵn ở Bài học
   it("bày đúng thứ tự backend với ba nhãn đánh giá; không gửi lọc khi URL trống", async () => {
     const g = mo(); const list = await screen.findByRole("list", { name: "Danh sách ghi nhận" });
     const rows = within(list).getAllByRole("listitem");
@@ -147,6 +148,7 @@ describe("Đào tạo — ghi nhận", () => {
 
 describe("Đào tạo — hướng dẫn theo việc", () => {
   it("chưa chọn việc thì không đọc hướng dẫn", async () => {
+    nav.search = "muc=viec";
     const g = mo(); expect(await screen.findByText("Chọn một việc để xem hướng dẫn.")).toBeTruthy();
     expect(g.some((x) => x.path.includes("/guides"))).toBe(false);
   });

@@ -17,7 +17,7 @@ let duongDan = "/quay";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push: vi.fn() }),
   usePathname: () => duongDan,
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(duongDan === "/quay/dao-tao" ? "muc=ghi-nhan" : ""), // DTN-03: bộ lọc nằm ở mục Ghi nhận
 }));
 beforeEach(() => replace.mockReset());
 afterEach(cleanup);
@@ -71,6 +71,6 @@ describe("khung quầy — giao việc và đào tạo (T-212)", () => {
     const loc = await screen.findByLabelText("Lọc người");
     await waitFor(() => expect((loc as HTMLSelectElement).options.length).toBeGreaterThan(1));
     fireEvent.change(loc, { target: { value: "9" } });
-    expect(replace).toHaveBeenCalledWith("/quay/dao-tao?nguoi=9", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/quay/dao-tao?muc=ghi-nhan&nguoi=9", { scroll: false });
   });
 });
