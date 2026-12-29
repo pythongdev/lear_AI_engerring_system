@@ -439,6 +439,16 @@ sửa phản hồi. Bộ đo ở `../lean_wt/_claude_logs/HNG10/`.
 - A6 — §1, §2, §4 của khung FE viết lại theo sáu khối. Không còn hàm hay component chết của trang, trừ file `thoi-tiet-ngay.tsx` không ai gọi: chủ repo đã xoá ở cây chính, chưa commit.
 - A7 — Chờ chủ repo.
 
+**Đo lại 2026-12-29** (Claude, chủ repo bảo *"làm tiếp HNG-10 để mở đường cho TKY-16"*), trên `c014887c`, vì 26 commit đã chạm component chủ quán từ ngày nghiệm thu. Không phải sửa gì. Bộ đo:
+`../lean_wt/_claude_logs/HNG10b/`.
+
+- Ba lúc (08:45, 11:20, 05:20 hôm sau), 360 · 390 · 1280 px, 390 và 1280 px cả sáng và tối: không cuộn ngang, không lỗi JavaScript, vẫn năm cỡ chữ. Dài 2.900 · 3.638 · 3.459 px ở 390 px.
+- 19, 20 và 20 con số khớp phản hồi API cùng lượt đọc. 28 cửa đọc lần lượt trả 500: không vỡ, nguồn hỏng được gọi tên, kể cả cửa mới `/recurring-tasks`; `sessions/current` vẫn từ chối cả trang.
+- Bàn phím: năm ô của dải, Ẩn/Hiện và 15 ngăn đều đúng focus. Việc định kỳ quá hẹn (TKY-20) hiện ở phần của nó và ở cờ của khối 5.
+- Bẫy khi đo: `make seed-ban-thu` ghi hai tháng bán trong một lượt, nên cả 16.580 việc trạm mang vết *ra món hôm nay* và `/service-board` quá 5 giây, trả 500. Đưa vết về đúng ngày bán
+  (`vet.sh` của bộ đo) thì còn khoảng 0,1 giây; quán bán từng ngày không gặp.
+- **Còn lại vẫn chỉ A7.**
+
 [mau]: ../../docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html
 [v3]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
 [khung]: ../../docs/product/4-fe/01-khung-fe.md
