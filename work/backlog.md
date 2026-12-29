@@ -125,6 +125,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-589 **Năm trang nhóm Bán hàng của chủ quán chia việc chồng nhau, chưa trang nào có bản đề xuất** — L1 · Opus high (thiết kế, chỉ tài liệu), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-589); **xong 2026-12-29**: năm file ở `styke/ban-hang/`, đề xuất còn bốn trang, mở U-175, U-176, U-177; chưa dựng gì
 - [x] T-588 **Hai bản thử Đào tạo và Nhân viên mở ra trắng ở máy chủ repo** — L1 · Opus, Claude, chủ repo báo 2026-12-29 kèm ảnh · [chi tiết](#t-588); **xong 2026-12-29**: mỗi trang là một file tự đứng, F-097
 - [x] T-587 **Ba câu về bài học chưa có lời nên chưa dựng được trang thật** — L3 (chỉ thiết kế, ADR-189) · Opus, Claude, chủ repo nhận ba đề xuất 2026-12-29 · [chi tiết](#t-587); **xong 2026-12-29**: đóng U-171, U-172, U-173, mở lane `DTN-01`…`DTN-10`; ADR-189 chưa có người duyệt độc lập
 - [x] T-586 **Hai bản thử Đào tạo và Nhân viên toàn chữ, trang thật bị nhỏ giữa các bảng giải thích** — L1 · Opus (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-586); **xong 2026-12-29**: trang rộng hết cửa sổ, bài nào cũng có hình bìa, người nào cũng có hình và vòng tiến độ; dựng thật ở `DTN-01`…`DTN-10`
@@ -312,6 +313,25 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-589"></a>
+### T-589 — Đánh giá và đề xuất cho năm trang Sản phẩm, Menu & giá, Danh mục, Combo, Topping
+
+**Vì sao.** Chủ repo 2026-12-29, kèm ảnh nhóm *Bán hàng* của thanh điều hướng: *"hãy kiểm tra xem các page trên đã sắp sếp phân chia như trên được chưa có contend, thiết kế đã dc chưa làm như nào cho hợp lý. và đưa ra
+đề xuất"*, viết mỗi trang một file như `vong-doi-ban.md`, để vào `docs/product/4-fe/thiet_ke/styke/ban-hang/`. Chỉ viết tài liệu, không đổi `fe/`, `be/`, `db/`.
+
+**Acceptance** (viết 2026-12-29, trước khi viết file):
+- B1 — Năm file, mỗi trang một file, cùng khuôn với `vong-doi-ban.md`: trả lời ngắn, tình huống, chỗ vướng, giao diện đề xuất, việc phải dựng, câu chờ chọn.
+- B2 — Mỗi chỗ chê có số đo trên trang thật ở 390 px hoặc tên file code; luật đã chốt ghi số mục, ý của Claude ghi *Đề xuất*.
+- B3 — Câu chỉ chủ repo trả lời được vào `docs/product/99-unknowns.md`; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (2026-12-29):
+- B1 — `san-pham.md` (đọc trước, giữ phần chia nhóm), `menu-gia.md`, `danh-muc.md`, `combo.md`, `topping.md`; mọi link, neo và đường dẫn code trong năm file mở được.
+- B2 — đo bằng Playwright trên trang thật ở 390 px và 1280 px, chỉ đọc; số dòng, số ô, mức phụ thu đối chiếu DB dev. Lỗi có sẵn **đọc từ code và SQL, chưa dựng lại bằng cách bấm lưu**.
+- B3 — U-175 (mấy trang), U-176 (ai xếp thứ tự), U-177 (hiện lại combo, danh mục đã ẩn).
+
+**Còn lại.** Hai lỗi có sẵn đáng sửa trước bản vẽ, chưa có việc nào nhận: món thêm mới không có trạm nên bếp không thấy (`san-pham.md` mục 5), và ô *cho chọn thêm* có thể làm mất phần
+chọn nhân của mọi món (`topping.md` mục 5). Dòng *Sản phẩm* trong `docs/product/4-fe/01-khung-fe.md` §2 đã cũ, sửa khi dựng lại trang. Chưa có bản thử HTML.
 
 <a id="t-588"></a>
 ### T-588 — Bản thử mở bằng một file là thấy đủ
