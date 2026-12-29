@@ -1,7 +1,7 @@
--- I-014: chỉ bill và refund của bill góp vào doanh thu, theo ngày từng bản ghi.
+-- I-014: chỉ bill và refund của bill góp vào doanh thu, theo ngày từng bản ghi. Tiền giảm cả đơn không phải doanh thu (ADR-098 điểm 2).
 -- name: DocTongKet :one
 WITH bills AS (
- SELECT b.id, b.table_session_id, b.sales_order_id, b.due_vnd, b.person_id,
+ SELECT b.id, b.table_session_id, b.sales_order_id, b.due_vnd - b.discount_vnd AS due_vnd, b.person_id,
         CASE WHEN b.table_session_id IS NOT NULL THEN 'table_session' ELSE o.channel_code END AS group_code
  FROM bill b LEFT JOIN sales_order o ON o.id = b.sales_order_id
  WHERE b.sale_date BETWEEN $1::text::date AND $2::text::date

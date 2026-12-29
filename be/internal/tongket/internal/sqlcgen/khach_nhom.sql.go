@@ -15,7 +15,7 @@ const docKhachNhom = `-- name: DocKhachNhom :many
 WITH hoan AS (
   SELECT bill_id, sum(amount_vnd) AS vnd FROM refund WHERE bill_id IS NOT NULL AND sale_date BETWEEN $1::text::date AND $2::text::date GROUP BY bill_id
 ), hd AS (
-  SELECT b.id, b.table_session_id, b.sales_order_id, b.sale_date, b.sale_date BETWEEN $1::text::date AND $2::text::date AS trong, b.due_vnd, coalesce(h.vnd, 0) AS hoan
+  SELECT b.id, b.table_session_id, b.sales_order_id, b.sale_date, b.sale_date BETWEEN $1::text::date AND $2::text::date AS trong, b.due_vnd - b.discount_vnd AS due_vnd, coalesce(h.vnd, 0) AS hoan
   FROM bill b LEFT JOIN hoan h ON h.bill_id = b.id
   WHERE b.sale_date BETWEEN $1::text::date AND $2::text::date OR h.bill_id IS NOT NULL
 ), don AS (

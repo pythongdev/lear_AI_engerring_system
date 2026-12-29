@@ -152,6 +152,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] TKY-01 **Không xem lại được tuần, tháng đã qua, và chưa có tổng kết năm** — L2 · Opus high (BE + hợp đồng), làm được ngay, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-01); **xong 2026-12-26**: cửa `GET /owner-periods/overview`, hợp đồng `0.142.0`, đọc cả năm dưới 0,4 giây
 - [x] T-577 **Kéo trang Vận hành xuống, đầu trang vẫn dính và chiếm chỗ dù không cần xem** — L1 · Sonnet medium (FE), Claude, chủ repo yêu cầu 2026-12-26; Acceptance: cuộn xuống ở 390 px thì đầu trang (tên trang, ngày bán, tín hiệu, nút đọc lại) đi khỏi màn, thanh năm ô còn thiếu dính sát mép trên, ở đầu trang vẫn hiện đủ; **xong 2026-12-26**
 - [ ] HNG-10 **Trang gom sáu khối chưa được nghiệm thu so với bản mẫu** — L1 · Opus high (FE), người không viết các bước trên, sau HNG-09, ADR-184, lane mở 2026-12-25 ở T-571 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-gon.md#hng-10); đã nghiệm thu 2026-12-26, năm chỗ lệch đã sửa kèm test, **chỉ còn A7**: chủ repo mở trang trên điện thoại và nói được hay chưa
+- [x] T-580 **Hoá đơn có giảm giá thì tiền bán và lãi trên Tổng kết cao hơn thật** — L2 · Opus high (BE, tiền), Claude, thấy khi làm TKY-23, mở 2026-12-28 · [chi tiết](#t-580); **xong 2026-12-28**: ba câu đọc trừ tiền giảm cả đơn
 - [x] T-579 **Mốc lãi 30% đặt lúc lãi chưa trừ tiền nhà và công của chủ quán** — L1 · Opus xhigh, Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-579); **xong 2026-12-26**: mốc 20%, đóng U-162
 - [x] T-578 **Lãi chưa trừ tiền nhà và công của chủ quán; phần sáu góc nhìn đã duyệt nhưng chưa có bước dựng** — L1 · Opus xhigh (ADR, chia bước), Claude, chủ repo trả lời 2026-12-26 · [chi tiết](#t-578); **xong 2026-12-26**: ADR-187, đóng U-159, U-160, U-161, mở U-162 về mốc lãi, tám bước TKY-18…TKY-25 ở Ready
 - [x] T-576 **Bản mẫu Tổng kết tuần, tháng, năm chưa nhìn quán từ vận hành, con người, tài chính, kế toán** — L1 · Opus xhigh (thiết kế), Claude, chủ repo yêu cầu 2026-12-26 · [chi tiết](#t-576); **xong 2026-12-26**: thêm bốn khối và sáu phần, gắn nhãn *Mới thêm*, chờ chủ repo duyệt; mở U-161 về tiền thuê nhà và công chủ quán
@@ -446,6 +447,19 @@ có dấu ba chấm, từ 360 px hiện đủ. A2, A3 — `fe/src/app/chu-quan/c
 Chưa thử trên iPhone thật. Chưa có người duyệt độc lập (L1).
 
 [↑ đầu file](#top)
+
+<a id="t-580"></a>
+### T-580 — Trừ tiền giảm cả đơn khỏi doanh thu
+
+**Vì sao.** ADR-098 điểm 2 chốt doanh thu của hoá đơn là `due_vnd − discount_vnd`, và mọi đường đọc cộng doanh thu phải trừ giảm giá. Bộ đối chiếu đã trừ, ba câu đọc của Tổng kết thì chưa: giảm 30.000 đồng
+cho khách quen vẫn được tính là đã bán 30.000 đồng. Thấy lúc viết phép *lãi có thành tiền không* của TKY-23, vì hai đường tính lệch nhau đúng số tiền giảm.
+
+**Acceptance** (viết 2026-12-28, trước khi sửa):
+- A1 — Một ngày có hoá đơn giảm giá: tiền bán của tổng kết ngày, của lãi, và tổng các nhóm khách đều bằng tổng dòng trừ tiền giảm. Bỏ phép trừ thì test đỏ.
+- A2 — Số của ngày không có giảm giá không đổi: mọi test sẵn có của gói `tongket` xanh.
+
+**Đã làm 2026-12-28** (Claude, worktree `../lean_wt/TKY`). `doc.sql`, `tung_ngay.sql`, `khach_nhom.sql`; `TestI014_GiamGiaKhongPhaiDoanhThu`. Số của các ngày cũ trên trang sẽ giảm đúng bằng tiền đã giảm cho khách.
+Chưa duyệt.
 
 <a id="t-579"></a>
 ### T-579 — Mốc lãi 20%
