@@ -2,7 +2,7 @@
 # Sổ mô tả — trang Quản lý hôm nay `/chu-quan/hom-nay` gom còn sáu khối (`HNG-01`…`HNG-10`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ; sổ này không giữ trạng thái. Mở **2026-12-25 bởi T-571**. Lane **HNG**. Mỗi entry là prompt của bước ấy:
-phiên mới chỉ cần câu *Làm HNG-01*. **Nhận việc** để trống tới lúc nhận. **Lane đóng 2026-12-26 ở HNG-10**, còn chờ lời chủ repo (A7).
+phiên mới chỉ cần câu *Làm HNG-01*. **Nhận việc** để trống tới lúc nhận. **Lane đóng 2026-12-26 ở HNG-10**; chủ repo nhận trang 2026-12-29 (A7).
 
 **Bản mẫu, nguồn so duy nhất của lane:** [quan-ly-hom-nay-ui-ux-pro-max.html][mau] (commit `c00942cb`). Mở ở 390 px, bật *Hiện tên các khối*, thử cả ba lúc xem,
 sáng và tối, *Màn rộng*. Mã của phần (`nl-gap`, `cuoi-mai`…) trong sổ này là mã trong bản mẫu (`p-<mã>`). Trang đang chạy theo [bản thử v3][v3], lane TQ3 đã
@@ -437,7 +437,7 @@ sửa phản hồi. Bộ đo ở `../lean_wt/_claude_logs/HNG10/`.
 
 - A5 — Năm ô của dải, nút bút chì, Ẩn/Hiện chạy bằng bàn phím; 15 ngăn đều nhận focus khi mở và trả về đúng nút khi đóng.
 - A6 — §1, §2, §4 của khung FE viết lại theo sáu khối. Không còn hàm hay component chết của trang, trừ file `thoi-tiet-ngay.tsx` không ai gọi: chủ repo đã xoá ở cây chính, chưa commit.
-- A7 — Chờ chủ repo.
+- A7 — **Đạt 2026-12-29**: Claude hỏi trang trên điện thoại đã được chưa, chủ repo trả lời *"được rồi, đóng HNG-10"*.
 
 **Đo lại 2026-12-29** (Claude, chủ repo bảo *"làm tiếp HNG-10 để mở đường cho TKY-16"*), trên `c014887c`, vì 26 commit đã chạm component chủ quán từ ngày nghiệm thu. Không phải sửa gì. Bộ đo:
 `../lean_wt/_claude_logs/HNG10b/`.
@@ -447,7 +447,7 @@ sửa phản hồi. Bộ đo ở `../lean_wt/_claude_logs/HNG10/`.
 - Bàn phím: năm ô của dải, Ẩn/Hiện và 15 ngăn đều đúng focus. Việc định kỳ quá hẹn (TKY-20) hiện ở phần của nó và ở cờ của khối 5.
 - Bẫy khi đo: `make seed-ban-thu` ghi hai tháng bán trong một lượt, nên cả 16.580 việc trạm mang vết *ra món hôm nay* và `/service-board` quá 5 giây, trả 500. Đưa vết về đúng ngày bán
   (`vet.sh` của bộ đo) thì còn khoảng 0,1 giây; quán bán từng ngày không gặp.
-- **Còn lại vẫn chỉ A7.**
+- Lúc đo xong chỉ còn A7, chủ repo trả lời cùng ngày.
 
 [mau]: ../../docs/product/4-fe/thiet_ke/styke/quan-ly-hom-nay-ui-ux-pro-max.html
 [v3]: ../../docs/product/4-fe/thiet_ke/styke/tong-quan-ui-ux-pro-max-v3.html
