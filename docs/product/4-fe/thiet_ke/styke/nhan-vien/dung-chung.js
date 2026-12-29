@@ -25,6 +25,7 @@ const I = {
   sao: ve('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>'), giay: ve('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
   viec: ve('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'), mu: ve('<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
   nguoi: ve('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'), canh_bao: ve('<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/>'),
+  lai: ve('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'),
   trai: ve('<path d="m15 18-6-6 6-6"/>'), phai: ve('<path d="m9 6 6 6-6 6"/>'),
   chung: ve('<path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2Z"/><path d="M8 7h8M8 11h6"/>'), quay: ve('<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V4h10v6M7 15h4"/>'),
   trang_banh: ve('<path d="M4 13h16v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3ZM2 13h20M9 9c-1-2 1-3 0-5M14 9c-1-2 1-3 0-5"/>'), gap_banh: ve('<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>'),
@@ -127,7 +128,8 @@ const ai = (id) => S.nguoi.find((p) => p.id === id);
 const bai = (id) => S.bai.find((b) => b.id === id);
 const baiSong = () => S.bai.filter((b) => !b.an);
 const tenVai = (p) => (p.vai ? VAI[p.vai] : "Chưa chọn vị trí");
-const chuDau = (t) => t.split(" ").slice(-2).map((w) => w[0]).join("");
+/* Tên gọi hai chữ cuối; trùng người khác thì ghi đủ. */
+const tenGoi = (p) => { const g = (t) => t.split(" ").slice(-2).join(" "); return S.nguoi.some((x) => x !== p && g(x.ten) === g(p.ten) && x.ten.length <= p.ten.length) ? p.ten : g(p.ten); };
 const ghiCua = (ng, b) => S.ghi.filter((g) => g.ng === ng && g.bai === b);
 const TT = { duoc: "Làm được", kem: "Cần kèm thêm", xem: "Đã xem, chờ kèm", chua: "Chưa học" };
 /* Lần ghi cuối thắng. Người học bấm đã xem không bao giờ tự thành làm được. */
@@ -140,7 +142,17 @@ const nhomHoc = (p) => ["chung", ...(p.vai ? VAI_HOC[p.vai] : []), ...p.them.fil
 const baiCua = (p) => nhomHoc(p).flatMap((n) => n.bai);
 const nguoiHoc = (b) => S.nguoi.filter((p) => baiCua(p).some((x) => x.id === b.id));
 function demHoc(p) { const d = { duoc: 0, kem: 0, xem: 0, chua: 0, tong: 0 }; for (const b of baiCua(p)) { d[trangThai(p.id, b.id)]++; d.tong++; } return d; }
-const vach = (p) => `<span class="vach" aria-hidden="true">${baiCua(p).map((b) => `<i class="${trangThai(p.id, b.id)}"></i>`).join("")}</span>`;
+/* Hình người chỉ là tranh theo mã người, không phải ảnh thật: máy không giữ ảnh của người làm. */
+const MAU_NGUOI = [["#FFD9A8", "#C2410C", "#F2C19A"], ["#BFE6DC", "#0F766E", "#E8B48C"], ["#F9CFD6", "#BE3455", "#F5CBA7"], ["#CFE0F7", "#2F6DA8", "#EDBE96"], ["#DDD3F5", "#6D51B5", "#F2C19A"], ["#DCE9BF", "#5B7F1E", "#E0A97E"], ["#FBE29A", "#A16207", "#F5CBA7"]];
+const SO_HINH = { na: 0, mt: 1, ma: 2, hh: 3, tu: 5, th: 4, gh: 6 };
+function hinhNguoi(id) {
+  const k = SO_HINH[id] ?? [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 7, [nen, ao, da] = MAU_NGUOI[k];
+  const mu = k % 3 === 0 ? '<path fill="#fff" d="M19 24q-7-3-5-10t11-5q3-6 9-6t8 6q9-2 11 5t-6 10v5H19Z"/><path fill="#E7E5E4" d="M19 25h28v4H19Z"/>'
+    : k % 3 === 1 ? `<path fill="${ao}" d="M17 28q0-17 16-17t16 17q-16-7-32 0Z"/><path fill="${ao}" d="m47 25 8 3-6 4Z"/>` : `<path fill="#3B2A20" d="M16 34q-3-22 17-22t17 22l-4-8q-13 2-26-1Z"/><path fill="${ao}" d="M17 25q16-8 32 0l1-4q-17-9-34 0Z"/>`;
+  return `<svg viewBox="0 0 66 66" aria-hidden="true"><path fill="${nen}" d="M0 0h66v66H0z"/><path fill="${ao}" d="M8 70q0-19 25-19t25 19Z"/><path fill="#fff" d="M24 53h18l3 17H21Z"/><path fill="${da}" d="M28 42h10v11q-5 5-10 0Z"/><path fill="#3B2A20" d="M18 34q0-18 15-18t15 18Z"/><circle cx="33" cy="34" r="14" fill="${da}"/>${mu}<circle cx="28" cy="35" r="1.8" fill="#3B2A20"/><circle cx="38" cy="35" r="1.8" fill="#3B2A20"/><path d="M28 40q5 5 10 0" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function vong(p, co = "") { const h = demHoc(p), pt = (n) => `${Math.round(n / h.tong * 100)}%`; return `<span class="vong ${co}" style="--a:${pt(h.duoc)};--b:${pt(h.duoc + h.kem)}" aria-hidden="true">${hinhNguoi(p.id)}</span>`; }
+const chum = (ds) => `<span class="chum" aria-hidden="true">${ds.slice(0, 4).map((p) => vong(p, "li-ti")).join("")}</span>`;
 const coMat = (p) => { const o = S.cong[p.id]?.[NAY]; return !!o && !o.huy; };
 /* Bài nên dạy kế tiếp: chỗ đang vướng trước, rồi bài đã xem, rồi bài mới theo thứ tự. */
 function dayTiep(p) { const ds = baiCua(p); for (const t of ["kem", "xem", "chua"]) { const b = ds.find((x) => trangThai(p.id, x.id) === t); if (b) return { b, t }; } return null; }
@@ -165,14 +177,14 @@ function maYoutube(link) {
   return { id };
 }
 const linkVideo = (v) => `https://www.youtube.com/watch?v=${v.id}`;
-function phimNho(b) {
-  if (!b.video) return `<span class="phim chua" aria-hidden="true">${I.quayphim}</span>`;
-  return `<span class="phim" aria-hidden="true">${b.video.id ? `<img alt="" src="https://i.ytimg.com/vi/${b.video.id}/mqdefault.jpg">` : `<span class="ve">${I[b.tram]}</span>`}<span class="choi">${I.choi}</span></span>`;
-}
+const nutChoi = `<span class="choi">${I.choi}</span>`;
+/* Hình bìa nhỏ của một bài; có `t` thì kèm dấu trạng thái ở góc. */
+const phimNho = (b, t) => `<span class="phim" aria-hidden="true">${biaBai(b)}${b.video && !t ? nutChoi : ""}${t ? chamTT(t) : ""}</span>`;
+const phimVua = (b, t) => `<span class="phim vua" aria-hidden="true">${biaBai(b)}${b.video ? nutChoi : ""}${b.video?.dai && !t ? `<span class="dai">${b.video.dai}</span>` : ""}${t ? chamTT(t) : ""}</span>`;
 function phimLon(b, dangMo) {
-  const v = b.video; if (!v) return "";
+  const v = b.video; if (!v) return `<div class="phim lon" aria-hidden="true">${biaBai(b)}<span class="dai">Chưa có video</span></div>`;
   if (v.id && dangMo) return `<div class="phim lon"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}" title="Video ${sach(b.ten)}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
-  const trong = `${v.id ? `<img alt="" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg">` : `<span class="ve">${I[b.tram]}</span>`}<span class="choi">${I.choi}</span>${v.dai ? `<span class="dai">${v.dai}</span>` : ""}`;
+  const trong = `${biaBai(b)}${nutChoi}${v.dai ? `<span class="dai">${v.dai}</span>` : ""}`;
   /* YouTube không cho nhúng vào trang mở từ file trên máy, nên lúc ấy mở thẳng YouTube. */
   return v.id && location.protocol === "file:" ? `<a class="phim lon" href="${linkVideo(v)}" target="_blank" rel="noopener" aria-label="Xem video ${sach(b.ten)} trên YouTube">${trong}</a>`
     : `<button type="button" class="phim lon" data-a="choi|${b.id}" aria-label="Xem video ${sach(b.ten)}">${trong}</button>`;
@@ -207,17 +219,17 @@ class May {
   bao(chu) { this.baoEl.textContent = chu; this.baoEl.classList.add("hien"); clearTimeout(this.hen); this.hen = setTimeout(() => this.baoEl.classList.remove("hien"), 3200); }
   ve() {
     const dang = document.activeElement, trong = this.el.contains(dang) || this.vuaBam, cua = this.el.contains(dang) ? dang.dataset.a || (dang.dataset.doi && `@${dang.dataset.doi}`) : null;
-    const y = this.cuon.scrollTop, ngang = $$(".loc", this.el).map((x) => x.scrollLeft);
+    const y = this.cuon.scrollTop, ngang = $$(".loc,.cac-tram", this.el).map((x) => x.scrollLeft);
     this.cuon.innerHTML = this.man(this); this.cuon.scrollTop = this.veDau ? 0 : y; this.veDau = false;
     const t = this.tren;
     if (t) {
       const cu = $(".ngan-than", this.ngan), yn = t.moi ? 0 : t.lai ? t.y || 0 : cu?.scrollTop || 0, k = t.ham(this, t.nhap);
       const sau = this.chong.length > 1;
       this.ngan.classList.toggle("cao", !!k.cao);
-      this.ngan.innerHTML = `<div class="ngan-dau${sau ? " lui" : ""}">${sau ? `<button type="button" class="nut vuong chu" data-a="lui" aria-label="Quay lại">${I.lui}</button>` : ""}${k.truoc || ""}<div><h3 id="${this.el.id}-ten" tabindex="-1">${sach(k.dau)}</h3>${k.phu ? `<p class="nhe">${k.phu}</p>` : ""}</div><button type="button" class="nut vuong chu" data-a="dong" aria-label="Đóng">${I.x}</button></div><div class="ngan-than">${k.than}</div>${k.chan ? `<div class="ngan-chan">${k.chan}</div>` : ""}`;
+      this.ngan.innerHTML = `<div class="ngan-dau${sau ? " lui" : ""}${k.bia ? " co-bia" : ""}">${k.bia || ""}${sau ? `<button type="button" class="nut vuong chu" data-a="lui" aria-label="Quay lại">${I.lui}</button>` : ""}${k.truoc || ""}<div><h3 id="${this.el.id}-ten" tabindex="-1">${sach(k.dau)}</h3>${k.phu ? `<p class="nhe">${k.phu}</p>` : ""}</div><button type="button" class="nut vuong chu" data-a="dong" aria-label="Đóng">${I.x}</button></div><div class="ngan-than">${k.than}</div>${k.chan ? `<div class="ngan-chan">${k.chan}</div>` : ""}`;
       $(".ngan-than", this.ngan).scrollTop = yn;
     }
-    $$(".loc", this.el).forEach((x, i) => { x.scrollLeft = ngang[i] || 0; const c = $("[aria-pressed=true]", x); if (c && (c.offsetLeft < x.scrollLeft || c.offsetLeft + c.offsetWidth > x.scrollLeft + x.clientWidth)) x.scrollLeft = c.offsetLeft - 12; });
+    $$(".loc,.cac-tram", this.el).forEach((x, i) => { x.scrollLeft = ngang[i] || 0; const c = $("[aria-pressed=true]", x); if (c && (c.offsetLeft < x.scrollLeft || c.offsetLeft + c.offsetWidth > x.scrollLeft + x.clientWidth)) x.scrollLeft = c.offsetLeft - 12; });
     this.el.classList.toggle("co-ngan", !!t); this.cuon.inert = !!t; this.ngan.inert = !t;
     const tim = (a) => a && (a[0] === "@" ? $$("[data-doi]", this.el).find((x) => x.dataset.doi === a.slice(1)) : $$("[data-a]", this.el).find((x) => x.dataset.a === a && !x.closest("[inert]") && !x.classList.contains("phu")));
     if (t?.moi) { if (trong) $("h3", this.ngan).focus({ preventScroll: true }); t.moi = false; }
@@ -232,7 +244,7 @@ HD.dat = (m, k, v) => { m.tt[k] = v; };
 HD.datN = (m, k, v) => { m.n[k] = v; if (m.n.loi) m.n.loi = null; };
 
 /* ---------- Mảnh dùng ở cả hai trang ---------- */
-const DANG = [["ds", "Danh sách", I.ds], ["the", "Thẻ", I.the], ["gon", "Gọn", I.gon]];
+const DANG = [["the", "Thẻ", I.the], ["ds", "Danh sách", I.ds], ["gon", "Gọn", I.gon]];
 const chonDang = (m, ten) => `<div class="chon" role="group" aria-label="Dạng hiển thị ${ten}">${DANG.map(([k, t, i]) => `<button type="button" data-a="dat|dang|${k}" aria-pressed="${m.tt.dang === k}">${i}${t}</button>`).join("")}</div>`;
 const oNhap = (n, k, nhan, o = {}) => {
   const loi = n.loi?.[k], tt = `data-n="${k}"${loi ? ' aria-invalid="true"' : ""}`;
@@ -240,20 +252,23 @@ const oNhap = (n, k, nhan, o = {}) => {
 };
 const hangLua = (n, k, ds) => `<div class="lua" role="group">${ds.map(([v, t, i = ""]) => `<button type="button" data-a="datN|${k}|${v}" aria-pressed="${n[k] === v}">${i}${t}</button>`).join("")}</div>`;
 
+/* Thẻ một người, có ảnh vị trí làm nền */
+const theNguoi = (p, o) => `<li><div class="nen-anh">${p.vai ? biaTram(VAI_HOC[p.vai][0]) : anh("go")}</div><div class="than"><div class="ten">${vong(p, "to")}${o.tick || ""}</div><div><h5>${sach(p.ten)}</h5><p class="nhe">${tenVai(p)}, ${lamBaoLau(p.tu)}</p><p class="nhe">${o.dong}</p></div>${o.nhan || ""}${o.day || ""}${o.chan}</div></li>`;
+
 /* Ngăn: một bài học (chủ quán xem) */
 HD.moBai = (m, id) => m.mo(nganBai, { id });
 function nganBai(m, n) {
   const b = bai(n.id), hoc = nguoiHoc(b);
   return {
     dau: b.ten, phu: TRAM[b.tram], cao: true,
-    than: `${b.video ? phimLon(b, n.choi) + (b.video.id ? `<a class="nut nho" href="${linkVideo(b.video)}" target="_blank" rel="noopener">Mở trên YouTube</a>` : "")
-      : `<div class="chua-phim"><p><b>Bài này chưa có video</b></p><p class="nhe">Quay theo đúng các bước dưới đây, một bài một video ngắn. Đăng lên YouTube xong thì dán link vào.</p><button type="button" class="nut cam" data-a="danLink|${b.id}">Dán link YouTube</button></div>`}
+    than: `<div class="tran">${phimLon(b, n.choi)}</div>${b.video ? (b.video.id ? `<a class="nut nho" href="${linkVideo(b.video)}" target="_blank" rel="noopener">Mở trên YouTube</a>` : "")
+      : `<button type="button" class="nut cam" data-a="danLink|${b.id}">${I.quayphim}Dán link YouTube</button>`}
       <h4>Các bước</h4>${cacBuoc(b)}
       <h4>Thế nào là làm được</h4>${tieuChi(b)}
       ${b.loi.length ? `<h4>Lỗi hay gặp</h4>${b.loi.map((x) => `<p>${sach(x)}</p>`).join("")}` : ""}
       ${b.sua ? "" : `<p class="nhe">${b.luat ? "Bài này theo luật quán đã chốt. Cách nói và mẹo làm là gợi ý, bạn sửa lại cho đúng." : "Nội dung này là gợi ý để bắt đầu. Bạn sửa theo cách quán đang làm."}</p>`}
       <div class="nhom"><h4>Ai cần học bài này<small>${hoc.filter((p) => trangThai(p.id, b.id) === "duoc").length} trên ${hoc.length} người làm được</small></h4>
-      ${hoc.length ? `<ul class="ds">${hoc.map((p) => `<li><a class="dong" href="nhan-vien.html?nguoi=${p.id}&bai=${b.id}">${chamTT(trangThai(p.id, b.id))}<span class="giua"><b>${sach(p.ten)}</b><small>${TT[trangThai(p.id, b.id)]}</small></span></a><button type="button" class="nut nho" data-a="moGhi|${p.id}|${b.id}" aria-label="Ghi nhận ${sach(p.ten)}">Ghi nhận</button></li>`).join("")}</ul>` : '<p class="trong">Chưa ai làm vị trí này.</p>'}</div>`,
+      ${hoc.length ? `<ul class="ds">${hoc.map((p) => `<li><a class="dong" href="nhan-vien.html?nguoi=${p.id}&bai=${b.id}">${vong(p, "nho")}<span class="giua"><b>${sach(p.ten)}</b><small>${TT[trangThai(p.id, b.id)]}</small></span></a><button type="button" class="nut nho" data-a="moGhi|${p.id}|${b.id}" aria-label="Ghi nhận ${sach(p.ten)}">Ghi nhận</button></li>`).join("")}</ul>` : '<p class="trong">Chưa ai làm vị trí này.</p>'}</div>`,
     chan: `<button type="button" class="nut" data-a="suaBai|${b.id}">Sửa bài</button>${b.video ? `<button type="button" class="nut" data-a="danLink|${b.id}">Đổi video</button>` : ""}`,
   };
 }
@@ -308,8 +323,10 @@ HD.luuGhi = (m) => {
   m.bao(du ? `${p.ten} đã làm được hết bài ${TRAM[t]}. Mở hồ sơ để tick vị trí này.` : "Đã ghi nhận.");
 };
 
-/* Công tắc của trang ngoài */
+/* Công cụ thử ở thanh trên: tối, làm lại */
 function congTac() {
   $("#toi").addEventListener("change", (e) => document.documentElement.classList.toggle("dark", e.target.checked));
   $("#lam-lai").addEventListener("click", () => { try { localStorage.removeItem(KHOA); } catch { /* không có gì để xoá */ } location.href = location.pathname; });
+  document.addEventListener("click", (e) => { const d = $(".ban-thu"); if (d.open && !e.target.closest(".ban-thu")) d.open = false; });
+  document.addEventListener("keydown", (e) => { const d = $(".ban-thu"); if (e.key === "Escape" && d.open) { d.open = false; $("summary", d).focus(); } });
 }

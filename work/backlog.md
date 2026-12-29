@@ -116,6 +116,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-586 **Hai bản thử Đào tạo và Nhân viên toàn chữ, trang thật bị nhỏ giữa các bảng giải thích** — L1 · Opus (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-586); **xong 2026-12-29**: trang rộng hết cửa sổ, bài nào cũng có hình bìa, người nào cũng có hình và vòng tiến độ; dựng thật chờ chủ repo xem và trả lời U-171, U-172, U-173
 - [x] T-585 **Trang Đào tạo không cho biết quán cần dạy gì; hồ sơ nhân viên không nói vị trí ấy còn phải học gì** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-585); **xong 2026-12-29**: hai bản bấm thử nối nhau, 27 bài học gợi ý; dựng thật chờ chủ repo xem và trả lời U-171…U-173
 - [x] VDB-06 **Đơn hẹn giờ nằm im khi quán chỉ mở trang Vận hành** — L2 · Opus high (BE quyền, rồi FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-06); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, phiên khác phiên viết); chủ repo đồng ý nới quyền nhả đơn hẹn sang chủ quán 2026-12-29
 - [x] TKY-16 **Tuần và tháng bày ở hai trang** — L1 · Sonnet high (FE), sau HNG-10, TKY-15, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog-tong-ket-ky.md#tky-16); **xong 2026-12-29**: Quản lý hôm nay còn một dòng về tuần và hai nút mở Tổng kết; đề xuất và *Số người từng ngày* dời sang Tổng kết, số từng người của tuần, tháng sang hồ sơ Nhân viên
@@ -299,6 +300,22 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-586"></a>
+### T-586 — Hai bản thử Đào tạo và Nhân viên có hình, mở ra là thấy trang
+
+**Vì sao.** Chủ repo xem bản T-585 ngày 2026-12-29: *"tôi chỉ nhìn thấy chữ, hãy làm cho đẹp hơn, tôi muốn xem page"* (sửa chính tả). Chỉ đổi phần nhìn trong `docs/product/4-fe/thiet_ke/styke/nhan-vien/`,
+không đổi bài học, luật hay luồng của T-585; không đổi `fe/`, `be/`.
+
+**Acceptance** (viết 2026-12-29, trước khi sửa):
+- B1 — Mở file ra là thấy chính trang, rộng hết cửa sổ; công cụ thử nằm gọn ở một nút; chữ giải thích không còn trên trang.
+- B2 — Bài nào cũng có hình bìa (ảnh món đã có trong repo, hoặc tranh vẽ), vị trí nào cũng có hình, mỗi người có hình và vòng tiến độ. Dạng Thẻ mở sẵn, Danh sách và Gọn vẫn còn.
+- B3 — A1 tới A5 của T-585 vẫn đạt, đo lại đủ 390, 360, 1360 px, sáng và tối; đã xem ảnh chụp; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29; Chromium; công cụ và ảnh ở `../lean_wt/_claude_logs/T-586/`). Chưa có người duyệt độc lập.
+- B1, B2 — đã xem ảnh chụp hai trang ở 1360 và 390 px. Ảnh món cắt từ `fe/public/images/`, nền gỗ từ `docs/private/prompt/menu-am-cung/`; bài không có ảnh hợp thì dùng tranh vẽ ở `tranh.js`.
+  Hình người là tranh minh hoạ theo mã, không phải ảnh thật. Bốn đoạn giải thích cũ bỏ khỏi trang: câu chờ chọn ở U-171, U-172, U-173, phần còn lại ở đầu file.
+- B3 — `kiem.js`: 109 màn mỗi cỡ (390, 360, 1360 px, sáng và tối) và 31/31 bước ở phần luồng, không hỏng, không lỗi trang. Chưa thử với một video thật.
 
 <a id="t-585"></a>
 ### T-585 — Vẽ lại trang Đào tạo và trang Nhân viên, hai trang nối với nhau
