@@ -12,7 +12,7 @@ type TraLoi = { status: number; body?: unknown };
 const READ = "2025-02-03T03:17:00Z";
 const don = (id: number, extra: Partial<Don> = {}): Don => ({ sales_order_id: id, channel_code: "pickup", handover_code: "shop_pickup", status: "in_progress", created_at: "2025-02-03T02:05:00Z",
   urgent_since: null, customer_phone: "0900", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null, total_vnd: 41000, lines: [], unserved_jobs: 0, pending_jobs: 0,
-  made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, ...extra });
+  made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, prepaid_surplus_vnd: 0, ...extra });
 const giao = { channel_code: "delivery", handover_code: "door_delivery" } as const;
 const hangSX = (id: number, made: number) => ({ station_code: "banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 9, pending: 0, made: 9, served: 0, missing: 9,
   parts: [{ dining_table_id: null, sales_order_id: id, ordered: made, pending: 0, made, served: 0, missing: made }, { dining_table_id: 3, sales_order_id: null, ordered: 2, pending: 0, made: 2, served: 0, missing: 2 }] });
@@ -100,6 +100,14 @@ describe("VDB-05 A2, A4, A5: thu tiền", () => {
     expect(h.queryAllByRole("textbox")).toEqual([]);
     fireEvent.click(h.getByRole("button", { name: "Xác nhận đã trao" }));
     await waitFor(() => expect(posts(g)[0]?.body).toEqual({ cash_vnd: 0, transfer_vnd: 0, debt_vnd: 0, prepaid_cash_vnd: 0, prepaid_transfer_vnd: 41000 }));
+  });
+  it("khách trả trước nhiều hơn tổng đơn: nói số quán phải trả lại, chỉ gửi phần dùng cho đơn", async () => {
+    const g = mo([don(12, { prepaid_cash_vnd: 40000, prepaid_transfer_vnd: 1000, remaining_due_vnd: 0, prepaid_surplus_vnd: 2000 })]);
+    fireEvent.click(await nut("Trao và thu tiền đơn 12"));
+    const h = await ngan("Đơn 12 · trao và thu tiền");
+    expect(h.getByText("Khách trả dư 2.000đ").closest("p")!.textContent).toBe("Khách trả dư 2.000đ, phần ấy không vào hoá đơn, quán còn phải trả lại khách.");
+    fireEvent.click(h.getByRole("button", { name: "Xác nhận đã trao" }));
+    await waitFor(() => expect(posts(g)[0]?.body).toEqual({ cash_vnd: 0, transfer_vnd: 0, debt_vnd: 0, prepaid_cash_vnd: 40000, prepaid_transfer_vnd: 1000 }));
   });
   it("chia hai cách, nợ có tên và ghi chú; chủ quán giảm giá", async () => {
     const g = mo([don(12)], { chu: true });

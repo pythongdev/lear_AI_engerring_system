@@ -11,7 +11,7 @@ const READ = "2025-02-03T03:17:00Z"; // 10:17 giờ quán
 const don = (id: number, extra: Partial<Don> = {}): Don => ({
   sales_order_id: id, channel_code: "pickup", handover_code: "shop_pickup", status: "in_progress", created_at: "2025-02-03T02:05:00Z",
   urgent_since: null, customer_phone: "0900", customer_name: null, delivery_address: null, customer_needed_at: null, contact_note: null,
-  total_vnd: 41000, unserved_jobs: 4, pending_jobs: 4, made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, lines: [], ...extra,
+  total_vnd: 41000, unserved_jobs: 4, pending_jobs: 4, made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, prepaid_surplus_vnd: 0, lines: [], ...extra,
 });
 const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: READ, sessions: [], empty_tables: [], serve_history: [] };
 type TraLoi = { status: number; body: unknown };

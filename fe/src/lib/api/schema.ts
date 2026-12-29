@@ -9614,6 +9614,8 @@ export interface components {
                 prepaid_transfer_vnd: components["schemas"]["MoneyVnd"];
                 /** @description Số còn phải thu lúc trao, bằng total_vnd trừ hai phần trả trước. */
                 remaining_due_vnd: components["schemas"]["MoneyVnd"];
+                /** @description Tiền khách trả trước vượt tổng đơn; không vào hoá đơn, quán còn phải trả lại khách. 0 khi không dư. */
+                prepaid_surplus_vnd: components["schemas"]["MoneyVnd"];
             }[];
         };
         IntakeStatus: {

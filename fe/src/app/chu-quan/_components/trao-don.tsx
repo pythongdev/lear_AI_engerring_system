@@ -57,6 +57,7 @@ export function NganTraoDon({ don, laChu, dong, xong }: { don: DonLam; laChu: bo
       return null;
     }}>
     {daTra && <p>Tổng đơn {tien(don.total_vnd)}. Khách đã trả trước {daTra}{don.remaining_due_vnd > 0 ? ", chỉ thu phần còn lại." : ", không phải thu thêm."}</p>}
+    {don.prepaid_surplus_vnd > 0 && <p><b>Khách trả dư {tien(don.prepaid_surplus_vnd)}</b>, phần ấy không vào hoá đơn, quán còn phải trả lại khách.</p>}
   </KhungThuTien>;
 }
 

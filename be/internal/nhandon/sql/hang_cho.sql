@@ -90,7 +90,8 @@ SELECT jsonb_build_object('read_at', now(), 'poll_interval_seconds', $1::integer
       SELECT coalesce(c.component_name, 'nước chấm') AS ten, j.station_code, count(*) AS so
       FROM station_job j LEFT JOIN order_line_component c ON c.id = j.order_line_component_id
       WHERE j.sales_order_id = o.id AND j.status IN ('made', 'served') GROUP BY 1, 2) x GROUP BY x.ten) m),
-  'prepaid_cash_vnd', mat.vnd, 'prepaid_transfer_vnd', ck.vnd, 'remaining_due_vnd', o.total_vnd - mat.vnd - ck.vnd)
+  'prepaid_cash_vnd', mat.vnd, 'prepaid_transfer_vnd', ck.vnd, 'remaining_due_vnd', o.total_vnd - mat.vnd - ck.vnd,
+  'prepaid_surplus_vnd', coalesce(con.cash, 0) + coalesce(con.transfer, 0) - mat.vnd - ck.vnd)
    ORDER BY sales_order_queue_key(o.id)) FROM queue_orders o
    LEFT JOIN LATERAL (SELECT coalesce(u.cash_after_vnd, p.cash_vnd) AS cash, coalesce(u.transfer_after_vnd, p.transfer_vnd) AS transfer
      FROM prepayment p LEFT JOIN LATERAL (SELECT cash_after_vnd, transfer_after_vnd FROM prepayment_use

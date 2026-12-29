@@ -4,12 +4,18 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"reflect"
 	"slices"
 	"testing"
 	"time"
+
+	"banhcuon/be/internal/taikhoan"
+	"banhcuon/be/internal/testhelper"
 )
 
 func TestI009_HangChoBayAnhChupDon(t *testing.T) {
@@ -210,24 +216,6 @@ func TestI005_DonKhongBanThuBangSoHangCho(t *testing.T) {
 		_, b := f.request("GET", "/counter/queue", f.counter, nil, 200)
 		return rtTim(t, b["active_orders"], "sales_order_id", id)
 	}
-	lamXong := func(id int64) {
-		rows, err := f.owner.Query(f.ctx, "SELECT id FROM shop.station_job WHERE sales_order_id=$1 AND status='pending' ORDER BY id", id)
-		if err != nil {
-			t.Fatal(err)
-		}
-		ids := []int64{}
-		for rows.Next() {
-			var v int64
-			if err := rows.Scan(&v); err != nil {
-				t.Fatal(err)
-			}
-			ids = append(ids, v)
-		}
-		if err := rows.Err(); err != nil {
-			t.Fatal(err)
-		}
-		f.request("POST", "/production-batches", f.counter, map[string]any{"station_job_ids": ids}, 201)
-	}
 	for _, kenh := range []string{"pickup", "delivery"} {
 		t.Run(kenh, func(t *testing.T) {
 			order := f.order(kenh, 201)
@@ -251,7 +239,7 @@ func TestI005_DonKhongBanThuBangSoHangCho(t *testing.T) {
 			} else if _, b := f.request("POST", cua, f.counter, thu, 409); b["code"] != "order_jobs_not_served" {
 				t.Fatalf("trao khi bếp chưa xong: %v", b)
 			}
-			lamXong(id)
+			f.lamXong(id)
 			d = doc(key)
 			if so(d["pending_jobs"]) != 0 || so(d["unserved_jobs"]) < 1 || len(d["made_items"].([]any)) < 1 {
 				t.Fatalf("bếp xong: %v", d)
@@ -339,5 +327,101 @@ func TestI005_HuyDonWebHienOCanGoiLai(t *testing.T) {
 	_, b = f.request("GET", "/order-callbacks", f.counter, nil, 200)
 	if rtTim(t, b["callbacks"], "sales_order_id", key) == nil {
 		t.Fatalf("đơn web đã huỷ không ở danh sách cần gọi lại: %v", b)
+	}
+}
+
+// lamXong bấm một mẻ cho mọi việc bếp còn chờ của đơn.
+func (f *rtFixture) lamXong(id int64) {
+	f.t.Helper()
+	rows, err := f.owner.Query(f.ctx, "SELECT id FROM shop.station_job WHERE sales_order_id=$1 AND status='pending' ORDER BY id", id)
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	ids := []int64{}
+	for rows.Next() {
+		var v int64
+		if err := rows.Scan(&v); err != nil {
+			f.t.Fatal(err)
+		}
+		ids = append(ids, v)
+	}
+	if err := rows.Err(); err != nil {
+		f.t.Fatal(err)
+	}
+	f.request("POST", "/production-batches", f.counter, map[string]any{"station_job_ids": ids}, 201)
+}
+
+// VDB-05 (I-005), ca của người duyệt: khách trả trước nhiều hơn tổng đơn thì hàng chờ nói phần dư, hoá đơn chỉ dùng phần của đơn, khoản trả trước còn
+// đúng phần dư; hai người bấm Giao xong cùng lúc vẫn một hoá đơn; thứ qua hai trạm chỉ đếm một lần ở made_items.
+func TestI005_TraTruocDuHaiNguoiCungGiaoXong(t *testing.T) {
+	f := rtSetup(t, time.Hour)
+	f.stream("/counter/events", f.counter)
+	order := f.order("delivery", 201)
+	key := order["sales_order_id"]
+	id, tong := int64(key.(float64)), int64(order["total_vnd"].(float64))
+	f.duyetSatHen(id)
+	if n := f.id(`SELECT count(*) FROM (SELECT 1 FROM shop.station_job WHERE sales_order_id=$1 AND order_line_component_id IS NOT NULL
+		GROUP BY order_line_component_id HAVING count(DISTINCT station_code) > 1) x`, id); n == 0 {
+		t.Fatal("đơn mẫu không có thứ nào qua hai trạm, ca này không kiểm được made_items")
+	}
+	f.request("POST", fmt.Sprintf("/orders/%d/prepayment", id), f.counter, map[string]any{"cash_vnd": tong - 1000, "transfer_vnd": 3000}, 201)
+	f.lamXong(id)
+	f.request("POST", fmt.Sprintf("/orders/%d/departure", id), f.counter, nil, 200)
+	_, b := f.request("GET", "/counter/queue", f.counter, nil, 200)
+	d := rtTim(t, b["active_orders"], "sales_order_id", key)
+	for k, muon := range map[string]int64{"prepaid_cash_vnd": tong - 1000, "prepaid_transfer_vnd": 1000, "remaining_due_vnd": 0, "prepaid_surplus_vnd": 2000} {
+		if int64(d[k].(float64)) != muon {
+			t.Fatalf("%s = %v, muốn %d", k, d[k], muon)
+		}
+	}
+	var co int64
+	for _, m := range d["made_items"].([]any) {
+		co += int64(m.(map[string]any)["quantity"].(float64))
+	}
+	if muon := f.id(`SELECT sum(so) FROM (SELECT max(so) AS so FROM (SELECT order_line_component_id AS c, station_code, count(*) AS so
+		FROM shop.station_job WHERE sales_order_id=$1 GROUP BY 1, 2) x GROUP BY c) y`, id); co != muon {
+		t.Fatalf("made_items cộng được %d cái, muốn %d", co, muon)
+	}
+
+	thu, err := json.Marshal(map[string]any{"cash_vnd": 0, "transfer_vnd": 0, "prepaid_cash_vnd": d["prepaid_cash_vnd"], "prepaid_transfer_vnd": d["prepaid_transfer_vnd"]})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const may = 5
+	phien := testhelper.Session(t, f.counter)
+	bat, ma := make(chan struct{}), make(chan int, may)
+	for range may {
+		go func() {
+			<-bat
+			req, err := http.NewRequestWithContext(f.ctx, "POST", fmt.Sprintf("%s/orders/%d/delivered", f.server.URL, id), bytes.NewReader(thu))
+			if err != nil {
+				ma <- 0
+				return
+			}
+			req.Header.Set("Content-Type", "application/json")
+			req.AddCookie(&http.Cookie{Name: taikhoan.CookiePhien, Value: phien})
+			res, err := http.DefaultClient.Do(req)
+			if err != nil {
+				ma <- 0
+				return
+			}
+			res.Body.Close()
+			ma <- res.StatusCode
+		}()
+	}
+	close(bat)
+	dem := map[int]int{}
+	for range may {
+		dem[<-ma]++
+	}
+	if dem[http.StatusCreated] != 1 || dem[http.StatusConflict] != may-1 {
+		t.Fatalf("%d máy cùng bấm: %v, muốn đúng một 201 còn lại 409", may, dem)
+	}
+	if n := f.id("SELECT count(*) FROM shop.bill WHERE sales_order_id=$1", id); n != 1 {
+		t.Fatalf("%d hoá đơn, muốn đúng một", n)
+	}
+	if n := f.id(`SELECT u.cash_after_vnd + u.transfer_after_vnd FROM shop.prepayment_use u JOIN shop.prepayment p ON p.id=u.prepayment_id
+		WHERE p.sales_order_id=$1 ORDER BY u.use_no DESC LIMIT 1`, id); n != 2000 {
+		t.Fatalf("khoản trả trước còn %d, muốn 2000 để trả lại khách", n)
 	}
 }

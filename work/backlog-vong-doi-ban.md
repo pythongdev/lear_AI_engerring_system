@@ -151,7 +151,7 @@ chưa chụp với cờ chat bật. A6 chờ chủ repo mở trang.
 
 **Phiên.** L2 · Opus high (FE, số bếp phải làm), sau VDB-02. Người khác duyệt. **Nhận việc.**
 
-**Nhận việc.** Claude, 2026-12-29, nhánh `vdb` từ `94d05f0b`. **Chưa duyệt.**
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb` từ `94d05f0b`.
 
 **Bằng chứng (2026-12-29).** A1: `buoc-ban.test.ts` (mốc 23:59 và 00:00, đơn chờ sớm nhất, đứng cuối nhóm) và ca *VDB-04 A1, A3* ở `van-hanh.test.tsx`. A2: ca liên kết `#vh-ban-` ở `van-hanh.test.tsx`, ca khối gập ở
 `sau-khoi.test.tsx`. A3: hai trang dùng chung `chiaBoQuen` và `cauChuaCong`, ca ở `van-hanh.test.tsx` và `luc-nay.test.tsx`. A4, A5: nhóm *VDB-04 A4, A5* ở `thu-tien.test.tsx` (sáu ca). A6: `luc-nay.test.tsx`.
@@ -159,6 +159,10 @@ Playwright với dữ liệu giống ảnh của chủ repo, 360, 390 sáng và 
 
 **Suy ra của Claude, người duyệt xem lại.** (1) Chưa đọc được hàng chờ thì vẫn cho tính tiền sau khi hỏi, không khoá. (2) *Duyệt rồi chờ ra món* duyệt hết mọi lượt chờ của bàn; muốn nhận lượt này, bỏ lượt kia thì
 trả lời từng đơn ở *Đơn chờ duyệt*. (3) *Còn N bàn chưa đóng* đếm bàn, bàn ghép tính đủ, gồm cả bàn mở hôm nay.
+
+**Duyệt (2026-12-29, Claude, phiên không viết bước này): đạt sau một bản sửa.** Hàng chờ đọc được rồi mới lỗi thì React Query còn giữ bản cũ, nên trang coi là *không có lượt chờ*, tính tiền luôn không hỏi, và đóng phiên
+có thể huỷ mất lượt khách vừa gửi. Nay lần đọc gần nhất lỗi thì coi là chưa biết (`donChoChac`), có ca ở `thu-tien.test.tsx`. Đúng như bước này nói: phiên chưa có đơn duyệt xét theo đơn chờ, lượt mới khoá ngăn thu, hai
+trang dùng chung một phép. Còn sót: phiên mở mà không có đơn nào (lượt duy nhất đã bị từ chối) thì chưa có mốc nên không báo đỏ; chờ mốc mở phiên ở VDB-07.
 
 <a id="vdb-05"></a>
 ## VDB-05 — Đơn web kết thúc được: trao và thu tiền, giao xong, huỷ
@@ -183,7 +187,7 @@ trả lời từng đơn ở *Đơn chờ duyệt*. (3) *Còn N bàn chưa đón
 
 **Phiên.** L2 · Opus high (FE, tiền), sau VDB-04. Người khác duyệt. **Nhận việc.**
 
-**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-04. **Chưa duyệt.**
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-04.
 
 **Bằng chứng (2026-12-29).** A1, A2, A3, A4: `van-hanh/trao-don.test.tsx`. A4, A5 chạy thật trên database: `TestI005_DonKhongBanThuBangSoHangCho` (`be/cmd/server/hang_cho_test.go`) cho một đơn đến lấy và một đơn
 giao đi qua HTTP tới hoá đơn, thu bằng đúng số hàng chờ trả, bấm lần hai nhận `order_transition_not_allowed`, đúng một hoá đơn. Hợp đồng lên `0.163.0`: `active_orders` thêm năm trường. Ảnh ở 360 tối, 390 sáng.
@@ -192,6 +196,10 @@ Cùng ca ấy đọc lại `GET /owner-period-summary`: doanh thu ngày tăng đ
 
 **Suy ra của Claude, người duyệt xem lại.** Trang chưa có chỗ ghi đã đưa món cho đơn không bàn, nên thêm nút *Đã đưa đủ món*; không có nó thì nút trao khoá mãi. Huỷ đơn đã trả trước mới chỉ nhắc phải trả lại tiền,
 cửa trả lại chờ `P4-08`.
+
+**Duyệt (2026-12-29, Claude, phiên không viết bước này): đạt sau một bản sửa.** Khách trả trước nhiều hơn tổng đơn thì tiền vẫn ghi đúng, nhưng màn chỉ nói phần đã cắt tới tổng đơn, quầy không biết còn phải trả lại khách.
+Hợp đồng `0.165.0` thêm `prepaid_surplus_vnd`, ngăn thu nói số ấy. `TestI005_TraTruocDuHaiNguoiCungGiaoXong` kiểm phần dư còn nguyên ở khoản trả trước, năm máy cùng bấm *Giao xong* chỉ một hoá đơn, và thứ qua hai trạm
+chỉ đếm một lần. Chủ quán chưa nhận ca: cửa trao, rời quán, huỷ vẫn cần nhận ca, màn nói đúng câu ấy.
 
 <a id="vdb-06"></a>
 ## VDB-06 — Đơn hẹn giờ tự xuống bếp dù quán chỉ mở trang Vận hành
@@ -213,11 +221,14 @@ thể nằm im tới lúc khách tới lấy.
 
 **Phiên.** L2 · Opus high (BE quyền, rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.**
 
-**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-05. **Chưa duyệt.**
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb`, trên commit của VDB-05.
 
 **Bằng chứng (2026-12-29).** A1: `TestI004_ChuQuanKhongNhanCaNhaDonHen` (chủ quán chưa nhận ca nhả được, người ngoài quầy bị từ chối, máy gọi sau không nhả lần hai) và nhóm *VDB-06* ở
 `van-hanh/khung-quay.test.tsx`. A2: `TestI004_HaiLanNhaChenNhauNoMotLan` có sẵn (năm máy cùng gọi). A3: ca báo lỗi ở `khung-quay.test.tsx` và `hang-cho.test.tsx`. Trang ẩn sau tab khác: bộ đếm giờ không dừng,
 nhưng trình duyệt có thể giãn còn khoảng một phút một lần; chưa thử trên máy thật. A3 vế chủ repo đặt một đơn hẹn còn chờ.
+
+**Duyệt (2026-12-29, Claude, phiên không viết bước này): đạt.** Mỗi đơn vẫn nhả một lần nhờ khoá dòng, người ngoài quầy vẫn bị từ chối. Nới `don/nha_hen` sang chủ quán là Claude chọn, **chủ repo chưa duyệt riêng**; không nhận thì
+trả cửa về `quay`, khi ấy chủ quán chưa nhận ca sẽ thấy câu bảo nhận ca.
 
 <a id="vdb-07"></a>
 ## VDB-07 — Dữ liệu tách theo lượt gọi, một hàng chờ theo giờ khách tới

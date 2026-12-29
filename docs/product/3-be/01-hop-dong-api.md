@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**VDB-05, bản sửa sau duyệt (2026-12-29, Claude Code, ADR-188):** tăng MINOR `0.164.0` → `0.165.0`. `active_orders[]` của `GET /counter/queue` thêm trường bắt buộc `prepaid_surplus_vnd`: tiền khách trả trước vượt tổng đơn. Trước đó hai phần trả trước chỉ tính tới tổng đơn, nên màn không biết quán còn nợ lại khách bao nhiêu.
+
 **VDB-06 (2026-12-29, Claude Code, ADR-091 sửa đổi):** tăng MINOR `0.163.0` → `0.164.0`; mở lớp `quay_hoac_chu_quan` cho `POST /preorder-releases`, để trang Vận hành do chủ quán chưa nhận ca mở cũng nhả được đơn hẹn. Không đổi hình dữ liệu, không thêm mã lỗi.
 
 **VDB-05 (2026-12-29, Claude Code, ADR-188):** tăng MINOR `0.162.0` → `0.163.0`. `GET /counter/queue`: mỗi `active_orders[]` thêm năm trường bắt buộc — `pending_jobs` (việc bếp chưa xong), `made_items` (tên và số cái đã làm, kể cả phần đã đưa), `prepaid_cash_vnd` · `prepaid_transfer_vnd` (tiền trả trước còn dùng được cho đơn, không quá tổng đơn) và `remaining_due_vnd` (còn phải thu). Màn gửi nguyên hai phần trả trước vào `handover` hay `delivered`, không tự cộng. Không đổi đường nào, không thêm mã lỗi.
