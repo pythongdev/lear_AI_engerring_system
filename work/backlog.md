@@ -124,6 +124,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-591 **Bốn trang soạn menu mới có lời, chưa có gì để bấm thử** — L1 · Opus high (thiết kế), Claude, chủ repo đồng ý 2026-12-29 · [chi tiết](#t-591); **xong 2026-12-29**: một file `styke/ban-hang/ban-hang.html`, bốn trang chung một bộ số; đợi chủ repo xem rồi mới chia bước dựng thật
 - [x] T-590 **Ba câu về nhóm trang soạn menu đã có lời nhưng chưa vào sổ** — L1 · Opus high, Claude, chủ repo nhận đề xuất 2026-12-29 · [chi tiết](#t-590); **xong 2026-12-29**: đóng U-175, U-176, U-177; bốn trang, tên nhóm *Thực đơn*
 - [x] T-589 **Năm trang nhóm Bán hàng của chủ quán chia việc chồng nhau, chưa trang nào có bản đề xuất** — L1 · Opus high (thiết kế, chỉ tài liệu), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-589); **xong 2026-12-29**: năm file ở `styke/ban-hang/`, đề xuất còn bốn trang, mở U-175, U-176, U-177; chưa dựng gì
 - [x] TKY-17 **Trang Tổng kết bốn kỳ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau TKY-16, TKY-25, ADR-186, lane mở 2026-12-25 ở T-575 · [mô tả](backlog_done/backlog-tong-ket-ky.md#tky-17); **xong 2026-12-29**, chủ repo: "được rồi"
@@ -314,6 +315,29 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-591"></a>
+### T-591 — Bản thử bấm được cho bốn trang Sản phẩm, Combo, Topping, Menu & giá
+
+**Vì sao.** Báo cáo T-589 đề nghị làm bản HTML bấm thử để chủ repo xem trước khi dựng thật; chủ repo 2026-12-29: *"đồng ý hãy tiếp tục"* (sửa chính tả). Vẽ theo năm file ở
+`docs/product/4-fe/thiet_ke/styke/ban-hang/` và luật ở `master_plan/shop-facts.md` §4, §6.17, §8.9. Chỉ thiết kế, không đổi `fe/`, `be/`, `db/`.
+
+**Acceptance** (viết 2026-12-29, trước khi vẽ):
+- D1 — Một file HTML tự đứng (F-097): chặn mọi file ngoài vẫn đủ hình, đủ bốn trang; mở ra là thấy trang, công cụ thử nằm gọn ở một nút.
+- D2 — Bốn trang dùng chung một bộ số: đổi giá gốc ở Menu & giá thì món lẻ đổi, combo không đổi và vào danh sách cần xem lại; ngừng bán một món thì combo có món ấy ghi *Khách không thấy*; menu khách hiện
+  đúng theo. Giá ban đầu khớp bảng §4.3.
+- D3 — Đúng luật đã chốt: sửa món, giá, phụ thu của combo bị khoá trong giờ bán; giá gốc và phụ thu món lẻ sửa được giữa giờ; lựa chọn mặc định không ẩn được; sửa, ngừng, ẩn, hiện lại đều phải có lý do (thêm mới và xếp thứ tự thì không).
+- D4 — Thêm món phải chọn trạm bếp mới đi tiếp; ô *cho chọn thêm* không tích được nhóm luôn hiện.
+- D5 — Theo ADR-152 ở 390, 360 và 1360 px, sáng và tối: không tràn ngang, chỗ bấm từ 44 px, chữ 14/16/20/24/30; danh sách có nút *Thẻ, Danh sách, Gọn*; dùng được bằng bàn phím; đã xem ảnh chụp;
+  `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29; Chromium; công cụ và ảnh ở `../lean_wt/_claude_logs/T-591/`). `kiem.mjs` đạt 400 trên 400, không lỗi trang.
+- D1 — một file 818 KB, mọi phép đo đều chặn file ngoài; nguồn ở `nguon/`, gói bằng `nguon/dong-goi.py`.
+- D2, D3, D4 — 12 nhóm phép thử luật: giá đầu khớp §4.3 đủ 13 dòng; đổi giá gốc; ngừng và bán lại Giò; khoá trong giờ bán; lựa chọn mặc định; thêm Tôm; thêm món thiếu trạm; lập combo; xếp thứ tự.
+  Ô *cho chọn thêm* không còn: nhóm *Nhân* chỉ hỏi một câu *có được chọn lượng nhân không*.
+- D5 — 57 màn đo ở 390, 360, 1360 px, sáng và tối; đã xem ảnh chụp. Chưa thử trên điện thoại thật và chưa có người duyệt độc lập.
+
+**Còn lại.** Chủ repo xem bản thử. Nhận thì Claude chia bước dựng trang thật và viết ADR; hai lỗi có sẵn ở T-589 nên sửa trước.
 
 <a id="t-590"></a>
 ### T-590 — Ghi lời chủ repo về nhóm trang soạn menu

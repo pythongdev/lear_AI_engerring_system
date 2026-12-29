@@ -6,6 +6,8 @@
 
 Cách chia cả nhóm trang và nghĩa bốn chữ *món, thành phần, lựa chọn, combo* nằm ở [san-pham.md](san-pham.md#chia-nhom).
 
+**Bản bấm thử:** [ban-hang.html](ban-hang.html) (T-591), mở bằng trình duyệt, số là số mẫu và không ghi vào đâu. Trang này là thẻ *Combo*.
+
 Câu có dấu § là luật quán **đã chốt**, số mục là của `shop-facts.md`. Câu ghi **Đề xuất** là ý của Claude.
 
 ## 1. Trả lời ngắn

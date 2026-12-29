@@ -12,6 +12,8 @@ Nhóm *Bán hàng* có năm trang, mỗi trang một file. File này đọc trư
 - [combo.md](combo.md): vài món bán chung một giá.
 - [topping.md](topping.md): nhân, lượng nhân, rau, và mỗi thứ cộng bao nhiêu.
 
+**Bản bấm thử:** [ban-hang.html](ban-hang.html) (T-591), mở bằng trình duyệt, số là số mẫu và không ghi vào đâu. Trang này mở đầu tiên.
+
 Câu có dấu § là luật quán **đã chốt**, số mục là của `shop-facts.md`. Câu ghi **Đề xuất** là ý của Claude.
 
 ## 1. Trả lời ngắn
