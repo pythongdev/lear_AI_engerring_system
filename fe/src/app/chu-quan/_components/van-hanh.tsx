@@ -15,7 +15,7 @@ import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realti
 import { chiaBoQuen, type Muc } from "./buoc-ban";
 import { banhNhanLa, cotVanHanh, demBanh, tenThu, type ThuVanHanh } from "./cot-van-hanh";
 import { NutAnHien, cauChuaCong, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gio, gioPhut, gonTheo, thuCot, type CotHienThi } from "./dem-ban";
-import { useBangVanHanh, useCanGoiLai, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, loiDuyetDon, loiVanHanh, type BangSanXuat, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
+import { useBangVanHanh, useCanGoiLai, useHangChoChuQuan, useBanQuan, useBangSanXuat, khoaSanXuatVanHanh, donChoChac, loiDuyetDon, loiVanHanh, type BangSanXuat, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { nhanBan, soBan, tenBanHien } from "./nhan-ban";
 import { phienCanThu, useThuTien } from "./thu-tien-ban";
 import { TungBan } from "./tung-ban";
@@ -272,7 +272,7 @@ function ViecTiepTheo({ data, thu, boChon, chonDon, doiDon, duocGhi, laChu, moCh
     if (r.ok) baoDemRa(r.cau); else if (r.loi) setLoiDem(r.loi);
   }
   // VH3-05: nhóm Thu tiền (bàn chờ thanh toán, rồi bàn đủ món chưa tính tiền) và Dọn bàn (`needs_cleaning` của GET /dining-tables).
-  const tt = useThuTien(laChu, hang.data?.orders);
+  const tt = useThuTien(laChu, donChoChac(hang));
   const canThu = phienCanThu(data);
   const nChoThu = canThu.filter((p) => p.session_status === "awaiting_payment").length;
   const choDon = ban.data?.tables.filter((b) => b.state === "needs_cleaning") ?? [];
@@ -404,7 +404,7 @@ function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, duocGhi, laC
   } };
   return <>
     {data && <><BepCanLam data={data} boQuen={cu.map(cauChuaCong).filter((c) => c !== null)} serving={serving} waiting={waiting} thu={thu} chon={chon} doi={doi} />
-      <TungBan data={data} hang={hang.data} congThu={congThu} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} /></>}
+      <TungBan data={data} hang={hang.data} donCho={donChoChac(hang)} congThu={congThu} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} /></>}
     {/* T-523: đọc riêng GET /table-sessions/feedback, nên vẫn hiện khi bảng bàn lỗi. Cuối trang, sau Từng bàn (chủ repo 2026-12-23). */}
     <KhoiNhanXet bang={data} duocGhi={duocGhi} laChu={laChu} />
   </>;

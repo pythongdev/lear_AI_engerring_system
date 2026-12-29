@@ -185,15 +185,15 @@ function soGon(m: Muc) {
   if (m.don.length) return `${m.don.length} đơn chờ duyệt`;
   return m.tt === "ra" ? `thiếu ${cauSo(p.items, "missing", true)}` : m.tt === "thu" || m.tt === "du" ? tien(p.served_amount_vnd) : m.tt === "sap" ? cauSo(p.items, "ordered") : "";
 }
-export function TungBan({ data, hang, congThu, duocGhi, laChu, moChonSo }: {
-  data: BangVanHanh; hang?: HangChoChuQuan; congThu?: CongThu; duocGhi: boolean; laChu: boolean; moChonSo?: (p: Phien) => void;
+export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo }: {
+  data: BangVanHanh; hang?: HangChoChuQuan; /** `undefined` là chưa biết chắc, kể cả khi `hang` còn bản cũ. */ donCho: HangChoChuQuan["orders"] | undefined; congThu?: CongThu; duocGhi: boolean; laChu: boolean; moChonSo?: (p: Phien) => void;
 }) {
   const [moBan, setMoBan] = useState(true);
   const [loc, setLoc] = useState<Loc>("tat-ca");
   const [dang, setDang] = useState<Dang>("the");
   const [moDs, setMoDs] = useState<string[]>([]);
   const [batDau, setBatDau] = useState<Phien | null>(null);
-  const tt = useThuTien(laChu, hang?.orders);
+  const tt = useThuTien(laChu, donCho);
   const banQuan = useBanQuan();
   const viec: ViecThe = { tinhTien: (p) => void tt.tinhTien(p), moThu: tt.moThu, daDon: (b) => void tt.daDon(b), dangGhi: tt.dangGhi };
   const luc = lucMoi(data.read_at, hang?.read_at);

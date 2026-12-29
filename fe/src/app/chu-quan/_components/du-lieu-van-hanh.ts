@@ -24,6 +24,8 @@ export function useHangChoChuQuan() {
     return r.data;
   } });
 }
+/** Đơn chờ duyệt để quyết việc tiền. Lần đọc gần nhất lỗi thì React Query còn giữ bản cũ; bản ấy chỉ để bày, ở đây coi là chưa biết (VDB-04 A4). */
+export const donChoChac = (hang: { isError: boolean; data?: HangChoChuQuan }) => hang.isError ? undefined : hang.data?.orders;
 // T-463 (ADR-159 điểm 4–5): đơn web quán đã bỏ mà chưa ai gọi khách. Cửa không trả poll_interval_seconds nên kéo theo nhịp mặc
 // định 20 giây như hàng chờ; cửa chỉ cho người đứng quầy hoặc chủ quán nên người chỉ được xem không gọi.
 export type MucGoiLai = components["schemas"]["OrderCallbackEntry"];

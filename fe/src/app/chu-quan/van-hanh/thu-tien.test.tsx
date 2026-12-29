@@ -249,6 +249,26 @@ describe("VDB-04 A4, A5: tính tiền khi còn việc dở thì hỏi trước",
     fireEvent.click(h.getByRole("button", { name: "Vẫn tính tiền" }));
     await waitFor(() => expect(duong(g)).toEqual(["/table-sessions/14/bill-request"]));
   });
+  it("A4: hàng chờ đọc được rồi mới lỗi — bản cũ không được coi là biết chắc: vẫn hỏi, ngăn thu vẫn cảnh báo", async () => {
+    let hong = false;
+    const g = mo({ hang: () => hong ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: hangRong } });
+    await khoi(); await waitFor(() => expect(g.some((x) => x.path === "/counter/queue")).toBe(true));
+    hong = true;
+    // Dọn bàn xong thì trang đọc lại hàng chờ; lần đọc ấy lỗi, React Query còn giữ bản cũ.
+    fireEvent.click((await nhom("Dọn bàn")).getByRole("button", { name: "Đã dọn Bàn 04" }));
+    expect(await screen.findByText(/^Chưa đọc được đơn chờ\./)).toBeTruthy();
+    // Hai chỗ có nút Tính tiền: thẻ ở Từng bàn và nhóm Thu tiền; mỗi chỗ giữ hàng chờ riêng.
+    for (const noi of [within(screen.getByRole("group", { name: "Bàn 06" })), await khoi()]) {
+      fireEvent.click(noi.getByRole("button", { name: "Tính tiền Bàn 06" }));
+      const h = within(await hoi());
+      expect(h.getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
+      fireEvent.click(h.getByRole("button", { name: "Chưa tính tiền" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    }
+    expect(duong(g)).toEqual(["/dining-tables/4/cleaning"]);
+    fireEvent.click((await khoi()).getByRole("button", { name: "Thu tiền Bàn 02" }));
+    expect(within(await ngan()).getByRole("alert").textContent).toContain("Chưa đọc được đơn chờ duyệt");
+  });
   it("A5: còn món chưa ra — nói mấy cái bị bỏ, hỏi một lần; Chờ ra món thì không gửi gì", async () => {
     const g = mo(); await khoi();
     await waitFor(() => expect(g.some((x) => x.path === "/counter/queue")).toBe(true));
