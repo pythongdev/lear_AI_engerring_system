@@ -95,10 +95,10 @@ describe("NV-12 — việc được giao", () => {
     fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
     expect(await screen.findAllByText("1 việc quá hạn")).toHaveLength(2);
   });
-  it("NV2-04: ngăn hồ sơ có tám mục theo thứ tự v2; tóm tắt Việc được giao đếm đang giao và quá hạn", async () => {
+  it("NV2-04: ngăn hồ sơ có chín mục theo thứ tự v2; tóm tắt Việc được giao đếm đang giao và quá hạn", async () => {
     nav.query = "nguoi=3"; mo(true);
     const muc = await screen.findByRole("list", { name: "Mục hồ sơ Hoa" });
-    expect([...muc.querySelectorAll("[data-muc]")].map((b) => b.getAttribute("data-muc"))).toEqual(["cong", "danhgia", "viec", "daotao", "tien", "dem", "ghichu", "thongtin"]);
+    expect([...muc.querySelectorAll("[data-muc]")].map((b) => b.getAttribute("data-muc"))).toEqual(["cong", "danhgia", "viec", "daotao", "tien", "dem", "tram", "ghichu", "thongtin"]);
     expect(await within(muc).findByText("3 đang giao · 1 quá hạn")).toBeTruthy();
     fireEvent.click(within(muc).getByRole("button", { name: /^Việc được giao/ }));
     expect(await screen.findByRole("heading", { name: "Việc được giao", level: 3 })).toBeTruthy();

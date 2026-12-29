@@ -2,6 +2,7 @@ package nhanvien
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -23,6 +24,8 @@ func Routes(r *gin.Engine, s *Service) {
 	r.POST("/staff-reviews", h.themDanhGia)
 	r.PUT("/staff-reviews/:staff_review_id", h.suaDanhGia)
 	r.POST("/staff-reviews/:staff_review_id/hiding", h.anDanhGia)
+	r.GET("/staff-stations", h.docTram)
+	r.PUT("/people/:person_id/stations/:station_code", h.ghiTram)
 	r.GET("/staff-notes", h.docGhiChu)
 	r.POST("/staff-notes", h.themGhiChu)
 	r.POST("/staff-notes/:staff_note_id/hiding", h.anGhiChu)
@@ -375,5 +378,34 @@ func (h handler) anGhiChu(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.AnGhiChu(c.Request.Context(), nguoi(c), id)
+	tra(c, out, err)
+}
+
+func (h handler) docTram(c *gin.Context) {
+	out, err := h.svc.DocTram(c.Request.Context(), nguoi(c))
+	tra(c, map[string]any{"station_codes": CacTram, "staff": out}, err)
+}
+
+func (h handler) ghiTram(c *gin.Context) {
+	id, ok := maDuongDan(c, "person_id")
+	if !ok {
+		return
+	}
+	tram := c.Param("station_code")
+	if !slices.Contains(CacTram, tram) {
+		sai(c, "station_code")
+		return
+	}
+	var p struct {
+		CanDo *bool `json:"can_do"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.CanDo == nil {
+		sai(c, "can_do")
+		return
+	}
+	out, err := h.svc.GhiTram(c.Request.Context(), nguoi(c), id, tram, *p.CanDo)
 	tra(c, out, err)
 }

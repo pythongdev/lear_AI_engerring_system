@@ -573,12 +573,20 @@ BEGIN
               WHERE c.table_schema = 'shop' AND c.column_name = 'station_code'
                 AND EXISTS (SELECT 1 FROM information_schema.columns p WHERE p.table_schema = 'shop'
                               AND p.table_name = c.table_name AND p.column_name ~ 'person')), 'không có')));
+  -- station_skill (TKY-22) là sổ ai làm được trạm nào, tick hay không tuỳ chủ quán. Nó không được thành điều kiện: không bảng nào trỏ vào nó, và ngày mẫu
+  -- này diễn xong mọi việc trạm khi sổ còn trống.
   PERFORM pg_temp.yc_khong_cho('YC-17', 'hệ thống đòi năm người cho năm trạm — có ràng buộc nào đòi đủ người mỗi trạm không',
     $d$NOT EXISTS (SELECT 1 FROM information_schema.columns c WHERE c.table_schema = 'shop'
-                    AND c.column_name = 'station_code'
+                    AND c.column_name = 'station_code' AND c.table_name <> 'station_skill'
                     AND EXISTS (SELECT 1 FROM information_schema.columns p WHERE p.table_schema = 'shop'
-                                  AND p.table_name = c.table_name AND p.column_name ~ 'person'))$d$,
-    'trạm canh và dọn bàn không nối với người nào (U-055: bốn trạm ngoài quầy không ghi mốc đổi)');
+                                  AND p.table_name = c.table_name AND p.column_name ~ 'person'))
+       AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE contype = 'f' AND confrelid = 'shop.station_skill'::regclass)
+       AND NOT EXISTS (SELECT 1 FROM station_skill)
+       AND (SELECT count(DISTINCT station_code) FROM station_job WHERE status = 'served') > 1$d$,
+    'sổ ai làm được trạm nào còn trống mà các trạm vẫn làm và ra món đủ; không bảng nào khác nối trạm với người (U-055)');
+  PERFORM pg_temp.yc_di_qua('YC-17', 'hai trạm canh và dọn bàn do chung một người',
+    format($q$INSERT INTO station_skill (worker_person_id, station_code) VALUES (%1$s, 'canh'), (%1$s, 'don_ban')$q$, pg_temp.sc_nguoi('Người canh & dọn')),
+    $d$(SELECT count(DISTINCT worker_person_id) = 1 AND count(*) = 2 FROM station_skill)$d$);
 END $$;
 
 -- ============================================================ YC-18 mỗi việc chạm tiền đúng một mốc

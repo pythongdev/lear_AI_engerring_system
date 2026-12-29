@@ -499,7 +499,9 @@ A1 → `TestI021_DongNgayKhongDemTuChoi`, `db/tests/tky18_uncounted_day.sql`; A2
 - A3 — Sổ *ai làm được trạm nào*: chủ quán tick ở trang Nhân viên, có vết. Chưa tick ai thì phần *Ai thay được ai* nói chưa có số.
 - A4 — *Một giờ công bán được bao nhiêu* là số của cả quán. Không xếp hạng, không so người. Ax-1…Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau TKY-21. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau TKY-21. **Nhận việc.** Claude, 2026-12-28, worktree `../lean_wt/TKY`.
+
+**Đã làm 2026-12-28.** Bảng `station_skill`, hai cửa `GET /staff-stations` và `PUT /people/{person_id}/stations/{station_code}`, cửa đọc `GET /owner-periods/people`, hợp đồng 0.156.0. A1: `TestI053_ConNguoiKyDungSoCuaSo` so tiền công với khoản của TKY-02 và đếm ô thiếu giờ. A2: cùng test đọc thẳng JSON, không có tên hay mã người; vai khác chủ quán bị từ chối. A3: `be/internal/nhanvien/tky22_test.go`, `db/tests/tky22_station_skill.sql`, `nhan-vien-tram.test.tsx`; chưa tick ai thì khối nói chưa có số. A4: `con-nguoi-ky.test.tsx`; chỉ có số cả quán. Đo 320, 390 sáng và tối, 1280: không cuộn ngang, điều khiển từ 44 px. Bản mẫu bày giờ và tiền từng vai, khối này không bày (ADR-187 điểm 8). Chưa duyệt.
 
 <a id="tky-23"></a>
 ## TKY-23 — Khối *Tài chính*

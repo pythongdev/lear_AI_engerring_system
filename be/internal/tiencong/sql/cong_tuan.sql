@@ -2,7 +2,7 @@
 -- Số 0 là chưa có: tiền của sổ luôn lớn hơn 0 (I-051, I-053).
 -- name: CongTuan :many
 SELECT p.id AS worker_person_id, p.display_name AS worker_name, a.id AS attendance_day_id,
-  a.arrived_at, a.left_at, t.leave_at,
+  a.arrived_at, a.left_at, t.arrive_at, t.leave_at,
   COALESCE((SELECT r.amount_vnd FROM hourly_rate r
     WHERE r.worker_person_id = p.id AND r.voided_at IS NULL AND r.effective_date <= $1::date + n
     ORDER BY r.effective_date DESC LIMIT 1), 0)::bigint AS muc,

@@ -928,6 +928,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/owner-periods/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc giờ công, tiền công và sức người của kỳ chứa một ngày (ADR-187 điểm 8).
+         * @description Lớp chu_quan. Chỉ con số của cả quán hay của một trạm, không tên, không mã người, không so người với người. Giờ công không gồm chủ quán. Tham số kiểm như /owner-periods/overview.
+         */
+        get: operations["getOwnerPeriodPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recurring-tasks": {
         parameters: {
             query?: never;
@@ -2981,6 +3001,49 @@ export interface paths {
          *     Trả dòng đã đọc lại; sau khi ẩn có thể thêm đánh giá mới cho cùng người và kỳ.
          */
         post: operations["hideStaffReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chủ quán đọc ai làm được trạm nào.
+         * @description Lớp chu_quan (ADR-187 điểm 8; TKY-22). station_codes là năm trạm theo thứ tự hiện; staff là mọi người làm, xếp theo tên rồi mã, kể cả người chưa tick
+         *     trạm nào (station_codes là []). Không có chủ quán trong danh sách.
+         */
+        get: operations["listStaffStations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/{person_id}/stations/{station_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Chủ quán tick hay bỏ tick một người ở một trạm.
+         * @description Cửa nhanvien/danh_dau_tram, lớp chu_quan (ADR-187 điểm 8; TKY-22). Kiểm hình trước quyền và database. can_do true là làm được, false là bỏ dấu; đặt
+         *     đúng thứ đang có thì không ghi gì. Bỏ dấu là ẩn, có vết QD-52. Người không có trả person_not_found; người là chủ quán trả invalid_request field=person_id.
+         *     Trả các trạm của người ấy, đọc lại trong cùng giao dịch.
+         */
+        put: operations["setStaffStation"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6137,6 +6200,192 @@ export interface components {
             /** Format: date-time */
             read_at: string;
         };
+        /** @description Khối Con người của một kỳ. Không trường nào mang tên hay mã người. */
+        OwnerPeriodPeople: {
+            period: components["schemas"]["OwnerPeriodHead"];
+            rules: components["schemas"]["OwnerPeriodPeopleRules"];
+            current: components["schemas"]["OwnerPeriodLabour"];
+            previous: components["schemas"]["OwnerPeriodLabour"] | null;
+            /**
+             * Format: int64
+             * @description Tiền bán mỗi giờ công đổi mấy phần trăm so với kỳ trước; null khi chưa so được.
+             */
+            revenue_per_hour_percent: number | null;
+            rhythm: components["schemas"]["OwnerPeriodLabourRhythm"];
+            leave: components["schemas"]["OwnerPeriodLeave"];
+            stations: components["schemas"]["OwnerPeriodStationCover"];
+            tasks: components["schemas"]["OwnerPeriodTasks"];
+            reviews: components["schemas"]["OwnerPeriodReviews"];
+            /** Format: date-time */
+            read_at: string;
+        };
+        /** @description Các mốc của khối, là hằng số ở backend. */
+        OwnerPeriodPeopleRules: {
+            /**
+             * Format: int64
+             * @description Đến sau giờ hẹn từ chừng này phút là đến muộn.
+             */
+            late_minutes: number;
+            /**
+             * Format: int64
+             * @description Một thứ cần chừng này ngày mới đem so.
+             */
+            min_weekday_days: number;
+            /**
+             * Format: int64
+             * @description Thứ nặng nhất hơn thứ nhẹ nhất từ chừng này phần trăm thì nêu.
+             */
+            uneven_percent: number;
+            /**
+             * Format: int64
+             * @description Kỳ đủ chừng này ngày bán mới xét ai không nghỉ ngày nào.
+             */
+            min_days_for_no_break: number;
+        };
+        /** @description Giờ công và tiền công của một kỳ, không gồm chủ quán. Một ô công là một người đi làm một ngày. */
+        OwnerPeriodLabour: {
+            wages: components["schemas"]["OwnerPeriodWages"] | null;
+            /**
+             * Format: int64
+             * @description Số ô công còn hiệu lực.
+             */
+            cells: number;
+            /**
+             * Format: int64
+             * @description Tổng phút làm của các ô tính được giờ.
+             */
+            work_minutes: number;
+            /**
+             * Format: int64
+             * @description Ô thiếu giờ đến hoặc giờ về nên chưa vào tổng phút.
+             */
+            uncounted_cells: number;
+            /**
+             * Format: int64
+             * @description Ô chưa ghi giờ về, tạm tính tới giờ hẹn về; đã nằm trong tổng phút.
+             */
+            provisional_cells: number;
+            /**
+             * Format: int64
+             * @description Phút ở lại sau giờ hẹn về.
+             */
+            overtime_minutes: number;
+            /**
+             * Format: int64
+             * @description Ô có cả giờ hẹn đến và giờ thực đến.
+             */
+            timed_cells: number;
+            /**
+             * Format: int64
+             * @description Trong timed_cells, số ô đến muộn.
+             */
+            late_cells: number;
+            /**
+             * Format: int64
+             * @description Tiền bán chia giờ công của cả quán trên hour_days ngày; null khi không ngày nào tính được.
+             */
+            revenue_per_hour_vnd: number | null;
+            /**
+             * Format: int64
+             * @description Ngày bán đã xong mà mọi ô công tính được giờ.
+             */
+            hour_days: number;
+            /**
+             * Format: int64
+             * @description Ngày bán đã xong còn thiếu giờ công, đứng ngoài phép chia.
+             */
+            uncounted_days: number;
+        };
+        /** @description Đúng khoản wages trong lãi của kỳ ấy. */
+        OwnerPeriodWages: {
+            /**
+             * Format: int64
+             * @description null khi chưa tính được ngày nào.
+             */
+            amount_vnd: number | null;
+            /** Format: int64 */
+            revenue_percent: number | null;
+            /** @enum {string} */
+            status: "final" | "provisional" | "missing";
+        };
+        /** @description Tiền bán mỗi giờ công theo thứ. Kỳ tuần lấy 28 ngày gần nhất. */
+        OwnerPeriodLabourRhythm: {
+            from: components["schemas"]["SaleDate"];
+            to: components["schemas"]["SaleDate"];
+            /** @enum {string} */
+            status: "uneven" | "even" | "not_enough";
+            weekdays: components["schemas"]["OwnerPeriodLabourWeekday"][];
+            /** @description Thứ mỗi giờ công gánh nhiều tiền bán nhất; null khi status không phải uneven. */
+            heavy_weekday: number | null;
+            light_weekday: number | null;
+            /**
+             * Format: int64
+             * @description Thứ nặng nhất hơn thứ nhẹ nhất mấy phần trăm.
+             */
+            gap_percent: number | null;
+        };
+        OwnerPeriodLabourWeekday: {
+            /** @description 1 là thứ Hai, 7 là Chủ nhật. */
+            weekday: number;
+            /** Format: int64 */
+            days: number;
+            /** Format: int64 */
+            revenue_per_hour_vnd: number | null;
+        };
+        OwnerPeriodLeave: {
+            /**
+             * Format: int64
+             * @description Số lần báo nghỉ còn hiệu lực cho các ngày của kỳ.
+             */
+            notices: number;
+            /**
+             * Format: int64
+             * @description Số ngày có người báo nghỉ.
+             */
+            notice_days: number;
+            /**
+             * Format: int64
+             * @description Số người có mặt ở mọi ngày bán đã xong; null khi chưa đủ ngày để xét hay có ngày bán không ô công nào.
+             */
+            no_break_people: number | null;
+        };
+        /** @description Sổ ai làm được trạm nào ở lúc đọc, không theo kỳ. */
+        OwnerPeriodStationCover: {
+            /** @description false là chủ quán chưa tick ai; số 0 của các trạm khi ấy không có nghĩa là không ai làm được. */
+            recorded: boolean;
+            items: components["schemas"]["OwnerPeriodStationPeople"][];
+            /**
+             * Format: int64
+             * @description Số trạm dưới hai người làm được; 0 khi recorded là false.
+             */
+            thin_stations: number;
+        };
+        OwnerPeriodStationPeople: {
+            station_code: components["schemas"]["StaffStationCode"];
+            /** Format: int64 */
+            people: number;
+        };
+        /** @description Việc giao trong các ngày của kỳ, tính theo ngày giao. */
+        OwnerPeriodTasks: {
+            /** Format: int64 */
+            assigned: number;
+            /** Format: int64 */
+            done: number;
+            /**
+             * Format: int64
+             * @description Làm tròn xuống; null khi không giao việc nào.
+             */
+            done_percent: number | null;
+        };
+        /** @description Số lần chủ quán đánh giá, tính theo ngày đầu kỳ của lần đánh giá. */
+        OwnerPeriodReviews: {
+            /** Format: int64 */
+            good: number;
+            /** Format: int64 */
+            ok: number;
+            /** Format: int64 */
+            needs_work: number;
+        };
         OwnerPeriodExpansion: {
             period: components["schemas"]["OwnerPeriodHead"];
             rules: components["schemas"]["ExpansionRules"];
@@ -8369,6 +8618,21 @@ export interface components {
             /** Format: int64 */
             hidden_by_person_id: number | null;
             hidden_by_name: string | null;
+        };
+        /** @enum {string} */
+        StaffStationCode: "quay" | "trang_banh" | "gap_banh" | "canh" | "don_ban";
+        SetStaffStation: {
+            can_do: boolean;
+        };
+        StaffStations: {
+            /** Format: int64 */
+            person_id: number;
+            display_name: string;
+            station_codes: components["schemas"]["StaffStationCode"][];
+        };
+        StaffStationList: {
+            station_codes: components["schemas"]["StaffStationCode"][];
+            staff: components["schemas"]["StaffStations"][];
         };
         StaffNote: {
             /** Format: int64 */
@@ -11379,6 +11643,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerPeriodExpansion"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnerPeriodPeople: {
+        parameters: {
+            query: {
+                period: "week" | "month" | "year";
+                date: components["schemas"]["SaleDate"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công; kỳ trước chưa so được thì previous là null. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerPeriodPeople"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -15342,6 +15638,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffReview"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listStaffStations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStationList"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setStaffStation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+                station_code: components["schemas"]["StaffStationCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetStaffStation"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStations"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -19323,6 +19684,7 @@ type ReadonlyArray<T> = [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
 export const pathsOwnerPeriodsExpansionGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/expansion"]["get"]["parameters"]["query"]["period"]> = ["month", "year"];
+export const pathsOwnerPeriodsPeopleGetParametersQueryPeriodValues: ReadonlyArray<FlattenedDeepRequired<paths>["/owner-periods/people"]["get"]["parameters"]["query"]["period"]> = ["week", "month", "year"];
 export const pathsAccountsGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/accounts"]["get"]["parameters"]["query"]["status"]> = ["cho_duyet", "hoat_dong", "khoa", "tu_choi"];
 export const pathsStaffReviewsGetParametersQueryPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<paths>["/staff-reviews"]["get"]["parameters"]["query"]["period_code"]> = ["day", "week", "month"];
 export const pathsHealthzGetResponses200ContentApplicationJsonStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>["/healthz"]["get"]["responses"]["200"]["content"]["application/json"]["status"]> = ["ok"];
@@ -19351,6 +19713,8 @@ export const ownerPeriodWeatherCodeValues: ReadonlyArray<FlattenedDeepRequired<c
 export const ownerPeriodCustomerGroupCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodCustomerGroup"]["code"]> = ["weekday_quick", "table_other", "delivery", "pickup", "weekend_big_table", "big_preorder"];
 export const improvementMetricValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementMetric"]> = ["peak_wait", "long_wait_tables", "revenue", "delivery_orders", "supplies_percent", "dish_quantity", "unreconciled_days"];
 export const improvementFixCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImprovementFixCode"]> = ["waiting", "supply_price", "short_handed", "dish_down", "cash"];
+export const ownerPeriodWagesStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodWages"]["status"]> = ["final", "provisional", "missing"];
+export const ownerPeriodLabourRhythmStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OwnerPeriodLabourRhythm"]["status"]> = ["uneven", "even", "not_enough"];
 export const expansionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionStatus"]> = ["met", "not_met", "unknown"];
 export const expansionProfitMissing_codesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExpansionProfit"]["missing_codes"]> = ["supplies", "wages"];
 export const supplierLedgerEntryKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupplierLedgerEntry"]["kind"]> = ["purchase", "payment"];
@@ -19383,6 +19747,7 @@ export const staffGoogleRequestedStatusValues: ReadonlyArray<FlattenedDeepRequir
 export const sessionRole_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Session"]["role_code"]> = ["owner", "quay", "trang_banh", "gap_banh", "canh_don_ban"];
 export const staffReviewPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StaffReview"]["period_code"]> = ["day", "week", "month"];
 export const staffReviewRating_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StaffReview"]["rating_code"]> = ["good", "ok", "needs_work"];
+export const staffStationCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StaffStationCode"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban"];
 export const createStaffReviewPeriod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateStaffReview"]["period_code"]> = ["day", "week", "month"];
 export const createStaffReviewRating_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CreateStaffReview"]["rating_code"]> = ["good", "ok", "needs_work"];
 export const updateStaffReviewRating_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UpdateStaffReview"]["rating_code"]> = ["good", "ok", "needs_work"];

@@ -11249,6 +11249,9 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
    nghĩa vụ theo luật.
 7. **Sáu góc** chỉ ghép số các khối đã có, không có phép tính riêng. Góc nào thiếu nguồn thì nói *chưa đủ số*, không nói *Ổn*. Mốc *Để ý* là hằng số ở backend (ADR-186 điểm 7).
 8. **Khối Con người theo trạm, không theo tên**, chủ quán xem. *Ai thay được ai* cần một sổ nhỏ: người nào làm được trạm nào, chủ quán tick. Trang chỉ hiện số người của mỗi trạm. Không so người với người.
+   Dựng ở `TKY-22` (2026-12-28), các chỗ sau là chọn của Claude: đến muộn tính từ 5 phút sau giờ hẹn; hai thứ chênh nhau từ 12% mỗi giờ công thì gọi là không đều, mỗi thứ cần 3 ngày trong 28 ngày;
+   nhắc *không ai nghỉ* khi kỳ có từ 7 ngày bán; giờ của chủ quán không tính, ngày còn ô thiếu giờ đứng ngoài phép chia. Bản mẫu bày giờ và tiền của từng vai, khối này không bày: quán mỗi vai một người, nên
+   đó là bày lương từng người. Lược đồ `docs/product/2-db/53-luoc-do-tram-lam-duoc.md`.
 9. **Không tính giá vốn hay lãi từng món** (`B22`). **Không tính thuế**, không nói quán phải mở sổ nào: chỉ gom số theo quý để đưa kế toán. Tên mẫu sổ theo Thông tư 152/2025/TT-BTC, kiểm lại văn bản
    lúc dựng `TKY-24`.
 

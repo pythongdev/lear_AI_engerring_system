@@ -13,7 +13,7 @@ import (
 
 const congTuan = `-- name: CongTuan :many
 SELECT p.id AS worker_person_id, p.display_name AS worker_name, a.id AS attendance_day_id,
-  a.arrived_at, a.left_at, t.leave_at,
+  a.arrived_at, a.left_at, t.arrive_at, t.leave_at,
   COALESCE((SELECT r.amount_vnd FROM hourly_rate r
     WHERE r.worker_person_id = p.id AND r.voided_at IS NULL AND r.effective_date <= $1::date + n
     ORDER BY r.effective_date DESC LIMIT 1), 0)::bigint AS muc,
@@ -39,6 +39,7 @@ type CongTuanRow struct {
 	AttendanceDayID pgtype.Int8
 	ArrivedAt       pgtype.Timestamptz
 	LeftAt          pgtype.Timestamptz
+	ArriveAt        pgtype.Timestamptz
 	LeaveAt         pgtype.Timestamptz
 	Muc             int64
 	SoNgay          int64
@@ -62,6 +63,7 @@ func (q *Queries) CongTuan(ctx context.Context, dollar_1 pgtype.Date) ([]CongTua
 			&i.AttendanceDayID,
 			&i.ArrivedAt,
 			&i.LeftAt,
+			&i.ArriveAt,
 			&i.LeaveAt,
 			&i.Muc,
 			&i.SoNgay,

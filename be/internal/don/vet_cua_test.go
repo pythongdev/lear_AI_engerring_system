@@ -996,6 +996,17 @@ var cacCaVet = []caVet{
 			canDat(t, c.post(t, fmt.Sprintf("/staff-notes/%d/hiding", id), c.chu, map[string]any{}), 200)
 		}}
 	}},
+	{"nhanvien/danh_dau_tram", func(t *testing.T, c canh) dichVet {
+		c.srv = nhanvienSrv(t, c)
+		worker := c.id(t, "INSERT INTO shop.person(display_name) VALUES ($1) RETURNING id", t.Name())
+		dat := func(co bool) {
+			status, body := c.goi(t, "PUT", fmt.Sprintf("/people/%d/stations/quay", worker), c.chu, map[string]any{"can_do": co})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}
+		dat(true)
+		id := c.id(t, "SELECT id FROM shop.station_skill WHERE worker_person_id = $1", worker)
+		return dichVet{"station_skill", id, c.chu, "hidden_at", nil, "mốc", func() { dat(false) }}
+	}},
 	{"nguyenlieu/dat_don_vi", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))

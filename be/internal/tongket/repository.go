@@ -332,3 +332,29 @@ func (r repository) lapKeHoachRieng(ctx context.Context) error {
 	_, err := r.q.LapKeHoachRieng(ctx)
 	return err
 }
+
+func (r repository) docNguoiPhu(ctx context.Context, tu, den string) (NghiKy, ViecKy, DanhGiaKy, error) {
+	x, err := r.q.DocNguoiPhu(ctx, sqlcgen.DocNguoiPhuParams{Column1: tu, Column2: den})
+	if err != nil {
+		return NghiKy{}, ViecKy{}, DanhGiaKy{}, err
+	}
+	viec := ViecKy{Assigned: x.Giao, Done: x.Xong}
+	if x.Giao > 0 {
+		// Làm tròn xuống: còn một việc chưa xong thì không nói 100%.
+		p := x.Xong * 100 / x.Giao
+		viec.DonePercent = &p
+	}
+	return NghiKy{Notices: x.LanNghi, NoticeDays: x.NgayNghi}, viec, DanhGiaKy{x.Tot, x.Dat, x.CoGang}, nil
+}
+
+func (r repository) docTramNguoi(ctx context.Context) (TramKy, error) {
+	rows, err := r.q.DocTramNguoi(ctx)
+	if err != nil {
+		return TramKy{}, err
+	}
+	dem := map[string]int64{}
+	for _, x := range rows {
+		dem[x.StationCode] = x.SoNguoi
+	}
+	return tramKy(dem), nil
+}

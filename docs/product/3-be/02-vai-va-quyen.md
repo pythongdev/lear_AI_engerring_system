@@ -200,6 +200,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/operations` | `chu_quan` | ADR-186 điểm 5; TKY-11; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
+| `GET /owner-periods/people` | `chu_quan` | ADR-187 điểm 8; TKY-22; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc giờ công, tiền công, đánh giá, việc giao, chỉ trả con số, không tên, không mã người |
 | `GET /improvement-trials` | `chu_quan` | ADR-186 điểm 9; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /suppliers` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
 | `GET /suppliers/{supplier_id}/ledger` | `chu_quan` | `shop-facts.md` §8.6 điểm 30; ADR-187 điểm 5; TKY-19; chỉ đọc, `authz.Read` với `authz.NeedOwner` |
@@ -415,6 +416,8 @@ trả `owner_only`. Hai cửa đọc dùng `authz.Read` với `authz.NeedOwner`;
 | `GET /staff-notes` | `chu_quan` | NV-07; đọc ghi chú theo người, mới nhất trước, mặc định bỏ dòng ẩn |
 | `nhanvien/them_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes`, người viết lấy từ phiên |
 | `nhanvien/an_ghi_chu` | `chu_quan` | NV-07; `POST /staff-notes/{staff_note_id}/hiding`, ẩn có vết |
+| `GET /staff-stations` | `chu_quan` | ADR-187 điểm 8; TKY-22; chỉ đọc, ai làm được trạm nào |
+| `nhanvien/danh_dau_tram` | `chu_quan` | ADR-187 điểm 8; TKY-22; tick hay bỏ tick một người ở một trạm, bỏ là ẩn có vết |
 | `nhanvien/ghi_thuong` | `chu_quan` | T-563; `shop-facts.md` §8.6 điểm 15, 16; `POST /holiday-bonuses`, trừ két ngày trả cả khoản |
 | `nhanvien/sua_thuong` | `chu_quan` | T-563; `PUT /holiday-bonuses/{holiday_bonus_id}`, có lý do và vết; số ngày chia đổi được sau đối soát (ADR-182 điểm 7) |
 | `GET /staff-payments` | `chu_quan` | NV-08 (2026-12-05, phiếu Claude; ADR-150 điểm 8 · 9); đọc tạm ứng và thưởng theo người, khoảng ngày; kiểm hình trước quyền và database, dùng `authz.Read` với `authz.NeedOwner` |

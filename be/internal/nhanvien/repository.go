@@ -3,6 +3,7 @@ package nhanvien
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"banhcuon/be/internal/apierr"
@@ -251,4 +252,30 @@ func (r repository) ghiChu(ctx context.Context, id int64) (StaffNote, error) {
 		return StaffNote{}, apierr.Error{Code: apierr.CodeStaffNoteNotFound}
 	}
 	return rows[0], nil
+}
+
+func (r repository) docTram(ctx context.Context, worker int64) ([]StaffStations, error) {
+	rows, err := r.q.DocTram(ctx, worker)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]StaffStations, 0, len(rows))
+	for _, row := range rows {
+		x := StaffStations{PersonID: row.ID, DisplayName: row.DisplayName, StationCodes: []string{}}
+		for _, ma := range CacTram {
+			if slices.Contains(row.StationCodes, ma) {
+				x.StationCodes = append(x.StationCodes, ma)
+			}
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+func (r repository) themTram(ctx context.Context, worker int64, tram string) error {
+	return r.q.ThemTram(ctx, sqlcgen.ThemTramParams{WorkerPersonID: worker, StationCode: tram})
+}
+
+func (r repository) boTram(ctx context.Context, worker int64, tram string) error {
+	return r.q.BoTram(ctx, sqlcgen.BoTramParams{WorkerPersonID: worker, StationCode: tram})
 }

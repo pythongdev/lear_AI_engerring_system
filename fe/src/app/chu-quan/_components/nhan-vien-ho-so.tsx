@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { Banknote, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, FileText, GraduationCap, Info, SquareCheck, Star, type LucideIcon } from "lucide-react";
+import { Banknote, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, FileText, GraduationCap, Info, Repeat, SquareCheck, Star, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { components } from "@/lib/api/schema";
@@ -22,13 +22,14 @@ import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
 import { NutOCong } from "./nhan-vien-o-cong";
 import { SoMayDem } from "./nhan-vien-so-dem";
 import { TienCong } from "./nhan-vien-tien-cong";
+import { TomTatTram, TramNhanVien } from "./nhan-vien-tram";
 import { tomTatViec, ViecDuocGiao } from "./nhan-vien-viec";
 import { ThongTinNhanVien } from "./nhan-vien-danh-sach";
 
 type OCong = components["schemas"]["AttendanceDays"]["attendance_days"][number];
-export type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "ghichu" | "thongtin";
+export type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "tram" | "ghichu" | "thongtin";
 const bieuTuong: Record<Muc, LucideIcon> = {
-  cong: CalendarDays, danhgia: Star, viec: SquareCheck, daotao: GraduationCap, tien: Banknote, dem: ChartColumn, ghichu: FileText, thongtin: Info,
+  cong: CalendarDays, danhgia: Star, viec: SquareCheck, daotao: GraduationCap, tien: Banknote, dem: ChartColumn, tram: Repeat, ghichu: FileText, thongtin: Info,
 };
 type Q = { isError: boolean; data?: unknown };
 const tom = (q: Q, f: () => ReactNode) => q.isError ? "Chưa đọc được" : q.data === undefined ? "Đang đọc…" : f();
@@ -66,7 +67,7 @@ function TomTatGhiChu({ nguoi }: { nguoi: number }) {
   return <>{tom(q, () => q.data!.staff_notes.length ? `${q.data!.staff_notes.length} ghi chú` : "Chưa có ghi chú")}</>;
 }
 
-// NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là tám mục có một dòng
+// NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là chín mục có một dòng
 // tóm tắt; chạm mục thì nội dung mục (khối cũ, không đổi chữ hay đường đọc) trượt vào trong cùng ngăn. Esc hay nút quay lại
 // về danh mục và trả focus về dòng mục; Esc lần nữa đóng ngăn. Mục đang mở không lên URL.
 export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau = null, focusThay }: {
@@ -98,6 +99,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
     { ma: "daotao", ten: "Đào tạo", tom: <TomTatDaoTao nguoi={id} />, noiDung: <DaoTaoNguoi nguoi={id} /> },
     { ma: "tien", ten: "Tiền công", tom: "Nhịp trả, mức mỗi giờ, sổ tiền công, thưởng", noiDung: <TienCong nguoi={id} ten={nguoi.display_name} /> },
     { ma: "dem", ten: "Số máy đếm hôm nay", tom: <TomTatDem nguoi={id} />, noiDung: <SoMayDem worker_person_id={id} /> },
+    { ma: "tram", ten: "Làm được việc gì", tom: <TomTatTram nguoi={id} />, noiDung: <TramNhanVien nguoi={nguoi} /> },
     { ma: "ghichu", ten: "Ghi chú của chủ quán", tom: <TomTatGhiChu nguoi={id} />, noiDung: <GhiChuChuQuan worker_person_id={id} /> },
     { ma: "thongtin", ten: "Thông tin", tom: nguoi.start_date ? `Bắt đầu ${ngayHien(nguoi.start_date)} · đã làm ${daLamBaoLau(nguoi.start_date, homNay)}` : "Ngày bắt đầu: chưa nhập",
       noiDung: <><ThongTinNhanVien nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} /><SuaNgayBatDau key={id} nguoi={nguoi} /></> },

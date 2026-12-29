@@ -881,6 +881,16 @@ type StationMessage struct {
 	CreatedAt         pgtype.Timestamptz
 }
 
+type StationSkill struct {
+	ID               int64
+	WorkerPersonID   int64
+	StationCode      string
+	PersonID         int64
+	CreatedAt        pgtype.Timestamptz
+	HiddenAt         pgtype.Timestamptz
+	HiddenByPersonID pgtype.Int8
+}
+
 type Supplier struct {
 	ID                int64
 	Name              string
