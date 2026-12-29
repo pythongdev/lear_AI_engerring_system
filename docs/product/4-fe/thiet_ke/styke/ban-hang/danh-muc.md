@@ -65,6 +65,8 @@ Ba điều hay nhầm:
 
 ## 5. Giao diện đề xuất
 
+Đóng ngăn khi đang ghi dở, nút lùi, tìm kiếm và màn hẹp theo [luật chung của bốn trang](san-pham.md#luat-chung).
+
 ### Nằm trong trang Sản phẩm
 
 ```text

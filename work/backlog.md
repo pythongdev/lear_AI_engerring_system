@@ -123,6 +123,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-592 **Bản thử bốn trang soạn menu: chạm ra ngoài là mất phần đang ghi, nút lùi không đóng ngăn** — L1 · Opus high (thiết kế), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-592); **xong 2026-12-29**: sửa 17 chỗ skill `ui-ux-pro-max` chỉ ra; vẫn đợi chủ repo xem rồi mới chia bước dựng thật
 - [x] T-591 **Bốn trang soạn menu mới có lời, chưa có gì để bấm thử** — L1 · Opus high (thiết kế), Claude, chủ repo đồng ý 2026-12-29 · [chi tiết](#t-591); **xong 2026-12-29**: một file `styke/ban-hang/ban-hang.html`, bốn trang chung một bộ số; đợi chủ repo xem rồi mới chia bước dựng thật
 - [x] T-590 **Ba câu về nhóm trang soạn menu đã có lời nhưng chưa vào sổ** — L1 · Opus high, Claude, chủ repo nhận đề xuất 2026-12-29 · [chi tiết](#t-590); **xong 2026-12-29**: đóng U-175, U-176, U-177; bốn trang, tên nhóm *Thực đơn*
 - [x] T-589 **Năm trang nhóm Bán hàng của chủ quán chia việc chồng nhau, chưa trang nào có bản đề xuất** — L1 · Opus high (thiết kế, chỉ tài liệu), Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-589); **xong 2026-12-29**: năm file ở `styke/ban-hang/`, đề xuất còn bốn trang, mở U-175, U-176, U-177; chưa dựng gì
@@ -315,6 +316,29 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-592"></a>
+### T-592 — Rà bản thử bốn trang soạn menu bằng skill ui-ux-pro-max
+
+**Vì sao.** Chủ repo 2026-12-29: *"hãy sử dụng skill trên để kiểm tra lại 1 lần nữa"* (sửa chính tả), nói về skill `ui-ux-pro-max` và bản thử của `T-591`. Đo theo mười nhóm luật của skill thì phần chữ, màu, chỗ bấm đạt,
+nhưng lòi ra 17 chỗ hỏng mà lần kiểm của `T-591` không có phép đo nào chạm tới. Chỉ thiết kế, không đổi `fe/`, `be/`, `db/`. Luật của dự án (ADR-102, ADR-152) thắng khi skill nói khác.
+
+**Acceptance** (viết 2026-12-29, trước khi sửa):
+- K1 — Không mất phần đang ghi: chạm nền, bấm đóng, Esc, nút lùi, mở mục khác khi đang ghi dở đều hỏi lại, và chọn *Ghi tiếp* thì còn nguyên chữ; không ghi gì thì không hỏi.
+- K2 — Nút lùi của máy đóng ngăn trước, rồi mới về trang trước; về tab cũ thì đúng chỗ đang cuộn dở.
+- K3 — Chỗ đứng của bàn phím không rơi mất: báo lỗi, sang trang bằng nút, món vừa ngừng biến khỏi danh sách. Enter trong ô nhập thì lưu, trừ việc ngừng hay ẩn.
+- K4 — Tìm một món đang ngừng thì nói món ấy ở đâu, không nói là không có. *Giữ giá cũ* bấm nhầm thì hoàn tác được. *Sửa giá* và *Giữ giá cũ* nặng ngang nhau.
+- K5 — Viền ô nhập và vòng chọn bàn phím từ 3:1, chữ mờ trong ô từ 4,5:1, sáng và tối; mọi thứ bấm được đều đổi hình khi chạm; hai nút lên xuống cách nhau 8 px.
+- K6 — Dùng được ở 320 px và khi xoay ngang máy: không chữ nào tràn, không nút lọc nào khuất, ngăn còn chỗ để đọc.
+- K7 — `kiem.mjs` của `T-591` vẫn đạt hết; năm file md ghi luật mới cho lúc dựng trang thật; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-29; Chromium; công cụ và ảnh ở `../lean_wt/_claude_logs/T-591-skill/`). Trước khi sửa, chính các phép đo này báo hỏng.
+- K1, K2, K3, K4 — `hanh-vi.mjs` đạt 87 trên 87, 9 nhóm: bốn đường đóng cộng một lần mở mục khác; chín lần lùi, lần cuối ra hẳn khỏi trang; chỗ đứng sau năm loại việc; tìm món và combo đang khuất; hoàn tác.
+- K5, K6 — `do-skill.mjs` còn 0 mục, trên 57 màn ở 390 và 1360 px sáng tối, 320, 768, 844 × 390 xoay ngang, và 390 px giãn chữ theo WCAG 1.4.12. Trước đó: viền ô nhập 1,18:1, vòng chọn 2,58:1,
+  chữ mờ trong ô nền tối 3,89:1, vùng đọc của ngăn lúc xoay ngang chỉ 130 trên 390 px. Chữ trên ảnh bìa đạt từ đầu.
+- K7 — `kiem.mjs` đạt 400 trên 400. Luật mới ở `docs/product/4-fe/thiet_ke/styke/ban-hang/san-pham.md` §6, bốn file kia trỏ về.
+- Không theo skill ở ba chỗ: bảng màu đỏ và phông Playfair Display (màu và phông của quán đã chốt), biểu tượng cạnh tên bốn trang (390 px không đủ chỗ cho chữ).
+- Chưa thử trên điện thoại thật, nhất là lúc bàn phím ảo che nút lưu; chưa có người duyệt độc lập. Token `--input` và `--ring` của trang thật cũng dưới 3:1 ở nền sáng, chưa sửa vì chạm mọi trang.
 
 <a id="t-591"></a>
 ### T-591 — Bản thử bấm được cho bốn trang Sản phẩm, Combo, Topping, Menu & giá

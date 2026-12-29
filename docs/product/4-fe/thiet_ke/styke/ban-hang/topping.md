@@ -82,6 +82,8 @@ Tôi đọc ra từ code, chưa bấm thử vì bấm là ghi vào dữ liệu c
 
 ## 6. Giao diện đề xuất
 
+Đóng ngăn khi đang ghi dở, nút lùi, tìm kiếm và màn hẹp theo [luật chung của bốn trang](san-pham.md#luat-chung).
+
 ### Danh sách
 
 ```text

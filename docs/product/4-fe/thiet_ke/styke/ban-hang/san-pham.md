@@ -133,6 +133,20 @@ Ngoài ra dòng mô tả trang này trong `docs/product/4-fe/01-khung-fe.md` §2
 
 ## 6. Giao diện đề xuất
 
+<a id="luat-chung"></a>
+### Luật chung của cả bốn trang
+
+Thêm 2026-12-29 (T-592), sau lượt rà bằng skill `ui-ux-pro-max`. Bản bấm thử đã làm đúng như vậy; lúc dựng trang thật thì giữ nguyên.
+
+- **Không mất phần đang ghi.** Đang ghi dở mà chạm ra ngoài, bấm đóng, bấm lùi hay mở phần khác thì máy hỏi *Bỏ phần đang ghi?*. Nút *Ghi tiếp* nằm đúng chỗ
+  tay quen bấm *Lưu*. Không ghi gì, đã lưu xong, hay chính bạn bấm *Thôi*, *Huỷ* thì không hỏi.
+- **Nút lùi của máy đóng ngăn trước**, lùi lần nữa mới về trang trước. Quay về một trang thì đứng đúng chỗ đang cuộn dở.
+- **Tìm không ra thì chỉ chỗ.** Gõ *giò* trong lúc giò đang ngừng, máy nói món ấy ở ô *Ngừng bán* kèm nút sang đó, không nói là quán không có.
+- **Bấm nhầm thì gỡ được.** *Giữ giá cũ* có nút *Hoàn tác* trong tám giây. *Giữ giá cũ* và *Sửa giá* nặng ngang nhau, vì máy không nên nghiêng về bên nào.
+- **Enter là lưu**, trừ ngừng bán và ẩn: hai việc ấy phải bấm nút. Đang gõ dở dấu tiếng Việt thì Enter chưa tính.
+- **Nhìn rõ, chạm thấy đổi.** Viền ô nhập và vòng chọn bàn phím đậm từ 3:1 so với nền. Chạm vào dòng, thẻ hay nút nào thì chỗ ấy đổi màu ngay.
+- **Màn hẹp và máy xoay ngang vẫn dùng được.** Ở 320 px nút lọc xuống hàng chứ không trốn sang phải, thẻ combo còn một cột. Xoay ngang thì ảnh bìa co lại.
+
 ### Danh sách món
 
 ```text

@@ -47,6 +47,7 @@ def main():
 <div id="ngan" role="dialog" aria-modal="true" aria-labelledby="ten-ngan"></div>
 <div id="khach" role="dialog" aria-modal="true" aria-label="Menu khách đang thấy"></div>
 <div id="bao" role="status"></div>
+<div id="doc" class="an" role="status"></div>
 <script>
 const ANH = {json.dumps(anh)};
 {(N / "trang.js").read_text(encoding="utf-8")}

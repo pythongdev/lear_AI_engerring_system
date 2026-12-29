@@ -90,6 +90,8 @@ Dòng 4: luật bắt máy nhắc là luật đổi **thành phần** của su�
 
 ## 6. Giao diện đề xuất
 
+Đóng ngăn khi đang ghi dở, nút lùi, tìm kiếm và màn hẹp theo [luật chung của bốn trang](san-pham.md#luat-chung).
+
 ### Bảng giá
 
 ```text

@@ -72,6 +72,8 @@ Dòng 1 là chỗ mất tiền: khách chọn nhân thịt, nhiều nhân cho m�
 
 ## 5. Giao diện đề xuất
 
+Đóng ngăn khi đang ghi dở, nút lùi, tìm kiếm và màn hẹp theo [luật chung của bốn trang](san-pham.md#luat-chung).
+
 ### Danh sách
 
 ```text
