@@ -77,11 +77,12 @@ print <<'SQL';
   -- Danh mục chỉ dành cho món lẻ; nhóm Combo của owner được kiểm qua menu_combo.
   INSERT INTO menu_category (name)
     SELECT DISTINCT item_categories ->> i.name FROM menu_item i
-    WHERE i.discontinued_at IS NULL;
+    WHERE i.discontinued_at IS NULL ORDER BY 1;
+  -- Chỗ của món là lúc thêm (ADR-190 điểm 6): theo menu, canh ở cuối.
   INSERT INTO menu_item_category (menu_item_id, menu_category_id)
   SELECT i.id, cat.id FROM menu_item i
   JOIN menu_category cat ON cat.name = item_categories ->> i.name
-  WHERE i.discontinued_at IS NULL;
+  WHERE i.discontinued_at IS NULL ORDER BY i.name = 'Canh bánh cuốn', i.id;
 
   INSERT INTO assigned_task (content, assignee_person_id)
     VALUES ('Chuẩn bị khu vực làm việc (thử)', worker_id) RETURNING id INTO task_id;

@@ -1,7 +1,7 @@
 "use client";
 // Sản phẩm: thứ tự và trạng thái từ /menu-categories, giá từ /menu, số combo đếm từ /menu-combos; không tính giá tại FE.
 
-import { ExternalLink, Plus, Search } from "lucide-react";
+import { ArrowUpDown, ExternalLink, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -16,6 +16,7 @@ import { NhomMon } from "./danh-sach-san-pham";
 import { BiaTrang } from "./bia-trang";
 import { NganDanhMuc, NganThemDanhMuc } from "./danh-muc";
 import { NganMon } from "./ngan-mon";
+import { NganXepThuTu } from "./ngan-xep-thu-tu";
 import { FormThemMon } from "./form-them-mon";
 import { leChu, vienRo } from "./khung-trang";
 
@@ -33,6 +34,7 @@ export function TrangSanPham() {
   const [dang, setDang] = useState<DangXem>("the");
   const [chon, setChon] = useState<Mon | null>(null);
   const [themDm, setThemDm] = useState(false);
+  const [xepTt, setXepTt] = useState(false);
   const [suaDm, setSuaDm] = useState<DanhSachMon["categories"][number]>();
   const [anhVersion, setAnhVersion] = useState(0);
   const [thongBao, setThongBao] = useState("");
@@ -91,10 +93,13 @@ export function TrangSanPham() {
           <Button variant="outline" className="min-h-11" onClick={() => setLoc(khac)}>Sang ô {TEN_LOC[khac]}</Button>
         </div>}
         {data.categories.length === 0 && <p>Chưa có danh mục. Hãy thêm danh mục trước khi thêm món.</p>}
-        <Button variant="outline" className="min-h-11" onClick={() => setThemDm(true)}><Plus aria-hidden="true" />Thêm danh mục</Button>
+        <div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => setThemDm(true)}><Plus aria-hidden="true" />Thêm danh mục</Button>
+          {(data.categories.length > 1 || data.categories.some((c) => c.items.length > 1)) &&
+            <Button variant="outline" className="min-h-11" onClick={() => { setThongBao(""); setXepTt(true); }}><ArrowUpDown aria-hidden="true" />Xếp thứ tự</Button>}</div>
       </>}
     </div>
     {themDm && <NganThemDanhMuc bao={setThongBao} dong={() => setThemDm(false)} />}
+    {xepTt && data && <NganXepThuTu data={data} bao={setThongBao} dong={() => setXepTt(false)} />}
     {suaDm && <NganDanhMuc c={suaDm} bao={setThongBao} dong={() => setSuaDm(undefined)} />}
     {mon && <NganMon key={mon.menu_item_id} mon={mon} danhMuc={danhMuc} categories={data?.categories ?? []} nguon={nguon} dong={() => setChon(null)}
       thanhPhan={thanhPhan.filter((c) => !mon.components?.some((x) => x.menu_component_id === c.menu_component_id))}

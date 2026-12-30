@@ -27,6 +27,26 @@ func (r repository) chuyen(ctx context.Context, mon, dm int64) error {
 func (r repository) docXep(ctx context.Context, mon int64) (int64, error) {
 	return r.q.DocXep(ctx, mon)
 }
+func (r repository) khoaDangDung(ctx context.Context) ([]int64, error) { return r.q.KhoaDangDung(ctx) }
+
+// docMonDaXep trả món → danh mục của các danh mục cho trước.
+func (r repository) docMonDaXep(ctx context.Context, danhMuc []int64) (map[int64]int64, error) {
+	rows, err := r.q.DocMonDaXep(ctx, danhMuc)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]int64, len(rows))
+	for _, x := range rows {
+		out[x.MenuItemID] = x.MenuCategoryID
+	}
+	return out, nil
+}
+func (r repository) xepThuTu(ctx context.Context, danhMuc, mon []int64) error {
+	if err := r.q.XepDanhMuc(ctx, danhMuc); err != nil {
+		return err
+	}
+	return r.q.XepCacMon(ctx, mon)
+}
 func (r repository) khoaMon(ctx context.Context, id int64) error {
 	_, e := r.q.KhoaMon(ctx, id)
 	if errors.Is(e, pgx.ErrNoRows) {

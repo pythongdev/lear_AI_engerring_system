@@ -313,6 +313,7 @@ sql:
       - internal/danhmuc/sql/doi_ten
       - internal/danhmuc/sql/an
       - internal/danhmuc/sql/xep_mon
+      - internal/danhmuc/sql/xep_thu_tu
     gen:
       go:
         package: sqlcgen

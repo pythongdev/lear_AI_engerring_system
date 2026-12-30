@@ -21,7 +21,7 @@ import (
 func TestI032_MenuMangDanhMucCuaMon(t *testing.T) {
 	k := dung(t)
 	ten := func(s string) string { return fmt.Sprintf("%s · %s", s, t.Name()) }
-	var banh, anKem, an, rong, chiNgung, m1, m2, m3, m4, m5 int64
+	var banh, anKem, an, rong, chiNgung, m1, m2, m3, m4, m5, m6 int64
 	if err := k.coVet(func(tx pgx.Tx) error {
 		dm := func(name string, hidden bool, out *int64) error {
 			if hidden {
@@ -63,12 +63,12 @@ func TestI032_MenuMangDanhMucCuaMon(t *testing.T) {
 			ngung bool
 			out   *int64
 		}{{ten("test-món bánh"), false, &m1}, {ten("test-món kèm"), false, &m2}, {ten("test-món danh mục ẩn"), false, &m3},
-			{ten("test-món chưa xếp"), false, &m4}, {ten("test-món ngừng"), true, &m5}} {
+			{ten("test-món chưa xếp"), false, &m4}, {ten("test-món ngừng"), true, &m5}, {ten("test-món bánh xếp trước"), false, &m6}} {
 			if err := mon(m.name, m.ngung, m.out); err != nil {
 				return err
 			}
 		}
-		for _, x := range [][2]int64{{m1, banh}, {m2, anKem}, {m3, an}, {m5, chiNgung}} {
+		for _, x := range [][2]int64{{m6, banh}, {m1, banh}, {m2, anKem}, {m3, an}, {m5, chiNgung}} {
 			if err := xep(x[0], x[1]); err != nil {
 				return err
 			}
@@ -130,7 +130,7 @@ func TestI032_MenuMangDanhMucCuaMon(t *testing.T) {
 		}
 	}
 
-	muon := map[int64]*int64{m1: &banh, m2: &anKem, m3: nil, m4: nil}
+	muon := map[int64]*int64{m1: &banh, m6: &banh, m2: &anKem, m3: nil, m4: nil}
 	for id, want := range muon {
 		got, co := cuaMon[id]
 		if !co {
@@ -149,26 +149,32 @@ func TestI032_MenuMangDanhMucCuaMon(t *testing.T) {
 		}
 	}
 
-	// Thứ tự: theo tên (collation của cột) rồi id — "Ăn kèm" đứng trước "Bánh".
+	// Thứ tự do chủ quán xếp (ADR-190 điểm 6): danh mục và món thêm trước đứng trước, không theo tên — "Bánh" lập trước "Ăn kèm".
 	viTri := map[int64]int{}
 	for i, x := range cats {
 		viTri[so(t, x.(map[string]any)["menu_category_id"], "menu_category_id")] = i
 	}
-	if viTri[anKem] >= viTri[banh] {
-		t.Fatalf("danh mục không theo tên: %v", cats)
+	if viTri[banh] >= viTri[anKem] {
+		t.Fatalf("danh mục không theo thứ tự đã xếp: %v", cats)
 	}
-	var ten1, ten2 string
-	for i := 1; i < len(cats); i++ {
-		a, b := cats[i-1].(map[string]any), cats[i].(map[string]any)
-		ten1, ten2 = a["name"].(string), b["name"].(string)
-		var dung bool
-		if err := k.owner.QueryRow(k.ctx, `SELECT $1::text COLLATE "vi-x-icu" < $2::text COLLATE "vi-x-icu"
-			OR ($1::text COLLATE "vi-x-icu" = $2::text COLLATE "vi-x-icu" AND $3::bigint < $4::bigint)`,
-			ten1, ten2, so(t, a["menu_category_id"], "id"), so(t, b["menu_category_id"], "id")).Scan(&dung); err != nil {
-			t.Fatal(err)
+	// Món đi theo thứ tự danh mục của nó; món chưa xếp ở sau cùng.
+	// Trong một nhóm thì theo chỗ đã xếp, không theo mã món: m6 tạo sau m1 mà xếp trước.
+	thuTu := map[int64]int{}
+	for i, x := range items {
+		thuTu[so(t, x.(map[string]any)["menu_item_id"], "menu_item_id")] = i
+	}
+	if thuTu[m6] >= thuTu[m1] {
+		t.Fatalf("món trong nhóm không theo thứ tự đã xếp: %v", items)
+	}
+	truoc := -1
+	for _, x := range items {
+		cho := len(cats)
+		if v := x.(map[string]any)["menu_category_id"]; v != nil {
+			cho = viTri[so(t, v, "menu_category_id")]
 		}
-		if !dung {
-			t.Fatalf("danh mục %d (%q) đứng trước %d (%q) sai thứ tự", i-1, ten1, i, ten2)
+		if cho < truoc {
+			t.Fatalf("món không theo thứ tự danh mục: %v", items)
 		}
+		truoc = cho
 	}
 }

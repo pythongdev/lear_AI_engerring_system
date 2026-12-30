@@ -232,6 +232,35 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	{"danhmuc/xep_thu_tu", func(t *testing.T, c canh) dichVet {
+		r := gin.New()
+		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))
+		danhmuc.Routes(r, danhmuc.NewService(c.pool))
+		srv := httptest.NewServer(r)
+		t.Cleanup(srv.Close)
+		c.srv = srv
+
+		a := c.id(t, "INSERT INTO shop.menu_category(name) VALUES ($1) RETURNING id", "test-trước · "+t.Name())
+		b := c.id(t, "INSERT INTO shop.menu_category(name) VALUES ($1) RETURNING id", "test-sau · "+t.Name())
+		choA := c.docSo(t, "SELECT display_order FROM shop.menu_category WHERE id = $1", a)
+		choB := c.docSo(t, "SELECT display_order FROM shop.menu_category WHERE id = $1", b)
+		return dichVet{"menu_category", a, c.chu, "display_order", float64(choA), float64(choB), func() {
+			_, body := c.goi(t, "GET", "/menu-categories", c.chu, nil)
+			// Gửi lại cả menu, chỉ đổi chỗ hai danh mục vừa lập (đang đứng cuối).
+			cu, gui := body["categories"].([]any), []map[string]any{}
+			for _, x := range cu {
+				dm, mon := x.(map[string]any), []any{}
+				for _, m := range dm["items"].([]any) {
+					mon = append(mon, m.(map[string]any)["menu_item_id"])
+				}
+				gui = append(gui, map[string]any{"menu_category_id": dm["menu_category_id"], "menu_item_ids": mon})
+			}
+			n := len(gui)
+			gui[n-1], gui[n-2] = gui[n-2], gui[n-1]
+			status, body := c.goi(t, "PUT", "/menu-order", c.chu, map[string]any{"categories": gui})
+			canDat(t, traLoi{status: status, body: body}, 200)
+		}}
+	}},
 	{"ket/sua_dem", func(t *testing.T, c canh) dichVet {
 		const day = "2031-05-20"
 		var line int64

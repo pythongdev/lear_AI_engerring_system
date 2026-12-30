@@ -60,8 +60,6 @@ export function luaChonDong(dong: DongSoan) {
     for (const o of g.options) if (p.option_ids.includes(o.menu_option_id)) gop.set(g.option_group_name, (gop.get(g.option_group_name) ?? new Set()).add(o.option_name));
   return [...gop].map(([nhom, ten]) => `${nhom}: ${[...ten].join(", ")}`).join(" · ");
 }
-// Canh bánh cuốn đi kèm bánh, nên nằm cuối danh sách món lẻ (chủ repo 2026-10-26, T-261).
-const cuoiDanhSach = (m: Mon) => m.item_name === "Canh bánh cuốn" ? 1 : 0;
 const timTen = (ten: string) => ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 // Ô số lượng bị xoá trống là NaN; đếm như 0 để thẻ và dải giỏ không hiện NaN.
@@ -169,8 +167,7 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
   ];
   const dangChon = coDanhMuc && the.some((t) => t.key === danhMuc) ? danhMuc : "all";
   const coCanhBanhCuon = items.some((m) => m.item_name === "Canh bánh cuốn");
-  const monLoc = items.filter((m) => (!coCanhBanhCuon || timTen(m.item_name) !== "canh") && timTen(m.item_name).includes(timTen(tim)))
-    .sort((a, b) => cuoiDanhSach(a) - cuoiDanhSach(b));
+  const monLoc = items.filter((m) => (!coCanhBanhCuon || timTen(m.item_name) !== "canh") && timTen(m.item_name).includes(timTen(tim)));
   const comboLoc = combos.filter((c) => (dangChon === "all" || dangChon === "combo") && timTen(c.name).includes(timTen(tim)));
   const khoiMon = (coDanhMuc ? [
     ...categories.map((c) => ({ key: c.menu_category_id, name: c.name, items: monLoc.filter((m) => m.menu_category_id === c.menu_category_id) })),

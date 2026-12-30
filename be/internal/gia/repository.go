@@ -91,7 +91,7 @@ func (r repository) docComboDangBan(ctx context.Context) ([]comboMenu, error) {
 	return out, err
 }
 
-// Chỉ đọc danh mục của đúng tập món đã lấy cho menu; thứ tự theo collation của cột tên.
+// Chỉ đọc danh mục của đúng tập món đã lấy cho menu; thứ tự do chủ quán xếp (ADR-190 điểm 6).
 func (r repository) docDanhMucMenu(ctx context.Context, items []monMenu) ([]danhMucMenu, error) {
 	ids := make([]int64, 0, len(items))
 	byID := make(map[int64]*monMenu, len(items))

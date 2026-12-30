@@ -279,7 +279,7 @@ it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đ�
       { menu_option_id: 33, option_name: "Nhiều rau", is_default: false }] },
   ], prices: [{ option_ids: [31], unit_price_vnd: 0 }, { option_ids: [32], unit_price_vnd: 0 }, { option_ids: [33], unit_price_vnd: 0 }], menu_category_id: null }), true);
   const list = screen.getByRole("heading", { name: "MÓN LẺ" }).closest("section")!;
-  expect([...list.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Bánh cuốn", "Canh bánh cuốn"]);
+  expect([...list.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Canh bánh cuốn", "Bánh cuốn"]); // SMN-12: đúng thứ tự backend, màn không tự đẩy canh xuống cuối
   expect(screen.queryByRole("button", { name: "Thêm Canh" })).toBeNull();
   const theCanh = screen.getByRole("heading", { name: "Canh bánh cuốn" }).closest("article")!;
   const canh = within(theCanh);

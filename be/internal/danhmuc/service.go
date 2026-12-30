@@ -4,6 +4,7 @@ package danhmuc
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"banhcuon/be/internal/apierr"
@@ -17,6 +18,16 @@ var Them = authz.Door{Code: "danhmuc/them", Need: authz.NeedOwner}
 var DoiTen = authz.Door{Code: "danhmuc/doi_ten", Need: authz.NeedOwner}
 var An = authz.Door{Code: "danhmuc/an", Need: authz.NeedOwner}
 var XepMon = authz.Door{Code: "danhmuc/xep_mon", Need: authz.NeedOwner}
+var XepThuTu = authz.Door{Code: "danhmuc/xep_thu_tu", Need: authz.NeedOwner}
+
+// Cửa tự khai lý do cho vết: chủ quán không phải ghi vì sao đổi chỗ (ADR-190 điểm 6).
+const lyDoXepThuTu = "Xếp lại thứ tự menu"
+
+// NhomThuTu là một danh mục còn dùng cùng đủ món của nó, theo thứ tự muốn bày.
+type NhomThuTu struct {
+	MenuCategoryID int64   `json:"menu_category_id"`
+	MenuItemIDs    []int64 `json:"menu_item_ids"`
+}
 
 type ThanhPhan struct {
 	ID           int64  `json:"menu_component_id"`
@@ -131,6 +142,47 @@ func (s *Service) XepMon(ctx context.Context, nguoi, mon, dm int64, reason strin
 			return e
 		}
 		out, e = r.docDanhMuc(ctx, dm)
+		return e
+	})
+	return
+}
+
+// XepThuTu lưu thứ tự cả menu một lần. Khoá mọi danh mục còn dùng trước khi so nên người lưu sau thắng trọn, và món
+// vừa thêm hay chuyển chỗ làm danh sách gửi lên thành cũ. Danh mục đang ẩn giữ nguyên chỗ: các dòng chỉ đổi chỗ cho nhau.
+func (s *Service) XepThuTu(ctx context.Context, nguoi int64, nhom []NhomThuTu) (out DanhSach, err error) {
+	err = authz.Run(ctx, s.pool, nguoi, XepThuTu, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		dang, e := r.khoaDangDung(ctx)
+		if e != nil {
+			return e
+		}
+		daXep, e := r.docMonDaXep(ctx, dang)
+		if e != nil {
+			return e
+		}
+		danhMuc, mon := make([]int64, 0, len(nhom)), make([]int64, 0, len(daXep))
+		for _, n := range nhom {
+			danhMuc = append(danhMuc, n.MenuCategoryID)
+			for _, id := range n.MenuItemIDs {
+				if dm, co := daXep[id]; !co || dm != n.MenuCategoryID {
+					return apierr.Error{Code: apierr.CodeMenuOrderStale}
+				}
+				mon = append(mon, id)
+			}
+		}
+		// Handler đã chặn mã trùng, nên cùng số lượng và cùng nằm trong tập đang có là đúng bằng nhau.
+		if len(danhMuc) != len(dang) || len(mon) != len(daXep) {
+			return apierr.Error{Code: apierr.CodeMenuOrderStale}
+		}
+		for _, id := range danhMuc {
+			if !slices.Contains(dang, id) {
+				return apierr.Error{Code: apierr.CodeMenuOrderStale}
+			}
+		}
+		if e = vongdoi.CoVet(ctx, tx, lyDoXepThuTu, func() error { return r.xepThuTu(ctx, danhMuc, mon) }); e != nil {
+			return e
+		}
+		out, e = r.doc(ctx, 0, false)
 		return e
 	})
 	return

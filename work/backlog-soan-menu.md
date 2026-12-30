@@ -374,7 +374,17 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Không hỏi lý do, vẫn có vết ai xếp lúc nào. Dùng được bằng bàn phím, trình đọc màn hình nói vị trí mới.
 - A6 — Chủ repo đưa một món lên đầu, mở menu khách thấy nó đứng đầu. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — chép dữ liệu thử sang database riêng, chạy migration rồi so thứ tự menu khách trước và sau: giống hệt, canh ở cuối. Món chưa xếp danh mục thì canh không còn được đẩy xuống (`60-luoc-do-thu-tu-menu.md`).
+- A2 — `TestI032_XepThuTuCaMenuMotLan`, `xep-thu-tu.test.tsx`. Đi thật ở 390 px: đưa *Giò bán rời* và nhóm *Món lẻ* lên đầu thì `GET /menu`, `/dat-mon`, Menu & giá cùng một thứ tự; Sản phẩm, ô chọn món của combo, menu bàn và gọi hộ đọc cùng hai cửa đọc ấy. Bỏ `cuoiDanhSach` viết cứng ở menu khách, không màn nào còn tự xếp món.
+- A3 — `TestI032_ThuTuCuBiTuChoiKhongGhiNuaChung` bảy ca và ca vừa có người thêm món; `TestI032_HaiNguoiCungLuuNguoiSauThangTron`.
+- A4 — `TestI032_ChoCuCuaNhomAnVaMonChuyenNhom`, `db/tests/i032_menu_display_order.sql`.
+- A5 — vết mang người và lý do *Xếp lại thứ tự menu*, lưu y nguyên thì không sinh vết. Đi thật bằng phím Enter: con trỏ ở lại đúng nút, trình đọc màn hình nghe *Giò bán rời: món thứ 1 trên 5*.
+- Ax-1, Ax-2, Ax-3 — đo ngăn ở 320, 390 (sáng, tối), 1360 px: không vi phạm; nút lùi đóng ngăn, vẫn ở trang.
+- A6 — chủ repo chưa bấm thử.
+- Duyệt (2026-12-30, subagent `duyet`): nhập được. Đã vá theo lời duyệt: thêm ca vết cho cửa mới, ca thứ tự món trên `GET /menu`, test đua đỏ khi bỏ khoá, câu báo khi đọc lại hỏng.
 
 <a id="smn-13"></a>
 ## SMN-13 — Hiện lại combo và danh mục đã ẩn

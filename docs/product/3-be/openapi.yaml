@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.175.0
+  version: 0.176.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2693,7 +2693,7 @@ paths:
       operationId: listMenuCategories
       tags: [danhmuc]
       summary: Đọc toàn bộ món gom theo danh mục.
-      description: Lớp chu_quan. Mọi lỗi hình xét trước quyền và database, trừ lý do chuyển món cần đọc dòng xếp trước. Path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. include_hidden vắng hoặc false thì bỏ danh mục ẩn, true thì kèm, giá trị khác trả 400 field=include_hidden. Danh mục theo name rồi id; món theo name rồi id, theo collation của cột. Mỗi món kể cả ngừng bán xuất hiện đúng một lần; món chưa xếp hoặc thuộc danh mục bị bỏ nằm trong uncategorized_items.
+      description: Lớp chu_quan. Mọi lỗi hình xét trước quyền và database, trừ lý do chuyển món cần đọc dòng xếp trước. Path id phải là số nguyên dương, sai trả invalid_request với field tương ứng. include_hidden vắng hoặc false thì bỏ danh mục ẩn, true thì kèm, giá trị khác trả 400 field=include_hidden. Danh mục và món theo thứ tự chủ quán xếp (PUT /menu-order), mới thêm đứng cuối; món chưa xếp theo lúc tạo. Mỗi món kể cả ngừng bán xuất hiện đúng một lần; món chưa xếp hoặc thuộc danh mục bị bỏ nằm trong uncategorized_items.
       parameters:
         - name: include_hidden
           in: query
@@ -2830,6 +2830,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MenuCategory'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-order:
+    put:
+      operationId: setMenuOrder
+      tags: [danhmuc]
+      summary: Lưu thứ tự danh mục và món của cả menu một lần.
+      description: Lớp chu_quan. Mọi lỗi hình xét trước quyền và database. categories là mọi danh mục còn dùng theo thứ tự muốn bày, mỗi danh mục kèm mọi món của nó, kể cả món ngừng bán. Thiếu categories hay menu_item_ids, mã không dương hoặc lặp lại trả 400 với field tương ứng. Danh sách không khớp đúng menu đang có (thiếu, thừa, món đã sang danh mục khác) trả 409 menu_order_stale, không ghi gì; đọc lại rồi xếp. Hai người cùng lưu thì lần sau thắng trọn. Không nhận lý do, cửa tự khai; mỗi dòng đổi chỗ để vết. Danh mục đang ẩn giữ nguyên chỗ. Món chưa xếp danh mục không gửi lên, luôn đứng sau theo lúc tạo. Trả danh sách đọc lại sau ghi, như GET /menu-categories.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetMenuOrder'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuCategoryList'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -6304,6 +6329,7 @@ paths:
         - gia
       security: []
       summary: Món đang bán và giá mọi tổ hợp hợp lệ; combo đang bán kèm mức theo món
+      description: categories và items theo thứ tự chủ quán xếp (PUT /menu-order); món chưa xếp danh mục đứng sau, theo lúc tạo. Màn không xếp lại.
       responses:
         '200':
           description: Thành công.
@@ -15419,6 +15445,28 @@ components:
           maxLength: 500
           type: string
           minLength: 1
+    SetMenuOrder:
+      type: object
+      additionalProperties: false
+      required: [categories]
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [menu_category_id, menu_item_ids]
+            properties:
+              menu_category_id:
+                type: integer
+                format: int64
+                minimum: 1
+              menu_item_ids:
+                type: array
+                items:
+                  type: integer
+                  format: int64
+                  minimum: 1
     AssignMenuItemCategory:
       type: object
       required: [menu_category_id]
@@ -19245,6 +19293,7 @@ components:
         - menu_category_hidden
         - menu_category_name_taken
         - menu_item_already_in_category
+        - menu_order_stale
         - menu_item_image_missing
         - expense_category_not_found
         - expense_not_found
@@ -19448,6 +19497,7 @@ components:
         menu_category_hidden: 409
         menu_category_name_taken: 409
         menu_item_already_in_category: 409
+        menu_order_stale: 409
         menu_item_image_missing: 404
         expense_category_not_found: 404
         expense_not_found: 404
@@ -20963,6 +21013,8 @@ x-constraint-errors:
   menu_category_hidden_by_iff_hidden_check: internal
   menu_category_hidden_by_person_fkey: internal
   menu_category_name_not_blank_check: internal
+  menu_category_display_order_key: internal
+  menu_item_category_display_order_key: internal
   menu_category_person_fkey: internal
   menu_category_pkey: internal
   menu_combo_has_item_check: internal

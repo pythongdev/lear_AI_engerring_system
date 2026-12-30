@@ -251,6 +251,7 @@ func TestI032_ChiChuQuanDatDanhMuc(t *testing.T) {
 		{"PUT", fmt.Sprintf("/menu-categories/%d", dm), map[string]any{"name": "test-bánh · " + t.Name(), "reason": "test: đổi"}},
 		{"POST", fmt.Sprintf("/menu-categories/%d/hiding", dm), map[string]any{"reason": "test: ẩn"}},
 		{"PUT", fmt.Sprintf("/menu-items/%d/category", mon), map[string]any{"menu_category_id": dm}},
+		{"PUT", "/menu-order", map[string]any{"categories": []any{}}},
 	}
 	// Người đang đứng quầy không là chủ quán: không đọc, không ghi.
 	for _, c := range cac {

@@ -21,7 +21,7 @@ function useGhiMenu<B, R>(gui: (body: B) => Promise<ApiResult<R>>, khoa: "menu-c
     } else if (r.failure.kind === "rejected") {
       const code = r.failure.code;
       if (code.endsWith("_not_found") || code.endsWith("_hidden") ||
-        code === "menu_item_discontinued" || code === "menu_item_already_in_category") {
+        code === "menu_order_stale" || code === "menu_item_discontinued" || code === "menu_item_already_in_category") {
         const keys = new Set([khoa]);
         if (code.startsWith("menu_item_") || code.startsWith("menu_category_")) keys.add("menu-categories");
         await Promise.all([...keys].map((key) => qc.invalidateQueries({ queryKey: [key] })));
@@ -33,6 +33,10 @@ function useGhiMenu<B, R>(gui: (body: B) => Promise<ApiResult<R>>, khoa: "menu-c
 export function useThemDanhMuc() {
   const api = useApi();
   return useGhiMenu((body: KieuMenu["CreateMenuCategory"]) => call(api.POST("/menu-categories", { body })), "menu-categories");
+}
+export function useXepThuTu() {
+  const api = useApi();
+  return useGhiMenu((body: KieuMenu["SetMenuOrder"]) => call(api.PUT("/menu-order", { body })), "menu-categories");
 }
 export function useDoiTenDanhMuc(menu_category_id: number) {
   const api = useApi();
@@ -129,6 +133,7 @@ export function loiMenu(failure: ApiFailure) {
     case "menu_category_not_found": return "Danh mục không còn dùng được. Hãy chọn lại danh mục.";
     case "menu_item_not_found": return "Món không còn trong danh sách. Hãy chọn lại món.";
     case "menu_item_discontinued": return "Món đã ngừng bán. Hãy chọn lại món.";
+    case "menu_order_stale": return "Menu vừa có người đổi nên chưa lưu. Đây là danh sách mới, bạn xếp lại rồi lưu.";
     case "menu_item_already_in_category": return "Món đã ở danh mục này. Hãy đọc lại danh sách.";
     case "menu_combo_hidden": return "Combo đã bị ẩn. Hãy đọc lại danh sách.";
     case "menu_combo_not_found": return "Combo không còn trong danh sách. Hãy đọc lại danh sách.";

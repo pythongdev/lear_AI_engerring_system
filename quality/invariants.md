@@ -1569,7 +1569,7 @@ suy ra ghi ở mục Why.*
 
 **Invariant:**
 Mệnh đề của danh mục món và combo do chủ quán tự quản lý (`master_plan/shop-facts.md` §8.9, lời
-đóng `U-082` · `U-092`, 2026-10-14; lời chủ repo T-188 cùng ngày). Sáu vế:
+đóng `U-082` · `U-092`, 2026-10-14; lời chủ repo T-188 cùng ngày). Các vế:
 
 - **Danh mục do chủ quán đặt tên và thêm dần;** một tên đứng một lần trong danh sách danh mục còn
   dùng.
@@ -1582,6 +1582,9 @@ Mệnh đề của danh mục món và combo do chủ quán tự quản lý (`ma
   không đổi giá khi combo đổi giá (`I-009`).
 - **Danh mục và combo bị ẩn chứ không xoá;** ẩn có người và lúc. Người lập, sửa và ẩn chúng là
   **chủ quán** (lời `U-082`: chủ quán tự quản lý menu).
+- **Thứ tự danh mục và món do chủ quán xếp** (lời đóng `U-176`, 2026-12-29; **ADR-190** điểm 6): hai danh mục, hay hai món, không giữ
+  chung một chỗ; thêm mới đứng cuối; mỗi lần lưu là cả menu, sai một món thì không ghi gì; đổi chỗ để vết. Mọi màn theo thứ tự
+  ấy. *(Thêm 2026-12-30, Claude Code, `SMN-12`.)*
 
 *Topping* trong lời `U-082` là tuỳ chọn phụ thu sẵn có của §4.4 · §4.6 — không phải một thứ mới; mệnh
 đề này không thêm gì cho nó (`I-010` giữ tổ hợp tuỳ chọn).

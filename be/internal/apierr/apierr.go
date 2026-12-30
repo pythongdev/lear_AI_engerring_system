@@ -76,6 +76,7 @@ const (
 	CodeMenuCategoryHidden              Code = "menu_category_hidden"
 	CodeMenuCategoryNameTaken           Code = "menu_category_name_taken"
 	CodeMenuItemAlreadyInCategory       Code = "menu_item_already_in_category"
+	CodeMenuOrderStale                  Code = "menu_order_stale"
 	CodeAssignedTaskGuideNotFound       Code = "assigned_task_guide_not_found"
 	CodeAssignedTaskGuideHidden         Code = "assigned_task_guide_hidden"
 	CodeAssignedTaskGuideNotText        Code = "assigned_task_guide_not_text"
@@ -294,6 +295,7 @@ var statusOf = map[Code]int{
 	CodeMenuComponentInOpenOrder:        409,
 	CodeMenuCategoryNameTaken:           409,
 	CodeMenuItemAlreadyInCategory:       409,
+	CodeMenuOrderStale:                  409,
 	CodeAssignedTaskGuideNotFound:       404,
 	CodeAssignedTaskGuideHidden:         409,
 	CodeAssignedTaskGuideNotText:        409,

@@ -16,6 +16,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.PUT("/menu-categories/:menu_category_id", h.doiTen)
 	r.POST("/menu-categories/:menu_category_id/hiding", h.an)
 	r.PUT("/menu-items/:menu_item_id/category", h.xepMon)
+	r.PUT("/menu-order", h.xepThuTu)
 }
 
 type handler struct{ svc *Service }
@@ -119,6 +120,39 @@ func (h handler) xepMon(c *gin.Context) {
 	}
 	p.Reason = strings.TrimSpace(p.Reason)
 	out, e := h.svc.XepMon(c.Request.Context(), nguoi(c), id, p.CategoryID, p.Reason)
+	tra(c, 200, out, e)
+}
+func (h handler) xepThuTu(c *gin.Context) {
+	var p struct {
+		Categories []NhomThuTu `json:"categories"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.Categories == nil {
+		sai(c, "categories")
+		return
+	}
+	danhMuc, mon := map[int64]bool{}, map[int64]bool{}
+	for _, n := range p.Categories {
+		if n.MenuCategoryID <= 0 || danhMuc[n.MenuCategoryID] {
+			sai(c, "menu_category_id")
+			return
+		}
+		danhMuc[n.MenuCategoryID] = true
+		if n.MenuItemIDs == nil {
+			sai(c, "menu_item_ids")
+			return
+		}
+		for _, id := range n.MenuItemIDs {
+			if id <= 0 || mon[id] {
+				sai(c, "menu_item_ids")
+				return
+			}
+			mon[id] = true
+		}
+	}
+	out, e := h.svc.XepThuTu(c.Request.Context(), nguoi(c), p.Categories)
 	tra(c, 200, out, e)
 }
 func (h handler) doc(c *gin.Context) {

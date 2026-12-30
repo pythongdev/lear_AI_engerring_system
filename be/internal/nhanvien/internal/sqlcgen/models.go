@@ -388,6 +388,7 @@ type MenuCategory struct {
 	CreatedAt        pgtype.Timestamptz
 	HiddenAt         pgtype.Timestamptz
 	HiddenByPersonID pgtype.Int8
+	DisplayOrder     int64
 }
 
 type MenuCombo struct {
@@ -448,6 +449,7 @@ type MenuItemCategory struct {
 	MenuCategoryID int64
 	PersonID       int64
 	CreatedAt      pgtype.Timestamptz
+	DisplayOrder   int64
 }
 
 type MenuItemComponent struct {
