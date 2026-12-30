@@ -98,16 +98,29 @@ func (s *Service) DoiTen(ctx context.Context, nguoi, id int64, ten, reason strin
 	})
 	return
 }
-func (s *Service) An(ctx context.Context, nguoi, id int64, reason string) (out DanhMuc, err error) {
+func (s *Service) An(ctx context.Context, nguoi, id int64, reason string) (DanhMuc, error) {
+	return s.doiAn(ctx, nguoi, id, reason, true)
+}
+
+// HienLai xoá mốc ẩn trên chính dòng cũ (ADR-190 điểm 7): mọi thứ gắn với nó còn nguyên. Trùng tên thì database từ chối.
+func (s *Service) HienLai(ctx context.Context, nguoi, id int64, reason string) (DanhMuc, error) {
+	return s.doiAn(ctx, nguoi, id, reason, false)
+}
+func (s *Service) doiAn(ctx context.Context, nguoi, id int64, reason string, an bool) (out DanhMuc, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, An, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoa(ctx, id); e != nil {
+		dangAn, e := r.khoaDoc(ctx, id)
+		switch {
+		case e != nil:
+			return e
+		case an && dangAn:
+			return apierr.Error{Code: apierr.CodeMenuCategoryHidden}
+		case !an && !dangAn:
+			return apierr.Error{Code: apierr.CodeMenuCategoryNotHidden}
+		}
+		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.datAn(ctx, id, an) }); e != nil {
 			return e
 		}
-		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.an(ctx, id) }); e != nil {
-			return e
-		}
-		var e error
 		out, e = r.docDanhMuc(ctx, id)
 		return e
 	})

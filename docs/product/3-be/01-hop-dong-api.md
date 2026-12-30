@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**SMN-13 (2026-12-30, Claude Code, ADR-190 điểm 7):** tăng MINOR `0.178.0` → `0.179.0`. Thêm `POST /menu-combos/{menu_combo_id}/unhiding` và `POST /menu-categories/{menu_category_id}/unhiding`; combo thêm `price_set_at`; ba mã mới (409) `menu_combo_not_hidden`, `menu_category_not_hidden`, `menu_combo_name_taken`. Từ bản này lập hay đổi tên combo trùng tên combo đang hiện bị từ chối.
+
 **VDB-12 (2026-12-30, Claude Code, ADR-191):** tăng MINOR `0.177.0` → `0.178.0`. Thêm `POST /table-sessions/{table_session_id}/order-line-cuts` và `PUT /order-lines/{order_line_id}/takeaway` lớp `quay`, `GET /order-line-cuts` lớp `quay_hoac_chu_quan`. `GET /service-board` thêm `cuts` ở phiên và `order_line_id`, `unserved_quantity`, `unfinished_quantity`, `uniform_portions` ở dòng của `rounds`; `GET /production-board` thêm `takeaway_missing`. Số món, dòng và tiền ở mọi đường đọc là phần còn lại sau khi bớt. `GET /counter/station-jobs` có thể trả việc `discarded` của bàn chưa đóng, là phần chuyển được. Mã mới: `order_line_not_found` (404), `order_line_not_editable`, `order_line_quantity_changed`, `order_line_has_served_portions`, `order_line_all_served`, `combo_portions_not_divisible` (409).
 
 **DTN-08 (2026-12-30, Claude Code, ADR-189 điểm 8):** tăng MINOR `0.176.0` → `0.177.0`. Tạo và sửa việc nhận thêm `training_lesson_id` trống được (sửa: vắng là giữ, null là gỡ); `AssignedTask` thêm `training_lesson` gồm mã, tên và cờ ẩn, `MyAssignedTask` thêm `training_lesson` kèm nội dung đúng bài ấy. Hai cửa ghi có thể trả `training_lesson_not_found`, `training_lesson_hidden`. Không có mã lỗi mới, không có cửa mới.

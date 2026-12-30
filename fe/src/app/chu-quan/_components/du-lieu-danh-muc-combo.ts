@@ -50,6 +50,21 @@ export function useAnDanhMuc(menu_category_id: number) {
     params: { path: { menu_category_id } }, body,
   })), "menu-categories");
 }
+export function useHienDanhMuc(menu_category_id: number) {
+  const api = useApi();
+  return useGhiMenu((body: KieuMenu["HideMenuCategory"]) => call(api.POST("/menu-categories/{menu_category_id}/unhiding", {
+    params: { path: { menu_category_id } }, body,
+  })), "menu-categories");
+}
+/** Danh mục đã ẩn kèm món còn nằm trong đó. Khoá con của menu-categories nên mọi lần ghi làm nó đọc lại. */
+export function useDanhMucAn() {
+  const api = useApi();
+  return useQuery({ queryKey: ["menu-categories", "da-an"], queryFn: async () => {
+    const r = await call(api.GET("/menu-categories", { params: { query: { include_hidden: true } } }));
+    if (!r.ok) throw r.failure;
+    return r.data.categories.filter((c) => c.hidden_at !== null);
+  } });
+}
 export function useCombo(moiTrong = 0) {
   const api = useApi();
   return useQuery({ queryKey: ["menu-combos"], staleTime: moiTrong, queryFn: async () => {
@@ -118,6 +133,12 @@ export function useDatPhuThuCombo(menu_combo_id: number) {
     params: { path: { menu_combo_id } }, body,
   })), "menu-combos");
 }
+export function useHienCombo(menu_combo_id: number) {
+  const api = useApi();
+  return useGhiMenu((body: KieuMenu["HideMenuCombo"]) => call(api.POST("/menu-combos/{menu_combo_id}/unhiding", {
+    params: { path: { menu_combo_id } }, body,
+  })), "menu-combos");
+}
 export function useAnCombo(menu_combo_id: number) {
   const api = useApi();
   return useGhiMenu((body: KieuMenu["HideMenuCombo"]) => call(api.POST("/menu-combos/{menu_combo_id}/hiding", {
@@ -129,6 +150,9 @@ export function loiMenu(failure: ApiFailure) {
   if (failure.kind !== "rejected") return "Chưa xác nhận được kết quả. Hãy đọc lại danh sách để kiểm tra.";
   switch (failure.code) {
     case "menu_category_name_taken": return "Tên danh mục bị trùng. Hãy chọn tên khác.";
+    case "menu_combo_name_taken": return "Đang có combo khác cùng tên. Hãy đặt tên khác.";
+    case "menu_combo_not_hidden": return "Combo đang hiện rồi. Đang đọc lại danh sách.";
+    case "menu_category_not_hidden": return "Danh mục đang hiện rồi. Đang đọc lại danh sách.";
     case "menu_category_hidden":
     case "menu_category_not_found": return "Danh mục không còn dùng được. Hãy chọn lại danh mục.";
     case "menu_item_not_found": return "Món không còn trong danh sách. Hãy chọn lại món.";
@@ -153,5 +177,5 @@ export function loiMenu(failure: ApiFailure) {
 }
 export function oLoiMenu(failure: ApiFailure) {
   if (failure.kind !== "rejected") return undefined;
-  return (failure.field ?? (failure.code === "menu_category_name_taken" ? "name" : undefined))?.replace(/\[(\d+)\]/g, ".$1");
+  return (failure.field ?? (failure.code === "menu_category_name_taken" || failure.code === "menu_combo_name_taken" ? "name" : undefined))?.replace(/\[(\d+)\]/g, ".$1");
 }

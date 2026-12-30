@@ -100,7 +100,7 @@ const comboMau: components["schemas"]["MenuComboList"] = { combos: ([
   [1, null, [monCombo(11, "Bánh cuốn trứng")]], [2, null, [monCombo(11, "Bánh cuốn trứng"), monCombo(30, "Giò", true)]],
   [3, "2026-12-01T01:00:00Z", [monCombo(11, "Bánh cuốn trứng")]], [4, null, [monCombo(10, "Bánh cuốn thịt", true), monCombo(30, "Giò", true)]],
 ] as const).map(([id, an, items]) => ({ menu_combo_id: id, name: `Combo ${id}`, price_vnd: 30000, image_url: null, person_id: 1, person_name: "Chủ",
-  created_at: "2026-10-16T01:00:00Z", hidden_at: an, hidden_by_person_id: null, hidden_by_name: null, items: [...items] })) };
+  created_at: "2026-10-16T01:00:00Z", price_set_at: "2026-10-16T01:00:00Z", hidden_at: an, hidden_by_person_id: null, hidden_by_name: null, items: [...items] })) };
 
 type TraLoi = { status: number; body?: unknown };
 function moTrang(tl: { combo?: TraLoi; gio?: { accepting_orders: boolean; reason: string | null }; doc?: (lan: number) => TraLoi; menu?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
@@ -127,7 +127,8 @@ function moTrang(tl: { combo?: TraLoi; gio?: { accepting_orders: boolean; reason
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };
   });
 }
-const soLanDoc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu-categories").length;
+// SMN-13: một lượt đọc trang gửi hai lệnh, danh mục đang dùng và danh mục đã ẩn.
+const soLanDoc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu-categories").length / 2;
 const soLanDocGia = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu").length;
 // Tính thử là lời đọc đi bằng POST, không phải lệnh ghi.
 const ghi = (g: GoiDen[]) => g.filter((x) => x.method !== "GET" && x.path !== "/price-quotes");
@@ -204,7 +205,7 @@ describe("trang sản phẩm — danh sách", () => {
     expect(tenMon(screen.getByRole("region", { name: "Chưa xếp danh mục" }))[0]).toContain("Chả quế");
     expect(banhCuon.compareDocumentPosition(doUong) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await waitFor(() => expect(goi.map((g) => `${g.method} ${g.path}`).sort())
-      .toEqual(["GET /menu", "GET /menu-categories", "GET /menu-combos"]));
+      .toEqual(["GET /menu", "GET /menu-categories", "GET /menu-categories", "GET /menu-combos"]));
     chon("Ngừng bán 1");
     expect(tenMon(await khung())[0]).toMatch(/Bánh cuốn thịt.*Ngừng bán/);
     expect(screen.queryByRole("region", { name: "Đồ uống" })).toBeNull();

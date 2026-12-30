@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { ApiFailure } from "@/lib/api/client";
-import { loiMenu, oLoiMenu, useAnDanhMuc, useDoiTenDanhMuc, useThemDanhMuc } from "./du-lieu-danh-muc-combo";
+import { loiMenu, oLoiMenu, useAnDanhMuc, useDoiTenDanhMuc, useHienDanhMuc, useThemDanhMuc } from "./du-lieu-danh-muc-combo";
 import type { DanhSachMon } from "./du-lieu-san-pham";
 import { FormPhan, OChu, type Hong, type LoiO } from "./form-phan";
 import { vienRo } from "./khung-trang";
@@ -30,6 +30,24 @@ export function NganThemDanhMuc({ dong, bao }: Chung) {
   return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe="Thêm danh mục" className={vienRo}><div {...giu.vung} className="text-base">
     <FormPhan ten="Thêm danh mục" nut="Thêm danh mục" lyDo={false} cacO={["name"]} xet={() => xetTen(ten)} gui={gui} thoi={() => { giu.sach(); dong(); }}>{(loi) =>
       <OChu nhan="Tên danh mục" o="name" loi={loi} value={ten} onChange={(e) => setTen(e.target.value)} />}</FormPhan></div></NganDay>{giu.hoi}</>;
+}
+
+/** Trùng tên thì nói phải đổi cái nào: cái đang ẩn không đổi tên được, nên đổi cái đang hiện. */
+export function NganHienDanhMuc({ c, dong, bao }: { c: DanhMuc } & Chung) {
+  const hien = useHienDanhMuc(c.menu_category_id);
+  const giu = useGiuPhanDangGhi();
+  const roi = () => giu.thu(dong);
+  useNutLuiDong(true, roi);
+  async function gui(reason: string): Promise<Hong | void> {
+    const r = await hien.mutateAsync({ reason });
+    if (!r.ok) return r.failure.kind === "rejected" && r.failure.code === "menu_category_name_taken"
+      ? { loi: `Đang có danh mục khác cũng tên ${c.name}. Đổi tên danh mục ấy trước, rồi hiện lại danh mục này.` } : hong(r.failure);
+    giu.sach(); bao(`Đã hiện lại danh mục ${r.data.name}, về đúng chỗ cũ trên menu.`); dong();
+  }
+  return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe={`Hiện lại ${c.name}`} className={vienRo}><div {...giu.vung} className="text-base">
+    <FormPhan ten={`Hiện lại danh mục ${c.name}`} nut="Hiện lại" gui={gui} thoi={() => { giu.sach(); dong(); }}>{() =>
+      <p>{c.items.length === 0 ? "Danh mục này không còn món nào, hiện lại rồi chuyển món vào." : `${c.items.map((m) => m.item_name).join(", ")} về lại danh mục này. Món đã chuyển đi nơi khác thì ở nguyên nơi ấy.`}</p>}</FormPhan>
+  </div></NganDay>{giu.hoi}</>;
 }
 
 export function NganDanhMuc({ c, dong, bao }: { c: DanhMuc } & Chung) {

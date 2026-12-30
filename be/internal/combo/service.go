@@ -41,6 +41,7 @@ type MenuCombo struct {
 	PersonID     int64      `json:"person_id"`
 	PersonName   string     `json:"person_name"`
 	CreatedAt    time.Time  `json:"created_at"`
+	PriceSetAt   time.Time  `json:"price_set_at"`
 	HiddenAt     *time.Time `json:"hidden_at"`
 	HiddenBy     *int64     `json:"hidden_by_person_id"`
 	HiddenByName *string    `json:"hidden_by_name"`
@@ -210,16 +211,29 @@ func (s *Service) CapNhat(ctx context.Context, nguoi, id int64, ten string, gia 
 	})
 	return
 }
-func (s *Service) An(ctx context.Context, nguoi, id int64, reason string) (out MenuCombo, err error) {
+func (s *Service) An(ctx context.Context, nguoi, id int64, reason string) (MenuCombo, error) {
+	return s.doiAn(ctx, nguoi, id, reason, true)
+}
+
+// HienLai xoá mốc ẩn trên chính dòng cũ (ADR-190 điểm 7): mọi thứ gắn với nó còn nguyên. Trùng tên thì database từ chối.
+func (s *Service) HienLai(ctx context.Context, nguoi, id int64, reason string) (MenuCombo, error) {
+	return s.doiAn(ctx, nguoi, id, reason, false)
+}
+func (s *Service) doiAn(ctx context.Context, nguoi, id int64, reason string, an bool) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, An, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoa(ctx, id); e != nil {
+		dangAn, e := r.khoaDoc(ctx, id)
+		switch {
+		case e != nil:
+			return e
+		case an && dangAn:
+			return apierr.Error{Code: apierr.CodeMenuComboHidden}
+		case !an && !dangAn:
+			return apierr.Error{Code: apierr.CodeMenuComboNotHidden}
+		}
+		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.datAn(ctx, id, an) }); e != nil {
 			return e
 		}
-		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.an(ctx, id) }); e != nil {
-			return e
-		}
-		var e error
 		out, e = r.docMenuCombo(ctx, id)
 		return e
 	})

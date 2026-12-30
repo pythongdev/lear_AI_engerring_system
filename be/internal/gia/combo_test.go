@@ -273,6 +273,47 @@ func TestI034_GiaComboTaiMoc(t *testing.T) {
 	}
 }
 
+// SMN-13: ẩn rồi hiện lại xoá mốc ẩn trên dòng, nhưng mốc nằm trong lúc ẩn vẫn phải đọc ra là đang ẩn (ADR-190 điểm 7).
+func TestI034_GiaComboTaiMocTrongLucAn(t *testing.T) {
+	k := dung(t)
+	m := k.dungCombo(t)
+	pool, err := postgres.Open(k.ctx, testhelper.AppDSN(t), testhelper.ShopTZ(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	dong := []gia.DongYeuCau{{MenuComboID: m.combo, Quantity: 1, Portions: []gia.SuatYeuCau{
+		{MenuItemID: m.trung, Quantity: 2, OptionIDs: []int64{m.chay}},
+		{MenuItemID: m.cuon, Quantity: 1, OptionIDs: []int64{m.chay}}}}}
+	gio := func() (x time.Time) {
+		t.Helper()
+		if err := k.owner.QueryRow(k.ctx, "SELECT clock_timestamp()").Scan(&x); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	doi := func(sql string) {
+		t.Helper()
+		if err := k.coVet(func(tx pgx.Tx) error { _, err := tx.Exec(k.ctx, sql, m.combo); return err }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	truocAn := gio()
+	doi(`UPDATE shop.menu_combo SET hidden_at = now(), hidden_by_person_id = (SELECT min(id) FROM shop.person) WHERE id = $1`)
+	trongLucAn := gio()
+	doi(`UPDATE shop.menu_combo SET hidden_at = NULL, hidden_by_person_id = NULL WHERE id = $1`)
+	for _, moc := range [][]time.Time{{truocAn}, nil} {
+		if r, err := gia.Tinh(k.ctx, pool, dong, moc...); err != nil || r.TotalVnd != 5000 {
+			t.Fatalf("trước lúc ẩn và sau khi hiện lại phải tính được 5000đ: %v %v", r.TotalVnd, err)
+		}
+	}
+	_, err = gia.Tinh(k.ctx, pool, dong, trongLucAn)
+	var e apierr.Error
+	if !errors.As(err, &e) || e.Code != apierr.CodeMenuComboHidden {
+		t.Fatalf("mốc trong lúc ẩn phải là menu_combo_hidden, nhận %v", err)
+	}
+}
+
 // --- menu bày combo đang bán: giá combo, món kèm số phần, nhóm và mức từng lựa chọn (ADR-117 điểm 5) ----------
 
 func TestI034_MenuBayCombo(t *testing.T) {

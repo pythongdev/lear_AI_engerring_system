@@ -57,7 +57,8 @@ function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLo
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };
   });
 }
-const soLanDoc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu-categories").length;
+// SMN-13: một lượt đọc trang gửi hai lệnh, danh mục đang dùng và danh mục đã ẩn.
+const soLanDoc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu-categories").length / 2;
 const ghi = (g: GoiDen[]) => g.filter((x) => x.method !== "GET");
 
 function go(o: HTMLElement, nhan: string, giaTri: string) {
@@ -135,5 +136,33 @@ describe("đổi tên và ẩn danh mục", () => {
     da = false; fireEvent.submit(f);
     expect(await screen.findByText("Đã ẩn danh mục Bánh cuốn. Các món vẫn bán.")).toBeTruthy();
     expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-categories/2/hiding", body: { reason: "gộp" } });
+  });
+});
+
+describe("SMN-13 — hiện lại danh mục đã ẩn", () => {
+  const cu = { ...danhMuc(9, "Mùa đông", [{ menu_item_id: 30, item_name: "Cháo", discontinued: false, components: [] }]), hidden_at: "2026-10-25T01:00:00Z" };
+  const doc = () => ({ status: 200, body: { ...mau, categories: [...mau.categories, cu] } });
+  async function moHien(tra: () => TraLoi) {
+    const goi = moTrang({ doc, ghi: tra });
+    fireEvent.click(await screen.findByText("1 danh mục đã ẩn"));
+    fireEvent.click(screen.getByRole("button", { name: "Hiện lại Mùa đông" }));
+    return { goi, f: await screen.findByRole("form", { name: "Hiện lại danh mục Mùa đông" }) };
+  }
+  it("nêu món nào về lại, cần lý do, gửi một lần", async () => {
+    const { goi, f } = await moHien(() => ({ status: 200, body: { ...cu, hidden_at: null } }));
+    expect(f.textContent).toContain("Cháo về lại danh mục này");
+    const nut = within(f).getByRole("button", { name: "Hiện lại" });
+    fireEvent.click(nut);
+    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
+    go(f, "Lý do", "Trời lạnh");
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await screen.findByText("Đã hiện lại danh mục Mùa đông, về đúng chỗ cũ trên menu.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-categories/9/unhiding", body: { reason: "Trời lạnh" } }]);
+  });
+  it("trùng tên thì nói phải đổi tên danh mục đang hiện", async () => {
+    const { f } = await moHien(() => ({ status: 409, body: { code: "menu_category_name_taken", message: "x" } }));
+    go(f, "Lý do", "Trời lạnh");
+    fireEvent.click(within(f).getByRole("button", { name: "Hiện lại" }));
+    await waitFor(() => expect(f.textContent).toContain("Đang có danh mục khác cũng tên Mùa đông"));
   });
 });

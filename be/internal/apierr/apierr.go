@@ -68,6 +68,9 @@ const (
 	CodeMenuComboImageMissing           Code = "menu_combo_image_missing"
 	CodeMenuComboPriceInSalesHours      Code = "menu_combo_price_in_sales_hours"
 	CodeMenuComboHidden                 Code = "menu_combo_hidden"
+	CodeMenuComboNotHidden              Code = "menu_combo_not_hidden"
+	CodeMenuComboNameTaken              Code = "menu_combo_name_taken"
+	CodeMenuCategoryNotHidden           Code = "menu_category_not_hidden"
 	CodeMenuComboNotFound               Code = "menu_combo_not_found"
 	CodeMenuComboItemNotFound           Code = "menu_combo_item_not_found"
 	CodeComboPortionsMismatch           Code = "combo_portions_mismatch"
@@ -289,6 +292,9 @@ var statusOf = map[Code]int{
 	CodeMenuComboImageMissing:           404,
 	CodeMenuComboPriceInSalesHours:      409,
 	CodeMenuComboHidden:                 409,
+	CodeMenuComboNotHidden:              409,
+	CodeMenuComboNameTaken:              409,
+	CodeMenuCategoryNotHidden:           409,
 	CodeMenuComboNotFound:               404,
 	CodeMenuComboItemNotFound:           404,
 	CodeComboPortionsMismatch:           422,
@@ -625,6 +631,7 @@ var constraintCodes = map[string]Code{
 	"menu_item_component_quantity_positive_check":      CodeInvalidRequest,
 	"menu_combo_item_menu_item_fkey":                   CodeMenuItemNotFound,
 	"menu_category_active_name_key":                    CodeMenuCategoryNameTaken,
+	"menu_combo_active_name_key":                       CodeMenuComboNameTaken,
 	"menu_item_category_menu_category_fkey":            CodeMenuCategoryNotFound,
 	"menu_item_category_menu_item_fkey":                CodeMenuItemNotFound,
 	"assigned_task_guide_assigned_task_fkey":           CodeAssignedTaskNotFound,

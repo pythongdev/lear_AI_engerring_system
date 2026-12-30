@@ -4,6 +4,7 @@ import (
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
 	"banhcuon/be/internal/platform/anh"
+	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/gin-gonic/gin"
@@ -22,6 +23,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/menu-combos/:menu_combo_id/image", h.docAnh)
 	r.PUT("/menu-combos/:menu_combo_id/price", h.doiGia)
 	r.POST("/menu-combos/:menu_combo_id/hiding", h.an)
+	r.POST("/menu-combos/:menu_combo_id/unhiding", h.hienLai)
 	r.PUT("/menu-combos/:menu_combo_id/surcharges", h.datMuc)
 }
 
@@ -191,7 +193,9 @@ func (h handler) doiGia(c *gin.Context) {
 	out, e := h.svc.DoiGia(c.Request.Context(), nguoi(c), id, gia, p.Reason)
 	tra(c, 200, out, e)
 }
-func (h handler) an(c *gin.Context) {
+func (h handler) an(c *gin.Context)      { h.doiAn(c, h.svc.An) }
+func (h handler) hienLai(c *gin.Context) { h.doiAn(c, h.svc.HienLai) }
+func (h handler) doiAn(c *gin.Context, lam func(context.Context, int64, int64, string) (MenuCombo, error)) {
 	id, ok := ma(c, "menu_combo_id")
 	if !ok {
 		return
@@ -207,7 +211,7 @@ func (h handler) an(c *gin.Context) {
 		sai(c, "reason")
 		return
 	}
-	out, e := h.svc.An(c.Request.Context(), nguoi(c), id, p.Reason)
+	out, e := lam(c.Request.Context(), nguoi(c), id, p.Reason)
 	tra(c, 200, out, e)
 }
 func (h handler) goiYMuc(c *gin.Context) {

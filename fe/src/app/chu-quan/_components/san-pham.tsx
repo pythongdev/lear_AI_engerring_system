@@ -10,11 +10,11 @@ import { boDau } from "@/lib/bo-dau";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSanPham, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
-import { useCombo } from "./du-lieu-danh-muc-combo";
+import { useCombo, useDanhMucAn } from "./du-lieu-danh-muc-combo";
 import { useMenuGia } from "./du-lieu-menu-gia";
 import { NhomMon } from "./danh-sach-san-pham";
 import { BiaTrang } from "./bia-trang";
-import { NganDanhMuc, NganThemDanhMuc } from "./danh-muc";
+import { NganDanhMuc, NganHienDanhMuc, NganThemDanhMuc } from "./danh-muc";
 import { NganMon } from "./ngan-mon";
 import { NganXepThuTu } from "./ngan-xep-thu-tu";
 import { FormThemMon } from "./form-them-mon";
@@ -35,6 +35,8 @@ export function TrangSanPham() {
   const [chon, setChon] = useState<Mon | null>(null);
   const [themDm, setThemDm] = useState(false);
   const [xepTt, setXepTt] = useState(false);
+  const daAn = useDanhMucAn();
+  const [hienDm, setHienDm] = useState<DanhSachMon["categories"][number]>();
   const [suaDm, setSuaDm] = useState<DanhSachMon["categories"][number]>();
   const [anhVersion, setAnhVersion] = useState(0);
   const [thongBao, setThongBao] = useState("");
@@ -65,8 +67,8 @@ export function TrangSanPham() {
     <div className={cn("space-y-4", leChu)}>
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline" className="min-h-11"><a href="/dat-mon" target="_blank" rel="noopener">Xem như khách<ExternalLink aria-hidden="true" /><span className="sr-only"> (mở thẻ mới)</span></a></Button>
-        <Button variant="outline" className="min-h-11" disabled={query.isFetching || gia.isFetching || combo.isFetching} onClick={() => {
-          void query.refetch(); void gia.refetch(); void combo.refetch();
+        <Button variant="outline" className="min-h-11" disabled={query.isFetching || gia.isFetching || combo.isFetching || daAn.isFetching} onClick={() => {
+          void query.refetch(); void gia.refetch(); void combo.refetch(); void daAn.refetch();
         }}>Đọc lại danh sách</Button>
       </div>
       {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách món…"}</p>}
@@ -96,10 +98,16 @@ export function TrangSanPham() {
         <div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => setThemDm(true)}><Plus aria-hidden="true" />Thêm danh mục</Button>
           {(data.categories.length > 1 || data.categories.some((c) => c.items.length > 1)) &&
             <Button variant="outline" className="min-h-11" onClick={() => { setThongBao(""); setXepTt(true); }}><ArrowUpDown aria-hidden="true" />Xếp thứ tự</Button>}</div>
+        {daAn.isError && <p role="status">Chưa đọc được danh mục đã ẩn.</p>}
+        {!!daAn.data?.length && <details className="rounded-xl border bg-card"><summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium">{daAn.data.length} danh mục đã ẩn</summary>
+          <ul aria-label="Danh mục đã ẩn" className="divide-y border-t">{daAn.data.map((c) => <li key={c.menu_category_id} className="flex flex-wrap items-center gap-3 p-3">
+            <p className="min-w-0 flex-1 basis-40 wrap-anywhere"><b className="font-semibold">{c.name}</b> <span className="text-sm text-muted-foreground">{c.items.length === 0 ? "không còn món" : `${c.items.length} món`}</span></p>
+            <Button variant="outline" className="min-h-11" aria-label={`Hiện lại ${c.name}`} onClick={() => { setThongBao(""); setHienDm(c); }}>Hiện lại</Button></li>)}</ul></details>}
       </>}
     </div>
     {themDm && <NganThemDanhMuc bao={setThongBao} dong={() => setThemDm(false)} />}
     {xepTt && data && <NganXepThuTu data={data} bao={setThongBao} dong={() => setXepTt(false)} />}
+    {hienDm && <NganHienDanhMuc c={hienDm} bao={setThongBao} dong={() => setHienDm(undefined)} />}
     {suaDm && <NganDanhMuc c={suaDm} bao={setThongBao} dong={() => setSuaDm(undefined)} />}
     {mon && <NganMon key={mon.menu_item_id} mon={mon} danhMuc={danhMuc} categories={data?.categories ?? []} nguon={nguon} dong={() => setChon(null)}
       thanhPhan={thanhPhan.filter((c) => !mon.components?.some((x) => x.menu_component_id === c.menu_component_id))}

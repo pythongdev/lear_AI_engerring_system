@@ -1,6 +1,7 @@
 package danhmuc
 
 import (
+	"context"
 	"strconv"
 	"strings"
 
@@ -15,6 +16,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/menu-categories", h.them)
 	r.PUT("/menu-categories/:menu_category_id", h.doiTen)
 	r.POST("/menu-categories/:menu_category_id/hiding", h.an)
+	r.POST("/menu-categories/:menu_category_id/unhiding", h.hienLai)
 	r.PUT("/menu-items/:menu_item_id/category", h.xepMon)
 	r.PUT("/menu-order", h.xepThuTu)
 }
@@ -83,7 +85,9 @@ func (h handler) doiTen(c *gin.Context) {
 	out, e := h.svc.DoiTen(c.Request.Context(), nguoi(c), id, p.Name, p.Reason)
 	tra(c, 200, out, e)
 }
-func (h handler) an(c *gin.Context) {
+func (h handler) an(c *gin.Context)      { h.doiAn(c, h.svc.An) }
+func (h handler) hienLai(c *gin.Context) { h.doiAn(c, h.svc.HienLai) }
+func (h handler) doiAn(c *gin.Context, lam func(context.Context, int64, int64, string) (DanhMuc, error)) {
 	id, ok := ma(c, "menu_category_id")
 	if !ok {
 		return
@@ -99,7 +103,7 @@ func (h handler) an(c *gin.Context) {
 		sai(c, "reason")
 		return
 	}
-	out, e := h.svc.An(c.Request.Context(), nguoi(c), id, p.Reason)
+	out, e := lam(c.Request.Context(), nguoi(c), id, p.Reason)
 	tra(c, 200, out, e)
 }
 func (h handler) xepMon(c *gin.Context) {

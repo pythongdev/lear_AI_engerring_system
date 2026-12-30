@@ -32,7 +32,7 @@ const danhMucMau = { categories: [{ menu_category_id: 1, name: "Món lẻ", hidd
   { menu_item_id: 1, item_name: "Bánh cuốn", discontinued: false, image_url: null, components: [tp(101, "Bánh cuốn", 1, 3000)] },
   { menu_item_id: 2, item_name: "Giò", discontinued: false, image_url: null, components: [tp(103, "Giò", 1, 8000, false), tp(104, "Hành phi", 1, 1000, false)] },
   { menu_item_id: 4, item_name: "Canh", discontinued: false, image_url: null, components: [tp(105, "Canh", 1, 0, false)] }] }], uncategorized_items: [] };
-const comboMau = { combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, hidden_at: null, items: [
+const comboMau = { combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, price_set_at: "2026-11-02T01:00:00Z", hidden_at: null, items: [
   { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 4, discontinued: false, surcharges: [] }, { menu_item_id: 2, item_name: "Giò", quantity: 1, discontinued: false, surcharges: [] }] }] };
 const nhomMau = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [1], prerequisite_option_ids: [], options: [
   { menu_option_id: 1, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null }, { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null },

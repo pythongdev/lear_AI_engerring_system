@@ -407,7 +407,17 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Ẩn rồi hiện lại: báo giá tại một mốc trong lúc ẩn vẫn từ chối, đơn nhập bù cho ngày trước lúc ẩn vẫn tính được.
 - A6 — Chủ repo ẩn một combo, hiện lại, thấy nó trên menu khách như cũ. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07, SMN-10. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07, SMN-10. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `TestI032_HienLaiComboGiuNguyenMoiThu`: cùng mã, món, giá, phụ thu, ảnh; làm được giữa giờ bán. Món còn ngừng thì ngăn nói khách chưa thấy vì món nào (`combo.test.tsx`).
+- A2 — `TestI032_HienLaiDanhMucMonVeLai`: món còn ở đó về lại, món đã chuyển đi ở nguyên nơi mới.
+- A3 — khoá `menu_combo_active_name_key`; `TestI032_ComboDangHienKhongTrungTen`; bấm lần hai bị từ chối, không thêm vết. Cái đang ẩn không đổi tên được nên máy nói phải đổi tên cái đang hiện. Lập combo trùng tên báo ở ô tên. Dữ liệu thử và menu mồi không có combo trùng tên; dữ liệu thật của quán chưa đếm, trùng thì migration dừng và nêu tên.
+- A4 — hiện xong mở sẵn ngăn sửa, ghi *Giá 26.000đ đặt từ ngày …* (`price_set_at`, `TestI032_LucDatGiaCombo`).
+- A5 — `TestI034_GiaComboTaiMocTrongLucAn`: trước lúc ẩn và sau khi hiện lại tính được, mốc trong lúc ẩn bị từ chối.
+- A6 — đi thật ở 390 px: ẩn một combo thì menu khách từ 11 còn 10, hiện lại thì đủ 11; danh mục hiện lại đứng đúng chỗ cũ. Chủ repo chưa bấm thử.
+- Duyệt (`duyet`, 2026-12-30): một lỗi chặn (dữ liệu giả của test Menu & giá thiếu `price_set_at`) và bốn lỗi nhẹ đã sửa: test lập combo trùng tên ở ô tên, *Đọc lại danh sách* đọc cả danh mục ẩn, hợp đồng nêu `menu_combo_name_taken` ở lập và cập nhật combo, đối chiếu `I-032/1` và `db/tests/i032_combo_name_unique.sql` xét tên combo. Còn lại: suất mỗi ngày tính cả ngày bị ẩn, ghi ở F-098.
+- Ax-3 — đo ngăn ở 320, 390 (sáng, tối), 1360 px: không vi phạm.
 
 <a id="smn-14"></a>
 ## SMN-14 — Món và combo mới chờ soát rồi mới bán

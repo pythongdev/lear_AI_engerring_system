@@ -5685,3 +5685,21 @@ Bản thử để chủ repo mở phải là **một file tự đứng**: CSS, J
 
 **Status:**
 Fixed
+
+### F-098 — Hiện lại combo, bán lại món thì số suất mỗi ngày đếm cả những ngày đã ẩn, đã ngừng
+
+**Problem:**
+2026-12-30 (`duyet` nêu khi duyệt SMN-13, Claude Code đọc lại code; chưa dựng test tái hiện). `be/internal/tongket/sql/mon_moc.sql` lấy ngày ngừng từ `discontinued_at`, `hidden_at` **hiện tại**. Bán lại (ADR-126) hay
+hiện lại (SMN-13) xoá mốc ấy, nên khoảng nghỉ ở giữa bị coi là ngày có bán.
+
+**Impact:**
+Phép đo cải tiến (`so_do.go`, `benMon`) và báo cáo món theo kỳ (`mon_ky.go`) chia cho thừa ngày: suất mỗi ngày thấp giả, có thể ghi món "xuống". Tiền, đơn và kho không bị ảnh hưởng.
+
+**Decision / Fix:**
+Chưa sửa. Hướng đề nghị: đọc các khoảng nghỉ từ `record_revision` (mốc ngừng, ẩn ở `before_image`, `after_image`) rồi trừ những ngày ấy khỏi mẫu số.
+
+**Related task:**
+SMN-13 (`work/backlog-soan-menu.md`); liên quan `T-310`
+
+**Status:**
+Open

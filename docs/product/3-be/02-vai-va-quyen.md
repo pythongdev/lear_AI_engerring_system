@@ -315,11 +315,11 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `combo/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; từ `SMN-04` ghi luôn mức phụ thu của combo trong cùng giao dịch, `I-034` |
 | `combo/doi_gia` | `chu_quan` | `I-032` — chủ quán tự quản lý combo (lời đóng `U-082`); giá riêng theo `U-092`; T-315 ghép T-309, dùng cùng cửa ghi này để cập nhật tên, giá và thành phần trong một giao dịch, giữ lịch sử dòng rút đi; chỉ ngoài giờ bán theo ADR-142 (menu_combo_update_in_sales_hours); cửa /price giữ mã cũ |
 | `combo/cap_nhat_anh` | `chu_quan` | Chủ repo chọn tải ảnh combo từ máy 2026-11-10, T-315, ADR-142 điểm 3; combo ẩn bị từ chối, ảnh không khoá giờ bán; lý do và vết theo `I-018` |
-| `combo/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06 |
+| `combo/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; ẩn và hiện lại là một cửa hai đường gọi (ADR-190 điểm 7, `SMN-13`) |
 | `combo/dat_muc` | `chu_quan` | `I-034` — phụ thu trong combo chủ quán đặt theo từng món (lượt bảy, `master_plan/shop-facts.md` §8.9); khoá như giá combo, chỉ ngoài giờ bán (lượt tám, đóng `U-096`); ADR-117 điểm 6; T-194 |
 | `danhmuc/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |
 | `danhmuc/doi_ten` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |
-| `danhmuc/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |
+| `danhmuc/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05; ẩn và hiện lại là một cửa hai đường gọi (ADR-190 điểm 7, `SMN-13`) |
 | `danhmuc/xep_mon` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |
 | `danhmuc/xep_thu_tu` | `chu_quan` | `I-032` — chủ quán tự xếp thứ tự menu (lời đóng `U-176`, 2026-12-29); ADR-190 điểm 6; `SMN-12` |
 | `giaoviec/tao` | `quay_hoac_chu_quan` | `I-030` — chủ quán và POS tạo, sửa, xoá, đánh dấu (lời đóng `U-084` · `U-089`, 2026-10-14); ADR-105 điểm 1; phiếu P3A-03 |

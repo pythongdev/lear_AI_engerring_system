@@ -9,13 +9,16 @@ import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-d
 import { NganDay } from "@/components/shared/ngan-day";
 import { ChonMonCombo, type Suat } from "./chon-mon-combo";
 import type { Combo } from "./danh-sach-combo";
-import { loiMenu, oLoiMenu, useAnCombo, useCapNhatCombo, useDatPhuThuCombo, type GoiYMuc } from "./du-lieu-danh-muc-combo";
+import { loiMenu, oLoiMenu, useAnCombo, useCapNhatCombo, useHienCombo, useDatPhuThuCombo, type GoiYMuc } from "./du-lieu-danh-muc-combo";
 import { useKhoaGioBan, type Mon } from "./du-lieu-san-pham";
 import type { NhomTopping } from "./du-lieu-topping";
 import { FormPhan, OChu, type Hong, type LoiO } from "./form-phan";
 import { FormAnhCombo } from "./form-anh-combo";
 import { AnhSanPham } from "./anh-san-pham";
 import { vienRo } from "./khung-trang";
+import { ngayCuaMoc } from "./du-lieu-hom-nay";
+import { ngayDu } from "./khoi-ngay";
+import { tienGia } from "./du-lieu-menu-gia";
 
 const laTien = (s: string) => /^\d+$/.test(s) && Number.isSafeInteger(Number(s));
 type NguonMuc = { data?: GoiYMuc; luc: number; loi: boolean; docLai: () => void };
@@ -35,6 +38,7 @@ function PhanMonGia({ c, mon, khoa, daLuu, luuXong, ghi }: { c: Combo; mon: Mon[
   return <FormPhan ten={`Cập nhật ${c.name}`} nut="Lưu tên, giá và món" cacO={["name", "price_vnd", "items"]} xet={xet} gui={gui} khoa={khoa} daLuu={daLuu}>{(loi) => <>
     <OChu nhan="Tên combo" o="name" loi={loi} maxLength={100} value={ten} onChange={(e) => setTen(e.target.value)} />
     <OChu so nhan="Giá combo, chưa cộng phụ thu (đồng)" o="price_vnd" loi={loi} value={gia} onChange={(e) => setGia(e.target.value.trim())} />
+    <p className="text-sm text-muted-foreground tabular-nums">Giá {tienGia(c.price_vnd)} đặt từ ngày {ngayDu(ngayCuaMoc(c.price_set_at))}.</p>
     <ChonMonCombo suat={suat} setSuat={(v) => { setSuat(v); ghi(); }} mon={mon} loi={loi.items} /></>}</FormPhan>;
 }
 
@@ -84,7 +88,7 @@ function PhanPhuThu({ c, nhom, nguon, khoa, daLuu, luuXong, ghi }: { c: Combo; n
       </div>)}</div></div></>}</FormPhan>;
 }
 
-export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, dong }: { c: Combo; mon: Mon[]; nhom?: NhomTopping[]; loiNhom: boolean; goiY: NguonMuc; anhVersion: number; dong: () => void }) {
+export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, vuaHien = false, dong }: { c: Combo; mon: Mon[]; nhom?: NhomTopping[]; loiNhom: boolean; goiY: NguonMuc; anhVersion: number; vuaHien?: boolean; dong: () => void }) {
   const giu = useGiuPhanDangGhi();
   const gioBan = useKhoaGioBan();
   const [daLuu, setDaLuu] = useState<string[]>([]);
@@ -96,6 +100,8 @@ export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, dong }: 
   const nhac = gioBan === null ? "Tên, giá, món và phụ thu chỉ sửa được ngoài giờ bán." : gioBan ? "Đang giờ bán. Tên, giá, món và phụ thu sửa được sau 11:00. Ảnh thì sửa lúc nào cũng được." : "";
   const khoi = "space-y-3 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0";
   return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe={`Sửa ${c.name}`} className={cn(vienRo, "sm:max-w-2xl")}><div className="space-y-5 text-base">
+    {vuaHien && <p role="status" className="font-medium text-success">Combo đã hiện lại với giá {tienGia(c.price_vnd)}, đặt từ ngày {ngayDu(ngayCuaMoc(c.price_set_at))}. Xem giá còn đúng không.{c.items.some((m) => m.discontinued) &&
+      ` Khách chưa thấy combo, vì ${c.items.filter((m) => m.discontinued).map((m) => m.item_name).join(", ")} đang ngừng bán.`}</p>}
     {nhac && <p role="status" className="rounded-xl bg-brand-soft p-3 text-brand-soft-foreground">{nhac}</p>}
     <section aria-label="Tên, giá và món" className={khoi} {...vung("mon")}><h3 className="text-xl font-semibold">Tên, giá và món</h3>
       <PhanMonGia c={c} mon={mon} khoa={gioBan === true} {...phan("mon")} ghi={() => ghi("mon")} /></section>
@@ -120,5 +126,22 @@ export function NganAnCombo({ c, dong, bao }: { c: Combo; dong: () => void; bao:
   }
   return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe={`Ẩn ${c.name}`} className={vienRo}><div {...giu.vung} className="text-base">
     <FormPhan ten={`Ẩn ${c.name}`} nut="Ẩn combo" chiBamNut gui={gui} thoi={() => { giu.sach(); dong(); }}>{() => <p>Khách không gọi được combo này nữa. Đơn cũ giữ nguyên.</p>}</FormPhan>
+  </div></NganDay>{giu.hoi}</>;
+}
+
+export function NganHienCombo({ c, dong, xong }: { c: Combo; dong: () => void; xong: () => void }) {
+  const luu = useHienCombo(c.menu_combo_id);
+  const giu = useGiuPhanDangGhi();
+  const roi = () => giu.thu(dong);
+  useNutLuiDong(true, roi);
+  async function gui(reason: string): Promise<Hong | void> {
+    const r = await luu.mutateAsync({ reason });
+    // Combo đang ẩn không đổi tên được, nên phải đổi tên cái đang hiện.
+    if (!r.ok) return r.failure.kind === "rejected" && r.failure.code === "menu_combo_name_taken"
+      ? { loi: `Đang có combo khác cũng tên ${c.name}. Đổi tên hoặc ẩn combo ấy trước, rồi hiện lại combo này.` } : { o: oLoiMenu(r.failure), loi: loiMenu(r.failure) };
+    giu.sach(); xong();
+  }
+  return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe={`Hiện lại ${c.name}`} className={vienRo}><div {...giu.vung} className="text-base">
+    <FormPhan ten={`Hiện lại ${c.name}`} nut="Hiện lại combo" gui={gui} thoi={() => { giu.sach(); dong(); }}>{() => <p>Combo hiện lại với món, phụ thu, ảnh như cũ và giá {tienGia(c.price_vnd)}, đặt từ ngày {ngayDu(ngayCuaMoc(c.price_set_at))}.</p>}</FormPhan>
   </div></NganDay>{giu.hoi}</>;
 }

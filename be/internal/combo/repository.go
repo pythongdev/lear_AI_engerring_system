@@ -32,7 +32,9 @@ func (r repository) suaSoLuong(ctx context.Context, comboID, itemID int64, soLuo
 func (r repository) rutMon(ctx context.Context, comboID, itemID int64) error {
 	return r.q.RutMonCombo(ctx, sqlcgen.RutMonComboParams{MenuComboID: comboID, MenuItemID: itemID})
 }
-func (r repository) an(ctx context.Context, id int64) error { return r.q.An(ctx, id) }
+func (r repository) datAn(ctx context.Context, id int64, an bool) error {
+	return r.q.DatAn(ctx, sqlcgen.DatAnParams{ID: id, Column2: an})
+}
 func (r repository) kiemMon(ctx context.Context, id int64, i int) error {
 	ngung, e := r.q.KhoaMon(ctx, id)
 	field := fmt.Sprintf("items[%d].menu_item_id", i)
@@ -47,18 +49,24 @@ func (r repository) kiemMon(ctx context.Context, id int64, i int) error {
 	}
 	return nil
 }
-func (r repository) khoa(ctx context.Context, id int64) error {
+
+// khoaDoc khoá dòng rồi nói đang ẩn hay không; khoa từ chối luôn khi đang ẩn.
+func (r repository) khoaDoc(ctx context.Context, id int64) (dangAn bool, err error) {
 	hidden, e := r.q.Khoa(ctx, id)
 	if errors.Is(e, pgx.ErrNoRows) {
-		return apierr.Error{Code: apierr.CodeMenuComboNotFound}
+		return false, apierr.Error{Code: apierr.CodeMenuComboNotFound}
 	}
 	if e != nil {
-		return e
+		return false, e
 	}
-	if hidden.Valid {
+	return hidden.Valid, nil
+}
+func (r repository) khoa(ctx context.Context, id int64) error {
+	dangAn, e := r.khoaDoc(ctx, id)
+	if e == nil && dangAn {
 		return apierr.Error{Code: apierr.CodeMenuComboHidden}
 	}
-	return nil
+	return e
 }
 
 // Một câu đọc giữ combo và các thành phần trên cùng ảnh dữ liệu.

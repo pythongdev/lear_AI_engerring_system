@@ -1,9 +1,11 @@
 -- I-032 — tám tập có dữ liệu ở 03-bao-ve-invariant.md §5; ADR-108.
 -- Vết sửa dùng I-018, đơn cũ dùng I-009; các vế chưa có tập ghi ở file lát và file 09.
 
--- @@ I-032/1 — tên đứng hơn một lần trong danh mục còn dùng
-SELECT name, count(*) AS so_lan FROM menu_category
-WHERE hidden_at IS NULL GROUP BY name HAVING count(*) > 1
+-- @@ I-032/1 — tên đứng hơn một lần trong danh mục còn dùng, hoặc trong combo còn hiện (SMN-13)
+SELECT loai, name, count(*) AS so_lan FROM (
+  SELECT 'menu_category' AS loai, name FROM menu_category WHERE hidden_at IS NULL
+  UNION ALL SELECT 'menu_combo', name FROM menu_combo WHERE hidden_at IS NULL
+) x GROUP BY loai, name HAVING count(*) > 1
 
 -- @@ I-032/2 — món thuộc hơn một danh mục hoặc danh mục không có thật
 SELECT x.menu_item_id AS mon FROM menu_item_category x

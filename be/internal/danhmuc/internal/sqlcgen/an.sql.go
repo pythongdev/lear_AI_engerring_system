@@ -9,11 +9,18 @@ import (
 	"context"
 )
 
-const an = `-- name: An :exec
-UPDATE menu_category SET hidden_at = now(), hidden_by_person_id = actor_person_id() WHERE id = $1
+const datAn = `-- name: DatAn :exec
+UPDATE menu_category SET hidden_at = CASE WHEN $2::boolean THEN now() END,
+ hidden_by_person_id = CASE WHEN $2::boolean THEN actor_person_id() END WHERE id = $1
 `
 
-func (q *Queries) An(ctx context.Context, id int64) error {
-	_, err := q.db.Exec(ctx, an, id)
+type DatAnParams struct {
+	ID      int64
+	Column2 bool
+}
+
+// Ẩn ($2 = true) hoặc hiện lại ($2 = false): một cửa cho hai cột ẩn, như menu/an_lua_chon (ADR-190 điểm 7).
+func (q *Queries) DatAn(ctx context.Context, arg DatAnParams) error {
+	_, err := q.db.Exec(ctx, datAn, arg.ID, arg.Column2)
 	return err
 }

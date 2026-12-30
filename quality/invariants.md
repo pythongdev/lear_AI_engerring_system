@@ -1591,6 +1591,8 @@ Mệnh đề của danh mục món và combo do chủ quán tự quản lý (`ma
 - **Thứ tự danh mục và món do chủ quán xếp** (lời đóng `U-176`, 2026-12-29; **ADR-190** điểm 6): hai danh mục, hay hai món, không giữ
   chung một chỗ; thêm mới đứng cuối; mỗi lần lưu là cả menu, sai một món thì không ghi gì; đổi chỗ để vết. Mọi màn theo thứ tự
   ấy. *(Thêm 2026-12-30, Claude Code, `SMN-12`.)*
+- **Hiện lại là trên chính cái cũ** (lời đóng `U-177`, 2026-12-29; **ADR-190** điểm 7): cùng mã, món, giá, phụ thu, thứ tự; có lý do và
+  vết. Hai combo đang hiện không trùng tên, như danh mục. *(Thêm 2026-12-30, Claude Code, `SMN-13`.)*
 
 *Topping* trong lời `U-082` là tuỳ chọn phụ thu sẵn có của §4.4 · §4.6 — không phải một thứ mới; mệnh
 đề này không thêm gì cho nó (`I-010` giữ tổ hợp tuỳ chọn).

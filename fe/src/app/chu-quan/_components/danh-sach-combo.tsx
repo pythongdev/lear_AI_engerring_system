@@ -54,7 +54,7 @@ export function DanhSachCombo({ combos, dang, mo, gia, anhVersion }: { combos: C
   </li>)}</ul>;
 }
 
-export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (monId: number) => boolean; suaDuoc: boolean; sua: () => void; an: () => void; dong: () => void }) {
+export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hien, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (monId: number) => boolean; suaDuoc: boolean; sua: () => void; an: () => void; hien: () => void; dong: () => void }) {
   useNutLuiDong(true, dong);
   return <NganDay open onOpenChange={(v) => { if (!v) dong(); }} tieuDe={c.name} className={vienRo}><div className="space-y-4 text-base">
     <AnhSanPham ten={c.name} imageUrl={c.image_url} anhVersion={anhVersion} combo className="aspect-video w-full" chuAnh="text-sm" />
@@ -65,7 +65,7 @@ export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, do
         {m.surcharges.length > 0 && <ul className="text-sm text-muted-foreground tabular-nums">{m.surcharges.map((s) => <li key={s.menu_option_id}>{s.option_group_name}, {s.option_name}: {s.surcharge_vnd > 0 && "+"}{tienGia(s.surcharge_vnd)} mỗi suất</li>)}</ul>}
         {m.surcharges.length === 0 && chuaDat(m.menu_item_id) && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null && " Đặt ở Sửa combo, ngoài giờ bán."}</p>}
       </li>)}</ul></section>
-    {c.hidden_at === null && <div className="grid grid-cols-[1fr_2fr] gap-2"><Button variant="outline" className="min-h-11 text-base text-destructive" aria-label={`Ẩn ${c.name}`} onClick={an}>Ẩn combo</Button>
+    {c.hidden_at !== null ? <Button className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={hien}>Hiện lại combo</Button> : <div className="grid grid-cols-[1fr_2fr] gap-2"><Button variant="outline" className="min-h-11 text-base text-destructive" aria-label={`Ẩn ${c.name}`} onClick={an}>Ẩn combo</Button>
       <Button className="min-h-11 text-base" disabled={!suaDuoc} onClick={sua}>Sửa combo</Button></div>}
   </div></NganDay>;
 }

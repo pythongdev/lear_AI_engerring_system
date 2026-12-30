@@ -28,7 +28,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function combo(id: number, name: string, price_vnd: number, items: MenuCombo["items"]): MenuCombo {
   return {
-    image_url: null, menu_combo_id: id, name, price_vnd, person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z",
+    image_url: null, menu_combo_id: id, name, price_vnd, person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z", price_set_at: "2026-11-02T01:00:00Z",
     hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, items,
   };
 }
@@ -278,6 +278,15 @@ describe("trang combo — lập ba bước (SMN-04)", () => {
     fireEvent.click(nutNgan("Lưu combo"));
     await waitFor(() => expect(oSai(f, "Thịt cho Bánh cuốn trứng (đồng)")).toBe("true"));
     expect(oSai(f, "Chay cho Bánh cuốn trứng (đồng)")).toBeNull();
+  });
+
+  it("lập combo trùng tên cái đang hiện: về bước Món, báo ngay ở ô tên, giữ chữ đã gõ", async () => {
+    moTrang({ ghi: () => ({ status: 409, body: { code: "menu_combo_name_taken", message: "x" } }) });
+    const f = await toiPhuThu();
+    fireEvent.click(nutNgan("Lưu combo"));
+    expect(await within(f).findByText("Đang có combo khác cùng tên. Hãy đặt tên khác.")).toBeTruthy();
+    const ten = within(f).getByLabelText<HTMLInputElement>("Tên combo");
+    expect(ten.getAttribute("aria-invalid")).toBe("true"); expect(ten.value).not.toBe("");
   });
 
   it("phản hồi lạ: nói chưa xác nhận được kết quả, giữ dữ liệu, không tự gửi lại", async () => {
@@ -534,6 +543,40 @@ describe("trang combo — lọc và chi tiết", () => {
     expect(ten()).toEqual(["Xem Combo Cũ"]);
     fireEvent.click(screen.getByRole("button", { name: "Xem Combo Cũ" }));
     expect(within(await screen.findByRole("dialog")).queryByRole("button", { name: /Sửa combo|Ẩn/ })).toBeNull();
+  });
+});
+
+describe("SMN-13 — hiện lại combo", () => {
+  const an = "2026-10-25T01:00:00Z";
+  async function moHien(ghiTra: () => TraLoi) {
+    let daHien = false;
+    const cu = { ...mauCombo.combos[0], menu_combo_id: 7, name: "Combo Cũ" };
+    const goi = moTrang({ doc: () => ({ status: 200, body: { combos: [{ ...cu, hidden_at: daHien ? null : an }] } }), ghi: () => { const r = ghiTra(); daHien = r.status === 200; return r; } });
+    fireEvent.click(await screen.findByRole("button", { name: "Đã ẩn 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem Combo Cũ" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Hiện lại combo" }));
+    const f = await screen.findByRole("form", { name: "Hiện lại Combo Cũ" });
+    expect(f.textContent).toContain("đặt từ ngày 02/11/2026");
+    return { goi, f };
+  }
+  it("cần lý do; hiện xong mở sẵn phần giá, nói giá đặt từ ngày nào và món nào làm khách chưa thấy", async () => {
+    const { goi, f } = await moHien(() => ({ status: 200, body: { ...mauCombo.combos[0], menu_combo_id: 7, name: "Combo Cũ" } }));
+    const nut = within(f).getByRole("button", { name: "Hiện lại combo" });
+    fireEvent.click(nut);
+    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
+    expect(ghi(goi)).toEqual([]);
+    go(f, "Lý do", "Bán lại");
+    fireEvent.click(nut); fireEvent.click(nut);
+    const sua = await screen.findByRole("dialog", { name: "Sửa Combo Cũ" });
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-combos/7/unhiding", body: { reason: "Bán lại" } }]);
+    expect(sua.textContent).toMatch(/Combo đã hiện lại với giá 45\.000đ, đặt từ ngày 02\/11\/2026.*Khách chưa thấy combo, vì Chả quế đang ngừng bán/);
+    expect(within(sua).getByLabelText(/^Giá combo/)).toBeTruthy();
+  });
+  it("trùng tên thì nói phải đổi tên cái đang hiện", async () => {
+    const { f } = await moHien(() => ({ status: 409, body: { code: "menu_combo_name_taken", message: "x" } }));
+    go(f, "Lý do", "Bán lại");
+    fireEvent.click(within(f).getByRole("button", { name: "Hiện lại combo" }));
+    await waitFor(() => expect(f.textContent).toContain("Đang có combo khác cũng tên Combo Cũ. Đổi tên hoặc ẩn combo ấy trước"));
   });
 });
 

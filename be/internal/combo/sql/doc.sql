@@ -1,6 +1,9 @@
 -- name: Doc :one
 WITH combos AS (
  SELECT c.id, c.image_code, c.name, c.price_vnd, c.person_id, p.display_name AS person_name, c.created_at,
+ -- Giá này có từ lần đổi giá gần nhất, chưa đổi lần nào thì từ lúc lập (SMN-13).
+ coalesce((SELECT max(v.revised_at) FROM record_revision v WHERE v.target_table_code = 'menu_combo' AND v.target_row = c.id
+  AND v.before_image -> 'price_vnd' IS DISTINCT FROM v.after_image -> 'price_vnd'), c.created_at) AS price_set_at,
  c.hidden_at, c.hidden_by_person_id, h.display_name AS hidden_by_name
  FROM menu_combo c JOIN person p ON p.id = c.person_id
  LEFT JOIN person h ON h.id = c.hidden_by_person_id
@@ -8,7 +11,7 @@ WITH combos AS (
 )
 SELECT jsonb_build_object('combos', coalesce((SELECT jsonb_agg(jsonb_build_object(
  'menu_combo_id', c.id, 'image_url', CASE WHEN c.image_code IS NOT NULL THEN '/menu-combos/' || c.id || '/image' ELSE NULL END, 'name', c.name, 'price_vnd', c.price_vnd, 'person_id', c.person_id,
- 'person_name', c.person_name, 'created_at', c.created_at, 'hidden_at', c.hidden_at,
+ 'person_name', c.person_name, 'created_at', c.created_at, 'price_set_at', c.price_set_at, 'hidden_at', c.hidden_at,
  'hidden_by_person_id', c.hidden_by_person_id, 'hidden_by_name', c.hidden_by_name,
  'items', coalesce((SELECT jsonb_agg(jsonb_build_object('menu_item_id', m.id,
  'item_name', m.name, 'quantity', x.quantity, 'discontinued', m.discontinued_at IS NOT NULL,

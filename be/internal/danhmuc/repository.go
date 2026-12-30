@@ -17,7 +17,9 @@ func (r repository) them(ctx context.Context, ten string) (int64, error) { retur
 func (r repository) doiTen(ctx context.Context, id int64, ten string) error {
 	return r.q.DoiTen(ctx, sqlcgen.DoiTenParams{ID: id, Name: ten})
 }
-func (r repository) an(ctx context.Context, id int64) error { return r.q.An(ctx, id) }
+func (r repository) datAn(ctx context.Context, id int64, an bool) error {
+	return r.q.DatAn(ctx, sqlcgen.DatAnParams{ID: id, Column2: an})
+}
 func (r repository) xep(ctx context.Context, mon, dm int64) error {
 	return r.q.Xep(ctx, sqlcgen.XepParams{MenuItemID: mon, MenuCategoryID: dm})
 }
@@ -54,18 +56,24 @@ func (r repository) khoaMon(ctx context.Context, id int64) error {
 	}
 	return e
 }
-func (r repository) khoa(ctx context.Context, id int64) error {
+
+// khoaDoc khoá dòng rồi nói đang ẩn hay không; khoa từ chối luôn khi đang ẩn.
+func (r repository) khoaDoc(ctx context.Context, id int64) (dangAn bool, err error) {
 	hidden, e := r.q.Khoa(ctx, id)
 	if errors.Is(e, pgx.ErrNoRows) {
-		return apierr.Error{Code: apierr.CodeMenuCategoryNotFound}
+		return false, apierr.Error{Code: apierr.CodeMenuCategoryNotFound}
 	}
 	if e != nil {
-		return e
+		return false, e
 	}
-	if hidden.Valid {
+	return hidden.Valid, nil
+}
+func (r repository) khoa(ctx context.Context, id int64) error {
+	dangAn, e := r.khoaDoc(ctx, id)
+	if e == nil && dangAn {
 		return apierr.Error{Code: apierr.CodeMenuCategoryHidden}
 	}
-	return nil
+	return e
 }
 
 // Một câu đọc giữ danh mục và toàn bộ món trên cùng ảnh dữ liệu, kể cả lúc có người chuyển món.
