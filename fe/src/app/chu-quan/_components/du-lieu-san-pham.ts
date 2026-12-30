@@ -157,6 +157,17 @@ export function useGanTram() {
     call(api.POST("/menu-components/{menu_component_id}/stations", { params: { path: { menu_component_id } }, body })), retry: false, onSuccess });
 }
 /** Backend nói quán có đang trong giờ bán không; chưa đọc được thì coi như đang bán, thà nhắc thừa. */
+/** Cửa sửa combo khoá trong giờ bán. Quán tạm dừng nhận đơn hay đọc hỏng thì không biết giờ nào: `null`, chỉ nhắc chứ không khoá. */
+export function useKhoaGioBan() {
+  const api = useApi();
+  const q = useQuery({ queryKey: ["order-intake", "status"], retry: false, refetchInterval: 30_000, queryFn: async () => {
+    const r = await call(api.GET("/order-intake/status"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+  if (q.isError || !q.data || q.data.reason === "order_intake_paused") return null;
+  return q.data.reason !== "outside_selling_hours";
+}
 export function useDangGioBan() {
   const api = useApi();
   const q = useQuery({ queryKey: ["order-intake", "status"], retry: false, queryFn: async () => {

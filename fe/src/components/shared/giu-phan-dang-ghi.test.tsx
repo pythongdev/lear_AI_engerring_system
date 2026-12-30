@@ -52,4 +52,14 @@ describe("SMN-06 giữ phần đang ghi", () => {
     fireEvent.click(screen.getByText("Lưu"));
     await lui(); expect(xong).toHaveBeenCalledOnce();
   });
+  it("đóng ngăn này mở ngay ngăn kia (kể cả hai lần sát nhau): một cú lùi đóng đúng ngăn đang mở", async () => {
+    const dong = vi.fn();
+    function Ngan({ ten }: { ten: string }) { useNutLuiDong(true, () => dong(ten)); return null; }
+    const { rerender } = render(<Ngan key="a" ten="a" />);
+    rerender(<Ngan key="b" ten="b" />); rerender(<Ngan key="c" ten="c" />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 550)); });
+    expect(dong).not.toHaveBeenCalled();
+    await lui();
+    expect(dong.mock.calls).toEqual([["c"]]);
+  });
 });

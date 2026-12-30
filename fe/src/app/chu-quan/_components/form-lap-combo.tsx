@@ -3,7 +3,6 @@
 // 0đ mà chủ quán không biết. Giá mua rời và mức gợi ý đều là số backend tính; màn không cộng, không nhân, không trừ.
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Minus, Plus, X } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -12,10 +11,10 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { loiMenu, oLoiMenu, useGiaMuaRoi, useLapCombo, type GoiYMuc } from "./du-lieu-danh-muc-combo";
 import { tienGia } from "./du-lieu-menu-gia";
 import type { Mon } from "./du-lieu-san-pham";
+import { ChonMonCombo, type Suat } from "./chon-mon-combo";
 import { vienRo } from "./khung-trang";
 import { ThanhBuoc } from "./thanh-buoc";
 
-type Suat = { id: number; ten: string; sl: number };
 type MucGoiY = GoiYMuc["items"][number]["surcharges"][number];
 type Loi = Record<string, string>;
 const laTien = (s: string) => /^\d+$/.test(s) && Number.isSafeInteger(Number(s));
@@ -40,7 +39,6 @@ export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
   const [thongBao, setThongBao] = useState<string | null>(null);
   const muaRoi = useGiaMuaRoi(suat.map((s) => ({ menu_item_id: s.id, quantity: s.sl })), buoc === 1);
 
-  const conLai = mon.filter((m) => !suat.some((s) => s.id === m.menu_item_id));
   const cacO = suat.flatMap((s) => (goiY.data?.items.find((x) => x.menu_item_id === s.id)?.surcharges ?? [])
     .map((o) => ({ s, o, key: `muc-${s.id}-${o.menu_option_id}` })));
   const giaTri = (key: string, o: MucGoiY) => muc[key] ?? String(o.surcharge_vnd);
@@ -81,7 +79,6 @@ export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
     if (!xet(buoc)) return;
     if (buoc < 2) { setThongBao(null); setBuoc(buoc + 1); } else void gui();
   }
-  const doiSl = (i: number, sl: number) => setSuat(suat.map((s, k) => k === i ? { ...s, sl } : s));
   const moTa = (key: string) => loi[key] ? { "aria-invalid": true, "aria-describedby": `${id}-${key}-loi` } : {};
   const chuLoi = (key: string) => loi[key] && <FieldError id={`${id}-${key}-loi`}>{loi[key]}</FieldError>;
   const chan = <><Button variant="outline" disabled={luu.isPending} onClick={() => { setLoi({}); if (buoc === 0) dong(); else setBuoc(buoc - 1); }}>{buoc === 0 ? "Thôi" : "Quay lại"}</Button>
@@ -93,20 +90,7 @@ export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
       {buoc === 0 && <>
         <Field data-invalid={!!loi.name}><FieldLabel htmlFor={`${id}-ten`}>Tên combo</FieldLabel>
           <Input id={`${id}-ten`} className="h-11 text-base md:text-base" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} {...moTa("name")} />{chuLoi("name")}</Field>
-        {suat.length > 0 && <ul aria-label="Món trong combo" className="space-y-2">{suat.map((s, i) => <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-muted p-2">
-          <b className="min-w-0 flex-1 basis-32 wrap-anywhere">{s.ten}</b>
-          <span className="flex items-center">
-            <Button type="button" variant="outline" className="size-11" aria-label={`Bớt ${s.ten}`} disabled={s.sl <= 1} onClick={() => doiSl(i, s.sl - 1)}><Minus aria-hidden="true" /></Button>
-            <output aria-label={`Số suất ${s.ten}`} className="min-w-8 text-center font-semibold">{s.sl}</output>
-            <Button type="button" variant="outline" className="size-11" aria-label={`Thêm ${s.ten}`} onClick={() => doiSl(i, s.sl + 1)}><Plus aria-hidden="true" /></Button>
-            <Button type="button" variant="ghost" className="size-11" aria-label={`Bỏ ${s.ten}`} onClick={() => setSuat(suat.filter((_, k) => k !== i))}><X aria-hidden="true" /></Button>
-          </span></li>)}</ul>}
-        <Field data-invalid={!!loi.items}><FieldLabel htmlFor={`${id}-mon`}>Thêm món vào combo</FieldLabel>
-          <select id={`${id}-mon`} className="h-11 w-full rounded-md border border-input bg-background px-3 text-base" value="" {...moTa("items")} onChange={(e) => {
-            const m = conLai.find((x) => String(x.menu_item_id) === e.target.value);
-            if (m) { setSuat([...suat, { id: m.menu_item_id, ten: m.item_name, sl: 1 }]); setLoi({}); }
-          }}><option value="">{conLai.length ? "Chọn món" : "Đã chọn hết"}</option>
-            {conLai.map((m) => <option key={m.menu_item_id} value={m.menu_item_id}>{m.item_name}</option>)}</select>{chuLoi("items")}</Field>
+        <ChonMonCombo suat={suat} setSuat={(v) => { setSuat(v); setLoi({}); }} mon={mon} loi={loi.items} />
       </>}
       {buoc === 1 && <>
         <p>{suat.map((s) => `${s.sl} ${s.ten}`).join(", ")}</p>

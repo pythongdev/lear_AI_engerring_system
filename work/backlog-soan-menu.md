@@ -316,7 +316,15 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Lưu một phần thì hộp còn mở, phần ấy ghi *Đã lưu*, phần kia đang ghi dở không mất.
 - A6 — Chủ repo mở *Sửa combo* trong giờ bán, thấy ngay vì sao chưa sửa được. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-09. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-09. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1, A2, A3, A4, A5 — `combo.test.tsx`, nhóm `SMN-10`: khoá và lời nhắc theo ba trạng thái giờ, hết giờ thì khoá tự gỡ mà chữ còn nguyên, bảng món theo cột kèm số suất, ô trống nói đang cộng 0đ, điền mức món lẻ chưa gửi gì, lưu một phần thì phần kia còn dở.
+- Giờ 11:00 trong lời nhắc là giờ bán đã chốt ở shop-facts §1; đường đọc trạng thái không trả giờ. Đổi giờ bán thì sửa câu này cùng `CAU_NGOAI_GIO`.
+- Đi thật trong giờ bán ở bốn khung: hai nút lưu khoá, *Lưu ảnh* mở; bảng ở 320 px rộng đúng khung, không ô nào bị cắt; không vi phạm Ax-3.
+- Đi thật bắt được một lỗi của `SMN-06`: mở *Sửa* từ ngăn xem thì nút lùi đầu tiên không ăn. Đã vá ở `giu-phan-dang-ghi.tsx`, có test.
+- `combo.css` không còn trang nào nạp; xoá file là việc của chủ repo.
+- A6 — chủ repo chưa bấm thử.
 
 <a id="smn-11"></a>
 ## SMN-11 — Menu & giá là một bảng giá đủ cả combo

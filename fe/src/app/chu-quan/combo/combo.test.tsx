@@ -4,7 +4,8 @@
 // từ GET /menu-categories (cùng khoá query với trang Sản phẩm), món ngừng bán không chọn được; đổi giá và ẩn bắt buộc
 // lý do; đổi giá trong giờ bán bị backend từ chối và trang nói đúng lý do; ô Đang bán là đúng combo GET /menu trả;
 // ghi chờ backend xác nhận rồi đọc lại, không ghi tay cache (ADR-102 điểm 2); lời từ chối gắn đúng ô; bấm hai lần gửi một lệnh.
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { focusManager } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
@@ -302,20 +303,20 @@ describe("trang combo — đổi giá và ẩn", () => {
   it("đổi giá: giá cũ điền sẵn; thiếu lý do thì không gửi", async () => {
     const goi = moTrang();
     const f = await mo("Sửa Combo Đầy đủ");
-    expect((within(f).getByLabelText("Giá combo (đồng)") as HTMLInputElement).value).toBe("45000");
-    go(f, "Giá combo (đồng)", "47000");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu combo" }));
-    await waitFor(() => expect(oSai(f, "Lý do cập nhật")).toBe("true"));
+    expect((within(f).getByLabelText("Giá combo, chưa cộng phụ thu (đồng)") as HTMLInputElement).value).toBe("45000");
+    go(f, "Giá combo, chưa cộng phụ thu (đồng)", "47000");
+    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên, giá và món" }));
+    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
     expect(ghi(goi)).toEqual([]);
   });
 
   it("đổi giá: gửi số nguyên và lý do tới đúng combo, báo theo giá backend trả, đọc lại", async () => {
     const goi = moTrang({ ghi: () => ({ status: 200, body: combo(5, "Combo Đầy đủ", 47000, []) }) });
     const f = await mo("Sửa Combo Đầy đủ");
-    go(f, "Giá combo (đồng)", "47000");
-    go(f, "Lý do cập nhật", "Giá nguyên liệu tăng");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu combo" }));
-    expect(await screen.findByText(/Đã cập nhật combo Combo Đầy đủ\. Giá combo 47\.000\s*đ\./)).toBeTruthy();
+    go(f, "Giá combo, chưa cộng phụ thu (đồng)", "47000");
+    go(f, "Lý do", "Giá nguyên liệu tăng");
+    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên, giá và món" }));
+    expect(await within(f).findByText("Đã lưu")).toBeTruthy();
     expect(ghi(goi)).toEqual([{
       method: "PUT", path: "/menu-combos/5", body: { name: "Combo Đầy đủ", price_vnd: 47000, items: [{ menu_item_id: 11, quantity: 2 }, { menu_item_id: 20, quantity: 1 }], reason: "Giá nguyên liệu tăng" },
     }]);
@@ -325,18 +326,18 @@ describe("trang combo — đổi giá và ẩn", () => {
   it("đổi giá trong giờ bán (409 menu_combo_update_in_sales_hours): nói chỉ đổi được ngoài giờ bán, giữ dữ liệu", async () => {
     moTrang({ ghi: () => ({ status: 409, body: { code: "menu_combo_update_in_sales_hours" } }) });
     const f = await mo("Sửa Combo Chay");
-    go(f, "Giá combo (đồng)", "32000");
-    go(f, "Lý do cập nhật", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu combo" }));
+    go(f, "Giá combo, chưa cộng phụ thu (đồng)", "32000");
+    go(f, "Lý do", "thử");
+    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên, giá và món" }));
     await waitFor(() => expect(f.textContent ?? "").toContain("Chỉ sửa món và giá combo ngoài giờ bán."));
-    expect((within(f).getByLabelText("Giá combo (đồng)") as HTMLInputElement).value).toBe("32000");
+    expect((within(f).getByLabelText("Giá combo, chưa cộng phụ thu (đồng)") as HTMLInputElement).value).toBe("32000");
   });
 
   it("combo vừa bị ẩn (409 menu_combo_hidden): báo và đọc lại", async () => {
     const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_combo_hidden" } }) });
     const f = await mo("Sửa Combo Chay");
-    go(f, "Lý do cập nhật", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu combo" }));
+    go(f, "Lý do", "thử");
+    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên, giá và món" }));
     await waitFor(() => expect(f.textContent ?? "").toMatch(/đã bị ẩn/));
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
   });
@@ -344,11 +345,11 @@ describe("trang combo — đổi giá và ẩn", () => {
   it("ẩn: bắt buộc lý do; gửi đúng thân, báo, đọc lại", async () => {
     const goi = moTrang({ ghi: () => ({ status: 200, body: { ...combo(4, "Combo Chay", 30000, []), hidden_at: "2026-10-19T01:00:00Z" } }) });
     const f = await mo("Ẩn Combo Chay");
-    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận ẩn" }));
+    fireEvent.click(within(f).getByRole("button", { name: "Ẩn combo" }));
     await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
     expect(ghi(goi)).toEqual([]);
     go(f, "Lý do", "Không bán nữa");
-    fireEvent.click(within(f).getByRole("button", { name: "Xác nhận ẩn" }));
+    fireEvent.click(within(f).getByRole("button", { name: "Ẩn combo" }));
     expect(await screen.findByText("Đã ẩn combo Combo Chay.")).toBeTruthy();
     expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-combos/4/hiding", body: { reason: "Không bán nữa" } }]);
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
@@ -382,8 +383,8 @@ describe("trang combo — đặt phụ thu theo món (T-211)", () => {
   it("bày lựa chọn theo món, đặt sẵn mức hiện có, không bày lựa chọn đã ẩn", async () => {
     moVoiNhom(() => ({ status: 599 }));
     const f = await moForm();
-    expect((within(f).getByLabelText("Bánh cuốn trứng · Nhân · Thịt") as HTMLInputElement).value).toBe("2000");
-    expect((within(f).getByLabelText("Bánh cuốn trứng · Nhân · Chay") as HTMLInputElement).value).toBe("");
+    expect((within(f).getByLabelText("Thịt cho Bánh cuốn trứng (đồng)") as HTMLInputElement).value).toBe("2000");
+    expect((within(f).getByLabelText("Chay cho Bánh cuốn trứng (đồng)") as HTMLInputElement).value).toBe("");
     expect(within(f).queryByLabelText(/Thịt \+ nấm/)).toBeNull();
     expect(within(f).queryByLabelText(/Chả quế/)).toBeNull();
   });
@@ -391,10 +392,10 @@ describe("trang combo — đặt phụ thu theo món (T-211)", () => {
   it("chỉ gửi cặp đã đổi kèm lý do, rồi đọc lại", async () => {
     const goi = moVoiNhom(() => ({ status: 200, body: mauCombo.combos[0] }));
     const f = await moForm();
-    fireEvent.change(within(f).getByLabelText("Bánh cuốn trứng · Nhân · Chay"), { target: { value: "500" } });
+    fireEvent.change(within(f).getByLabelText("Chay cho Bánh cuốn trứng (đồng)"), { target: { value: "500" } });
     fireEvent.change(within(f).getByLabelText("Lý do"), { target: { value: "Đặt mức chay" } });
     fireEvent.submit(f);
-    await screen.findByText("Đã đặt phụ thu cho Combo Đầy đủ.");
+    await within(f).findByText("Đã lưu");
     expect(ghi(goi)).toEqual([{ method: "PUT", path: "/menu-combos/5/surcharges", body: { reason: "Đặt mức chay",
       surcharges: [{ menu_item_id: 11, menu_option_id: 2, surcharge_vnd: 500 }] } }]);
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
@@ -407,10 +408,89 @@ describe("trang combo — đặt phụ thu theo món (T-211)", () => {
     fireEvent.submit(f);
     await waitFor(() => expect(f.textContent).toMatch(/Chưa đổi mức nào/));
     expect(ghi(goi)).toHaveLength(0);
-    fireEvent.change(within(f).getByLabelText("Bánh cuốn trứng · Nhân · Thịt"), { target: { value: "3000" } });
+    fireEvent.change(within(f).getByLabelText("Thịt cho Bánh cuốn trứng (đồng)"), { target: { value: "3000" } });
     fireEvent.submit(f);
     await waitFor(() => expect(f.textContent).toMatch(/Chỉ đặt phụ thu combo ngoài giờ bán/));
     expect(ghi(goi)).toHaveLength(1);
+  });
+});
+
+describe("SMN-10 — Sửa combo báo trước", () => {
+  const nhom = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [11, 12], prerequisite_option_ids: [], options: [
+    { menu_option_id: 2, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null }, { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null }] }] };
+  const haiMon = { ...mauCombo.combos[0], items: [mauCombo.combos[0].items[0], mauCombo.combos[1].items[0]] };
+  const LY_DO = { trong: null, ngoai: "outside_selling_hours", tam: "order_intake_paused" } as const;
+  function moGio(gio: () => keyof typeof LY_DO, ghiDen: (g: GoiDen) => TraLoi = () => ({ status: 200, body: haiMon }), goiY = { status: 200, body: { items: [{ menu_item_id: 11, surcharges: [{ menu_option_id: 2, surcharge_vnd: 0 }, { menu_option_id: 3, surcharge_vnd: 2500 }] }, { menu_item_id: 12, surcharges: [{ menu_option_id: 3, surcharge_vnd: 1000 }] }] } }) {
+    return voiBackend(<Page />, (g) => {
+      if (g.method !== "GET" && g.path !== "/price-quotes") return ghiDen(g);
+      if (g.path === "/menu-combos") return { status: 200, body: { combos: [haiMon] } };
+      if (g.path === "/menu-categories") return { status: 200, body: mauMon };
+      if (g.path === "/menu-combos/surcharge-suggestions") return goiY;
+      if (g.path === "/order-intake/status") return { status: 200, body: { accepting_orders: gio() === "trong", reason: LY_DO[gio()], read_at: "2026-12-30T01:00:00Z", delivery_deferred: false } };
+      return { status: 200, body: g.path === "/option-groups" ? nhom : mauMenu };
+    });
+  }
+  const khoa = (ten: string) => screen.getByRole("button", { name: ten }).hasAttribute("disabled");
+  const thit = () => screen.getByLabelText("Thịt cho Bánh cuốn trứng (đồng)") as HTMLInputElement;
+
+  it("đang giờ bán: nói sửa được khi nào, khoá món, giá và phụ thu, ảnh vẫn lưu được (A1)", async () => {
+    const goi = moGio(() => "trong");
+    const f = await mo("Sửa Combo Đầy đủ");
+    expect(await screen.findByText(/Đang giờ bán.*sửa được sau 11:00/)).toBeTruthy();
+    expect([khoa("Lưu tên, giá và món"), khoa("Lưu phụ thu"), khoa("Lưu ảnh")]).toEqual([true, true, false]);
+    go(f, "Lý do", "x"); fireEvent.submit(f);
+    expect(ghi(goi)).toHaveLength(0);
+  });
+  it("tạm dừng nhận đơn thì không biết giờ: chỉ nhắc, không khoá (A1)", async () => {
+    moGio(() => "tam");
+    await mo("Sửa Combo Đầy đủ");
+    expect(await screen.findByText("Tên, giá, món và phụ thu chỉ sửa được ngoài giờ bán.")).toBeTruthy();
+    expect(khoa("Lưu tên, giá và món")).toBe(false);
+  });
+  it("hết giờ bán thì khoá tự gỡ, chữ đang ghi còn nguyên (A2)", async () => {
+    let gio: keyof typeof LY_DO = "trong";
+    moGio(() => gio);
+    const f = await mo("Sửa Combo Đầy đủ");
+    await screen.findByText(/Đang giờ bán/);
+    go(f, "Tên combo", "Tên đang ghi");
+    gio = "ngoai";
+    act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    await waitFor(() => expect(khoa("Lưu tên, giá và món")).toBe(false));
+    expect(screen.queryByText(/Đang giờ bán/)).toBeNull();
+    expect((within(f).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("Tên đang ghi");
+    act(() => focusManager.setFocused(undefined));
+  });
+  it("phụ thu là bảng món theo cột kèm số suất; ô chưa đặt nói đang cộng 0đ (A3)", async () => {
+    moGio(() => "ngoai");
+    await mo("Sửa Combo Đầy đủ");
+    const bang = await screen.findByRole("table", { name: "Phụ thu mỗi suất" });
+    expect(within(bang).getAllByRole("columnheader").map((x) => x.textContent)).toEqual(["Lựa chọn", "Bánh cuốn trứng 2 suất", "Bánh cuốn chay 1 suất"]);
+    expect(within(bang).getAllByRole("rowheader").map((x) => x.textContent)).toEqual(["ChayNhân", "ThịtNhân"]);
+    expect(within(bang).getAllByText("chưa đặt, đang cộng 0đ")).toHaveLength(3);
+  });
+  it("Lấy mức của món lẻ chỉ điền ô, bấm lưu mới gửi đúng ô khác mức cũ; lưu xong ngăn còn mở, phần kia đang ghi dở còn nguyên (A4, A5)", async () => {
+    const goi = moGio(() => "ngoai");
+    const f = await mo("Sửa Combo Đầy đủ");
+    go(f, "Tên combo", "Tên đang ghi");
+    const nut = await screen.findByRole("button", { name: "Lấy mức của món lẻ" });
+    fireEvent.click(nut);
+    expect(thit().value).toBe("2500");
+    expect(screen.getByText(/3 ô khác mức đang dùng.*chưa có gì được ghi/)).toBeTruthy();
+    expect(ghi(goi)).toHaveLength(0);
+    const pt = screen.getByRole("form", { name: "Đặt phụ thu Combo Đầy đủ" });
+    go(pt, "Lý do", "theo món lẻ"); fireEvent.submit(pt);
+    expect(await within(pt).findByText("Đã lưu")).toBeTruthy();
+    expect(ghi(goi).map((g) => g.body)).toEqual([{ reason: "theo món lẻ", surcharges: [
+      { menu_item_id: 11, menu_option_id: 2, surcharge_vnd: 0 }, { menu_item_id: 11, menu_option_id: 3, surcharge_vnd: 2500 }, { menu_item_id: 12, menu_option_id: 3, surcharge_vnd: 1000 }] }]);
+    expect((within(f).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("Tên đang ghi");
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Sửa Combo Đầy đủ" })).getByRole("button", { name: "Đóng" }));
+    expect(await screen.findByRole("alertdialog", { name: "Bỏ phần đang ghi?" })).toBeTruthy();
+  });
+  it("chưa đọc được mức món lẻ thì không điền gì, cho đọc lại", async () => {
+    moGio(() => "ngoai", undefined, { status: 500, body: { code: "internal_error" } } as never);
+    await mo("Sửa Combo Đầy đủ");
+    expect(await screen.findByRole("button", { name: "Chưa đọc được mức của món lẻ, đọc lại" })).toBeTruthy();
+    expect(thit().value).toBe("2000");
   });
 });
 
@@ -505,16 +585,15 @@ describe("T-309 — cập nhật từng combo", () => {
     await dongCombo("Combo Đầy đủ");
     const form = await mo("Sửa Combo Đầy đủ");
     expect((within(form).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("Combo Đầy đủ");
-    expect((within(form).getByLabelText("Giá combo (đồng)") as HTMLInputElement).value).toBe("45000");
+    expect((within(form).getByLabelText("Giá combo, chưa cộng phụ thu (đồng)") as HTMLInputElement).value).toBe("45000");
     go(form, "Tên combo", "Combo Đầy đủ mới");
-    go(form, "Giá combo (đồng)", "52000");
-    go(form, "Số suất món 1", "3");
-    fireEvent.click(within(form).getByRole("button", { name: "Bỏ món 2" }));
-    fireEvent.click(within(form).getByRole("button", { name: "Thêm món vào combo" }));
-    go(form, "Món 2", "12");
-    go(form, "Lý do cập nhật", "Đổi thực đơn");
-    fireEvent.click(within(form).getByRole("button", { name: "Lưu combo" }));
-    expect(await screen.findByText("Đã cập nhật combo Combo Đầy đủ mới. Giá combo 52.000đ.")).toBeTruthy();
+    go(form, "Giá combo, chưa cộng phụ thu (đồng)", "52000");
+    fireEvent.click(within(form).getByRole("button", { name: "Thêm Bánh cuốn trứng" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Bỏ Chả quế" }));
+    go(form, "Thêm món vào combo", "12");
+    go(form, "Lý do", "Đổi thực đơn");
+    fireEvent.click(within(form).getByRole("button", { name: "Lưu tên, giá và món" }));
+    expect(await within(form).findByText("Đã lưu")).toBeTruthy();
     expect(ghi(goi)).toEqual([{ method: "PUT", path: "/menu-combos/5", body: {
       name: "Combo Đầy đủ mới", price_vnd: 52000, reason: "Đổi thực đơn",
       items: [{ menu_item_id: 11, quantity: 3 }, { menu_item_id: 12, quantity: 1 }],
@@ -530,23 +609,24 @@ describe("T-315 — sửa combo và ảnh", () => {
       if (g.path === "/menu-categories") return { status: 200, body: mauMon };
       if (g.path === "/menu-combos/surcharge-suggestions") return { status: 200, body: mauGoiY };
       if (g.path === "/menu") return { status: 200, body: mauMenu };
+      if (g.path === "/order-intake/status") return { status: 200, body: { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } };
       return { status: 200, body: { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [12],
         prerequisite_option_ids: [], options: [{ menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null }] }] } };
     });
     const form = await mo("Sửa Combo Chay");
     expect((within(form).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("Combo Chay");
-    const dialog = screen.getByRole("dialog", { name: "Sửa combo" });
+    const dialog = screen.getByRole("dialog", { name: "Sửa Combo Chay" });
     for (const name of ["Tên, giá và món", "Ảnh combo", "Phụ thu theo món"]) expect(within(dialog).getByRole("region", { name })).toBeTruthy();
     const anh = within(dialog).getByRole("form", { name: "Cập nhật ảnh Combo Chay" });
     const phuThu = await within(dialog).findByRole("form", { name: "Đặt phụ thu Combo Chay" });
-    go(form, "Lý do cập nhật", "đổi món");
+    go(form, "Lý do", "đổi món");
     go(anh, "Lý do cập nhật ảnh", "đổi ảnh");
-    go(phuThu, "Bánh cuốn chay · Nhân · Thịt", "2000");
+    go(phuThu, "Thịt cho Bánh cuốn chay (đồng)", "2000");
     fireEvent.submit(phuThu);
     await waitFor(() => expect(oSai(phuThu, "Lý do")).toBe("true"));
     expect(ghi(goi)).toHaveLength(0);
     go(phuThu, "Lý do", "đổi phụ thu");
-    expect((within(form).getByLabelText("Lý do cập nhật") as HTMLInputElement).value).toBe("đổi món");
+    expect((within(form).getByLabelText("Lý do") as HTMLInputElement).value).toBe("đổi món");
     expect((within(anh).getByLabelText("Lý do cập nhật ảnh") as HTMLInputElement).value).toBe("đổi ảnh");
     expect((within(phuThu).getByLabelText("Lý do") as HTMLInputElement).value).toBe("đổi phụ thu");
   });
@@ -560,7 +640,7 @@ describe("T-315 — sửa combo và ảnh", () => {
     const sua = within(detail).getByRole("button", { name: "Sửa combo" });
     await waitFor(() => expect(sua.hasAttribute("disabled")).toBe(false));
     fireEvent.click(sua);
-    expect(screen.getByRole("dialog", { name: "Sửa combo" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Sửa Combo Đầy đủ" })).toBeTruthy();
     expect(screen.getByRole("form", { name: "Cập nhật Combo Đầy đủ" })).toBeTruthy();
   });
 
@@ -595,7 +675,7 @@ describe("T-315 — sửa combo và ảnh", () => {
     const card = (await dongCombo("Combo Đầy đủ")).closest("li")!;
     expect(within(card).getByRole("img", { name: "Combo Đầy đủ" }).getAttribute("src")).toContain("suat-day-du.jpeg");
     const comboForm = await mo("Sửa Combo Đầy đủ");
-    go(comboForm, "Lý do cập nhật", "lý do tên giá riêng");
+    go(comboForm, "Lý do", "lý do tên giá riêng");
     const form = screen.getByRole("form", { name: "Cập nhật ảnh Combo Đầy đủ" });
     fireEvent.submit(form);
     expect(await within(form).findByRole("alert")).toBeTruthy();
@@ -608,10 +688,13 @@ describe("T-315 — sửa combo và ảnh", () => {
     go(form, "Lý do cập nhật ảnh", "  ảnh mới chụp  ");
     fireEvent.submit(form);
     fireEvent.submit(form);
-    await screen.findByText("Đã cập nhật ảnh Combo Đầy đủ.");
+    await within(screen.getByRole("region", { name: "Ảnh combo" })).findByText("Đã lưu");
     expect(writes).toEqual([{ path: "/menu-combos/5/image", method: "PUT", contentType: expect.stringMatching(/^multipart\/form-data;/) }]);
     expect(phan).toEqual([["file", file], ["reason", "ảnh mới chụp"]]);
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Combo Đầy đủ" })).getByRole("button", { name: "Đóng" }));
+    expect((within(comboForm).getByLabelText("Lý do") as HTMLInputElement).value).toBe("lý do tên giá riêng");
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Sửa Combo Đầy đủ" })).getByRole("button", { name: "Đóng" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Bỏ" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Combo Đầy đủ" })).getByRole("button", { name: "Đóng" }));
     expect(within(card).getByRole("img", { name: "Combo Đầy đủ" }).getAttribute("src")).toMatch(/^\/api\/menu-combos\/5\/image\?v=/);
     expect(revoke).toHaveBeenCalledWith("blob:anh-combo");
     vi.unstubAllGlobals();

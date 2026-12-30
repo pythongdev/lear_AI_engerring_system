@@ -1,6 +1,7 @@
 "use client";
 // Khuôn của mọi biểu mẫu trong ngăn món (SMN-06): một ô Lý do, một nút lưu, bấm hai lần chỉ gửi một lệnh, lời từ chối về đúng ô.
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -19,8 +20,14 @@ export function OChu({ nhan, o, loi, so = false, ...props }: { nhan: string; o: 
     {loi[o] && <FieldError id={`${id}-loi`}>{loi[o]}</FieldError>}</Field>;
 }
 
-export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: coLyDo = true, chiBamNut = false, nhanLyDo = "Lý do", children }: {
-  ten: string; nut: string; cacO?: string[]; xet?: () => LoiO; gui: (lyDo: string) => Promise<Hong | void>; thoi: () => void;
+export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: coLyDo = true, chiBamNut = false, khoa = false, daLuu = false, nhanLyDo = "Lý do", children }: {
+  ten: string; nut: string; cacO?: string[]; xet?: () => LoiO; gui: (lyDo: string) => Promise<Hong | void>; 
+  /** Vắng: biểu mẫu nằm sẵn trong ngăn, không có gì để thôi. */
+  thoi?: () => void;
+  /** Khoá nút lưu mà vẫn cho ghi. */
+  khoa?: boolean;
+  /** Vừa lưu xong và chưa ghi gì thêm. */
+  daLuu?: boolean;
   nhanLyDo?: string;
   /** false: việc thêm mới, không hỏi lý do. */
   lyDo?: boolean;
@@ -35,7 +42,7 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: 
   const [loi, setLoi] = useState<LoiO>({});
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (chot.current) return;
+    if (chot.current || khoa) return;
     const l = xet?.() ?? {};
     if (coLyDo && lyDoTuyY === undefined && !lyDo.trim()) l.reason = "Nhập lý do.";
     setLoi(l);
@@ -43,7 +50,8 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: 
     chot.current = true; setBan(true);
     try {
       const h = await gui(lyDo.trim());
-      if (h) setLoi(!h.loi ? {} : { [h.o && (cacO.includes(h.o) || h.o === "reason") ? h.o : "chung"]: h.loi });
+      if (!h) setLyDo("");
+      else setLoi(!h.loi ? {} : { [h.o && (cacO.includes(h.o) || h.o === "reason") ? h.o : "chung"]: h.loi });
     } finally { chot.current = false; setBan(false); }
   }
   return <form aria-label={ten} onSubmit={submit} noValidate className="space-y-4" onKeyDown={(e) => {
@@ -53,8 +61,9 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: 
       {coLyDo && <OChu nhan={nhanLyDo} o="reason" loi={loi} value={lyDo} onChange={(e) => setLyDo(e.target.value)} />}
       {lyDoTuyY && <p className="text-sm text-muted-foreground">{lyDoTuyY}</p>}</fieldset>
     {loi.chung && <p role="alert" className="text-destructive">{loi.chung}</p>}
-    <div className="grid grid-cols-[1fr_2fr] gap-2">
-      <Button type="button" variant="outline" className="min-h-11 text-base" disabled={ban} onClick={thoi}>Thôi</Button>
-      <Button type="submit" variant={chiBamNut ? "destructive" : "default"} className="min-h-11 text-base" disabled={ban}>{ban ? "Đang lưu…" : nut}</Button></div>
+    {daLuu && <p role="status" className="font-medium text-success">Đã lưu</p>}
+    <div className={cn("grid gap-2", thoi && "grid-cols-[1fr_2fr]")}>
+      {thoi && <Button type="button" variant="outline" className="min-h-11 text-base" disabled={ban} onClick={thoi}>Thôi</Button>}
+      <Button type="submit" variant={chiBamNut ? "destructive" : "default"} className="min-h-11 text-base" disabled={ban || khoa}>{ban ? "Đang lưu…" : nut}</Button></div>
   </form>;
 }

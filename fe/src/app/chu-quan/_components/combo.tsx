@@ -1,110 +1,23 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
-import { useFieldArray, useForm } from "react-hook-form";
-import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import "./combo.css";
-import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useSanPham, type Mon } from "./du-lieu-san-pham";
-import { useCombo, useCapNhatCombo, useGoiYMuc, useAnCombo, useDatPhuThuCombo, tienMenu, type KieuMenu } from "./du-lieu-danh-muc-combo";
-import { useTopping, type NhomTopping } from "./du-lieu-topping";
-import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
+import { useSanPham } from "./du-lieu-san-pham";
+import { useCombo, useGoiYMuc } from "./du-lieu-danh-muc-combo";
+import { useTopping } from "./du-lieu-topping";
 import { FormLapCombo } from "./form-lap-combo";
-import { FormAnhCombo } from "./form-anh-combo";
 import { leChu, vienRo } from "./khung-trang";
 import { BiaTrang } from "./bia-trang";
-import { DanhSachCombo, NganXemCombo, oCua, type Combo, type OCombo } from "./danh-sach-combo";
+import { DanhSachCombo, NganXemCombo, oCua, type OCombo } from "./danh-sach-combo";
+import { NganAnCombo, NganSuaCombo } from "./ngan-sua-combo";
 import { useGiaCombo } from "./gia-theo-nhan";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { boDau } from "@/lib/bo-dau";
 
-type Bao = (message: string) => void;
-const lapSchema = z.object({ name: chuMenu, price_vnd: soMenu,
-  items: z.array(z.object({ menu_item_id: soMenu, quantity: soMenu })).min(1, "Cần ít nhất một món."),
-}).superRefine((body, ctx) => {
-  const daChon = new Set<number>();
-  body.items.forEach((item, i) => {
-    if (daChon.has(item.menu_item_id)) ctx.addIssue({ code: "custom", path: ["items", i, "menu_item_id"], message: "Món bị trùng. Hãy chọn món khác." });
-    daChon.add(item.menu_item_id);
-  });
-});
-const capNhatSchema = lapSchema.safeExtend({ reason: chuMenu });
-const anSchema = z.object({ reason: chuMenu });
-const monMoi = () => ({ menu_item_id: NaN, quantity: 1 });
-
-function FormCapNhatCombo({ c, mon, bao, dong }: { c: Combo; mon: Mon[]; bao: Bao; dong: () => void }) {
-  const luu = useCapNhatCombo(c.menu_combo_id);
-  const form = useForm<KieuMenu["UpdateMenuCombo"]>({ resolver: zodResolver(capNhatSchema), defaultValues: {
-    name: c.name, price_vnd: c.price_vnd,
-    items: c.items.map((item) => ({ menu_item_id: item.menu_item_id, quantity: item.quantity })), reason: "",
-  } });
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: "items" });
-  const options = [...mon, ...c.items.filter((item) => !mon.some((m) => m.menu_item_id === item.menu_item_id))
-    .map((item) => ({ menu_item_id: item.menu_item_id, item_name: `${item.item_name} (ngừng bán)` }))];
-  return <FormMenu form={form} ten={`Cập nhật ${c.name}`} nut="Lưu combo" gui={luu.mutateAsync}
-    cacO={["name", "price_vnd", "reason", "items", ...fields.flatMap((_, i) => [`items.${i}.menu_item_id`, `items.${i}.quantity`] as const)]}
-    dong={dong} daLuu={(data) => { bao(`Đã cập nhật combo ${data.name}. Giá combo ${tienMenu(data.price_vnd)}.`); dong(); }}>
-    <p className="cb-muted">Tên, giá và thành phần được lưu cùng lúc. Chỉ cập nhật ngoài giờ bán.</p>
-    <OMenu form={form} o="name" nhan="Tên combo" />
-    <OMenu form={form} o="price_vnd" nhan="Giá combo (đồng)" so />
-    <div><h3 className="cb-form-heading">Thành phần combo</h3><p className="cb-muted">Chọn món và số suất. Bỏ món khỏi danh sách sẽ giữ lịch sử đơn cũ.</p></div>
-    {fields.map((f, i) => <fieldset key={f.id} className="cb-ingredient">
-      <legend className="sr-only">Món {i + 1}</legend>
-      <OMenu form={form} o={`items.${i}.menu_item_id`} nhan={`Món ${i + 1}`}
-        options={options.map((m) => ({ id: m.menu_item_id, ten: m.item_name }))} />
-      <OMenu form={form} o={`items.${i}.quantity`} nhan={`Số suất món ${i + 1}`} so />
-      <Button type="button" variant="outline" aria-label={`Bỏ món ${i + 1}`} disabled={fields.length === 1 || form.formState.isSubmitting}
-        onClick={() => remove(i)}>×</Button>
-    </fieldset>)}
-    {form.formState.errors.items?.message && <FieldError>{form.formState.errors.items.message}</FieldError>}
-    <Button type="button" variant="outline" onClick={() => append(monMoi())}>Thêm món vào combo</Button>
-    <OMenu form={form} o="reason" nhan="Lý do cập nhật" />
-  </FormMenu>;
-}
-function FormAnCombo({ c, dong, bao }: { c: Combo; dong: () => void; bao: Bao }) {
-  const luu = useAnCombo(c.menu_combo_id);
-  const form = useForm<KieuMenu["HideMenuCombo"]>({ resolver: zodResolver(anSchema), defaultValues: { reason: "" } });
-  return <FormMenu form={form} ten={`Ẩn ${c.name}`} nut="Xác nhận ẩn" gui={luu.mutateAsync}
-    cacO={["reason"]} dong={dong} daLuu={(data) => { bao(`Đã ẩn combo ${data.name}.`); dong(); }}>
-    <OMenu form={form} o="reason" nhan="Lý do" />
-  </FormMenu>;
-}
-// T-211: mức phụ thu theo món của combo (§8.9 lượt bảy · tám). Lựa chọn của mỗi món đọc từ GET /option-groups (menu_item_ids),
-// bỏ lựa chọn đã ẩn; ô trống là chưa đặt (hàm giá cộng 0đ); chỉ gửi cặp đã đổi, kèm lý do. Màn không tính giá combo.
-type O = { key: string; menu_item_id: number; menu_option_id: number; ten: string; hienCo?: number };
-function FormDatPhuThu({ c, nhom, dong, bao }: { c: Combo; nhom: NhomTopping[]; dong: () => void; bao: Bao }) {
-  const luu = useDatPhuThuCombo(c.menu_combo_id);
-  const cacO: O[] = c.items.flatMap((mon) => nhom.filter((g) => g.menu_item_ids.includes(mon.menu_item_id)).flatMap((g) =>
-    g.options.filter((o) => o.hidden_at === null).map((o) => ({
-      key: `${mon.menu_item_id}-${o.menu_option_id}`, menu_item_id: mon.menu_item_id, menu_option_id: o.menu_option_id,
-      ten: `${mon.item_name} · ${g.name} · ${o.name}`,
-      hienCo: mon.surcharges.find((s) => s.menu_option_id === o.menu_option_id)?.surcharge_vnd,
-    }))));
-  const schema = z.object({ reason: chuMenu, muc: z.record(z.string(), z.string().trim()
-    .regex(/^\d*$/, "Nhập số đồng, từ 0 trở lên.")) }).superRefine((body, ctx) => {
-    if (!cacO.some((o) => body.muc[o.key] !== "" && Number(body.muc[o.key]) !== o.hienCo))
-      ctx.addIssue({ code: "custom", path: ["reason"], message: "Chưa đổi mức nào." });
-  });
-  const form = useForm<{ reason: string; muc: Record<string, string> }>({ resolver: zodResolver(schema),
-    defaultValues: { reason: "", muc: Object.fromEntries(cacO.map((o) => [o.key, o.hienCo === undefined ? "" : String(o.hienCo)])) } });
-  const gui = ({ reason, muc }: { reason: string; muc: Record<string, string> }) => luu.mutateAsync({ reason, surcharges: cacO
-    .filter((o) => muc[o.key] !== "" && Number(muc[o.key]) !== o.hienCo)
-    .map((o) => ({ menu_item_id: o.menu_item_id, menu_option_id: o.menu_option_id, surcharge_vnd: Number(muc[o.key]) })) });
-  if (cacO.length === 0) return <p>Các món của combo này không có lựa chọn nào để đặt phụ thu.</p>;
-  return <FormMenu form={form} ten={`Đặt phụ thu ${c.name}`} nut="Lưu phụ thu" gui={gui} cacO={["reason"]} dong={dong}
-    daLuu={(data) => { bao(`Đã đặt phụ thu cho ${data.name}.`); dong(); }}>
-    <p className="text-sm text-muted-foreground">Mức cộng vào giá combo cho mỗi suất chọn lựa chọn ấy; để trống là chưa đặt (cộng 0 đ). Chỉ đặt ngoài giờ bán.</p>
-    {cacO.map((o) => <OMenu key={o.key} form={form} o={`muc.${o.key}`} nhan={o.ten} />)}
-    <OMenu form={form} o="reason" nhan="Lý do" />
-  </FormMenu>;
-}
 const TEN_O: Record<OCombo, string> = { ban: "Đang bán", "khong-thay": "Khách không thấy", an: "Đã ẩn" };
 const CAC_O = ["ban", "khong-thay", "an"] as const;
 export function TrangCombo() {
@@ -130,6 +43,7 @@ export function TrangCombo() {
   const c = combos.find((item) => item.menu_combo_id === chon);
   const mon = sanPham.data && [...sanPham.data.categories.flatMap((c) => c.items), ...sanPham.data.uncategorized_items].filter((m) => !m.discontinued);
   const dong = () => setSua(null);
+  const mucMoi = { data: goiY.data, luc: goiY.dataUpdatedAt, loi: goiY.isError, docLai: () => void goiY.refetch() };
   const docLai = () => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); void goiY.refetch(); gia.docLai(); };
   return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
     <BiaTrang anh="/images/san-pham/bia-combo.webp" ten="Combo" phu={data && `${dem("ban")} combo khách đang thấy`}
@@ -163,22 +77,9 @@ export function TrangCombo() {
     {sanPham.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách món.
       {sanPham.data && ` Đang hiện bản đọc trước, lúc ${new Date(sanPham.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`}
     </AlertDescription></Alert>}
-    {c && sua === null && <NganXemCombo key={c.menu_combo_id} c={c} gia={gia} anhVersion={query.dataUpdatedAt} chuaDat={chuaDat} suaDuoc={!!mon} sua={() => setSua("cap-nhat")} an={() => setSua("an")} dong={() => setChon(null)} />}
-    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={{ data: goiY.data, luc: goiY.dataUpdatedAt, loi: goiY.isError, docLai: () => void goiY.refetch() }} />}
-    <Dialog open={sua !== null && sua !== "lap"} onOpenChange={(open) => { if (!open) dong(); }}><DialogContent className="cb-dialog" showCloseButton={false}>
-      <div className="cb-row"><DialogTitle>{sua === "cap-nhat" ? "Sửa combo" : "Ẩn combo"}</DialogTitle><button aria-label="Đóng hộp thoại" onClick={dong}>×</button></div>
-      <DialogDescription>{c?.name}</DialogDescription>
-      {sua === "cap-nhat" && c && <div key={c.menu_combo_id} className="cb-edit-sections">
-        <section aria-label="Tên, giá và món"><h3>Tên, giá và món</h3>
-          {mon && <FormCapNhatCombo c={c} mon={mon} bao={bao} dong={dong} />}
-        </section>
-        <section aria-label="Ảnh combo"><h3>Ảnh combo</h3><FormAnhCombo c={c} bao={bao} dong={dong} /></section>
-        <section aria-label="Phụ thu theo món"><h3>Phụ thu theo món</h3>
-          {topping.data ? <FormDatPhuThu c={c} nhom={topping.data.option_groups} dong={dong} bao={bao} />
-            : <p role="status">{topping.isError ? "Chưa đọc được lựa chọn phụ thu. Hãy đóng hộp thoại và đọc lại." : "Đang đọc lựa chọn phụ thu…"}</p>}
-        </section>
-      </div>}
-      {sua === "an" && c && <FormAnCombo key={c.menu_combo_id} c={c} dong={dong} bao={bao} />}
-    </DialogContent></Dialog>
+    {c && sua === null && <NganXemCombo key={c.menu_combo_id} c={c} gia={gia} anhVersion={query.dataUpdatedAt} chuaDat={chuaDat} suaDuoc={!!mon} sua={() => { bao(null); void goiY.refetch(); setSua("cap-nhat"); }} an={() => setSua("an")} dong={() => setChon(null)} />}
+    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={mucMoi} />}
+    {sua === "cap-nhat" && c && mon && <NganSuaCombo key={c.menu_combo_id} c={c} mon={mon} nhom={topping.data?.option_groups} loiNhom={topping.isError} goiY={mucMoi} anhVersion={query.dataUpdatedAt} dong={dong} />}
+    {sua === "an" && c && <NganAnCombo key={c.menu_combo_id} c={c} dong={dong} bao={bao} />}
   </div>;
 }
