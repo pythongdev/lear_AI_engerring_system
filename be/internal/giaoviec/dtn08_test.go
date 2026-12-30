@@ -2,9 +2,11 @@
 package giaoviec_test
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 )
 
 func (k khung) bai(t *testing.T, ten, phan string) int64 {
@@ -122,5 +124,45 @@ func TestI057_NguoiNhanChiDocDungBaiCuaViecMinh(t *testing.T) {
 	canDat(t, k.goi(t, "POST", fmt.Sprintf("/assigned-tasks/%d/hiding", id), k.chu, map[string]any{"reason": "test: ẩn"}), http.StatusOK)
 	if k.viecCua(t, k.nv2, id) != nil {
 		t.Fatal("việc đã ẩn mà bài còn đọc được")
+	}
+}
+
+// Ax-2: bài đang được ẩn ở giao dịch khác thì người giao phải chờ, rồi bị từ chối; không lọt một việc mới trỏ bài đã ẩn.
+func TestI030_GiaoViecCungLucAnBai(t *testing.T) {
+	k := dung(t)
+	bai := k.bai(t, "test-bài sắp ẩn", "canh")
+	tx, err := k.owner.Begin(k.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(context.Background())
+	if _, err := tx.Exec(k.ctx, `SELECT set_config('shop.revision_reason', 'test: ẩn bài', true), set_config('shop.actor_person_id', $1::text, true)`, fmt.Sprint(k.chu)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(k.ctx, `UPDATE shop.training_lesson SET hidden_at = now(), hidden_by_person_id = person_id WHERE id = $1`, bai); err != nil {
+		t.Fatal(err)
+	}
+	xong := make(chan traVe, 1)
+	go func() { xong <- k.taoCoBai(t, k.nv, bai) }()
+	cho := false
+	for han := time.Now().Add(20 * time.Second); !cho && time.Now().Before(han); time.Sleep(20 * time.Millisecond) {
+		select {
+		case r := <-xong:
+			t.Fatalf("giao việc không chờ lần ẩn đang dở: %d %v", r.status, r.body)
+		default:
+		}
+		if err := tx.QueryRow(k.ctx, `SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY (pg_blocking_pids(pid)))`).Scan(&cho); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !cho {
+		t.Fatal("không thấy lời giao việc chờ khoá của bài")
+	}
+	if err := tx.Commit(k.ctx); err != nil {
+		t.Fatal(err)
+	}
+	tuChoi(t, <-xong, http.StatusConflict, "training_lesson_hidden", "")
+	if n := k.so(t, `SELECT count(*) FROM shop.assigned_task WHERE training_lesson_id = $1`, bai); n != 0 {
+		t.Fatalf("lọt %d việc trỏ bài đã ẩn", n)
 	}
 }

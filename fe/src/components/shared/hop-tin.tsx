@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Khung } from "@/lib/auth/khung";
+import { BaiCuaViec } from "./bai-cua-viec";
 import { loiHopTin, useHopTin, type ThanGui, type Tin } from "./du-lieu-hop-tin";
 import { GioDenCuaToi } from "./gio-den-cua-toi";
 
@@ -156,6 +157,7 @@ export function HopTin({ khung, personId, mo }: { khung: Khung; personId: number
           <p>Giao bởi {v.assigned_by_name}</p>
           <p>{v.done ? "Đã xong" : "Chưa xong"}</p>
           {v.guides.map((g, i) => <p key={i} className="whitespace-pre-wrap break-words">{g.body}</p>)}
+          <BaiCuaViec bai={v.training_lesson} />
         </li>)}
       </ul>)}
     </section>

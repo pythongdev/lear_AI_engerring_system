@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
@@ -11,10 +9,9 @@ import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { Session } from "@/lib/auth/khung";
 import { usePhien } from "@/lib/auth/session";
-import { NoiDungBai, VideoBai, tenPhan } from "./bai-dao-tao";
+import { BaiCuaViec } from "./bai-cua-viec";
 import { LoiVaoBaiHoc } from "./bai-hoc-cua-toi";
 import { BaoNghi } from "./bao-nghi";
-import { NganDay } from "./ngan-day";
 
 // Giữ nhãn như màn Nhân viên; tầng shared không import từ app/<route>.
 const TEN_VAI: Record<Session["role_code"], string> = {
@@ -44,14 +41,10 @@ export function TrangCaNhan({ khung }: { khung: "/quay" | "/tram" }) {
     },
   });
 
-  const [mo, setMo] = useState<number | null>(null);
-
   // Layout KhungTheoVai xử lý phiên lỗi, hết hạn và chuyển khung.
   if (!s) return null;
   const danhSach = viec.data?.assigned_tasks ?? [];
   const sapXep = [...danhSach.filter((v) => !v.done), ...danhSach.filter((v) => v.done)];
-  // Bài đi kèm việc: cửa chỉ trả đúng bài ấy, có thể ngoài lộ trình (ADR-189 điểm 8). Việc bị ẩn hay giao lại thì ngăn đóng theo.
-  const bai = danhSach.find((v) => v.assigned_task_id === mo)?.training_lesson;
   const bayGio = new Date().getTime();
 
   return <div className="mx-auto max-w-3xl space-y-6">
@@ -85,17 +78,10 @@ export function TrangCaNhan({ khung }: { khung: "/quay" | "/tram" }) {
               <p className="font-medium">Hướng dẫn</p>
               {v.guides.map((g, i) => <p key={i} className="whitespace-pre-wrap break-words">{g.body}</p>)}
             </div>}
-            {v.training_lesson && <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full justify-start whitespace-normal text-left" onClick={() => setMo(v.assigned_task_id)}>
-              <BookOpen aria-hidden="true" /><span className="min-w-0 wrap-anywhere">Xem bài: {v.training_lesson.name}{v.training_lesson.hidden && " (bài đã ẩn)"}</span></Button>}
+            <BaiCuaViec bai={v.training_lesson} />
           </li>)}
         </ul>)}
     </section>
-
-    {bai && <NganDay open onOpenChange={(m) => { if (!m) setMo(null); }} tieuDe={bai.name} moTa={tenPhan(bai.section)} className="sm:max-w-xl">
-      {bai.hidden && <p className="rounded-xl bg-muted p-3 text-base">Bài đã ẩn. Hỏi người giao nếu cách làm đã đổi.</p>}
-      <VideoBai key={bai.youtube_code} bai={bai} />
-      <NoiDungBai bai={bai} />
-    </NganDay>}
 
     <LoiVaoBaiHoc khung={khung} personId={s.person_id} />
 

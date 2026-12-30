@@ -80,7 +80,7 @@ function ChonBai({ o, error, dangTro }: { o: UseFormRegisterReturn<"training_les
       {CAC_PHAN.map((p) => ({ ...p, ds: bai.filter((b) => b.section === p.ma) })).filter((p) => p.ds.length > 0).map((p) => <optgroup key={p.ma} label={p.ten}>
         {p.ds.map((b) => <option key={b.training_lesson_id} value={b.training_lesson_id}>{b.name}</option>)}</optgroup>)}
     </select>
-    <small id={`${id}-goi-y`}>{kho.isError && !kho.data ? "Chưa đọc được kho bài. Vẫn giao được việc không gắn bài."
+    <small id={`${id}-goi-y`} className="gv-lesson-hint">{kho.isError && !kho.data ? "Chưa đọc được kho bài. Vẫn giao được việc không gắn bài."
       : kho.isPending ? "Đang đọc kho bài…" : "Người nhận bấm vào việc để xem đúng bài này. Có thể để trống."}</small>
     {error && <p id={`${id}-loi`} className="text-destructive">{error}</p>}
   </div>;

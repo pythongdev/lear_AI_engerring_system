@@ -272,7 +272,9 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A1 — `TestI030_GiaoViecTroToiBai` (để trống, bài ẩn bị từ chối mà không ghi việc, việc cũ trỏ bài ẩn vẫn đọc và sửa được, đổi và gỡ có vết); màn: `giao-viec.test.tsx` các ca `DTN-08`.
 - A2 — `TestI057_NguoiNhanChiDocDungBaiCuaViecMinh` (bài ngoài lộ trình đọc được, người khác không, giao lại hay ẩn việc thì hết); màn: `trang-ca-nhan.test.tsx` các ca `DTN-08`.
 - A3 — hướng dẫn riêng còn nguyên ở `trang-ca-nhan.test.tsx` và test cũ của `be/internal/giaoviec`.
-- Chạy thật ở 360, 390, 1280 px, sáng và tối: trang Cá nhân không cuộn ngang, không nút nào dưới 44 px.
+- Ax-2 — `TestI030_GiaoViecCungLucAnBai`: bài đang được ẩn thì lời giao chờ rồi bị từ chối. Bỏ `FOR SHARE` thì test đỏ.
+- Ax-3 — chạy thật ở 360, 390, 1280 px, sáng và tối: trang Cá nhân không cuộn ngang, không nút nào dưới 44 px; trang Giao việc không cuộn ngang, ô chọn bài 44 px trên điện thoại, hai dòng chữ mới 14 px. Chữ 10–12 px và nút nhỏ còn lại của trang Giao việc có từ trước, việc này không đổi.
+- Duyệt: agent `duyet`, 2026-12-30, *nhập được sau khi sửa số bản*. Đã sửa: hợp đồng `0.172.0`, bước 87, lược đồ 59, test mở đúng bài, test đồng thời, cỡ chữ. Hộp tin cũng mở được bài, vì cùng danh sách việc.
 
 <a id="dtn-09"></a>
 ## DTN-09 — 27 bài gợi ý vào máy

@@ -405,6 +405,17 @@ describe("CHAT-14 — hộp cá nhân ở trạm", () => {
     expect(within(ds).queryAllByRole("checkbox")).toEqual([]);
   });
 
+  it("DTN-08: việc có bài thì mở đúng bài; Escape chỉ đóng ngăn bài, ô trò chuyện còn mở", async () => {
+    dung(<OChat khung="/tram" />, { phien: () => lan, viec: () => json({ assigned_tasks: [viec({ training_lesson: { training_lesson_id: 4, name: "Lau kính", hidden: false,
+      section: "chung", steps: "Lau từ trên xuống", pass_criteria: "Không vệt", common_mistakes: null, youtube_code: null } })] }) });
+    const bang = await moBang();
+    fireEvent.click(await within(bang).findByRole("button", { name: "Xem bài: Lau kính" }));
+    const ngan = await screen.findByRole("dialog", { name: "Lau kính" });
+    expect(within(ngan).getByText("Lau từ trên xuống")).toBeTruthy();
+    fireEvent.keyDown(ngan, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Lau kính" })).toBeNull());
+    expect(bang.hidden).toBe(false);
+  });
   it("A7 không có việc thì nói rõ", async () => {
     dung(<OChat khung="/tram" />, { phien: () => lan });
     await moBang();

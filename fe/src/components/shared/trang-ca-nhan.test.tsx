@@ -69,14 +69,15 @@ describe("trang Cá nhân của người làm", () => {
   const bai = { training_lesson_id: 21, name: "Nêm nồi canh", hidden: false, section: "canh", steps: "Đun sôi\nNếm thử", pass_criteria: "Vừa miệng",
     common_mistakes: null, youtube_code: "dQw4w9WgXcQ" } satisfies NonNullable<Viec["training_lesson"]>;
   it("DTN-08: việc có bài thì mở đúng bài ấy, không gọi thêm cửa nào, không có nút báo đã xem; hướng dẫn riêng hiện như trước", async () => {
-    const goi = moTrang(<TrangCaNhan khung="/quay" />, [viec({ training_lesson: bai }), viec({ assigned_task_id: 2, content: "Lau bàn" })]);
+    const goi = moTrang(<TrangCaNhan khung="/quay" />, [
+      viec({ assigned_task_id: 3, content: "Dọn trạm", training_lesson: { ...bai, training_lesson_id: 22, name: "Rửa nồi", steps: "Ngâm nồi" } }), viec({ training_lesson: bai }), viec({ assigned_task_id: 2, content: "Lau bàn" })]);
     const nut = await screen.findByRole("button", { name: "Xem bài: Nêm nồi canh" });
-    expect(screen.getAllByRole("button", { name: /^Xem bài/ })).toHaveLength(1);
-    expect(screen.getAllByText("Để khay lên kệ.")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Xem bài/ })).toHaveLength(2);
+    expect(screen.getAllByText("Để khay lên kệ.")).toHaveLength(3);
     const truoc = goi.length;
     fireEvent.click(nut);
     const ngan = within(await screen.findByRole("dialog", { name: "Nêm nồi canh" }));
-    expect(ngan.getByText("Nếm thử")).toBeTruthy(); expect(ngan.getByText("Vừa miệng")).toBeTruthy();
+    expect(ngan.getByText("Nếm thử")).toBeTruthy(); expect(ngan.queryByText("Ngâm nồi")).toBeNull(); expect(ngan.getByText("Vừa miệng")).toBeTruthy();
     expect(ngan.getByRole("button", { name: "Xem video Nêm nồi canh" })).toBeTruthy();
     expect(ngan.queryByRole("button", { name: /đã xem/ })).toBeNull(); expect(ngan.queryByText(/Bài đã ẩn/)).toBeNull();
     expect(goi.length).toBe(truoc);
