@@ -62,6 +62,33 @@ export function useCombo(moiTrong = 0) {
     return r.data;
   } });
 }
+export type GoiYMuc = KieuMenu["MenuComboSurchargeSuggestions"];
+/** Mức cộng của món lẻ cho một suất, backend đã nhân số phần nhận nhân (SMN-04). */
+export function useGoiYMuc() {
+  const api = useApi();
+  return useQuery({ queryKey: ["menu-combo-surcharge-suggestions"], queryFn: async () => {
+    const r = await call(api.GET("/menu-combos/surcharge-suggestions"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
+/** Giá mua rời các món ở tổ hợp rẻ nhất GET /menu trả, cộng bởi POST /price-quotes. Đọc hỏng thì không có số, không chặn lưu. */
+export function useGiaMuaRoi(suat: { menu_item_id: number; quantity: number }[], bat: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: ["price-quotes", "mua-roi", suat], enabled: bat && suat.length > 0, retry: false, queryFn: async () => {
+    const menu = await call(api.GET("/menu"));
+    if (!menu.ok) throw menu.failure;
+    const lines = suat.map((s) => {
+      const gia = menu.data.items.find((m) => m.menu_item_id === s.menu_item_id)?.prices ?? [];
+      const re = [...gia].sort((a, b) => a.unit_price_vnd < b.unit_price_vnd ? -1 : 1)[0];
+      if (!re) throw new Error("Món chưa có giá trên menu.");
+      return { ...s, option_ids: re.option_ids };
+    });
+    const r = await call(api.POST("/price-quotes", { body: { lines } }));
+    if (!r.ok) throw r.failure;
+    return r.data.total_vnd;
+  } });
+}
 export function useLapCombo() {
   const api = useApi();
   return useGhiMenu((body: KieuMenu["CreateMenuCombo"]) => call(api.POST("/menu-combos", { body })), "menu-combos");

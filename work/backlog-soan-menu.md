@@ -155,7 +155,15 @@ không ai nhớ. Đây là chỗ rẻ nhất để chặn mất tiền.
 - A5 — Form theo ba bước của bản mẫu: *Món*, *Giá*, *Phụ thu*. Bước *Giá* đặt giá mua rời các món ấy cạnh ô giá combo, là số backend tính thử; đọc không được thì để trống, không chặn lưu.
 - A6 — Chủ repo lập một combo thử, mở menu khách chọn nhiều nhân, thấy giá tăng đúng. Ax-1, Ax-2, Ax-3 cho riêng form.
 
-**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `be/internal/don/smn04_combo_moi_test.go`: lập combo qua cửa rồi tính thử và đặt đơn QR ngay, tổng đúng giá combo cộng mức nhân số suất. `be/internal/combo/smn04_test.go`: lập giữa giờ bán được, còn sửa mức sau đó vẫn khoá.
+- A2 — tám ca mức sai cùng sai vai, không phiên: đúng dòng `surcharges[1]…`, số combo, món, mức không đổi.
+- A3 — cửa đọc `GET /menu-combos/surcharge-suggestions`; test món ba phần nhận nhân ra 3.000đ cho mức 1.000đ. Ô 0 hay trống ghi *đang cộng 0đ*.
+- A4 — `surcharges` không bắt buộc, test lập combo cũ giữ nguyên và xanh; khung chi tiết của combo chưa đặt mức nói *Phụ thu đang 0đ* kèm chỗ đặt.
+- A5, A6 — đi thật ở 390 px: combo 15.000đ gồm bốn suất nhận nhân, khách chọn nhân thịt, nhiều nhân, thấy 23.000đ. Đo ở 320, 390 (sáng, tối), 1360 px: không vi phạm Ax-3 trong ngăn. Chủ repo chưa bấm thử.
+- Giá mua rời tính ở lựa chọn rẻ nhất của mỗi món, vì giá combo cũng là giá chưa cộng phụ thu. Màn không nói *rẻ hơn bao nhiêu*: ADR-190 điểm 4 chỉ cho form đổi giá được so hai số.
 
 <a id="smn-05"></a>
 ## SMN-05 — Trang Sản phẩm dùng được bằng điện thoại

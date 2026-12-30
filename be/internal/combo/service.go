@@ -63,7 +63,28 @@ func (s *Service) Doc(ctx context.Context, nguoi int64, kemAn bool) (out DanhSac
 	})
 	return
 }
-func (s *Service) Them(ctx context.Context, nguoi int64, ten string, gia int64, items []ThanhPhan) (out MenuCombo, err error) {
+
+// GoiYMuc là mức cộng của mỗi lựa chọn khi bán lẻ, tính cho một suất của từng món: phụ thu nhân số phần nhận nhân của món
+// (SMN-04, ADR-190 điểm 5). Chỉ để điền sẵn ô nhập; mức thật là số chủ quán lưu.
+type GoiYMuc struct {
+	Items []MonGoiY `json:"items"`
+}
+type MonGoiY struct {
+	ID         int64 `json:"menu_item_id"`
+	Surcharges []Muc `json:"surcharges"`
+}
+
+func (s *Service) GoiYMuc(ctx context.Context, nguoi int64) (out GoiYMuc, err error) {
+	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+		var e error
+		out, e = newRepository(tx).goiYMuc(ctx)
+		return e
+	})
+	return
+}
+
+// Them lập combo cùng các món và mức phụ thu trong một giao dịch: một mức sai thì cả combo không có (ADR-190 điểm 5).
+func (s *Service) Them(ctx context.Context, nguoi int64, ten string, gia int64, items []ThanhPhan, cac []MucDat) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, Them, func(tx pgx.Tx) error {
 		r := newRepository(tx)
 		for i, item := range items {
@@ -77,6 +98,11 @@ func (s *Service) Them(ctx context.Context, nguoi int64, ten string, gia int64, 
 		}
 		for _, item := range items {
 			if e := r.themMon(ctx, id, item); e != nil {
+				return e
+			}
+		}
+		for i, m := range cac {
+			if e := r.datMuc(ctx, id, i, m); e != nil {
 				return e
 			}
 		}

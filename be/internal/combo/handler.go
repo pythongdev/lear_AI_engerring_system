@@ -16,6 +16,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc}
 	r.GET("/menu-combos", h.doc)
 	r.POST("/menu-combos", h.them)
+	r.GET("/menu-combos/surcharge-suggestions", h.goiYMuc)
 	r.PUT("/menu-combos/:menu_combo_id", h.capNhat)
 	r.PUT("/menu-combos/:menu_combo_id/image", h.capNhatAnh)
 	r.GET("/menu-combos/:menu_combo_id/image", h.docAnh)
@@ -73,6 +74,8 @@ func (h handler) them(c *gin.Context) {
 		Name  string          `json:"name"`
 		Price json.RawMessage `json:"price_vnd"`
 		Items []ThanhPhan     `json:"items"`
+		// Vắng hay rỗng là chưa đặt mức nào: mọi lựa chọn cộng 0đ (§8.9 lượt tám).
+		Surcharges []mucTho `json:"surcharges"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
 		return
@@ -106,7 +109,11 @@ func (h handler) them(c *gin.Context) {
 		}
 		seen[item.MenuItemID] = true
 	}
-	out, e := h.svc.Them(c.Request.Context(), nguoi(c), p.Name, gia, p.Items)
+	muc, ok := docCacMuc(c, p.Surcharges)
+	if !ok {
+		return
+	}
+	out, e := h.svc.Them(c.Request.Context(), nguoi(c), p.Name, gia, p.Items, muc)
 	tra(c, 201, out, e)
 }
 func (h handler) capNhat(c *gin.Context) {
@@ -203,6 +210,10 @@ func (h handler) an(c *gin.Context) {
 	out, e := h.svc.An(c.Request.Context(), nguoi(c), id, p.Reason)
 	tra(c, 200, out, e)
 }
+func (h handler) goiYMuc(c *gin.Context) {
+	out, e := h.svc.GoiYMuc(c.Request.Context(), nguoi(c))
+	tra(c, 200, out, e)
+}
 func (h handler) doc(c *gin.Context) {
 	kemAn := false
 	if raw, co := c.GetQueryArray("include_hidden"); co {
@@ -238,18 +249,48 @@ func docMuc(c *gin.Context, raw json.RawMessage, field string) (int64, bool) {
 	}
 	return muc, true
 }
+
+type mucTho struct {
+	MenuItemID   int64           `json:"menu_item_id"`
+	MenuOptionID int64           `json:"menu_option_id"`
+	Surcharge    json.RawMessage `json:"surcharge_vnd"`
+}
+
+// docCacMuc kiểm hình từng mức theo thứ tự gửi; dùng chung cho lập combo và đặt mức.
+func docCacMuc(c *gin.Context, tho []mucTho) ([]MucDat, bool) {
+	cac := make([]MucDat, 0, len(tho))
+	seen := map[[2]int64]bool{}
+	for i, m := range tho {
+		if m.MenuItemID <= 0 {
+			sai(c, fmt.Sprintf("surcharges[%d].menu_item_id", i))
+			return nil, false
+		}
+		if m.MenuOptionID <= 0 {
+			sai(c, fmt.Sprintf("surcharges[%d].menu_option_id", i))
+			return nil, false
+		}
+		muc, ok := docMuc(c, m.Surcharge, fmt.Sprintf("surcharges[%d].surcharge_vnd", i))
+		if !ok {
+			return nil, false
+		}
+		cap := [2]int64{m.MenuItemID, m.MenuOptionID}
+		if seen[cap] {
+			sai(c, fmt.Sprintf("surcharges[%d].menu_option_id", i))
+			return nil, false
+		}
+		seen[cap] = true
+		cac = append(cac, MucDat{MenuItemID: m.MenuItemID, MenuOptionID: m.MenuOptionID, SurchargeVND: muc})
+	}
+	return cac, true
+}
 func (h handler) datMuc(c *gin.Context) {
 	id, ok := ma(c, "menu_combo_id")
 	if !ok {
 		return
 	}
 	var p struct {
-		Reason     string `json:"reason"`
-		Surcharges []struct {
-			MenuItemID   int64           `json:"menu_item_id"`
-			MenuOptionID int64           `json:"menu_option_id"`
-			Surcharge    json.RawMessage `json:"surcharge_vnd"`
-		} `json:"surcharges"`
+		Reason     string   `json:"reason"`
+		Surcharges []mucTho `json:"surcharges"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
 		return
@@ -263,28 +304,9 @@ func (h handler) datMuc(c *gin.Context) {
 		sai(c, "surcharges")
 		return
 	}
-	cac := make([]MucDat, 0, len(p.Surcharges))
-	seen := map[[2]int64]bool{}
-	for i, m := range p.Surcharges {
-		if m.MenuItemID <= 0 {
-			sai(c, fmt.Sprintf("surcharges[%d].menu_item_id", i))
-			return
-		}
-		if m.MenuOptionID <= 0 {
-			sai(c, fmt.Sprintf("surcharges[%d].menu_option_id", i))
-			return
-		}
-		muc, ok := docMuc(c, m.Surcharge, fmt.Sprintf("surcharges[%d].surcharge_vnd", i))
-		if !ok {
-			return
-		}
-		cap := [2]int64{m.MenuItemID, m.MenuOptionID}
-		if seen[cap] {
-			sai(c, fmt.Sprintf("surcharges[%d].menu_option_id", i))
-			return
-		}
-		seen[cap] = true
-		cac = append(cac, MucDat{MenuItemID: m.MenuItemID, MenuOptionID: m.MenuOptionID, SurchargeVND: muc})
+	cac, ok := docCacMuc(c, p.Surcharges)
+	if !ok {
+		return
 	}
 	out, e := h.svc.DatMuc(c.Request.Context(), nguoi(c), id, p.Reason, cac)
 	tra(c, 200, out, e)

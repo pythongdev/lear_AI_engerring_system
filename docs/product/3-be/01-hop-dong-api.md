@@ -145,12 +145,14 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**SMN-04 (2026-12-30, Claude Code, ADR-190 điểm 5):** tăng MINOR `0.173.0` → `0.174.0`. `POST /menu-combos` nhận thêm `surcharges`, không bắt buộc, cùng khuôn và cùng lời từ chối với `PUT /menu-combos/{menu_combo_id}/surcharges`; một mức sai thì combo không được tạo. Thêm `GET /menu-combos/surcharge-suggestions` lớp `chu_quan`: mức theo món lẻ cho một suất, đã nhân số phần nhận nhân. Không có mã lỗi mới.
+
+**SMN-02 (2026-12-29, Claude Code, ADR-190 điểm 3):** tăng MINOR `0.172.0` → `0.173.0`. `POST /option-groups/{option_group_id}/options` từ chối `invalid_request` ở `enables_option_group_ids` khi nhóm được mở đang luôn hiện; khuôn thân và mã không đổi.
+
 **SMN-01 (2026-12-29, Claude Code, ADR-190 điểm 2):** tăng MINOR `0.171.0` → `0.172.0`. `POST /menu-items` nhận thành phần đang có (`menu_component_id`) và nhóm lựa chọn (`option_group_ids`); thành phần mới bắt buộc `station_codes`, một hay nhiều trạm. **Vỡ với bên gọi cũ:** thành phần không trạm bị từ chối, và `component.station_code` của `POST /menu-items/{menu_item_id}/components` thành `station_codes`; bên gọi duy nhất là form của chính app, đổi cùng lượt. Thêm `POST /menu-items/{menu_item_id}/option-groups`, `POST /menu-components/{menu_component_id}/stations`, lớp `chu_quan`. Thành phần trong `GET /menu-categories` thêm `station_codes`. Mã mới (409) `menu_item_option_group_conflict`, `menu_component_station_conflict`, `menu_component_in_open_order`.
 **VDB-10 (2026-12-29, Claude Code, ADR-188 điểm 6):** tăng MINOR `0.170.0` → `0.171.0`. `POST /table-sessions/{table_session_id}/closing` nhận thêm `paid_earlier` (vắng là false): khách đã trả từ hôm mở bàn. Mã mới `table_session_not_from_earlier_day` (409) khi phiên không phải của hôm trước hay có lượt của hôm nay; kèm nợ hoặc không có tiền thì `invalid_request` field `paid_earlier`. `GET /sale-days/{sale_date}/cash-reconciliation` và `GET /sale-days/{sale_date}/summary` thêm `paid_earlier_bills`. Màn cũ không gửi trường mới thì không đổi gì.
 
 **DTN-02 (2026-12-29, Claude Code, ADR-189 điểm 4, 5, 6, 9):** tăng MINOR `0.169.0` → `0.170.0`. `POST /training-records` nhận thêm `training_lesson_id`, `submission_code` và có thể trả 200 khi gửi lại; `TrainingRecord` thêm `training_lesson_id`, `training_lesson_name`. Thêm `GET /training-progress` lớp `quay_hoac_chu_quan`, `GET /training-progress/current` và `POST /training-lessons/{training_lesson_id}/view` lớp `nguoi_quan`, `PUT /people/{person_id}/training-sections/{section}` và `POST …/quick-pass` lớp `chu_quan`. Không có mã lỗi mới.
-
-**SMN-02 (2026-12-29, Claude Code, ADR-190 điểm 3):** tăng MINOR `0.172.0` → `0.173.0`. `POST /option-groups/{option_group_id}/options` từ chối `invalid_request` ở `enables_option_group_ids` khi nhóm được mở đang luôn hiện; khuôn thân và mã không đổi.
 
 **VDB-08 (2026-12-29, Claude Code, ADR-090 điểm 4 sửa đổi, ADR-188 điểm 2):** tăng MINOR `0.168.0` → `0.169.0`, hình không đổi. `POST /served-marks` với `sales_order_id` nhận cả đơn có bàn, nghĩa là đem ra đúng một lượt của bàn;
 trước đó trả `invalid_request`. Lời từ chối còn lại giữ nguyên; màn cũ gửi theo bàn không đổi.

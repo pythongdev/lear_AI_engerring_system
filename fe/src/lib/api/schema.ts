@@ -1255,9 +1255,29 @@ export interface paths {
         put?: never;
         /**
          * Lập combo với một giá riêng.
-         * @description Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
+         * @description Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. surcharges không bắt buộc, kiểm hình sau items và báo lỗi như PUT /menu-combos/{menu_combo_id}/surcharges (field=surcharges[i]…); các mức ghi cùng giao dịch, một mức sai thì combo không được tạo. Vắng hay rỗng thì mọi lựa chọn cộng 0đ (SMN-04, ADR-190 điểm 5). Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
          */
         post: operations["createMenuCombo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-combos/surcharge-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đọc mức phụ thu gợi ý theo món lẻ để điền sẵn khi đặt mức cho combo.
+         * @description Lớp chu_quan, kể cả đọc. Mỗi món mang nhóm lựa chọn có một phần tử; surcharge_vnd là phụ thu của lựa chọn nhân số phần nhận nhân của món, tức là số tiền khách trả thêm khi mua lẻ một suất. Lựa chọn đã ẩn không có mặt; món không mang nhóm nào thì vắng. Chỉ là gợi ý, không ghi gì (SMN-04, ADR-190 điểm 5).
+         */
+        get: operations["listMenuComboSurchargeSuggestions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8535,6 +8555,15 @@ export interface components {
             /** Format: int64 */
             surcharge_vnd: number;
         };
+        MenuComboSurchargeSuggestions: {
+            items: components["schemas"]["MenuItemSurchargeSuggestion"][];
+        };
+        MenuItemSurchargeSuggestion: {
+            /** Format: int64 */
+            menu_item_id: number;
+            /** @description Theo nhóm rồi lựa chọn; mức cho một suất của món. */
+            surcharges: components["schemas"]["MenuComboSurcharge"][];
+        };
         SetMenuComboSurcharges: {
             reason: string;
             surcharges: components["schemas"]["SetMenuComboSurcharge"][];
@@ -8580,6 +8609,7 @@ export interface components {
             /** Format: int64 */
             price_vnd: number;
             items: components["schemas"]["CreateMenuComboItem"][];
+            surcharges?: components["schemas"]["SetMenuComboSurcharge"][];
         };
         CreateMenuComboItem: {
             /** Format: int64 */
@@ -13447,6 +13477,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuCombo"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMenuComboSurchargeSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuComboSurchargeSuggestions"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */

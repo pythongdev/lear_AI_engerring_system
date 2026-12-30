@@ -59,8 +59,19 @@ const mauMon: MenuCategoryList = {
   uncategorized_items: [{ menu_item_id: 20, item_name: "Chả quế", discontinued: false, components: [] }],
 };
 
+// SMN-04: Bánh cuốn trứng có hai phần nhận nhân nên mức gợi ý 2.000đ là số backend đã nhân; Chả quế không mang nhóm nào.
+const muc = (menu_option_id: number, option_group_name: string, option_name: string, surcharge_vnd: number) => ({ menu_option_id, option_group_name, option_name, surcharge_vnd });
+const mauGoiY = { items: [
+  { menu_item_id: 11, surcharges: [muc(1, "Nhân", "Chay", 0), muc(3, "Nhân", "Thịt", 2000)] },
+  { menu_item_id: 12, surcharges: [muc(3, "Nhân", "Thịt", 1000)] },
+] };
+const mauMenu = { categories: [], combos: [], items: [
+  { menu_item_id: 11, item_name: "Bánh cuốn trứng", option_groups: [], menu_category_id: 2, prices: [{ option_ids: [3], unit_price_vnd: 17000 }, { option_ids: [1], unit_price_vnd: 15000 }] },
+  { menu_item_id: 20, item_name: "Chả quế", option_groups: [], menu_category_id: null, prices: [{ option_ids: [], unit_price_vnd: 11000 }] },
+] };
+
 type TraLoi = { status: number; body?: unknown };
-function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
+function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLoi; goiY?: () => TraLoi; menu?: () => TraLoi } = {}) {
   let lan = 0;
   return voiBackend(<Page />, (g) => {
     if (g.method === "GET" && g.path === "/menu-combos") {
@@ -68,12 +79,15 @@ function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLo
       return tl.doc ? tl.doc(lan) : { status: 200, body: mauCombo };
     }
     if (g.method === "GET" && g.path === "/menu-categories") return { status: 200, body: mauMon };
+    if (g.method === "GET" && g.path === "/menu-combos/surcharge-suggestions") return tl.goiY ? tl.goiY() : { status: 200, body: mauGoiY };
+    if (g.method === "GET" && g.path === "/menu") return tl.menu ? tl.menu() : { status: 200, body: mauMenu };
+    if (g.method === "POST" && g.path === "/price-quotes") return { status: 200, body: { lines: [], total_vnd: 41000 } };
     if (g.method !== "GET") return tl.ghi ? tl.ghi(g) : { status: 599, body: { code: "khong_co_trong_hop_dong" } };
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };
   });
 }
 const soLanDoc = (g: GoiDen[]) => g.filter((x) => x.method === "GET" && x.path === "/menu-combos").length;
-const ghi = (g: GoiDen[]) => g.filter((x) => x.method !== "GET");
+const ghi = (g: GoiDen[]) => g.filter((x) => x.method !== "GET" && x.path !== "/price-quotes");
 
 function go(o: HTMLElement, nhan: string, giaTri: string) {
   fireEvent.change(within(o).getByLabelText(nhan), { target: { value: giaTri } });
@@ -90,17 +104,24 @@ async function formLap() {
   const nutLap = await screen.findByRole("button", { name: "＋ Lập combo" });
   await waitFor(() => expect(nutLap.hasAttribute("disabled")).toBe(false));
   fireEvent.click(nutLap);
-  const f = await screen.findByRole("form", { name: "Lập combo" });
-  // Danh sách món đọc xong thì ô chọn món 1 mới có lựa chọn.
-  await waitFor(() => expect((within(f).getByLabelText("Món 1") as HTMLSelectElement).options.length).toBeGreaterThan(1));
+  return screen.findByRole("form", { name: "Lập combo" });
+}
+const nutNgan = (ten: string) => within(screen.getByRole("dialog", { name: "Lập combo" })).getByRole("button", { name: ten });
+const chonMon = (f: HTMLElement, id: string) => go(f, "Thêm món vào combo", id);
+const buoc = (ten: string) => waitFor(() => expect(screen.getByRole("list", { name: "Các bước" }).querySelector('[aria-current="step"]')?.textContent).toContain(ten));
+/** Đi tới bước Phụ thu với 2 Bánh cuốn trứng và 1 Chả quế, giá 35.000đ. */
+async function toiPhuThu(gia = "35000") {
+  const f = await formLap();
+  go(f, "Tên combo", " Combo Nhỏ ");
+  chonMon(f, "11"); chonMon(f, "20");
+  fireEvent.click(within(f).getByRole("button", { name: "Thêm Bánh cuốn trứng" }));
+  fireEvent.click(nutNgan("Tiếp")); await buoc("Giá");
+  go(f, "Giá combo, chưa cộng phụ thu (đồng)", gia);
+  fireEvent.click(nutNgan("Tiếp")); await buoc("Phụ thu");
+  await within(f).findByLabelText("Thịt cho Bánh cuốn trứng (đồng)");
   return f;
 }
-function dienComboHopLe(f: HTMLElement) {
-  go(f, "Tên combo", "Combo Nhỏ");
-  go(f, "Giá combo (đồng)", "35000");
-  go(f, "Món 1", "11");
-  go(f, "Số suất món 1", "1");
-}
+const lapXong = () => ({ status: 201, body: combo(6, "Combo Nhỏ", 35000, []) });
 
 describe("trang combo — danh sách", () => {
   it("bày combo đúng thứ backend, giá đúng price_vnd, món kèm số suất, món ngừng bán có nhãn, mức phụ thu chỉ đọc", async () => {
@@ -145,101 +166,109 @@ describe("trang combo — danh sách", () => {
   });
 });
 
-describe("trang combo — lập", () => {
-  it("món chọn được là món còn bán, theo thứ tự backend; gửi đúng thân, số nguyên; xong báo, đọc lại, xoá form", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 201, body: combo(6, "Combo Nhỏ", 35000, []) }) });
+describe("trang combo — lập ba bước (SMN-04)", () => {
+  it("món chọn được là món còn bán theo thứ tự backend; mức điền sẵn từ backend, sửa được từng ô; gửi một lệnh đủ món và mức", async () => {
+    const goi = moTrang({ ghi: lapXong });
     const f = await formLap();
-    const chon = within(f).getByLabelText("Món 1") as HTMLSelectElement;
+    const chon = within(f).getByLabelText("Thêm món vào combo") as HTMLSelectElement;
     expect([...chon.options].filter((o) => o.value !== "").map((o) => [o.value, o.textContent]))
       .toEqual([["11", "Bánh cuốn trứng"], ["12", "Bánh cuốn chay"], ["20", "Chả quế"]]);
-    dienComboHopLe(f);
-    go(f, "Số suất món 1", "2");
-    fireEvent.click(within(f).getByRole("button", { name: "Thêm món vào combo" }));
-    go(f, "Món 2", "20");
-    go(f, "Số suất món 2", "1");
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
-
-    expect(await screen.findByText("Đã lập combo Combo Nhỏ.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{
-      method: "POST", path: "/menu-combos",
-      body: { name: "Combo Nhỏ", price_vnd: 35000, items: [
-        { menu_item_id: 11, quantity: 2 }, { menu_item_id: 20, quantity: 1 },
-      ] },
-    }]);
+    fireEvent.click(nutNgan("Thôi"));
+    const g = await toiPhuThu();
+    const o = (ten: string) => within(g).getByLabelText(`${ten} cho Bánh cuốn trứng (đồng)`) as HTMLInputElement;
+    expect([o("Chay").value, o("Thịt").value]).toEqual(["0", "2000"]);
+    expect(g.textContent).toContain("Nhân, đang cộng 0đ");
+    expect(within(g).queryByRole("group", { name: /Chả quế/ })).toBeNull();
+    go(g, "Thịt cho Bánh cuốn trứng (đồng)", "1500");
+    const luu = nutNgan("Lưu combo");
+    fireEvent.click(luu); fireEvent.click(luu);
+    expect(await screen.findByText("Đã lập combo Combo Nhỏ, kèm phụ thu. Khách gọi được ngay.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-combos", body: { name: "Combo Nhỏ", price_vnd: 35000,
+      items: [{ menu_item_id: 11, quantity: 2 }, { menu_item_id: 20, quantity: 1 }],
+      surcharges: [{ menu_item_id: 11, menu_option_id: 1, surcharge_vnd: 0 }, { menu_item_id: 11, menu_option_id: 3, surcharge_vnd: 1500 }] } }]);
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect((within(await formLap()).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("");
   });
 
-  it("bỏ được món thêm sau, không bỏ được món duy nhất", async () => {
-    moTrang();
-    const f = await formLap();
-    expect(within(f).queryByRole("button", { name: "Bỏ món 1" })?.hasAttribute("disabled") ?? true).toBe(true);
-    fireEvent.click(within(f).getByRole("button", { name: "Thêm món vào combo" }));
-    expect(within(f).getByLabelText("Món 2")).toBeTruthy();
-    fireEvent.click(within(f).getByRole("button", { name: "Bỏ món 2" }));
-    expect(within(f).queryByLabelText("Món 2")).toBeNull();
-  });
-
-  it("thiếu tên, giá không nguyên dương, chưa chọn món: không gửi, đánh dấu đúng ô", async () => {
+  it("thiếu tên, thiếu món, giá hay mức không phải số đồng: đứng lại đúng bước, đánh dấu đúng ô, không gửi", async () => {
     const goi = moTrang();
     const f = await formLap();
-    go(f, "Giá combo (đồng)", "1500.5");
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
+    fireEvent.click(nutNgan("Tiếp"));
     await waitFor(() => expect(oSai(f, "Tên combo")).toBe("true"));
-    expect(oSai(f, "Giá combo (đồng)")).toBe("true");
-    expect(oSai(f, "Món 1")).toBe("true");
-    go(f, "Giá combo (đồng)", "0");
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
-    await waitFor(() => expect(oSai(f, "Giá combo (đồng)")).toBe("true"));
+    expect(oSai(f, "Thêm món vào combo")).toBe("true");
+    fireEvent.click(nutNgan("Thôi"));
+    const g = await toiPhuThu();
+    go(g, "Thịt cho Bánh cuốn trứng (đồng)", "-5");
+    fireEvent.click(nutNgan("Lưu combo"));
+    await waitFor(() => expect(oSai(g, "Thịt cho Bánh cuốn trứng (đồng)")).toBe("true"));
+    fireEvent.click(nutNgan("Quay lại")); await buoc("Giá");
+    for (const sai of ["1500.5", "0", ""]) {
+      go(g, "Giá combo, chưa cộng phụ thu (đồng)", sai);
+      fireEvent.click(nutNgan("Tiếp"));
+      await waitFor(() => expect(oSai(g, "Giá combo, chưa cộng phụ thu (đồng)")).toBe("true"));
+    }
     expect(ghi(goi)).toEqual([]);
   });
 
-  it("chọn cùng một món hai lần: không gửi, đánh dấu ô Món 2", async () => {
+  it("giá mua rời là số tính thử của backend ở tổ hợp rẻ nhất; đọc không được thì để trống, vẫn đi tiếp được", async () => {
     const goi = moTrang();
+    await toiPhuThu();
+    fireEvent.click(nutNgan("Quay lại"));
+    expect((await screen.findByText(/Mua rời từng món/)).textContent).toContain("41.000đ");
+    expect(goi.find((g) => g.path === "/price-quotes")?.body).toEqual({ lines: [
+      { menu_item_id: 11, quantity: 2, option_ids: [1] }, { menu_item_id: 20, quantity: 1, option_ids: [] }] });
+    cleanup();
+    moTrang({ menu: () => ({ status: 500, body: { code: "internal_error" } }) });
+    expect(await toiPhuThu()).toBeTruthy();
+    fireEvent.click(nutNgan("Quay lại")); await buoc("Giá");
+    expect(screen.queryByText(/Mua rời/)).toBeNull();
+  });
+
+  it("chưa đọc được mức món lẻ thì nói ra và không cho lưu combo 0đ phụ thu", async () => {
+    const goi = moTrang({ goiY: () => ({ status: 500, body: { code: "internal_error" } }) });
     const f = await formLap();
-    dienComboHopLe(f);
-    fireEvent.click(within(f).getByRole("button", { name: "Thêm món vào combo" }));
-    go(f, "Món 2", "11");
-    go(f, "Số suất món 2", "1");
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
-    await waitFor(() => expect(oSai(f, "Món 2")).toBe("true"));
-    expect(oSai(f, "Món 1")).not.toBe("true");
+    go(f, "Tên combo", "A"); chonMon(f, "11");
+    fireEvent.click(nutNgan("Tiếp")); await buoc("Giá");
+    go(f, "Giá combo, chưa cộng phụ thu (đồng)", "35000");
+    fireEvent.click(nutNgan("Tiếp"));
+    expect(await within(f).findByText(/Chưa đọc được mức của món lẻ/)).toBeTruthy();
+    expect(nutNgan("Lưu combo").hasAttribute("disabled")).toBe(true);
     expect(ghi(goi)).toEqual([]);
   });
 
-  it("món vừa ngừng bán (409 menu_item_discontinued, field items[1].menu_item_id): gắn ô Món 2, đọc lại", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_item_discontinued", field: "items[1].menu_item_id" } }) });
-    const f = await formLap();
-    dienComboHopLe(f);
-    fireEvent.click(within(f).getByRole("button", { name: "Thêm món vào combo" }));
-    go(f, "Món 2", "20");
-    go(f, "Số suất món 2", "1");
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
-    await waitFor(() => expect(oSai(f, "Món 2")).toBe("true"));
-    expect(f.textContent ?? "").toMatch(/ngừng bán/);
+  it("lời từ chối về đúng chỗ: món vừa ngừng bán về bước Món kèm tên; mức sai gắn đúng ô", async () => {
+    let lan = 0;
+    const goi = moTrang({ ghi: () => ++lan === 1 ? { status: 409, body: { code: "menu_item_discontinued", field: "items[1].menu_item_id" } }
+      : { status: 422, body: { code: "option_combination_invalid", field: "surcharges[1].menu_option_id" } } });
+    const f = await toiPhuThu();
+    fireEvent.click(nutNgan("Lưu combo"));
+    expect(await within(f).findByText(/Chả quế: .*ngừng bán/)).toBeTruthy();
     await waitFor(() => expect(goi.filter((x) => x.method === "GET" && x.path === "/menu-categories").length).toBe(2));
+    fireEvent.click(within(f).getByRole("button", { name: "Bỏ Chả quế" }));
+    fireEvent.click(nutNgan("Tiếp")); await buoc("Giá");
+    fireEvent.click(nutNgan("Tiếp")); await buoc("Phụ thu");
+    fireEvent.click(nutNgan("Lưu combo"));
+    await waitFor(() => expect(oSai(f, "Thịt cho Bánh cuốn trứng (đồng)")).toBe("true"));
+    expect(oSai(f, "Chay cho Bánh cuốn trứng (đồng)")).toBeNull();
   });
 
   it("phản hồi lạ: nói chưa xác nhận được kết quả, giữ dữ liệu, không tự gửi lại", async () => {
     const goi = moTrang({ ghi: () => ({ status: 500, body: { khong: "phai Error" } }) });
-    const f = await formLap();
-    dienComboHopLe(f);
-    fireEvent.click(within(f).getByRole("button", { name: "Lập combo" }));
+    const f = await toiPhuThu();
+    fireEvent.click(nutNgan("Lưu combo"));
     await waitFor(() => expect(f.textContent ?? "").toMatch(/chưa xác nhận được kết quả/i));
-    expect((within(f).getByLabelText("Tên combo") as HTMLInputElement).value).toBe("Combo Nhỏ");
+    expect((within(f).getByLabelText("Thịt cho Bánh cuốn trứng (đồng)") as HTMLInputElement).value).toBe("2000");
     expect(ghi(goi)).toHaveLength(1);
   });
 
-  it("bấm gửi hai lần liền chỉ gửi một lệnh", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 201, body: combo(6, "Combo Nhỏ", 35000, []) }) });
-    const f = await formLap();
-    dienComboHopLe(f);
-    const nut = within(f).getByRole("button", { name: "Lập combo" });
-    fireEvent.click(nut);
-    fireEvent.click(nut);
-    expect(await screen.findByText("Đã lập combo Combo Nhỏ.")).toBeTruthy();
-    expect(ghi(goi)).toHaveLength(1);
+  it("combo cũ chưa đặt mức cho món bán lẻ có cộng tiền: chi tiết nói phụ thu đang 0đ và chỗ đặt", async () => {
+    moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: "Chi tiết Combo Chay" }));
+    expect(await within(await screen.findByRole("dialog")).findByText(/Phụ thu đang 0đ.*Đặt ở Sửa combo/)).toBeTruthy();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    fireEvent.click(await screen.findByRole("button", { name: "Chi tiết Combo Đầy đủ", hidden: true }));
+    expect(within(await screen.findByRole("dialog")).queryByText(/Phụ thu đang 0đ/)).toBeNull();
   });
 });
 
@@ -503,6 +532,7 @@ describe("T-315 — sửa combo và ảnh", () => {
       }
       if (path === "/menu-combos") return Response.json({ combos: [{ ...mauCombo.combos[0], image_url: daTai ? "/menu-combos/5/image" : null }] });
       if (path === "/menu-categories") return Response.json(mauMon);
+      if (path === "/menu-combos/surcharge-suggestions") return Response.json(mauGoiY);
       return Response.json({ option_groups: [] });
     }}><Page /></ApiProvider>);
     const card = (await screen.findByRole("button", { name: "Chi tiết Combo Đầy đủ" })).closest("tr")!;

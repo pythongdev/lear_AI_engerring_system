@@ -21,6 +21,7 @@ import (
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/ban"
+	"banhcuon/be/internal/combo"
 	"banhcuon/be/internal/don"
 	"banhcuon/be/internal/gia"
 	"banhcuon/be/internal/hoadon"
@@ -79,6 +80,7 @@ func dung(t *testing.T) khung {
 	// T-152: menu đã chuyển sang Gin; T-164: miền cuối cùng (don) cũng vậy, không còn NoRoute.
 	r := gin.New()
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
+	combo.Routes(r, combo.NewService(pool))
 	menu.Routes(r, menu.NewService(pool))
 	qr.Routes(r, qr.NewService(pool))
 	gia.Routes(r, gia.NewService(pool))

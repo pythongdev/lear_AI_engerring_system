@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.173.0
+  version: 0.174.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2447,7 +2447,7 @@ paths:
       operationId: createMenuCombo
       tags: [combo]
       summary: Lập combo với một giá riêng.
-      description: Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
+      description: Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. surcharges không bắt buộc, kiểm hình sau items và báo lỗi như PUT /menu-combos/{menu_combo_id}/surcharges (field=surcharges[i]…); các mức ghi cùng giao dịch, một mức sai thì combo không được tạo. Vắng hay rỗng thì mọi lựa chọn cộng 0đ (SMN-04, ADR-190 điểm 5). Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
       requestBody:
         required: true
         content:
@@ -2461,6 +2461,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MenuCombo'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-combos/surcharge-suggestions:
+    get:
+      operationId: listMenuComboSurchargeSuggestions
+      tags: [combo]
+      summary: Đọc mức phụ thu gợi ý theo món lẻ để điền sẵn khi đặt mức cho combo.
+      description: Lớp chu_quan, kể cả đọc. Mỗi món mang nhóm lựa chọn có một phần tử; surcharge_vnd là phụ thu của lựa chọn nhân số phần nhận nhân của món, tức là số tiền khách trả thêm khi mua lẻ một suất. Lựa chọn đã ẩn không có mặt; món không mang nhóm nào thì vắng. Chỉ là gợi ý, không ghi gì (SMN-04, ADR-190 điểm 5).
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComboSurchargeSuggestions'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -15118,6 +15137,26 @@ components:
           type: integer
           format: int64
           minimum: 0
+    MenuComboSurchargeSuggestions:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItemSurchargeSuggestion'
+    MenuItemSurchargeSuggestion:
+      type: object
+      required: [menu_item_id, surcharges]
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        surcharges:
+          type: array
+          description: Theo nhóm rồi lựa chọn; mức cho một suất của món.
+          items:
+            $ref: '#/components/schemas/MenuComboSurcharge'
     SetMenuComboSurcharges:
       type: object
       required: [reason, surcharges]
@@ -15220,6 +15259,10 @@ components:
           minItems: 1
           items:
             $ref: '#/components/schemas/CreateMenuComboItem'
+        surcharges:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetMenuComboSurcharge'
     CreateMenuComboItem:
       type: object
       required: [menu_item_id, quantity]

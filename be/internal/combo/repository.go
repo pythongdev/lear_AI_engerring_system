@@ -70,6 +70,14 @@ func (r repository) doc(ctx context.Context, id int64, kemAn bool) (out DanhSach
 	err = json.Unmarshal(raw, &out)
 	return
 }
+func (r repository) goiYMuc(ctx context.Context) (out GoiYMuc, err error) {
+	raw, err := r.q.GoiYMuc(ctx)
+	if err != nil {
+		return out, err
+	}
+	err = json.Unmarshal(raw, &out)
+	return
+}
 func (r repository) docMenuCombo(ctx context.Context, id int64) (MenuCombo, error) {
 	out, e := r.doc(ctx, id, true)
 	if e != nil {

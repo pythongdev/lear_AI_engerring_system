@@ -11408,6 +11408,7 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
 4. **Một hàm so hai số, và chỉ một.** Form đổi giá được nói *tăng 1.000đ*, và hỏi lại khi giá mới từ gấp đôi trở lên hoặc từ một nửa trở xuống. Hàm nằm một file riêng, miễn luật `cong-tien` theo khuôn **ADR-187** điểm 2; kết
    quả của nó không bao giờ là số khách phải trả. (`SMN-03`)
 5. **Lập combo mang luôn mức phụ thu** trong cùng giao dịch. Không gửi thì vẫn là 0đ như §8.9 lượt tám. Số gợi ý theo món lẻ do backend tính, vì nó nhân mức với số phần nhận nhân của món. (`SMN-04`)
+   **Thêm khi thi công (Claude, 2026-12-30, `SMN-04`):** mức ghi trong cửa `combo/them`, không mở cửa ghi mới; số gợi ý ở cửa đọc riêng `GET /menu-combos/surcharge-suggestions`, trả theo **một suất** như khuôn mức của combo.
 6. **Thứ tự là một cột vị trí** ở `menu_category` và ở `menu_item_category`; chưa xếp thì đứng cuối, theo lúc tạo. Một cửa lưu cả menu một lần. Không hỏi lý do: cửa tự khai lý do cho vết. Backend xếp, mọi màn theo; luật *canh
    cuối cùng* viết cứng ở màn khách chuyển thành vị trí ban đầu. Combo ở dưới, theo tên (§4.9). (`SMN-12`)
 7. **Hiện lại là xoá mốc ẩn trên chính dòng cũ**, có lý do, như bán lại món (**ADR-126**). Làm được cả trong giờ bán, vì lập combo mới cũng vậy. Combo đang hiện không được trùng tên nhau. (`SMN-13`)
