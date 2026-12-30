@@ -310,7 +310,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `daotao/ghi_nhan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/sua_ghi_nhan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
 | `daotao/an_ghi_nhan` | `quay_hoac_chu_quan` | `I-031` — chủ quán hoặc POS ghi nhận xét (lời đóng `U-086` · `U-090` · `U-091`, 2026-10-14); ADR-105 điểm 1; ADR-107; phiếu P3A-04 |
-| `combo/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06 |
+| `combo/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; từ `SMN-04` ghi luôn mức phụ thu của combo trong cùng giao dịch, `I-034` |
 | `combo/doi_gia` | `chu_quan` | `I-032` — chủ quán tự quản lý combo (lời đóng `U-082`); giá riêng theo `U-092`; T-315 ghép T-309, dùng cùng cửa ghi này để cập nhật tên, giá và thành phần trong một giao dịch, giữ lịch sử dòng rút đi; chỉ ngoài giờ bán theo ADR-142 (menu_combo_update_in_sales_hours); cửa /price giữ mã cũ |
 | `combo/cap_nhat_anh` | `chu_quan` | Chủ repo chọn tải ảnh combo từ máy 2026-11-10, T-315, ADR-142 điểm 3; combo ẩn bị từ chối, ảnh không khoá giờ bán; lý do và vết theo `I-018` |
 | `combo/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06 |

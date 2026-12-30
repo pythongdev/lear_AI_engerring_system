@@ -123,6 +123,28 @@ async function toiPhuThu(gia = "35000") {
 }
 const lapXong = () => ({ status: 201, body: combo(6, "Combo Nhỏ", 35000, []) });
 
+describe("SMN-04 — mức gợi ý cũ không được dùng để lập combo", () => {
+  it("I034: đã có bản cũ mà đọc lại lúc mở form bị hỏng thì báo và khoá lưu; đọc lại được thì lưu được", async () => {
+    let lan = 0;
+    const goi = moTrang({ ghi: lapXong, goiY: () => ++lan === 2 ? { status: 500, body: { code: "internal_error" } } : { status: 200, body: lan === 1 ? { items: [] } : mauGoiY } });
+    await screen.findByRole("button", { name: "Chi tiết Combo Đầy đủ" });
+    await waitFor(() => expect(lan).toBe(1));
+    const f = await formLap();
+    go(f, "Tên combo", "Mới"); chonMon(f, "11");
+    fireEvent.click(nutNgan("Tiếp")); await buoc("Giá");
+    go(f, "Giá combo, chưa cộng phụ thu (đồng)", "35000");
+    fireEvent.click(nutNgan("Tiếp")); await buoc("Phụ thu");
+    expect((await within(f).findByRole("alert")).textContent).toContain("Chưa đọc được mức của món lẻ");
+    expect(nutNgan("Lưu combo").hasAttribute("disabled")).toBe(true);
+    fireEvent.submit(f); expect(ghi(goi)).toHaveLength(0);
+    fireEvent.click(within(f).getByRole("button", { name: "Đọc lại" }));
+    expect(((await within(f).findByLabelText("Thịt cho Bánh cuốn trứng (đồng)")) as HTMLInputElement).value).toBe("2000");
+    fireEvent.click(nutNgan("Lưu combo"));
+    await waitFor(() => expect(ghi(goi)).toHaveLength(1));
+    expect((ghi(goi)[0].body as { surcharges: unknown[] }).surcharges.length).toBeGreaterThan(0);
+  });
+});
+
 describe("trang combo — danh sách", () => {
   it("bày combo đúng thứ backend, giá đúng price_vnd, món kèm số suất, món ngừng bán có nhãn, mức phụ thu chỉ đọc", async () => {
     const goi = moTrang();

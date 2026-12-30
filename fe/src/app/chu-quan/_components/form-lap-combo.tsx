@@ -20,10 +20,14 @@ type MucGoiY = GoiYMuc["items"][number]["surcharges"][number];
 type Loi = Record<string, string>;
 const laTien = (s: string) => /^\d+$/.test(s) && Number.isSafeInteger(Number(s));
 
-export function FormLapCombo({ mon, goiY, bao, dong }: {
-  mon: Mon[]; goiY: { data?: GoiYMuc; loi: boolean; docLai: () => void }; bao: (message: string) => void; dong: () => void;
+export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
+  mon: Mon[]; goiY: { data?: GoiYMuc; luc: number; loi: boolean; docLai: () => void }; bao: (message: string) => void; dong: () => void;
 }) {
   const id = useId();
+  // Mức điền sẵn là tiền sẽ ghi: chỉ nhận bản đọc xong sau lúc mở form, và lần đọc cuối không hỏng. Bản cũ trong bộ đệm có thể
+  // thiếu món vừa thêm, khi ấy combo ra đời với phụ thu 0đ.
+  const [moLuc] = useState(() => Date.now());
+  const goiY = { ...nguon, data: !nguon.loi && nguon.luc >= moLuc ? nguon.data : undefined };
   const luu = useLapCombo();
   const chot = useRef(false);
   const [buoc, setBuoc] = useState(0);
@@ -61,7 +65,7 @@ export function FormLapCombo({ mon, goiY, bao, dong }: {
       const r = await luu.mutateAsync({ name: name.trim(), price_vnd: Number(gia),
         items: suat.map((s) => ({ menu_item_id: s.id, quantity: s.sl })),
         surcharges: gom.map(({ s, o, key }) => ({ menu_item_id: s.id, menu_option_id: o.menu_option_id, surcharge_vnd: Number(giaTri(key, o)) })) });
-      if (r.ok) { bao(`Đã lập combo ${r.data.name}, kèm phụ thu. Khách gọi được ngay.`); dong(); return; }
+      if (r.ok) { bao(`Đã lập combo ${r.data.name}${gom.some(({ key, o }) => Number(giaTri(key, o)) > 0) ? ", kèm phụ thu" : ", không cộng phụ thu"}. Khách gọi được ngay.`); dong(); return; }
       const message = loiMenu(r.failure);
       const [cho, so] = (oLoiMenu(r.failure) ?? "").split(".");
       const s = suat[Number(so)], g = gom[Number(so)];

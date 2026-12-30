@@ -144,7 +144,7 @@ export function TrangCombo() {
   });
   return <div className={`combo-shell ${voTrang}`}>
     <header className={`cb-header ${leChu}`}><h1>Combo {data && <span className="cb-badge">{combos.length} combo</span>}</h1>
-      <div className="cb-actions"><Button variant="outline" disabled={query.isFetching || sanPham.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); void goiY.refetch(); }}>Đọc lại danh sách</Button><Button disabled={!mon} onClick={() => { setChon(null); setSua("lap"); }}>＋ Lập combo</Button></div>
+      <div className="cb-actions"><Button variant="outline" disabled={query.isFetching || sanPham.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); void goiY.refetch(); }}>Đọc lại danh sách</Button><Button disabled={!mon} onClick={() => { void goiY.refetch(); setChon(null); setSua("lap"); }}>＋ Lập combo</Button></div>
     </header>
     {query.isPending && <p role="status" className={leChu}>{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"}</p>}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách combo.
@@ -186,7 +186,7 @@ export function TrangCombo() {
         </>}
       </DialogContent>
     </Dialog>
-    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={{ data: goiY.data, loi: goiY.isError, docLai: () => void goiY.refetch() }} />}
+    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={{ data: goiY.data, luc: goiY.dataUpdatedAt, loi: goiY.isError, docLai: () => void goiY.refetch() }} />}
     <Dialog open={sua !== null && sua !== "lap"} onOpenChange={(open) => { if (!open) dong(); }}><DialogContent className="cb-dialog" showCloseButton={false}>
       <div className="cb-row"><DialogTitle>{sua === "cap-nhat" ? "Sửa combo" : "Ẩn combo"}</DialogTitle><button aria-label="Đóng hộp thoại" onClick={dong}>×</button></div>
       <DialogDescription>{c?.name}</DialogDescription>
