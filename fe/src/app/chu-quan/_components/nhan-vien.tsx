@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { useViec } from "./du-lieu-giao-viec";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useGhiNhan } from "./du-lieu-dao-tao";
+import { useKhoBai } from "./du-lieu-kho-bai";
+import { useTienDo } from "./du-lieu-tien-do";
 import { loiNhanVien, useCongNhanVien, useHoSoNhanVien, useTaiKhoan } from "./du-lieu-nhan-vien";
 import { NguoiLamNhanVien } from "./nhan-vien-danh-sach";
+import { HangNguoiHomNay } from "./nhan-vien-hang-nguoi";
 import { ViecCanXuLy } from "./nhan-vien-can-xu-ly";
 import { HoSoNhanVien, type Muc } from "./nhan-vien-ho-so";
 import { leChu, voTrang } from "./khung-trang";
@@ -24,6 +27,7 @@ function NoiDungNhanVien() {
   const daoTao = useGhiNhan(undefined, false);
   const taiKhoan = useTaiKhoan();
   const viec = useViec();
+  const tienDo = useTienDo(), kho = useKhoBai();
   const [moTaiKhoan, datMoTaiKhoan] = useState(false);
   const [mucDau, datMucDau] = useState<Muc | null>(null);
   // Ngăn đóng mà nút đã mở không còn (đã xử lý hết) thì focus về tiêu đề *Người làm*.
@@ -40,9 +44,9 @@ function NoiDungNhanVien() {
     if (personId === undefined) query.delete("nguoi"); else query.set("nguoi", String(personId));
     return `/chu-quan/nhan-vien${query.size ? `?${query}` : ""}`;
   };
-  const duLieu = { hoSo, cong, daoTao, taiKhoan, viec, canHoc, oCong, homNay };
+  const duLieu = { hoSo, cong, daoTao, taiKhoan, viec, canHoc, oCong, homNay, tienDo, kho };
   // ADR-172 điểm 4: một nút đọc lại mọi nguồn trang chính; nguồn lỗi báo đúng tên, kèm mốc bản cũ.
-  const nguon = [[hoSo, "danh sách nhân viên"], [cong, "ô công hôm nay"], [daoTao, "đào tạo"], [taiKhoan, "tài khoản"], [viec, "việc được giao"]] as const;
+  const nguon = [[hoSo, "danh sách nhân viên"], [cong, "ô công hôm nay"], [daoTao, "đào tạo"], [taiKhoan, "tài khoản"], [viec, "việc được giao"], [tienDo, "tiến độ học"], [kho, "bài học"]] as const;
   const dangDoc = nguon.some(([q]) => q.isFetching);
   const loi = nguon.filter(([q]) => q.isError);
   const thu = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"][new Date(`${homNay}T00:00:00Z`).getUTCDay()];
@@ -61,7 +65,8 @@ function NoiDungNhanVien() {
       {loi.map(([q, ten]) => <p key={ten}>Chưa đọc được {ten}.{q.error && "kind" in q.error && ` ${loiNhanVien(q.error, true)}`}
         {q.dataUpdatedAt > 0 && ` Đang giữ bản đọc trước, lúc ${new Date(q.dataUpdatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}.`}</p>)}
     </AlertDescription></Alert>}
-    <ViecCanXuLy hoSo={hoSo} taiKhoan={taiKhoan} viec={viec} moTaiKhoan={() => datMoTaiKhoan(true)} moViec={(p) => moHoSo(duongHoSo(p), "viec")} />
+    {hoSo.data && !cong.isPending && <HangNguoiHomNay ds={hoSo.data.staff_profiles} oCong={cong.isError ? undefined : oCong} tienDo={tienDo.data?.people} mo={(p) => moHoSo(duongHoSo(p))} />}
+    <ViecCanXuLy hoSo={hoSo} tienDo={tienDo} moHoSo={(p) => moHoSo(duongHoSo(p))} taiKhoan={taiKhoan} viec={viec} moTaiKhoan={() => datMoTaiKhoan(true)} moViec={(p) => moHoSo(duongHoSo(p), "viec")} />
     <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => moHoSo(url)} tieuDe={tieuDe} />
     {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => moHoSo(duongHoSo())} mucDau={mucDau} focusThay={veTieuDe}
       moTaiKhoan={() => { moHoSo(duongHoSo()); datMoTaiKhoan(true); }} />}

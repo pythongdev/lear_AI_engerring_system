@@ -15,10 +15,14 @@ export function NhanTrangThai({ t, className }: { t: TrangThaiBai; className?: s
     <Hinh aria-hidden="true" className="size-4 shrink-0" />{TEN_TRANG_THAI[t]}</span>;
 }
 
-/** Chữ đầu của hai tiếng cuối tên trong vòng: xanh là làm được, cam là cần kèm thêm. Số luôn viết bằng chữ ở cạnh. */
-export function VongTienDo({ ten, lam, kem, tong, className }: { ten: string; lam: number; kem: number; tong: number; className?: string }) {
+/** Hình người chỉ là tranh vẽ sẵn, suy từ mã người: máy không giữ ảnh của ai (DTN-07). Tên luôn viết bằng chữ ở cạnh. */
+export const hinhNguoi = (id: number) => `/images/nguoi/${id % 7}.svg`;
+
+/** Hình người trong vòng: xanh là làm được, cam là cần kèm thêm. Số luôn viết bằng chữ ở cạnh. */
+export function VongTienDo({ id, lam, kem, tong, className }: { id: number; lam: number; kem: number; tong: number; className?: string }) {
   const phan = (n: number) => `${tong ? Math.round(n / tong * 100) : 0}%`;
-  return <span aria-hidden="true" className={cn("grid size-14 shrink-0 place-items-center rounded-full p-1", className)}
+  return <span aria-hidden="true" className={cn("block size-14 shrink-0 rounded-full p-1", className)}
     style={{ background: `conic-gradient(var(--success) ${phan(lam)}, var(--brand) 0 ${phan(lam + kem)}, var(--border) 0)` }}>
-    <span className="grid size-full place-items-center rounded-full bg-card text-base font-semibold text-card-foreground">{ten.trim().split(/\s+/).slice(-2).map((x) => x[0]).join("").toUpperCase()}</span></span>;
+    {/* eslint-disable-next-line @next/next/no-img-element -- SVG tĩnh nhỏ, bộ tối ưu của Next không nhận */}
+    <img src={hinhNguoi(id)} alt="" className="size-full rounded-full border-2 border-card" /></span>;
 }

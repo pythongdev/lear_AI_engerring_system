@@ -241,7 +241,14 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A2 — Hình người là tranh suy từ mã người, không phải ảnh thật; không thêm chỗ tải ảnh. Hai người trùng tên gọi thì ghi đủ họ tên.
 - A3 — Vòng tiến độ luôn kèm chữ *N trên M bài làm được*. Người dùng bàn phím và trình đọc màn hình mở được hồ sơ. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau DTN-06. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau DTN-06. **Nhận việc:** Claude Opus medium, 2026-12-30, worktree DTN.
+
+**Bằng chứng** (`fe/src/app/chu-quan/nhan-vien/nhan-vien-hang-nguoi.test.tsx`):
+- A1 → nhóm *Hàng người hôm nay* và *Tiến độ trong danh sách*. Việc chờ duyệt, việc quá hạn, *Cần đào tạo*, *Đã khoá*, *Ô công đã huỷ* giữ nguyên, test cũ của trang vẫn xanh; thêm *Chọn vị trí cho …*.
+- A2 → *hình là tranh sẵn suy từ mã người*; ca đầu có hai người cùng tên gọi *Thị Mai*, cả hai ghi đủ họ tên. Trang Đào tạo và Bài học của tôi dùng cùng hình.
+- A3 → *vòng luôn kèm chữ ở cả ba dạng*; hàng người là nút có tên đọc *Mở hồ sơ …, đến 05:40*.
+- Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, ba dạng: trang không cuộn ngang, không chỗ bấm dưới 44 px. Ax-4 → dòng *trang chính có hình và tiến độ*.
+- Chọn khi thi công: bản mẫu còn nhắc tick trạm ở *Cần xử lý*; lời nhắc ấy đã có trong hồ sơ (DTN-06), không lặp ở trang chính.
 
 <a id="dtn-08"></a>
 ## DTN-08 — Việc giao trỏ tới bài có sẵn

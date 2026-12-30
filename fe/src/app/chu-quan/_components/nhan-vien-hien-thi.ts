@@ -6,6 +6,11 @@ export const vungCham = "[&_button]:min-h-11 [&_select]:min-h-11 [&_textarea]:mi
 /** Link hành động (không nằm trong đoạn văn) cao đủ 44 px. */
 export const lienKetCham = "inline-flex min-h-11 items-center";
 
+/** Tên gọi là hai tiếng cuối; trùng tên gọi với người khác thì ghi đủ họ tên. */
+export function tenGoi(p: { person_id: number; display_name: string }, moiNguoi: { person_id: number; display_name: string }[]) {
+  const goi = (t: string) => t.trim().split(/\s+/).slice(-2).join(" ");
+  return moiNguoi.some((x) => x.person_id !== p.person_id && goi(x.display_name).toLowerCase() === goi(p.display_name).toLowerCase()) ? p.display_name : goi(p.display_name);
+}
 export type HoSo = components["schemas"]["StaffProfiles"]["staff_profiles"][number];
 type GhiNhan = components["schemas"]["TrainingRecords"]["training_records"][number];
 

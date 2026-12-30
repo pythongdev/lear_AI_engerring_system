@@ -21,7 +21,7 @@ const luc = (ms: number) => new Date(ms).toLocaleString("vi-VN", { timeZone: "As
 const hoSo = (id: number) => `/chu-quan/nhan-vien?nguoi=${id}`;
 const vaiCua = (p: NguoiHoc) => tenVai(p.role) ?? "Chưa chọn vị trí";
 const tomTat = (p: NguoiHoc) => `${p.passed_count} trên ${p.lesson_count} bài làm được`;
-export const Vong = ({ p, className }: { p: NguoiHoc; className?: string }) => <VongTienDo ten={p.display_name} lam={p.passed_count} kem={soKem(p)} tong={p.lesson_count} className={className} />;
+export const Vong = ({ p, className }: { p: NguoiHoc; className?: string }) => <VongTienDo id={p.person_id} lam={p.passed_count} kem={soKem(p)} tong={p.lesson_count} className={className} />;
 const timBai = (kho: Bai[], id: number | null) => kho.find((b) => b.training_lesson_id === id);
 const PHAN_VAI: Record<string, PhanHoc> = { quay: "quay", trang_banh: "trang_banh", gap_banh: "gap_banh", canh_don_ban: "canh" };
 

@@ -119,7 +119,7 @@ export function TrangBaiHocCuaToi({ khung }: { khung: Khung }) {
       <AnhPhan phan={viTri ?? "chung"} /><span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-overlay from-50% to-transparent" />
       <div className="relative flex items-end justify-between gap-3"><div className="min-w-0"><h1 className="text-2xl font-semibold">Bài học của tôi</h1>
         <p className="text-base wrap-anywhere">{s.display_name}{d && d.lesson_count > 0 && `, làm được ${d.passed_count} trên ${d.lesson_count} bài`}</p></div>
-        {d && <VongTienDo ten={s.display_name} lam={d.passed_count} kem={d.lessons.filter((b) => b.status === "needs_coaching").length} tong={d.lesson_count} className="size-16" />}</div>
+        {d && <VongTienDo id={s.person_id} lam={d.passed_count} kem={d.lessons.filter((b) => b.status === "needs_coaching").length} tong={d.lesson_count} className="size-16" />}</div>
     </header>
     <KhoiTrangThaiDoc dangTaiLanDau={q.isPending} chuTai={q.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc bài học…"} dangCapNhat={q.isFetching && !q.isPending} chuCapNhat="Đang đọc lại bài học…"
       loi={q.isError ? <p>Chưa đọc được bài học.{d && " Đang hiện bản đọc trước."}</p> : null} docLai={() => void q.refetch()} chuDocLai="Đọc lại bài học" dangDocLai={q.isFetching} />
