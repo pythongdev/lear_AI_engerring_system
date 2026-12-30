@@ -59,6 +59,9 @@ const (
 	CodePhoneTaken                      Code = "phone_taken"
 	CodeLoginFailed                     Code = "login_failed"
 	CodeMenuItemComponentConflict       Code = "menu_item_component_conflict"
+	CodeMenuItemOptionGroupConflict     Code = "menu_item_option_group_conflict"
+	CodeMenuComponentStationConflict    Code = "menu_component_station_conflict"
+	CodeMenuComponentInOpenOrder        Code = "menu_component_in_open_order"
 	CodeMenuItemNameConflict            Code = "menu_item_name_conflict"
 	CodeMenuComponentNameConflict       Code = "menu_component_name_conflict"
 	CodeMenuComboUpdateInSalesHours     Code = "menu_combo_update_in_sales_hours"
@@ -286,6 +289,9 @@ var statusOf = map[Code]int{
 	CodeMenuItemNameConflict:            409,
 	CodeMenuComponentNameConflict:       409,
 	CodeMenuItemComponentConflict:       409,
+	CodeMenuItemOptionGroupConflict:     409,
+	CodeMenuComponentStationConflict:    409,
+	CodeMenuComponentInOpenOrder:        409,
 	CodeMenuCategoryNameTaken:           409,
 	CodeMenuItemAlreadyInCategory:       409,
 	CodeAssignedTaskGuideNotFound:       404,
@@ -592,6 +598,8 @@ var constraintCodes = map[string]Code{
 	"menu_option_name_not_blank_check":                 CodeInvalidRequest,
 	"menu_option_surcharge_non_negative_check":         CodeInvalidRequest,
 	"menu_item_component_once_key":                     CodeMenuItemComponentConflict,
+	"menu_item_option_group_once_key":                  CodeMenuItemOptionGroupConflict,
+	"menu_component_station_once_key":                  CodeMenuComponentStationConflict,
 	"menu_component_name_key":                          CodeMenuComponentNameConflict,
 	"menu_item_name_not_blank_check":                   CodeInvalidRequest,
 	"menu_component_name_not_blank_check":              CodeInvalidRequest,

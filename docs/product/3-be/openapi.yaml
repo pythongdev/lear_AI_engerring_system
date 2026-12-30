@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.171.0
+  version: 0.172.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6353,7 +6353,7 @@ paths:
       operationId: createMenuItem
       tags:
         - menu
-      summary: Tạo món và thành phần ban đầu trong cùng giao dịch
+      summary: Tạo món đủ thành phần, trạm và nhóm lựa chọn trong cùng giao dịch
       requestBody:
         required: true
         content:
@@ -6386,7 +6386,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '404':
-          description: Không tìm thấy món hoặc danh mục.
+          description: Không tìm thấy danh mục hoặc thành phần dùng lại.
           content:
             application/json:
               schema:
@@ -6866,6 +6866,132 @@ paths:
                 $ref: '#/components/schemas/MenuItemImageUpdate'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-items/{menu_item_id}/option-groups:
+    post:
+      operationId: addItemOptionGroups
+      tags:
+        - menu
+      summary: Gắn thêm nhóm lựa chọn cho món đang có, có lý do và để vết trên món (ADR-190 điểm 2)
+      parameters:
+        - name: menu_item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItemOptionGroupAdd'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItemOptionGroups'
+        '400':
+          description: Yêu cầu sai hình (invalid_request); option_group_ids khi nhóm không có thật, trùng, hay chỉ hiện sau một lựa chọn mà món không mang nhóm chứa lựa chọn ấy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Không xác định được người bấm (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Người bấm không phải chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_item_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_item_option_group_conflict — món đã có một nhóm trong số ấy, không nhóm nào được gắn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-components/{menu_component_id}/stations:
+    post:
+      operationId: addComponentStations
+      tags:
+        - menu
+      summary: Gắn thêm trạm cho thành phần đang có, có lý do và để vết trên thành phần (ADR-190 điểm 2)
+      parameters:
+        - name: menu_component_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuComponentStationAdd'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComponentStations'
+        '400':
+          description: Yêu cầu sai hình (invalid_request); field chỉ trường sai nếu xác định được.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Không xác định được người bấm (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Người bấm không phải chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_component_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_component_station_conflict — đã có trạm ấy; menu_component_in_open_order — thành phần chưa có trạm nào mà còn đơn đang mở mang nó, chờ đơn ấy xong rồi gắn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
           content:
             application/json:
               schema:
@@ -14826,7 +14952,10 @@ components:
           minLength: 1
     MenuItemCreate:
       type: object
-      description: Tạo các thành phần mới; không ghi đè thành phần có sẵn. Danh mục phải đang hiện. Giá món do gia.Tinh tính từ thành phần.
+      description: >-
+        Tạo món đủ để bán ngay trong một giao dịch (ADR-190 điểm 2). Mỗi thành phần hoặc dùng lại thứ đang có, hoặc tạo mới kèm trạm;
+        option_group_ids gắn cùng lúc. Có phần nhận nhân mà không gửi nhóm nào, hay gửi nhóm chỉ hiện sau một lựa chọn mà thiếu nhóm chứa
+        lựa chọn ấy, trả invalid_request ở option_group_ids. Danh mục phải đang hiện. Giá món do gia.Tinh tính từ thành phần.
       required: [name, menu_category_id, components]
       properties:
         name:
@@ -14841,21 +14970,115 @@ components:
           type: array
           minItems: 1
           items:
-            type: object
-            required: [name, base_price_vnd, quantity, takes_filling]
-            properties:
-              name:
-                maxLength: 100
-                type: string
-                minLength: 1
-              base_price_vnd:
-                $ref: '#/components/schemas/MoneyVnd'
-              quantity:
-                type: integer
-                format: int32
-                minimum: 1
-              takes_filling:
-                type: boolean
+            $ref: '#/components/schemas/MenuItemCreateComponent'
+        option_group_ids:
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+    StationCode:
+      type: string
+      description: Năm trạm của quán (shop-facts §3).
+      enum: [quay, trang_banh, gap_banh, canh, don_ban]
+    MenuItemCreateComponent:
+      oneOf:
+        - type: object
+          description: >-
+            Dùng lại thành phần đang có, mang đúng giá gốc, phần nhân và trạm của nó. Thành phần chưa có trạm trả invalid_request ở
+            menu_component_id; trùng trong một món cũng vậy.
+          required: [menu_component_id, quantity]
+          properties:
+            menu_component_id:
+              type: integer
+              format: int64
+              minimum: 1
+            quantity:
+              type: integer
+              format: int32
+              minimum: 1
+        - type: object
+          description: Thành phần mới, ít nhất một trạm.
+          required: [name, base_price_vnd, quantity, takes_filling, station_codes]
+          properties:
+            name:
+              maxLength: 100
+              type: string
+              minLength: 1
+            base_price_vnd:
+              $ref: '#/components/schemas/MoneyVnd'
+            quantity:
+              type: integer
+              format: int32
+              minimum: 1
+            takes_filling:
+              type: boolean
+            station_codes:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                $ref: '#/components/schemas/StationCode'
+    MenuItemOptionGroupAdd:
+      type: object
+      required: [option_group_ids, reason]
+      properties:
+        option_group_ids:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    MenuItemOptionGroups:
+      type: object
+      required: [menu_item_id, option_group_ids]
+      additionalProperties: false
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        option_group_ids:
+          type: array
+          description: Mọi nhóm món đang mang, kể cả nhóm vừa gắn.
+          items:
+            type: integer
+            format: int64
+    MenuComponentStationAdd:
+      type: object
+      required: [station_codes, reason]
+      properties:
+        station_codes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/StationCode'
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    MenuComponentStations:
+      type: object
+      required: [menu_component_id, station_codes]
+      additionalProperties: false
+      properties:
+        menu_component_id:
+          type: integer
+          format: int64
+        station_codes:
+          type: array
+          description: Mọi trạm của thành phần, kể cả trạm vừa gắn.
+          items:
+            $ref: '#/components/schemas/StationCode'
     MenuComboItem:
       type: object
       required: [menu_item_id, item_name, quantity, discontinued, surcharges]
@@ -19053,6 +19276,9 @@ components:
         - qr_code_issue_conflict
         - menu_item_name_conflict
         - menu_item_component_conflict
+        - menu_component_in_open_order
+        - menu_component_station_conflict
+        - menu_item_option_group_conflict
         - menu_component_name_conflict
         - menu_item_not_found
         - menu_option_not_found
@@ -19295,6 +19521,9 @@ components:
         qr_code_issue_conflict: 409
         menu_item_name_conflict: 409
         menu_item_component_conflict: 409
+        menu_component_in_open_order: 409
+        menu_component_station_conflict: 409
+        menu_item_option_group_conflict: 409
         menu_component_name_conflict: 409
         menu_item_not_found: 404
         menu_option_not_found: 404
@@ -19924,7 +20153,7 @@ components:
           description: Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung.
     MenuCategoryComponent:
       type: object
-      required: [menu_component_id, component_name, quantity, base_price_vnd, takes_filling]
+      required: [menu_component_id, component_name, quantity, base_price_vnd, takes_filling, station_codes]
       properties:
         menu_component_id:
           type: integer
@@ -19939,6 +20168,11 @@ components:
           $ref: '#/components/schemas/MoneyVnd'
         takes_filling:
           type: boolean
+        station_codes:
+          type: array
+          description: Các trạm làm thành phần này. Rỗng là bếp không thấy việc, và không dùng lại được cho món khác.
+          items:
+            $ref: '#/components/schemas/StationCode'
     ItemComponentAdd:
       type: object
       required: [quantity, reason]
@@ -19965,7 +20199,7 @@ components:
           minimum: 1
         component:
           type: object
-          required: [name, base_price_vnd, takes_filling, station_code]
+          required: [name, base_price_vnd, takes_filling, station_codes]
           properties:
             name:
               maxLength: 100
@@ -19976,9 +20210,12 @@ components:
               $ref: '#/components/schemas/MoneyVnd'
             takes_filling:
               type: boolean
-            station_code:
-              type: string
-              enum: [quay, trang_banh, gap_banh, canh, don_ban]
+            station_codes:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                $ref: '#/components/schemas/StationCode'
     ItemComponent:
       type: object
       required: [menu_item_id, menu_component_id, quantity]
@@ -20300,7 +20537,7 @@ x-constraint-errors:
   menu_component_name_not_blank_check: invalid_request
   menu_component_pkey: internal
   menu_component_station_menu_component_fkey: internal
-  menu_component_station_once_key: internal
+  menu_component_station_once_key: menu_component_station_conflict
   menu_component_station_pkey: internal
   menu_component_station_station_code_check: internal
   menu_item_component_menu_component_fkey: internal
@@ -20310,9 +20547,9 @@ x-constraint-errors:
   menu_item_component_quantity_positive_check: invalid_request
   menu_item_name_key: menu_item_name_conflict
   menu_item_name_not_blank_check: invalid_request
-  menu_item_option_group_menu_item_fkey: unreviewed
-  menu_item_option_group_once_key: unreviewed
-  menu_item_option_group_option_group_fkey: unreviewed
+  menu_item_option_group_menu_item_fkey: internal
+  menu_item_option_group_once_key: menu_item_option_group_conflict
+  menu_item_option_group_option_group_fkey: internal
   menu_item_option_group_pkey: internal
   menu_item_pkey: internal
   menu_option_name_in_group_key: menu_option_name_taken

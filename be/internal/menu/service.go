@@ -3,8 +3,11 @@
 package menu
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 
 	"banhcuon/be/internal/apierr"
@@ -145,17 +148,27 @@ type Mon struct {
 	MenuItemID int64  `json:"menu_item_id"`
 	Name       string `json:"name"`
 }
+
+// ThanhPhanMoi là một thành phần của món mới: dùng lại thứ đang có (MenuComponentID) hoặc tạo mới, không cả hai.
 type ThanhPhanMoi struct {
-	Name         string `json:"name"`
-	BasePriceVnd *int64 `json:"base_price_vnd"`
-	Quantity     int32  `json:"quantity"`
-	TakesFilling *bool  `json:"takes_filling"`
+	MenuComponentID *int64   `json:"menu_component_id"`
+	Name            string   `json:"name"`
+	BasePriceVnd    *int64   `json:"base_price_vnd"`
+	TakesFilling    *bool    `json:"takes_filling"`
+	StationCodes    []string `json:"station_codes"`
+	Quantity        int32    `json:"quantity"`
 }
 
-func (s *Service) ThemMon(ctx context.Context, nguoi int64, ten string, dm int64, cac []ThanhPhanMoi) (out Mon, err error) {
+func saiO(field string) error {
+	return apierr.Error{Code: apierr.CodeInvalidRequest, Field: field}
+}
+
+// ThemMon khai món đủ trong một giao dịch: thành phần mới có trạm, thành phần dùng lại phải đã có trạm, nhóm lựa chọn gắn
+// cùng lúc (ADR-190 điểm 2). Có phần nhận nhân mà không nhóm nào đi kèm thì khách không chọn được nhân, nên từ chối.
+func (s *Service) ThemMon(ctx context.Context, nguoi int64, ten string, dm int64, cac []ThanhPhanMoi, nhom []int64) (out Mon, err error) {
 	// Giữ nguyên tử cả với bên gọi nội bộ, không thể tạo món rỗng.
 	if len(cac) == 0 {
-		return out, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "components"}
+		return out, saiO("components")
 	}
 	err = authz.Run(ctx, s.pool, nguoi, ThemMon, func(tx pgx.Tx) error {
 		r := newRepository(tx)
@@ -167,18 +180,116 @@ func (s *Service) ThemMon(ctx context.Context, nguoi int64, ten string, dm int64
 		if e = danhmuc.XepMonMoiTrongGiaoDich(ctx, tx, out.MenuItemID, dm); e != nil {
 			return e
 		}
-		for _, tp := range cac {
-			if tp.BasePriceVnd == nil || tp.TakesFilling == nil {
-				return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "components"}
+		// Khoá thành phần dùng lại theo mã tăng dần: hai món mới dùng chung hai thành phần không khoá chéo nhau.
+		var dungLai []int
+		for i, tp := range cac {
+			if tp.MenuComponentID != nil {
+				dungLai = append(dungLai, i)
 			}
-			if e = r.themThanhPhan(ctx, out.MenuItemID, tp); e != nil {
+		}
+		slices.SortFunc(dungLai, func(a, b int) int {
+			return cmp.Compare(*cac[a].MenuComponentID, *cac[b].MenuComponentID)
+		})
+		nhanNhan := false
+		for _, i := range dungLai {
+			nhan, e := r.khoaDungLai(ctx, *cac[i].MenuComponentID, fmt.Sprintf("components[%d].menu_component_id", i))
+			if e != nil {
+				return e
+			}
+			nhanNhan = nhanNhan || nhan
+		}
+		for i, tp := range cac {
+			var id int64
+			if tp.MenuComponentID != nil {
+				id = *tp.MenuComponentID
+			} else {
+				if tp.BasePriceVnd == nil || tp.TakesFilling == nil {
+					return saiO("components")
+				}
+				if len(tp.StationCodes) == 0 {
+					return saiO(fmt.Sprintf("components[%d].station_codes", i))
+				}
+				nhanNhan = nhanNhan || *tp.TakesFilling
+				if id, e = r.taoThanhPhanCoTram(ctx, tp.Name, *tp.BasePriceVnd, *tp.TakesFilling, tp.StationCodes); e != nil {
+					return e
+				}
+			}
+			if e = r.ganThanhPhan(ctx, out.MenuItemID, id, tp.Quantity); e != nil {
 				return e
 			}
 		}
+		if nhanNhan && len(nhom) == 0 {
+			return saiO("option_group_ids")
+		}
+		return r.ganNhom(ctx, out.MenuItemID, nil, nhom)
+	})
+	return
+}
+
+type NhomCuaMon struct {
+	MenuItemID     int64   `json:"menu_item_id"`
+	OptionGroupIDs []int64 `json:"option_group_ids"`
+}
+
+// GanNhom gắn thêm nhóm lựa chọn cho món đang có, kể cả món đang ngừng bán; vết nằm trên món (ADR-190 điểm 2).
+func (s *Service) GanNhom(ctx context.Context, nguoi, mon int64, nhom []int64, lyDo string) (out NhomCuaMon, err error) {
+	err = authz.Run(ctx, s.pool, nguoi, ThemMon, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		if _, e := r.khoaMonNgungBan(ctx, mon); e != nil {
+			return khongThay(e, apierr.CodeMenuItemNotFound)
+		}
+		co, e := r.q.NhomCuaMon(ctx, mon)
+		if e != nil {
+			return e
+		}
+		if e = r.khaiLyDo(ctx, strings.TrimSpace(lyDo)); e != nil {
+			return e
+		}
+		if e = r.ganNhom(ctx, mon, co, nhom); e != nil {
+			return e
+		}
+		out = NhomCuaMon{MenuItemID: mon, OptionGroupIDs: append(co, nhom...)}
 		return nil
 	})
 	return
 }
+
+type TramCuaThanhPhan struct {
+	MenuComponentID int64    `json:"menu_component_id"`
+	StationCodes    []string `json:"station_codes"`
+}
+
+// GanTram gắn thêm trạm cho thành phần đang có; vết nằm trên thành phần. Đơn đã duyệt giữ việc cũ, đơn duyệt sau mới xuống trạm
+// mới. Trạm đầu tiên của một thành phần phải chờ tới lúc không đơn nào đang mở mang nó: xem don_dang_mo_chua_co_viec.sql.
+func (s *Service) GanTram(ctx context.Context, nguoi, tp int64, tram []string, lyDo string) (out TramCuaThanhPhan, err error) {
+	err = authz.Run(ctx, s.pool, nguoi, ThemMon, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		row, e := r.q.KhoaThanhPhanDungLai(ctx, tp)
+		if e = khongThay(e, apierr.CodeMenuComponentNotFound); e != nil {
+			return e
+		}
+		if !row.CoTram {
+			dangMo, e := r.q.DonDangMoChuaCoViec(ctx, tp)
+			if e != nil {
+				return e
+			}
+			if dangMo {
+				return apierr.Error{Code: apierr.CodeMenuComponentInOpenOrder}
+			}
+		}
+		if e = r.khaiLyDo(ctx, strings.TrimSpace(lyDo)); e != nil {
+			return e
+		}
+		if e = r.ganTram(ctx, tp, tram); e != nil {
+			return e
+		}
+		out.MenuComponentID = tp
+		out.StationCodes, e = r.q.TramCuaThanhPhan(ctx, tp)
+		return e
+	})
+	return
+}
+
 func (s *Service) DoiTenMon(ctx context.Context, nguoi, id int64, ten, lyDo string) (out Mon, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, DoiTenMon, func(tx pgx.Tx) error {
 		r := newRepository(tx)
@@ -292,7 +403,8 @@ type ThanhPhanGanMoi struct {
 	Name         string `json:"name"`
 	BasePriceVnd *int64 `json:"base_price_vnd"`
 	TakesFilling *bool  `json:"takes_filling"`
-	StationCode  string `json:"station_code"`
+	// Một thành phần có thể qua nhiều trạm, như bánh qua tráng rồi gấp (ADR-190 điểm 2).
+	StationCodes []string `json:"station_codes"`
 }
 type GanThanhPhan struct {
 	MenuComponentID *int64           `json:"menu_component_id"`
@@ -314,7 +426,7 @@ func (s *Service) ThemThanhPhanMon(ctx context.Context, nguoi, mon int64, p GanT
 		var id int64
 		if p.MenuComponentID != nil {
 			id = *p.MenuComponentID
-			if e = khongThay(r.khoaThanhPhan(ctx, id), apierr.CodeMenuComponentNotFound); e != nil {
+			if _, e = r.khoaDungLai(ctx, id, "menu_component_id"); e != nil {
 				return e
 			}
 		}
@@ -322,7 +434,8 @@ func (s *Service) ThemThanhPhanMon(ctx context.Context, nguoi, mon int64, p GanT
 			return e
 		}
 		if p.Component != nil {
-			id, e = r.taoThanhPhanCoTram(ctx, *p.Component)
+			tp := p.Component
+			id, e = r.taoThanhPhanCoTram(ctx, tp.Name, *tp.BasePriceVnd, *tp.TakesFilling, tp.StationCodes)
 			if e != nil {
 				return e
 			}

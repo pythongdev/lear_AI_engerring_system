@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,8 +31,8 @@ func TestQC14_ThemThanhPhanHinh(t *testing.T) {
 		{`{"quantity":0,"menu_component_id":1,"reason":"x"}`, "quantity"},
 		{`{"quantity":2147483648,"menu_component_id":1,"reason":"x"}`, ""},
 		{`{"quantity":1,"menu_component_id":0,"reason":"x"}`, "menu_component_id"},
-		{`{"quantity":1,"reason":"x","component":{"name":"x","base_price_vnd":0,"takes_filling":false,"station_code":"la"}}`, "component.station_code"},
-		{`{"quantity":1,"reason":"x","component":{"name":"x","base_price_vnd":0,"takes_filling":false}}`, "component.station_code"},
+		{`{"quantity":1,"reason":"x","component":{"name":"x","base_price_vnd":0,"takes_filling":false,"station_codes":["la"]}}`, "component.station_codes"},
+		{`{"quantity":1,"reason":"x","component":{"name":"x","base_price_vnd":0,"takes_filling":false}}`, "component.station_codes"},
 	} {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, httptest.NewRequest("POST", "/menu-items/1/components", strings.NewReader(c.body)))
@@ -51,6 +52,9 @@ func TestI018_ThemThanhPhanVetTramVaTuChoi(t *testing.T) {
 	path := fmt.Sprintf("/menu-items/%d/components", m.mon)
 	tp := k.id(t, `INSERT INTO shop.menu_component(name,base_price_vnd,takes_filling) VALUES ($1,2500,false) RETURNING id`, t.Name())
 	body := map[string]any{"menu_component_id": tp, "quantity": 2, "reason": "  thêm thành phần  "}
+	// Chưa có trạm thì bếp không thấy: gắn vào món bị từ chối cho tới khi có trạm (SMN-01).
+	tuChoi(t, k.goi(t, "POST", path, chu, body), 400, "invalid_request", "menu_component_id")
+	k.tram(t, tp, "quay")
 	tuChoi(t, k.goi(t, "POST", path, thuong, body), 403, "owner_only", "")
 	tuChoi(t, k.goi(t, "POST", path, chu, map[string]any{"menu_component_id": tp, "quantity": 2}), 400, "invalid_request", "reason")
 	if n := k.id(t, `SELECT count(*) FROM shop.menu_item_component WHERE menu_item_id=$1 AND menu_component_id=$2`, m.mon, tp); n != 0 {
@@ -66,7 +70,7 @@ func TestI018_ThemThanhPhanVetTramVaTuChoi(t *testing.T) {
 	tuChoi(t, k.goi(t, "POST", path, chu, body), 409, "menu_item_component_conflict", "")
 	tuChoi(t, k.goi(t, "POST", "/menu-items/9000000000/components", chu, body), 404, "menu_item_not_found", "")
 	tuChoi(t, k.goi(t, "POST", path, chu, map[string]any{"menu_component_id": 9000000000, "quantity": 1, "reason": "x"}), 404, "menu_component_not_found", "")
-	moi := map[string]any{"quantity": 1, "reason": "thêm mới", "component": map[string]any{"name": t.Name() + " mới", "base_price_vnd": 1000, "takes_filling": false, "station_code": "canh"}}
+	moi := map[string]any{"quantity": 1, "reason": "thêm mới", "component": map[string]any{"name": t.Name() + " mới", "base_price_vnd": 1000, "takes_filling": false, "station_codes": []string{"canh"}}}
 	res = k.goi(t, "POST", path, chu, moi)
 	if res.status != 201 {
 		t.Fatalf("tạo mới: %v", res)
@@ -127,6 +131,7 @@ func TestI013_ThemThanhPhanGiaMenuVaDanhMuc(t *testing.T) {
 	}
 	truoc := docGia()
 	tp := k.id(t, `INSERT INTO shop.menu_component(name,base_price_vnd,takes_filling) VALUES ($1,2500,false) RETURNING id`, t.Name())
+	k.tram(t, tp, "quay")
 	res := k.goi(t, "POST", fmt.Sprintf("/menu-items/%d/components", m.mon), chu, map[string]any{"menu_component_id": tp, "quantity": 2, "reason": "thêm", "unit_price_vnd": 1})
 	if res.status != 201 {
 		t.Fatal(res)
@@ -158,7 +163,7 @@ func TestI013_ThemThanhPhanGiaMenuVaDanhMuc(t *testing.T) {
 	for _, item := range items {
 		if item.ID == m.mon {
 			for _, c := range item.Components {
-				if c.ID == tp && c.Name == t.Name() && c.Quantity == 2 && c.BasePriceVnd == 2500 && !c.TakesFilling {
+				if c.ID == tp && c.Name == t.Name() && c.Quantity == 2 && c.BasePriceVnd == 2500 && !c.TakesFilling && slices.Equal(c.StationCodes, []string{"quay"}) {
 					return
 				}
 			}

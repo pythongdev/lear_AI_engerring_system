@@ -222,7 +222,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `nguoi/khep_quay` | `theo_cua_goi` | ADR-085 *Sửa đổi 2026-10-10*; ADR-087 điểm 3 — chủ duy nhất của ô `counter_duty.ended_at`, chạy trong giao dịch đã kiểm quyền của cửa gọi |
 | `qr/doi_ma` | `chu_quan` | `shop-facts.md` §6 quy tắc 2 — **U-062** đã đóng: chỉ chủ quán đổi mã, đổi khi quán bị hack |
 | `don/tao_luot_goi` | `quay_hoac_khach` | `shop-facts.md` §2 — Staff POS; §1 câu 5 và `I-023` — khách QR; `02-kenh-ban.md` bảng kênh — khách web và người nhập hotline; ADR-087; ADR-088 |
-| `menu/them_mon` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán tự thêm món |
+| `menu/them_mon` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán tự thêm món; cũng là cửa gắn thêm trạm, nhóm lựa chọn cho thứ đã có (`SMN-01`, ADR-190 điểm 2) |
 | `menu/doi_ten` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán sửa thông tin món |
 | `menu/cap_nhat_anh` | `chu_quan` | Chủ repo giao T-307 ngày 2026-11-20; chủ quán cập nhật ảnh sản phẩm món lẻ |
 | `menu/doi_gia_thanh_phan` | `chu_quan` | `architecture.md` §6.1 · `I-012` (chủ quán đổi giá) |

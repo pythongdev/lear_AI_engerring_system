@@ -75,7 +75,16 @@ hàm `record_revision_capture_added_line` ở migration mới nhất sửa nó �
 - A5 — Món cũ đã lỡ thiếu trạm hay thiếu nhóm thì gắn thêm được, có lý do; vết nằm trên thành phần hay món. Một câu đối chiếu mới chỉ ra mọi thành phần của món đang bán mà chưa có trạm; chạy trên máy dev và ghi kết quả vào entry.
 - A6 — Form theo ba bước của bản mẫu: *Món*, *Bếp làm*, *Soát lại*; chưa chọn trạm thì không đi tiếp. Lưu xong hiện giá từng lựa chọn do backend trả, kèm nút thêm ảnh. Chủ repo thêm một món thử, mở menu của một bàn thấy chọn được nhân, đặt, duyệt, rồi thấy việc ở màn sản xuất. Ax-1, Ax-2, Ax-3 cho riêng form.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay. Người khác duyệt; người ấy soát luôn ADR-190 điểm 2. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), làm được ngay. Người khác duyệt; người ấy soát luôn ADR-190 điểm 2. **Nhận việc.** Claude Code · Opus, 2026-12-29, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-29, Claude Code):
+- A1 — `be/internal/don/smn01_mon_moi_test.go` gọi món mới, duyệt đơn: hai trạm có việc, tiền *đã ra* là 0 khi bếp chưa làm. Chạy trên code cũ thì đỏ (trạm tráng bánh có 0 việc).
+- A2, A3, A4 — `be/internal/menu/smn01_test.go`, `be/internal/menu/them_mon_test.go`; có ca gửi lại, hai người bấm cùng lúc, sai vai.
+- A5 — hai cửa `POST /menu-items/{menu_item_id}/option-groups` và `POST /menu-components/{menu_component_id}/stations`, có lý do, để vết (`db/tests/i018_option_group_station_added_leaves_trail.sql`). Câu đối chiếu
+  `I-004/8` chạy trên database dev: 0 dòng, cả sáu thành phần đều có trạm. Hai cửa này chưa có nút trên trang; nút thuộc ngăn sửa từng phần của `SMN-06`.
+- A6 — đi thật trên app riêng ở 390 px: thêm món thử, mở `/ban/1`, chọn nhân mộc nhĩ, giá 15.000đ, gửi, duyệt, màn Vận hành hiện *1 bánh tôm*. Đo ở 320, 390 (sáng, tối), 1360 px: không vi phạm Ax-3. Chủ repo chưa bấm thử.
+- **Bẫy gặp khi làm, không có trong entry:** gắn trạm đầu tiên cho thành phần đang nằm trong đơn dở thì đơn ấy không bao giờ được tính là đã ra. Cửa từ chối bằng `menu_component_in_open_order` (ADR-190 điểm 2).
+- **Còn hở, để `SMN-06`:** thêm phần nhận nhân vào món đã có qua `POST /menu-items/{menu_item_id}/components` chưa đòi món phải có nhóm lựa chọn.
 
 <a id="smn-02"></a>
 ## SMN-02 — Tích nhầm ở Topping không làm mất phần chọn nhân

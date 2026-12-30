@@ -74,3 +74,10 @@ SELECT t.id AS lan_chuyen, pg_temp.khoa_gom(t.from_station_job_id) AS khoa_chuye
        pg_temp.khoa_gom(t.to_station_job_id) AS khoa_nhan
 FROM station_job_transfer t
 WHERE pg_temp.khoa_gom(t.from_station_job_id) IS DISTINCT FROM pg_temp.khoa_gom(t.to_station_job_id)
+
+-- @@ I-004/8 — thành phần của món đang bán mà chưa có trạm nào
+-- Không trạm thì duyệt đơn không sinh việc, bếp không thấy, mà phép cộng tiền coi phần ấy đã ra (SMN-01, ADR-190 điểm 2).
+SELECT i.id AS mon, i.name AS ten_mon, c.id AS thanh_phan, c.name AS ten_thanh_phan
+FROM menu_item i JOIN menu_item_component x ON x.menu_item_id = i.id JOIN menu_component c ON c.id = x.menu_component_id
+WHERE i.discontinued_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.id)

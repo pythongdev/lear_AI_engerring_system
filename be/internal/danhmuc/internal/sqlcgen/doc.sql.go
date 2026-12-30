@@ -20,7 +20,8 @@ WITH categories AS (
  SELECT m.id, m.name, m.image_code, m.discontinued_at IS NOT NULL AS discontinued, c.id AS category_id,
  coalesce((SELECT jsonb_agg(jsonb_build_object(
  'menu_component_id', tp.id, 'component_name', tp.name, 'quantity', x.quantity,
- 'base_price_vnd', tp.base_price_vnd, 'takes_filling', tp.takes_filling) ORDER BY tp.name, tp.id)
+ 'base_price_vnd', tp.base_price_vnd, 'takes_filling', tp.takes_filling,
+ 'station_codes', (SELECT COALESCE(jsonb_agg(s.station_code ORDER BY s.id), '[]'::jsonb) FROM menu_component_station s WHERE s.menu_component_id = tp.id)) ORDER BY tp.name, tp.id)
  FROM menu_item_component x JOIN menu_component tp ON tp.id = x.menu_component_id
  WHERE x.menu_item_id = m.id), '[]'::jsonb) AS components
  FROM menu_item m LEFT JOIN menu_item_category x ON x.menu_item_id = m.id

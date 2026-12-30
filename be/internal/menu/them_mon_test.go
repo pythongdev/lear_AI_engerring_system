@@ -29,6 +29,20 @@ func TestQC14_HinhThemDoiTenMon(t *testing.T) {
 		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","quantity":1,"takes_filling":false}]}`, "components[0].base_price_vnd"},
 		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","base_price_vnd":-1,"quantity":1,"takes_filling":false}]}`, "components[0].base_price_vnd"},
 		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","base_price_vnd":0,"quantity":0,"takes_filling":false}]}`, "components[0].quantity"},
+		// SMN-01 A2, A4: trạm và nhóm sai hình bị từ chối đúng ô, trước khi chạm database.
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","base_price_vnd":0,"quantity":1,"takes_filling":false}]}`, "components[0].station_codes"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","base_price_vnd":0,"quantity":1,"takes_filling":false,"station_codes":[]}]}`, "components[0].station_codes"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":1,"quantity":1},{"name":"c","base_price_vnd":0,"quantity":1,"takes_filling":false,"station_codes":["la"]}]}`, "components[1].station_codes"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"name":"c","base_price_vnd":0,"quantity":1,"takes_filling":false,"station_codes":["canh","canh"]}]}`, "components[0].station_codes"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":0,"quantity":1}]}`, "components[0].menu_component_id"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":1,"quantity":0}]}`, "components[0].quantity"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":1,"quantity":1},{"menu_component_id":1,"quantity":1}]}`, "components[1].menu_component_id"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":1,"quantity":1,"base_price_vnd":9}]}`, "components[0].menu_component_id"},
+		{"POST", "/menu-items", `{"name":"x","menu_category_id":1,"components":[{"menu_component_id":1,"quantity":1}],"option_group_ids":[2,2]}`, "option_group_ids"},
+		{"POST", "/menu-items/1/option-groups", `{"option_group_ids":[],"reason":"x"}`, "option_group_ids"},
+		{"POST", "/menu-items/1/option-groups", `{"option_group_ids":[1],"reason":" "}`, "reason"},
+		{"POST", "/menu-components/1/stations", `{"station_codes":["la"],"reason":"x"}`, "station_codes"},
+		{"POST", "/menu-components/1/stations", `{"station_codes":["canh"]}`, "reason"},
 		{"PUT", "/menu-items/0", `{}`, "menu_item_id"},
 		{"PUT", "/menu-items/1", `{"name":"x"}`, "reason"},
 		{"PUT", "/menu-items/1", `{"name":" ","reason":"test"}`, "name"},
@@ -47,8 +61,8 @@ func TestQC14_HinhThemDoiTenMon(t *testing.T) {
 
 func monMoiBody(ten string, dm int64) map[string]any {
 	return map[string]any{"name": ten, "menu_category_id": dm, "components": []any{
-		map[string]any{"name": ten + "-c1", "base_price_vnd": 3000, "quantity": 2, "takes_filling": false},
-		map[string]any{"name": ten + "-c2", "base_price_vnd": 5000, "quantity": 1, "takes_filling": false},
+		map[string]any{"name": ten + "-c1", "base_price_vnd": 3000, "quantity": 2, "takes_filling": false, "station_codes": []string{"trang_banh", "gap_banh"}},
+		map[string]any{"name": ten + "-c2", "base_price_vnd": 5000, "quantity": 1, "takes_filling": false, "station_codes": []string{"gap_banh"}},
 	}}
 }
 func TestI032_ThemMonQuyenNguyenTuVaGia(t *testing.T) {

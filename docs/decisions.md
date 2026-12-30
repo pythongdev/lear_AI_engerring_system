@@ -8187,7 +8187,7 @@ khai lý do rồi gọi cửa nội bộ trong cùng giao dịch. Hành vi và h
 
 ## ADR-130 — Thêm thành phần vào món đã có đi qua cửa `menu/them_mon`, thành phần mới bắt chọn trạm
 
-**Status:** chốt 2026-10-26. Chủ repo yêu cầu trong hội thoại (*"tôi muốn thêm thành phần nhưng nút cập nhật không có"*) và chọn *làm đủ* (T-257, gộp T-256); Claude thiết kế, Codex thi công, Claude duyệt.
+**Status:** chốt 2026-10-26. Chủ repo yêu cầu trong hội thoại (*"tôi muốn thêm thành phần nhưng nút cập nhật không có"*) và chọn *làm đủ* (T-257, gộp T-256); Claude thiết kế, Codex thi công, Claude duyệt. **Sửa 2026-12-29 bởi ADR-190 điểm 2** (`SMN-01`): thành phần mới có một hay nhiều trạm, `POST /menu-items` cũng bắt chọn trạm và nhận nhóm lựa chọn.
 
 **Decision:** (1) cửa mới `POST /menu-items/{menu_item_id}/components`, lớp `chu_quan`, thân `{quantity, reason, menu_component_id}` **hoặc** `{quantity, reason, component: {name, base_price_vnd, takes_filling, station_code}}` — đúng một trong hai. Câu ghi dùng lại thư mục cửa **`menu/them_mon`** (cùng ô *thêm* của `menu_component` · `menu_item_component`, như `don/tao_luot_goi` vừa tạo đơn vừa thêm lượt gọi), cộng ô mới *thêm* `menu_component_station` cũng thuộc cửa ấy. Lý do khai bằng `khaiLyDo` trước câu chèn, nên trigger `menu_item_component_added_line_trg` ghi vết I-018 trên `menu_item`. (2) Thành phần **mới** bắt buộc một `station_code` trong năm trạm §3, vì thành phần không trạm thì không sinh việc bếp; chủ quán chọn, hệ thống không đoán. (3) `GET /menu-categories` trả thêm `components` (id, tên, số lượng, giá gốc, nhận nhân) cho mỗi món, để trang Sản phẩm liệt kê thành phần mà không tính thử từng món lúc tải.
 
@@ -11402,6 +11402,8 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
 2. **Món mới khai đủ trong một giao dịch:** thành phần mới có ít nhất một trạm, nhiều trạm được; dùng lại được thành phần có sẵn; các nhóm lựa chọn gắn cùng lúc. Có phần nhận nhân thì phải có nhóm lựa chọn; nhóm chỉ hiện sau
    một lựa chọn khác thì nhóm chứa lựa chọn ấy phải đi cùng. Gắn thêm trạm hay nhóm cho thứ đã có thì để vết trên thành phần hay món, cùng khuôn `record_revision_capture_added_line`. Sửa **ADR-130**: vế *một trạm*, vế
    gác lại nhóm lựa chọn, và câu *`POST /menu-items` vẫn tạo thành phần không trạm*. (`SMN-01`)
+   **Thêm khi thi công (Claude suy ra, 2026-12-29, `SMN-01`):** gắn trạm **đầu tiên** cho một thành phần bị từ chối (`menu_component_in_open_order`) khi còn đơn chưa xong mang nó mà chưa có việc bếp, vì đơn ấy sẽ không bao giờ được
+   tính là đã ra. Thành phần chưa có trạm thì không dùng lại được cho món khác. Hai cửa gắn thêm đi chung cửa ghi `menu/them_mon`, như ADR-130.
 3. **Lựa chọn mới chỉ mở được nhóm vốn đã có điều kiện.** Nhóm đang luôn hiện thì backend từ chối. Thêm vào **ADR-122** điểm 1. (`SMN-02`)
 4. **Một hàm so hai số, và chỉ một.** Form đổi giá được nói *tăng 1.000đ*, và hỏi lại khi giá mới từ gấp đôi trở lên hoặc từ một nửa trở xuống. Hàm nằm một file riêng, miễn luật `cong-tien` theo khuôn **ADR-187** điểm 2; kết
    quả của nó không bao giờ là số khách phải trả. (`SMN-03`)

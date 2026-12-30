@@ -3,7 +3,10 @@ package menu
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"slices"
 
+	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/menu/internal/sqlcgen"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -88,13 +91,6 @@ func (r repository) themMon(ctx context.Context, ten string) (Mon, error) {
 	row, e := r.q.ThemMon(ctx, ten)
 	return Mon{row.ID, row.Name}, e
 }
-func (r repository) themThanhPhan(ctx context.Context, mon int64, tp ThanhPhanMoi) error {
-	id, e := r.q.ThemThanhPhan(ctx, sqlcgen.ThemThanhPhanParams{Name: tp.Name, BasePriceVnd: *tp.BasePriceVnd, TakesFilling: *tp.TakesFilling})
-	if e != nil {
-		return e
-	}
-	return r.q.GanThanhPhan(ctx, sqlcgen.GanThanhPhanParams{MenuItemID: mon, MenuComponentID: id, Quantity: tp.Quantity})
-}
 func (r repository) doiTenMon(ctx context.Context, id int64, ten string) (Mon, error) {
 	row, e := r.q.DoiTenMon(ctx, sqlcgen.DoiTenMonParams{ID: id, Name: ten})
 	return Mon{row.ID, row.Name}, e
@@ -149,14 +145,63 @@ func (r repository) datAnLuaChon(ctx context.Context, id int64, an bool) error {
 	return err
 }
 
-func (r repository) taoThanhPhanCoTram(ctx context.Context, tp ThanhPhanGanMoi) (int64, error) {
-	id, err := r.q.ThemThanhPhan(ctx, sqlcgen.ThemThanhPhanParams{Name: tp.Name, BasePriceVnd: *tp.BasePriceVnd, TakesFilling: *tp.TakesFilling})
+func (r repository) taoThanhPhanCoTram(ctx context.Context, ten string, gia int64, nhan bool, tram []string) (int64, error) {
+	id, err := r.q.ThemThanhPhan(ctx, sqlcgen.ThemThanhPhanParams{Name: ten, BasePriceVnd: gia, TakesFilling: nhan})
 	if err != nil {
 		return 0, err
 	}
-	err = r.q.GanTramThanhPhan(ctx, sqlcgen.GanTramThanhPhanParams{MenuComponentID: id, StationCode: tp.StationCode})
-	return id, err
+	return id, r.ganTram(ctx, id, tram)
 }
+
+func (r repository) ganTram(ctx context.Context, tp int64, tram []string) error {
+	for _, t := range tram {
+		if err := r.q.GanTramThanhPhan(ctx, sqlcgen.GanTramThanhPhanParams{MenuComponentID: tp, StationCode: t}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// khoaDungLai khoá thành phần đang có và trả nó có nhận nhân không. Chưa có trạm thì không dùng lại được: bếp sẽ không thấy món.
+func (r repository) khoaDungLai(ctx context.Context, id int64, field string) (bool, error) {
+	row, err := r.q.KhoaThanhPhanDungLai(ctx, id)
+	if err = khongThay(err, apierr.CodeMenuComponentNotFound); err != nil {
+		return false, err
+	}
+	if !row.CoTram {
+		return false, saiO(field)
+	}
+	return row.TakesFilling, nil
+}
+
+// ganNhom gắn các nhóm mới vào món đã mang nhóm co. Nhóm không có thật, hay nhóm sẽ không bao giờ hiện, thì từ chối cả lượt.
+func (r repository) ganNhom(ctx context.Context, mon int64, co, moi []int64) error {
+	xep := slices.Clone(moi)
+	slices.Sort(xep)
+	for _, g := range xep {
+		if err := r.khoaNhom(ctx, g); errors.Is(err, pgx.ErrNoRows) {
+			return saiO("option_group_ids")
+		} else if err != nil {
+			return err
+		}
+	}
+	thieu, err := r.q.NhomThieuDieuKien(ctx, slices.Concat(co, moi))
+	if err != nil {
+		return err
+	}
+	for _, g := range thieu {
+		if slices.Contains(moi, g) {
+			return saiO("option_group_ids")
+		}
+	}
+	for _, g := range moi {
+		if err := r.q.GanNhomLuaChon(ctx, sqlcgen.GanNhomLuaChonParams{MenuItemID: mon, OptionGroupID: g}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (r repository) ganThanhPhan(ctx context.Context, mon, tp int64, quantity int32) error {
 	return r.q.GanThanhPhan(ctx, sqlcgen.GanThanhPhanParams{MenuItemID: mon, MenuComponentID: tp, Quantity: quantity})
 }

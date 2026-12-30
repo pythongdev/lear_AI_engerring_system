@@ -112,6 +112,7 @@ ngược từ dưới lên, **từng bước một**.
 | 84 | `20261229170000_bai_hoc` | `DTN-01` | `training_lesson` giữ bài học theo bảy phần, video là mã YouTube, số bản do trigger tăng, ẩn có vết (I-056, ADR-189). Lùi khoá bảng, từ chối khi còn bài nào; rỗng mới gỡ | 2 · 8 |
 | 85 | `20261229180000_ghi_nhan_theo_bai` | `DTN-02` | `training_record` thêm bài và dấu lần gửi; `training_lesson_view` một dấu mỗi người mỗi bài; `training_section_choice` giữ phần chọn thêm, bỏ là ẩn có vết (I-031, I-057, ADR-189). Lùi khoá bảng, từ chối khi còn dữ liệu của lát; rỗng mới gỡ | 2 · 8 |
 | 86 | `20261229190000_khach_tra_tu_truoc` | `VDB-10` | `bill.paid_earlier_date` giữ ngày mở bàn khi khách đã trả hôm ấy mà hôm nay mới bấm; chỉ trên hoá đơn bàn, trước ngày bán, có tiền thật, không nợ (I-015, ADR-188 điểm 6). Lùi khoá bảng, từ chối khi còn hoá đơn mang ghi chú; không còn mới gỡ cột | 2 · 23 |
+| 87 | `20261230090000_vet_gan_nhom_tram` | `SMN-01` | Gắn thêm nhóm lựa chọn vào món đã có, hay trạm vào thành phần đã có, để vết trên bản ghi cha và phải khai lý do (I-018, ADR-190 điểm 2). Lùi từ chối khi đã có vết ấy; chưa có thì gỡ hai trigger, trả thân hàm cũ | 2 · 8 · 17 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

@@ -21,6 +21,8 @@ func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.POST("/menu-items", h.themMon)
 	r.POST("/menu-items/:menu_item_id/components", h.themThanhPhanMon)
+	r.POST("/menu-items/:menu_item_id/option-groups", h.ganNhom)
+	r.POST("/menu-components/:menu_component_id/stations", h.ganTram)
 	r.PUT("/menu-items/:menu_item_id", h.doiTenMon)
 	r.PUT("/menu-items/:menu_item_id/image", h.capNhatAnh)
 	r.GET("/menu-items/:menu_item_id/image", h.docAnh)
@@ -308,6 +310,7 @@ func (h handler) themMon(c *gin.Context) {
 		Name           string         `json:"name"`
 		MenuCategoryID int64          `json:"menu_category_id"`
 		Components     []ThanhPhanMoi `json:"components"`
+		OptionGroupIDs []int64        `json:"option_group_ids"`
 	}
 	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
 		return
@@ -325,32 +328,135 @@ func (h handler) themMon(c *gin.Context) {
 		saiTruong(c, "components")
 		return
 	}
+	dungLai := map[int64]bool{}
 	for i := range p.Components {
 		p.Components[i].Name = strings.TrimSpace(p.Components[i].Name)
 		tp := p.Components[i]
 		field := ""
-		switch {
-		case tp.Name == "":
-			field = "name"
-		case tp.BasePriceVnd == nil || *tp.BasePriceVnd < 0:
-			field = "base_price_vnd"
-		case tp.Quantity < 1:
-			field = "quantity"
-		case tp.TakesFilling == nil:
-			field = "takes_filling"
+		if tp.MenuComponentID != nil {
+			id := *tp.MenuComponentID
+			switch {
+			// Dùng lại thì giá, nhân và trạm là của thành phần đang có; gửi kèm là hai ý trái nhau.
+			case id <= 0, dungLai[id], tp.Name != "", tp.BasePriceVnd != nil, tp.TakesFilling != nil, tp.StationCodes != nil:
+				field = "menu_component_id"
+			case tp.Quantity < 1:
+				field = "quantity"
+			}
+			dungLai[id] = true
+		} else {
+			switch {
+			case tp.Name == "":
+				field = "name"
+			case tp.BasePriceVnd == nil || *tp.BasePriceVnd < 0:
+				field = "base_price_vnd"
+			case tp.Quantity < 1:
+				field = "quantity"
+			case tp.TakesFilling == nil:
+				field = "takes_filling"
+			case !tramHopLe(tp.StationCodes):
+				field = "station_codes"
+			}
 		}
 		if field != "" {
 			saiTruong(c, fmt.Sprintf("components[%d].%s", i, field))
 			return
 		}
 	}
-	out, e := h.svc.ThemMon(c.Request.Context(), nguoi(c), p.Name, p.MenuCategoryID, p.Components)
+	if !maHopLe(p.OptionGroupIDs) {
+		saiTruong(c, "option_group_ids")
+		return
+	}
+	out, e := h.svc.ThemMon(c.Request.Context(), nguoi(c), p.Name, p.MenuCategoryID, p.Components, p.OptionGroupIDs)
 	if e != nil {
 		writeErr(c, e)
 		return
 	}
 	apierr.JSON(c.Writer, 201, out)
 }
+
+// tramHopLe: ít nhất một trạm, đều trong năm trạm của quán (shop-facts §3), không trùng.
+func tramHopLe(cac []string) bool {
+	da := map[string]bool{}
+	for _, t := range cac {
+		switch t {
+		case "quay", "trang_banh", "gap_banh", "canh", "don_ban":
+		default:
+			return false
+		}
+		if da[t] {
+			return false
+		}
+		da[t] = true
+	}
+	return len(cac) > 0
+}
+
+// maHopLe: mã dương, không trùng; danh sách rỗng vẫn hợp lệ.
+func maHopLe(cac []int64) bool {
+	da := map[int64]bool{}
+	for _, id := range cac {
+		if id <= 0 || da[id] {
+			return false
+		}
+		da[id] = true
+	}
+	return true
+}
+
+func (h handler) ganNhom(c *gin.Context) {
+	id, ok := docID(c, "menu_item_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		OptionGroupIDs []int64 `json:"option_group_ids"`
+		Reason         string  `json:"reason"`
+	}
+	if !docJSON(c, &p) {
+		return
+	}
+	if len(p.OptionGroupIDs) == 0 || !maHopLe(p.OptionGroupIDs) {
+		saiTruong(c, "option_group_ids")
+		return
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, err := h.svc.GanNhom(c.Request.Context(), nguoi(c), id, p.OptionGroupIDs, p.Reason)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	apierr.JSON(c.Writer, 201, out)
+}
+
+func (h handler) ganTram(c *gin.Context) {
+	id, ok := docID(c, "menu_component_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		StationCodes []string `json:"station_codes"`
+		Reason       string   `json:"reason"`
+	}
+	if !docJSON(c, &p) {
+		return
+	}
+	if !tramHopLe(p.StationCodes) {
+		saiTruong(c, "station_codes")
+		return
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, err := h.svc.GanTram(c.Request.Context(), nguoi(c), id, p.StationCodes, p.Reason)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	apierr.JSON(c.Writer, 201, out)
+}
+
 func (h handler) doiTenMon(c *gin.Context) {
 	id, ok := docID(c, "menu_item_id")
 	if !ok {
@@ -504,8 +610,8 @@ func (h handler) themThanhPhanMon(c *gin.Context) {
 			field = "base_price_vnd"
 		case tp.TakesFilling == nil:
 			field = "takes_filling"
-		case tp.StationCode != "quay" && tp.StationCode != "trang_banh" && tp.StationCode != "gap_banh" && tp.StationCode != "canh" && tp.StationCode != "don_ban":
-			field = "station_code"
+		case !tramHopLe(tp.StationCodes):
+			field = "station_codes"
 		}
 		if field != "" {
 			saiTruong(c, "component."+field)

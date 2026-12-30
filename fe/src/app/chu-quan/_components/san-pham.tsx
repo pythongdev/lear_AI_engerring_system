@@ -4,7 +4,7 @@
 import { useId, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useSanPham, type Mon } from "./du-lieu-san-pham";
 import { useMenuGia, tienGia } from "./du-lieu-menu-gia";
 import { FormDoiTenMon } from "./form-doi-ten-mon";
@@ -96,13 +96,9 @@ export function TrangSanPham() {
         <Button variant="outline" disabled={query.isFetching || gia.isFetching} onClick={() => {
           void query.refetch(); void gia.refetch();
         }}>Đọc lại danh sách</Button>
-        {!!data?.categories.length && <Dialog>
-          <DialogTrigger asChild><Button className="sp-primary">Thêm món</Button></DialogTrigger>
-          <DialogContent className="trang-san-pham sp-drawer" aria-describedby={undefined}>
-            <DialogTitle>Thêm món</DialogTitle>
-            <FormThemMon categories={data.categories} />
-          </DialogContent>
-        </Dialog>}
+        {!!data?.categories.length && <FormThemMon categories={data.categories}
+          mons={[...data.categories.flatMap((c) => c.items), ...data.uncategorized_items]}
+          daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBaoAnh(`Đã cập nhật ảnh ${ten}.`); }} />}
       </div>
     </header>
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách món…"}</p>}

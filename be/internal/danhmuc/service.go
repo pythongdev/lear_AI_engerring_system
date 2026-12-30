@@ -24,6 +24,8 @@ type ThanhPhan struct {
 	Quantity     int32  `json:"quantity"`
 	BasePriceVnd int64  `json:"base_price_vnd"`
 	TakesFilling bool   `json:"takes_filling"`
+	// Rỗng là bếp không thấy việc của thành phần này (SMN-01).
+	StationCodes []string `json:"station_codes"`
 }
 type Mon struct {
 	Components   []ThanhPhan `json:"components"`

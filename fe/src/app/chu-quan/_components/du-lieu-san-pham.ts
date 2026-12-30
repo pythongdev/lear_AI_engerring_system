@@ -35,6 +35,8 @@ function useDocLaiSauGhi() {
         qc.invalidateQueries({ queryKey: khoa }),
         qc.invalidateQueries({ queryKey: ["menu"] }),
         qc.invalidateQueries({ queryKey: ["price-quotes"] }),
+        // Nhóm lựa chọn mang danh sách món dùng nó; thêm món là danh sách ấy đổi.
+        qc.invalidateQueries({ queryKey: ["option-groups"] }),
       ]);
     }
   };
