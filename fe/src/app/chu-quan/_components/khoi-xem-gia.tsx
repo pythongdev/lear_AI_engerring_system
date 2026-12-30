@@ -20,7 +20,7 @@ function chuLyDo(l: LyDoXemGia): string {
     case "unhidden": return "Vừa hiện lại, giá có thể đã cũ";
     case "component_price": return `Giá gốc ${l.name} ${tuDen()}`;
     case "option_surcharge": return `Phụ thu món lẻ của ${l.name} ${tuDen()}`;
-    case "component_quantity": return l.from_quantity === 0 ? `${l.item_name} có thêm ${l.to_quantity} ${l.name}` : `${l.item_name}: ${l.name} từ ${l.from_quantity} thành ${l.to_quantity} phần`;
+    case "component_quantity": return l.to_quantity === 0 ? `${l.item_name} đã gỡ ${l.name}` : l.from_quantity === 0 ? `${l.item_name} có thêm ${l.to_quantity} ${l.name}` : `${l.item_name}: ${l.name} từ ${l.from_quantity} thành ${l.to_quantity} phần`;
   }
 }
 const loiXemGia = (f: ApiFailure) => f.kind !== "rejected" ? "Chưa xác nhận được kết quả. Đang đọc lại danh sách."

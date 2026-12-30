@@ -33,8 +33,8 @@ const danhMucMau = { categories: [{ menu_category_id: 1, name: "Món lẻ", hidd
   { menu_item_id: 2, item_name: "Giò", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", image_url: null, components: [tp(103, "Giò", 1, 8000, false), tp(104, "Hành phi", 1, 1000, false)] },
   { menu_item_id: 4, item_name: "Canh", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", image_url: null, components: [tp(105, "Canh", 1, 0, false)] }] }], uncategorized_items: [] };
 const comboMau = { combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, price_set_at: "2026-11-02T01:00:00Z", first_sold_at: "2026-09-01T00:00:00Z", hidden_at: null, items: [
-  { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 4, discontinued: false, surcharges: [] }, { menu_item_id: 2, item_name: "Giò", quantity: 1, discontinued: false, surcharges: [] }] }] };
-const nhomMau = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [1], prerequisite_option_ids: [], options: [
+  { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 4, discontinued: false, surcharges: [], detached_option_groups: [] }, { menu_item_id: 2, item_name: "Giò", quantity: 1, discontinued: false, surcharges: [], detached_option_groups: [] }] }] };
+const nhomMau = { option_groups: [{ option_group_id: 1, name: "Nhân", chooses_filling: true, menu_item_ids: [1], prerequisite_option_ids: [], options: [
   { menu_option_id: 1, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null }, { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null },
   { menu_option_id: 5, name: "Mộc nhĩ", surcharge_vnd: 1000, is_default: false, hidden_at: null }, { menu_option_id: 6, name: "Tôm", surcharge_vnd: 7000, is_default: false, hidden_at: "2026-10-18T02:00:00Z" }] }] };
 type TraLoi = { status: number; body?: unknown };
@@ -109,7 +109,7 @@ describe("Menu & giá — bảng", () => {
     const thuMuc = "src/app/chu-quan/_components/";
     const chua = (hook: string) => readdirSync(thuMuc).filter((f) => f.endsWith(".tsx") && new RegExp(`\\b${hook}\\(`).test(readFileSync(thuMuc + f, "utf8")));
     expect(chua("useNgungBan")).toEqual(["form-ngung-ban.tsx"]);
-    expect(chua("useDoiSoLuong")).toEqual(["form-bep-lam.tsx"]);
+    expect(chua("useLuuThanhPhan")).toEqual(["form-bep-lam.tsx"]);
     expect(chua("useDoiMuc")).toEqual(["ngan-lua-chon.tsx"]);
     const goi = (f: string) => readdirSync(thuMuc).filter((x) => x.endsWith(".tsx") && readFileSync(thuMuc + x, "utf8").includes(`"./${f}"`));
     expect(goi("hop-thoai-sua-co-ly-do")).toEqual([]);
@@ -202,13 +202,14 @@ describe("Combo cần xem lại giá (SMN-15)", () => {
   it("nói vì sao, từ bao nhiêu thành bao nhiêu; ba combo đầu, còn lại bấm xem đủ (A1)", async () => {
     moNhac([nhac(7, "Suất giò", [lyDo({ kind: "unhidden" }), giaGoc, lyDo({ kind: "option_surcharge", name: "Thịt", from_vnd: 1500, to_vnd: 1000 })]),
       nhac(8, "Suất trứng", [lyDo({ kind: "component_quantity", name: "Hành phi", item_name: "Giò", from_quantity: 0, to_quantity: 2 })]),
-      nhac(9, "Đầy đủ", [lyDo({ kind: "component_quantity", name: "Bánh", item_name: "Bánh cuốn", from_quantity: 1, to_quantity: 3 })]), nhac(10, "Suất bốn", [giaGoc])]);
+      nhac(9, "Đầy đủ", [lyDo({ kind: "component_quantity", name: "Bánh", item_name: "Bánh cuốn", from_quantity: 1, to_quantity: 3 })]), nhac(10, "Suất bốn", [lyDo({ kind: "component_quantity", name: "Giò", item_name: "Bánh cuốn", from_quantity: 1, to_quantity: 0 })])]);
     const k = await khoi();
     expect(within(k).getByRole("heading").textContent).toBe("4 combo cần xem lại giá");
     for (const chu of ["Vừa hiện lại, giá có thể đã cũ", "Giá gốc Giò từ 8.000đ lên 9.000đ", "Phụ thu món lẻ của Thịt từ 1.500đ xuống 1.000đ", "Giò có thêm 2 Hành phi", "Bánh cuốn: Bánh từ 1 thành 3 phần"]) expect(within(k).getByText(chu)).toBeTruthy();
     expect(within(k).queryByText(/Suất bốn/)).toBeNull();
     fireEvent.click(nut(k, "Xem đủ 4 combo"));
     expect(within(k).getByText(/Suất bốn/)).toBeTruthy();
+    expect(within(k).getByText("Bánh cuốn đã gỡ Giò")).toBeTruthy(); // SMN-17 A8
   });
   it("không có gì để nhắc thì không có khối; đọc hỏng thì nói (A5)", async () => {
     moNhac([]); await bang("Combo");

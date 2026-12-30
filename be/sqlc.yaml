@@ -33,6 +33,9 @@ sql:
       - internal/menu/sql/them_lua_chon
       - internal/menu/sql/an_lua_chon
       - internal/menu/sql/cap_nhat_anh
+      - internal/menu/sql/go_thanh_phan
+      - internal/menu/sql/go_nhom
+      - internal/menu/sql/go_tram
     gen:
       go:
         package: sqlcgen

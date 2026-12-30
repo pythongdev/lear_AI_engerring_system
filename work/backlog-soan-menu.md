@@ -529,7 +529,18 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — *Bếp làm* đổi số lượng, thêm và gỡ trong **một** lần lưu với một lý do: hỏng một vế thì không vế nào ghi.
 - A6 — Giá của mọi món, mọi combo đang có không đổi đồng nào sau migration: so toàn bộ bảng giá trước và sau. Chủ repo gắn nhầm rồi gỡ, thấy giá về như cũ. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-06. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-06. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `TestI009_GoThanhPhanDonCuGiuNguyen`: gỡ rồi thì lượt gọi sau 5.000đ, không việc cho thứ đã gỡ; đơn cũ giữ nguyên thành phần, giá 10.000đ, việc bếp. Bấm hai lần chỉ một vết.
+- A2 — `TestI009_NhapBuQuaMocGo`: nhập bù ngay trước một micro giây và đúng mốc gỡ, cho cả thành phần lẫn nhóm lựa chọn.
+- A3 — `TestI009_GoThanhPhanDonCuGiuNguyen`, `TestI010_GoNhomGanNham`, `TestI010_HaiNguoiCungGo`: thành phần cuối, nhóm *Nhân* khi còn phần nhận nhân, và hai người cùng gỡ đều bị giữ lại; màn nói dùng *Ngừng bán*.
+- A4, A8 — `TestI034_GoNhomKhoiMonTrongCombo`: combo giảm đúng mức của nhóm đã gỡ, `detached_option_groups` nêu tên nhóm, gắn lại thì mức cũ tính lại; gỡ thành phần thì combo cần xem lại giá, gắn lại như cũ thì tự ra.
+- A5 — `TestI010_BepLamLuuMotLan`: bốn kiểu hỏng một vế, món không đổi gì; lưu được thì một lý do cho mọi dòng. Test FE: đổi, thêm, gỡ đi trong một lệnh.
+- A7 — `TestI004_GoTramGanNham`: đơn cũ giữ hai trạm, đơn mới một trạm, trạm cuối không gỡ được, đổi trạm trong một lần lưu được.
+- A6 — bản thử: `GET /menu` (mọi món, mọi combo) trước và sau migration giống nhau từng byte. Đi thật ở 390 px: gắn nhầm Giò vào Bánh cuốn, giá đổi; gỡ ra, giá về đúng như cũ.
+- Lùi rồi lên lại: lược đồ trùng bản trước và bản sau. Ax-3: năm màn ở 320, 390 (sáng, tối), 1360 px không vi phạm. Chủ repo chưa bấm thử.
+- Duyệt (`duyet`, 2026-12-30): một lỗi tiền, đổi thành phần đúng lúc có đơn thì khách bị tính cả thứ cũ lẫn thứ mới. Dựng lại được: ba phần 5.000đ ra 36.000đ. Đã sửa bằng cách khoá và kiểm hết rồi mới ghi, gỡ trước thêm sau, mốc nối liền; `TestI009_DoiThanhPhanTrungLucDatDon` đỏ với bản cũ. Sửa thêm: gắn nhóm sai báo ở ô `attach` như hợp đồng, ngăn trạm không gắn lại trạm người khác vừa gỡ, gợi ý mức combo có test cho thứ đã gỡ.
 
 <a id="smn-18"></a>
 ## SMN-18 — Đổi tên lựa chọn, đổi lựa chọn mặc định

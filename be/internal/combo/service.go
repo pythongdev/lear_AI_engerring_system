@@ -24,6 +24,8 @@ type Mon struct {
 	Name         string `json:"item_name"`
 	Discontinued bool   `json:"discontinued"`
 	Surcharges   []Muc  `json:"surcharges"`
+	// Nhóm combo đã đặt mức mà món không còn mang (SMN-17): mức ấy không tính tiền cho tới khi gắn nhóm về.
+	DetachedGroups []string `json:"detached_option_groups"`
 }
 
 // Muc là mức chủ quán đặt cho một lựa chọn của một món trong combo; cặp chưa đặt không có mặt (0đ, U-096).

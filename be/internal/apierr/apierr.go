@@ -245,6 +245,9 @@ const (
 	CodeMenuOptionIsDefault       Code = "menu_option_is_default"
 	CodeMenuComponentNotFound     Code = "menu_component_not_found"
 	CodeMenuItemComponentNotFound Code = "menu_item_component_not_found"
+	CodeMenuItemNeedsComponent    Code = "menu_item_needs_component"
+	CodeMenuItemNeedsOptionGroup  Code = "menu_item_needs_option_group"
+	CodeMenuComponentNeedsStation Code = "menu_component_needs_station"
 	CodeMenuItemDiscontinued      Code = "menu_item_discontinued"
 	CodeMenuItemNotDiscontinued   Code = "menu_item_not_discontinued"
 	CodeOptionCombinationInvalid  Code = "option_combination_invalid"
@@ -472,6 +475,9 @@ var statusOf = map[Code]int{
 	CodeMenuOptionIsDefault:       409,
 	CodeMenuComponentNotFound:     404,
 	CodeMenuItemComponentNotFound: 404,
+	CodeMenuItemNeedsComponent:    409,
+	CodeMenuItemNeedsOptionGroup:  409,
+	CodeMenuComponentNeedsStation: 409,
 	CodeMenuItemDiscontinued:      409,
 	CodeMenuItemNotDiscontinued:   409,
 	CodeOptionCombinationInvalid:  422,
@@ -631,6 +637,8 @@ var constraintCodes = map[string]Code{
 	"menu_item_option_group_once_key":                  CodeMenuItemOptionGroupConflict,
 	"menu_component_station_once_key":                  CodeMenuComponentStationConflict,
 	"menu_component_name_key":                          CodeMenuComponentNameConflict,
+	"menu_item_active_component_check":                 CodeMenuItemNeedsComponent,
+	"menu_component_active_station_check":              CodeMenuComponentNeedsStation,
 	"menu_item_name_not_blank_check":                   CodeInvalidRequest,
 	"menu_component_name_not_blank_check":              CodeInvalidRequest,
 	"menu_component_base_price_non_negative_check":     CodeInvalidRequest,

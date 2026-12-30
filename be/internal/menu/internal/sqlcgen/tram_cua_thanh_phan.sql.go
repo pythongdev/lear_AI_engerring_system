@@ -10,7 +10,7 @@ import (
 )
 
 const tramCuaThanhPhan = `-- name: TramCuaThanhPhan :many
-SELECT station_code FROM menu_component_station WHERE menu_component_id = $1 ORDER BY id
+SELECT station_code FROM menu_component_station WHERE menu_component_id = $1 AND retired_at IS NULL ORDER BY id
 `
 
 func (q *Queries) TramCuaThanhPhan(ctx context.Context, menuComponentID int64) ([]string, error) {

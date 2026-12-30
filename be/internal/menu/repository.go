@@ -109,6 +109,7 @@ type LuaChonNhom struct {
 type NhomLuaChon struct {
 	OptionGroupID         int64         `json:"option_group_id"`
 	Name                  string        `json:"name"`
+	ChoosesFilling        bool          `json:"chooses_filling"`
 	MenuItemIDs           []int64       `json:"menu_item_ids"`
 	PrerequisiteOptionIDs []int64       `json:"prerequisite_option_ids"`
 	Options               []LuaChonNhom `json:"options"`
@@ -207,19 +208,24 @@ func (r repository) khoaDungLai(ctx context.Context, id int64, field string) (bo
 // phaiCoNhom: món sắp nhận một phần có nhân thì khách phải có chỗ chọn nhân (§4.8 ca 14).
 func (r repository) phaiCoNhom(ctx context.Context, mon int64, o string) error {
 	co, err := r.q.NhomCuaMon(ctx, mon)
-	if err == nil && len(co) == 0 {
+	if err != nil {
+		return err
+	}
+	// Có nhóm Rau thôi chưa đủ: phải là nhóm mang dấu chọn nhân (SMN-17).
+	du, err := r.q.CoNhomNhan(ctx, co)
+	if err == nil && !du {
 		return saiO(o)
 	}
 	return err
 }
 
-// ganNhom gắn các nhóm mới vào món đã mang nhóm co. Nhóm không có thật, hay nhóm sẽ không bao giờ hiện, thì từ chối cả lượt.
-func (r repository) ganNhom(ctx context.Context, mon int64, co, moi []int64) error {
+// ganNhom gắn các nhóm mới (o là ô của hợp đồng để báo lỗi) vào món đã mang nhóm co. Nhóm không có thật, hay nhóm sẽ không bao giờ hiện, thì từ chối cả lượt.
+func (r repository) ganNhom(ctx context.Context, mon int64, co, moi []int64, o string) error {
 	xep := slices.Clone(moi)
 	slices.Sort(xep)
 	for _, g := range xep {
 		if err := r.khoaNhom(ctx, g); errors.Is(err, pgx.ErrNoRows) {
-			return saiO("option_group_ids")
+			return saiO(o)
 		} else if err != nil {
 			return err
 		}
@@ -230,7 +236,7 @@ func (r repository) ganNhom(ctx context.Context, mon int64, co, moi []int64) err
 	}
 	for _, g := range thieu {
 		if slices.Contains(moi, g) {
-			return saiO("option_group_ids")
+			return saiO(o)
 		}
 	}
 	for _, g := range moi {
@@ -252,4 +258,18 @@ func xoaMocNgungBan(ctx context.Context, tx pgx.Tx, id int64) (int64, error) {
 
 func (r repository) khoaMonBanLai(ctx context.Context, id int64) (sqlcgen.KhoaMonBanLaiRow, error) {
 	return r.q.KhoaMonBanLai(ctx, id)
+}
+
+type phanCuaMon = sqlcgen.ThanhPhanCuaMonRow
+
+func (r repository) rutThanhPhan(ctx context.Context, mon, tp int64) error {
+	return r.q.RutThanhPhan(ctx, sqlcgen.RutThanhPhanParams{MenuItemID: mon, MenuComponentID: tp})
+}
+
+func (r repository) rutNhom(ctx context.Context, mon, nhom int64) error {
+	return r.q.RutNhom(ctx, sqlcgen.RutNhomParams{MenuItemID: mon, OptionGroupID: nhom})
+}
+
+func (r repository) rutTram(ctx context.Context, tp int64, tram string) error {
+	return r.q.RutTram(ctx, sqlcgen.RutTramParams{MenuComponentID: tp, StationCode: tram})
 }

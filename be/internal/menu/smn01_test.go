@@ -32,7 +32,7 @@ func (k khung) nenNhan(t *testing.T) nenNhan {
 	n.dm = k.id(t, `INSERT INTO shop.menu_category(name,person_id) VALUES ($1,$2) RETURNING id`, t.Name(), n.chu)
 	n.banh = k.id(t, `INSERT INTO shop.menu_component(name,base_price_vnd,takes_filling) VALUES ($1,3000,true) RETURNING id`, n.ten+" bánh")
 	k.tram(t, n.banh, "trang_banh", "gap_banh")
-	n.nhan = k.id(t, `INSERT INTO shop.option_group(name) VALUES ($1) RETURNING id`, n.ten+" nhân")
+	n.nhan = k.id(t, `INSERT INTO shop.option_group(name,chooses_filling) VALUES ($1,true) RETURNING id`, n.ten+" nhân")
 	k.id(t, `INSERT INTO shop.menu_option(option_group_id,name,surcharge_vnd,is_default) VALUES ($1,'chay',0,true) RETURNING id`, n.nhan)
 	n.thit = k.id(t, `INSERT INTO shop.menu_option(option_group_id,name,surcharge_vnd) VALUES ($1,'thịt',1000) RETURNING id`, n.nhan)
 	n.luong = k.id(t, `INSERT INTO shop.option_group(name) VALUES ($1) RETURNING id`, n.ten+" lượng")

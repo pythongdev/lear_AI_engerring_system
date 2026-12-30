@@ -39,11 +39,11 @@ const mauCombo: MenuComboList = {
     combo(5, "Combo Đầy đủ", 45000, [
       { menu_item_id: 11, item_name: "Bánh cuốn trứng", quantity: 2, discontinued: false, surcharges: [
         { menu_option_id: 3, option_group_name: "Nhân", option_name: "Thịt", surcharge_vnd: 2000 },
-      ] },
-      { menu_item_id: 20, item_name: "Chả quế", quantity: 1, discontinued: true, surcharges: [] },
+      ], detached_option_groups: [] },
+      { menu_item_id: 20, item_name: "Chả quế", quantity: 1, discontinued: true, surcharges: [], detached_option_groups: [] },
     ]),
     combo(4, "Combo Chay", 30000, [
-      { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 1, discontinued: false, surcharges: [] },
+      { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 1, discontinued: false, surcharges: [], detached_option_groups: [] },
     ]),
   ],
 };
@@ -308,6 +308,12 @@ describe("trang combo — lập ba bước (SMN-04)", () => {
     fireEvent.click(await dongCombo("Combo Đầy đủ"));
     expect(within(await screen.findByRole("dialog")).queryByText(/Phụ thu đang 0đ/)).toBeNull();
   });
+  it("SMN-17 A4: món trong combo đã gỡ nhóm có đặt mức thì trang nói mức ấy không còn tính", async () => {
+    const { combos: [dau, ...sau] } = mauCombo;
+    moTrang({ doc: () => ({ status: 200, body: { combos: [{ ...dau, items: [{ ...dau.items[0], surcharges: [], detached_option_groups: ["Nhân"] }, dau.items[1]] }, ...sau] } }) });
+    fireEvent.click(await dongCombo("Combo Đầy đủ"));
+    expect(within(await screen.findByRole("dialog")).getByText(/Bánh cuốn trứng đã gỡ nhóm Nhân\. Mức phụ thu.*không còn tính/)).toBeTruthy();
+  });
 });
 
 describe("trang combo — đổi giá và ẩn", () => {
@@ -371,7 +377,7 @@ describe("trang combo — đổi giá và ẩn", () => {
 // Lựa chọn theo món đọc từ GET /option-groups (menu_item_ids), bỏ lựa chọn đã ẩn; chỉ gửi cặp đã đổi, kèm lý do.
 describe("trang combo — đặt phụ thu theo món (T-211)", () => {
   const nhom: components["schemas"]["OptionGroupsAdmin"] = { option_groups: [
-    { option_group_id: 1, name: "Nhân", menu_item_ids: [11, 12], prerequisite_option_ids: [], options: [
+    { option_group_id: 1, name: "Nhân", chooses_filling: true, menu_item_ids: [11, 12], prerequisite_option_ids: [], options: [
       { menu_option_id: 2, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null },
       { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null },
       { menu_option_id: 6, name: "Thịt + nấm", surcharge_vnd: 1000, is_default: false, hidden_at: "2026-10-19T03:00:00Z" },
@@ -427,7 +433,7 @@ describe("trang combo — đặt phụ thu theo món (T-211)", () => {
 });
 
 describe("SMN-10 — Sửa combo báo trước", () => {
-  const nhom = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [11, 12], prerequisite_option_ids: [], options: [
+  const nhom = { option_groups: [{ option_group_id: 1, name: "Nhân", chooses_filling: true, menu_item_ids: [11, 12], prerequisite_option_ids: [], options: [
     { menu_option_id: 2, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null }, { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null }] }] };
   const haiMon = { ...mauCombo.combos[0], items: [mauCombo.combos[0].items[0], mauCombo.combos[1].items[0]] };
   const LY_DO = { trong: null, ngoai: "outside_selling_hours", tam: "order_intake_paused" } as const;
@@ -632,8 +638,8 @@ describe("SMN-09 — giá theo nhân", () => {
     options: options.map(([menu_option_id, option_name, is_default]) => ({ menu_option_id, option_name, is_default })) });
   const nhan = [nhom(2, "Lượng nhân", [3, 5], [[8, "Thường", true], [9, "Nhiều nhân", false]]), nhom(1, "Nhân", [], [[1, "Chay", false], [3, "Thịt", true], [5, "Mộc nhĩ", false]])];
   const menuCombo = { categories: [], items: [], combos: [{ menu_combo_id: 4, name: "Combo Chay", price_vnd: 30000, image_url: null, items: [
-    { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 3, option_groups: nhan, surcharges: [] },
-    { menu_item_id: 30, item_name: "Canh", quantity: 1, option_groups: [nhom(3, "Rau", [], [[20, "Ít rau", true]])], surcharges: [] }] }] };
+    { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 3, option_groups: nhan, surcharges: [], detached_option_groups: [] },
+    { menu_item_id: 30, item_name: "Canh", quantity: 1, option_groups: [nhom(3, "Rau", [], [[20, "Ít rau", true]])], surcharges: [], detached_option_groups: [] }] }] };
   const suat = (nhanIds: number[]) => ({ menu_combo_id: 4, quantity: 1, portions: [{ menu_item_id: 12, quantity: 3, option_ids: nhanIds }, { menu_item_id: 30, quantity: 1, option_ids: [20] }] });
   function moGia(gia: TraLoi) {
     return voiBackend(<Page />, (g) => {
@@ -671,8 +677,8 @@ describe("T-309 — cập nhật từng combo", () => {
   it("mỗi combo có nút cập nhật; form điền sẵn và gửi tên, giá, thành phần cùng lý do", async () => {
     const goi = moTrang({ ghi: (g) => g.method === "PUT" && g.path === "/menu-combos/5"
       ? { status: 200, body: combo(5, "Combo Đầy đủ mới", 52000, [
-        { menu_item_id: 11, item_name: "Bánh cuốn trứng", quantity: 3, discontinued: false, surcharges: [] },
-        { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 1, discontinued: false, surcharges: [] },
+        { menu_item_id: 11, item_name: "Bánh cuốn trứng", quantity: 3, discontinued: false, surcharges: [], detached_option_groups: [] },
+        { menu_item_id: 12, item_name: "Bánh cuốn chay", quantity: 1, discontinued: false, surcharges: [], detached_option_groups: [] },
       ]) } : { status: 599, body: { code: "khong_co_trong_hop_dong" } } });
     await dongCombo("Combo Đầy đủ");
     const form = await mo("Sửa Combo Đầy đủ");
@@ -704,7 +710,7 @@ describe("T-315 — sửa combo và ảnh", () => {
       if (g.path === "/menu-combos/surcharge-suggestions") return { status: 200, body: mauGoiY };
       if (g.path === "/menu") return { status: 200, body: mauMenu };
       if (g.path === "/order-intake/status") return { status: 200, body: { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } };
-      return { status: 200, body: { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [12],
+      return { status: 200, body: { option_groups: [{ option_group_id: 1, name: "Nhân", chooses_filling: true, menu_item_ids: [12],
         prerequisite_option_ids: [], options: [{ menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null }] }] } };
     });
     const form = await mo("Sửa Combo Chay");

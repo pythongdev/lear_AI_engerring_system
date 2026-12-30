@@ -392,7 +392,7 @@ for my $f (@fam) {
 print "\n-- §4.4 nhóm tuỳ chọn; phụ thu cột Món lẻ = cho MỖI phần nhận nhân (§4.6 luật 5);\n";
 print "-- mặc định của nhóm đọc từ §4.6 luật 8 — chỉ để màn gọi món chọn sẵn (ADR-094).\n";
 for my $g (@grp) {
-  printf "INSERT INTO option_group (name) VALUES (%s);\n", sqlq($g->{name});
+  printf "INSERT INTO option_group (name, chooses_filling) VALUES (%s, %s);\n", sqlq($g->{name}), $g->{name} eq 'Nhân' ? 'true' : 'false';
   for (@{ $g->{opt} }) {
     printf "INSERT INTO menu_option (option_group_id, name, surcharge_vnd, is_default)"
       . " SELECT id, %s, %d, %s FROM option_group WHERE name = %s;\n", sqlq($_->[0]), $_->[1],

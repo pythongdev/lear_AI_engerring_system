@@ -28,7 +28,8 @@ menu_item_component_tai_moc AS (
  SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
  (COALESCE(v.before_image, to_jsonb(goc))->>'menu_item_id')::bigint AS menu_item_id,
  (COALESCE(v.before_image, to_jsonb(goc))->>'menu_component_id')::bigint AS menu_component_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'quantity')::integer AS quantity
+ (COALESCE(v.before_image, to_jsonb(goc))->>'quantity')::integer AS quantity,
+ (COALESCE(v.before_image, to_jsonb(goc))->>'retired_at')::timestamptz AS retired_at
  FROM menu_item_component goc
  LEFT JOIN vet v ON v.target_table_code = 'menu_item_component' AND v.target_row = goc.id
  WHERE goc.created_at <= COALESCE($3::timestamptz, now())
@@ -55,7 +56,8 @@ menu_option_tai_moc AS (
 menu_item_option_group_tai_moc AS (
  SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
  (COALESCE(v.before_image, to_jsonb(goc))->>'menu_item_id')::bigint AS menu_item_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'option_group_id')::bigint AS option_group_id
+ (COALESCE(v.before_image, to_jsonb(goc))->>'option_group_id')::bigint AS option_group_id,
+ (COALESCE(v.before_image, to_jsonb(goc))->>'retired_at')::timestamptz AS retired_at
  FROM menu_item_option_group goc
  LEFT JOIN vet v ON v.target_table_code = 'menu_item_option_group' AND v.target_row = goc.id
  WHERE goc.created_at <= COALESCE($3::timestamptz, now())
@@ -73,7 +75,7 @@ SELECT m.name, COALESCE(m.discontinued_at <= COALESCE($3::timestamptz, now()), f
    'menu_component_id', c.id, 'component_name', c.name, 'quantity', ic.quantity,
    'takes_filling', c.takes_filling, 'base_price_vnd', c.base_price_vnd) ORDER BY ic.id), '[]'::jsonb)
   FROM menu_item_component_tai_moc ic JOIN menu_component_tai_moc c ON c.id = ic.menu_component_id
-  WHERE ic.menu_item_id = m.id)::jsonb AS thanh_phan,
+  WHERE ic.menu_item_id = m.id AND (ic.retired_at IS NULL OR ic.retired_at > COALESCE($3::timestamptz, now())))::jsonb AS thanh_phan,
  (SELECT COALESCE(jsonb_agg(jsonb_build_object(
  'option_group_id', g.id, 'option_group_name', g.name,
  'prerequisite_option_ids', (SELECT COALESCE(jsonb_agg(p.menu_option_id ORDER BY p.menu_option_id), '[]'::jsonb)
@@ -82,7 +84,7 @@ SELECT m.name, COALESCE(m.discontinued_at <= COALESCE($3::timestamptz, now()), f
    'menu_option_id', o.id, 'option_name', o.name, 'is_default', o.is_default) ORDER BY o.id), '[]'::jsonb)
    FROM menu_option_tai_moc o WHERE o.option_group_id = g.id AND NOT o.an)) ORDER BY g.id), '[]'::jsonb)
  FROM menu_item_option_group_tai_moc ig JOIN option_group_tai_moc g ON g.id = ig.option_group_id
- WHERE ig.menu_item_id = $1::bigint)::jsonb AS nhom,
+ WHERE ig.menu_item_id = $1::bigint AND (ig.retired_at IS NULL OR ig.retired_at > COALESCE($3::timestamptz, now())))::jsonb AS nhom,
  (SELECT COALESCE(jsonb_agg(jsonb_build_object(
    'menu_option_id', o.id, 'option_group_id', g.id, 'option_group_name', g.name,
    'option_name', o.name, 'surcharge_vnd', o.surcharge_vnd, 'hidden', o.an) ORDER BY o.id), '[]'::jsonb)

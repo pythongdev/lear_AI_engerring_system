@@ -118,6 +118,9 @@ chuyển sang trạng thái dừng, không bị xoá.
 `U-048` (2026-09-08): bản trước nói *"đúng một việc cho trạm `canh`"*, hết đúng từ khi canh thành
 một dòng menu khách chọn số lượng (`work/findings.md` **F-036**).*
 
+Gỡ một thành phần khỏi món hay một trạm khỏi thành phần chỉ đổi lượt gọi **sau** đó; việc đã sinh giữ nguyên. Món phải còn ít nhất một thành phần, thành phần đã có trạm thì phải còn ít nhất một trạm.
+*(Thêm 2026-12-30, Claude Code, `SMN-17`, ADR-190 điểm 11.)*
+
 **Why:**
 Hai nửa của cùng một luật. Nổ thiếu thì bếp làm thiếu: một dòng "Combo ×2" mơ hồ không cho ai biết
 phải tráng sáu cái bánh, và **mọi suất bán đều kèm bánh cuốn**, không riêng combo
@@ -362,6 +365,8 @@ hay thêm tuỳ chọn để biến nó thành hợp lệ rồi cho đơn đi ti
 năm kênh của `docs/product/0-ba/ban-hang/02-kenh-ban.md` §2 — đơn khách tự bấm và đơn nhân viên nhập hộ như nhau. Khi chủ
 quán sửa menu làm một tổ hợp đang hợp lệ trở thành không hợp lệ, luật áp cho đơn **mới** kể từ lúc
 lưu; đơn **cũ** mang tổ hợp ấy không bị sửa lại và không bị đánh dấu hỏng (I-009).
+
+Món có phần nhận nhân luôn mang ít nhất một nhóm để khách chọn nhân, nên không gỡ được nhóm ấy khi phần nhận nhân còn đó. *(Thêm 2026-12-30, Claude Code, `SMN-17`, ADR-190 điểm 11.)*
 
 **Why:**
 Bếp nhận một phiếu mâu thuẫn là **hỏng món**: *"chay"* và *"nhiều nhân"* trên cùng một dòng không

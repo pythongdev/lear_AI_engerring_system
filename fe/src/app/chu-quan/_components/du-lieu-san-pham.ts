@@ -34,7 +34,8 @@ function useDocLaiSauGhi() {
   const qc = useQueryClient();
   return async (r: ApiResult<unknown>) => {
     if (r.ok || (r.failure.kind === "rejected" &&
-      (r.failure.code.endsWith("_not_found") || ["menu_category_hidden", "menu_item_discontinued", "menu_item_not_discontinued"].includes(r.failure.code)))) {
+      (r.failure.code.endsWith("_not_found") || ["menu_category_hidden", "menu_item_discontinued", "menu_item_not_discontinued",
+        "menu_item_component_conflict", "menu_item_needs_component", "menu_item_needs_option_group", "menu_component_needs_station"].includes(r.failure.code)))) {
       await Promise.all([
         qc.invalidateQueries({ queryKey: khoa }),
         qc.invalidateQueries({ queryKey: ["menu"] }),
@@ -103,6 +104,9 @@ export function loiSanPham(failure: ApiFailure) {
   if (failure.kind !== "rejected") return "Chưa xác nhận được kết quả. Hãy đọc lại danh sách để kiểm tra.";
   switch (failure.code) {
     case "menu_item_component_conflict": return "Thành phần đã có trong món.";
+    case "menu_item_needs_component": return "Món phải còn ít nhất một thành phần. Không bán món này nữa thì dùng Ngừng bán.";
+    case "menu_item_needs_option_group": return "Chưa gỡ được. Món có phần nhận nhân thì phải giữ nhóm để khách chọn nhân. Nhóm chỉ hiện sau một nhóm khác thì phải gỡ cùng nhóm ấy.";
+    case "menu_component_needs_station": return "Phải còn ít nhất một trạm, không thì bếp không thấy việc.";
     case "menu_item_already_in_category": return "Món đã ở danh mục này.";
     case "menu_item_not_discontinued": return "Món đang bán rồi. Đang đọc lại danh sách.";
     case "menu_item_discontinued": return "Món đã ngừng bán rồi. Đang đọc lại danh sách.";
@@ -142,23 +146,24 @@ export function useDoiGiaThanhPhan(menu_component_id: number) {
     params: { path: { menu_component_id } }, body,
   })), retry: false, onSuccess });
 }
-export function useDoiSoLuong(menu_item_id: number) {
+/** Ba lần lưu của ngăn món (SMN-17): đổi, gắn, gỡ đi chung một lệnh, hỏng thì chưa gì được lưu. */
+export function useLuuThanhPhan(menu_item_id: number) {
   const api = useApi();
   const onSuccess = useDocLaiSauGhi();
-  return useMutation({ mutationFn: ({ menu_component_id, ...body }: components["schemas"]["ItemComponentChange"] & { menu_component_id: number }) =>
-    call(api.PUT("/menu-items/{menu_item_id}/components/{menu_component_id}", { params: { path: { menu_item_id, menu_component_id } }, body })), retry: false, onSuccess });
+  return useMutation({ mutationFn: (body: components["schemas"]["ItemComponentSet"]) =>
+    call(api.PUT("/menu-items/{menu_item_id}/components", { params: { path: { menu_item_id } }, body })), retry: false, onSuccess });
 }
-export function useGanNhom(menu_item_id: number) {
+export function useLuuNhom(menu_item_id: number) {
   const api = useApi();
   const onSuccess = useDocLaiSauGhi();
-  return useMutation({ mutationFn: (body: components["schemas"]["MenuItemOptionGroupAdd"]) =>
-    call(api.POST("/menu-items/{menu_item_id}/option-groups", { params: { path: { menu_item_id } }, body })), retry: false, onSuccess });
+  return useMutation({ mutationFn: (body: components["schemas"]["MenuItemOptionGroupSet"]) =>
+    call(api.PUT("/menu-items/{menu_item_id}/option-groups", { params: { path: { menu_item_id } }, body })), retry: false, onSuccess });
 }
-export function useGanTram() {
+export function useLuuTram() {
   const api = useApi();
   const onSuccess = useDocLaiSauGhi();
-  return useMutation({ mutationFn: ({ menu_component_id, ...body }: components["schemas"]["MenuComponentStationAdd"] & { menu_component_id: number }) =>
-    call(api.POST("/menu-components/{menu_component_id}/stations", { params: { path: { menu_component_id } }, body })), retry: false, onSuccess });
+  return useMutation({ mutationFn: ({ menu_component_id, ...body }: components["schemas"]["MenuComponentStationSet"] & { menu_component_id: number }) =>
+    call(api.PUT("/menu-components/{menu_component_id}/stations", { params: { path: { menu_component_id } }, body })), retry: false, onSuccess });
 }
 /** Backend nói quán có đang trong giờ bán không; chưa đọc được thì coi như đang bán, thà nhắc thừa. */
 /** Cửa sửa combo khoá trong giờ bán. Quán tạm dừng nhận đơn hay đọc hỏng thì không biết giờ nào: `null`, chỉ nhắc chứ không khoá. */

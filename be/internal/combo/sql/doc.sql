@@ -18,7 +18,13 @@ SELECT jsonb_build_object('combos', coalesce((SELECT jsonb_agg(jsonb_build_objec
  'surcharges', coalesce((SELECT jsonb_agg(jsonb_build_object('menu_option_id', o.id, 'option_group_name', g.name,
  'option_name', o.name, 'surcharge_vnd', s.surcharge_vnd) ORDER BY o.id)
  FROM menu_combo_item_option_surcharge s JOIN menu_option o ON o.id = s.menu_option_id
- JOIN option_group g ON g.id = o.option_group_id WHERE s.menu_combo_item_id = x.id), '[]'::jsonb)) ORDER BY x.id)
+ JOIN option_group g ON g.id = o.option_group_id
+ JOIN menu_item_option_group ig ON ig.menu_item_id = x.menu_item_id AND ig.option_group_id = g.id AND ig.retired_at IS NULL
+ WHERE s.menu_combo_item_id = x.id), '[]'::jsonb),
+ 'detached_option_groups', coalesce((SELECT jsonb_agg(DISTINCT g.name) FROM menu_combo_item_option_surcharge s
+ JOIN menu_option o ON o.id = s.menu_option_id JOIN option_group g ON g.id = o.option_group_id
+ WHERE s.menu_combo_item_id = x.id AND NOT EXISTS (SELECT 1 FROM menu_item_option_group ig
+  WHERE ig.menu_item_id = x.menu_item_id AND ig.option_group_id = g.id AND ig.retired_at IS NULL)), '[]'::jsonb)) ORDER BY x.id)
  FROM menu_combo_item x JOIN menu_item m ON m.id = x.menu_item_id
  WHERE x.menu_combo_id = c.id AND x.retired_at IS NULL), '[]'::jsonb)) ORDER BY c.name, c.id)
  FROM combos c), '[]'::jsonb))::jsonb AS result;

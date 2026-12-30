@@ -218,10 +218,10 @@ func (s *Service) ThemMon(ctx context.Context, nguoi int64, ten string, dm int64
 				return e
 			}
 		}
-		if nhanNhan && len(nhom) == 0 {
-			return saiO("option_group_ids")
+		if e = r.ganNhom(ctx, out.MenuItemID, nil, nhom, "option_group_ids"); e != nil || !nhanNhan {
+			return e
 		}
-		return r.ganNhom(ctx, out.MenuItemID, nil, nhom)
+		return r.phaiCoNhom(ctx, out.MenuItemID, "option_group_ids")
 	})
 	return
 }
@@ -245,7 +245,7 @@ func (s *Service) GanNhom(ctx context.Context, nguoi, mon int64, nhom []int64, l
 		if e = r.khaiLyDo(ctx, strings.TrimSpace(lyDo)); e != nil {
 			return e
 		}
-		if e = r.ganNhom(ctx, mon, co, nhom); e != nil {
+		if e = r.ganNhom(ctx, mon, co, nhom, "option_group_ids"); e != nil {
 			return e
 		}
 		out = NhomCuaMon{MenuItemID: mon, OptionGroupIDs: append(co, nhom...)}
@@ -273,12 +273,8 @@ func (s *Service) GanTram(ctx context.Context, nguoi, tp int64, tram []string, l
 			return e
 		}
 		if !row.CoTram {
-			dangMo, e := r.q.DonDangMoChuaCoViec(ctx, tp)
-			if e != nil {
+			if e = r.khongDonDangCho(ctx, tp); e != nil {
 				return e
-			}
-			if dangMo {
-				return apierr.Error{Code: apierr.CodeMenuComponentInOpenOrder}
 			}
 		}
 		if e = r.khaiLyDo(ctx, strings.TrimSpace(lyDo)); e != nil {

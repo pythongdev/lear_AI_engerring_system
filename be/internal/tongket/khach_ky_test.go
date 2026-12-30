@@ -118,7 +118,7 @@ DECLARE g bigint; m bigint; a bigint; xoa bigint; b bigint; o bigint;
 BEGIN
  INSERT INTO dining_table(label) VALUES('tky08 bàn');
  INSERT INTO menu_component(name,base_price_vnd,takes_filling) VALUES('tky08 bánh',1,true);
- INSERT INTO option_group(name) VALUES('tky08 Nhân') RETURNING id INTO g;
+ INSERT INTO option_group(name,chooses_filling) VALUES('tky08 Nhân',true) RETURNING id INTO g;
  INSERT INTO menu_option(option_group_id,name,surcharge_vnd) VALUES(g,'tky08 thịt',0),(g,'tky08 chay',0);
  INSERT INTO menu_item(name) VALUES('tky08 món') RETURNING id INTO m;
  INSERT INTO menu_combo(name,price_vnd) VALUES('tky08 giò',100),('tky08 trứng',100);

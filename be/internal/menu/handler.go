@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -21,8 +22,11 @@ func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.POST("/menu-items", h.themMon)
 	r.POST("/menu-items/:menu_item_id/components", h.themThanhPhanMon)
+	r.PUT("/menu-items/:menu_item_id/components", h.datThanhPhan)
 	r.POST("/menu-items/:menu_item_id/option-groups", h.ganNhom)
+	r.PUT("/menu-items/:menu_item_id/option-groups", h.datNhom)
 	r.POST("/menu-components/:menu_component_id/stations", h.ganTram)
+	r.PUT("/menu-components/:menu_component_id/stations", h.datTram)
 	r.PUT("/menu-items/:menu_item_id", h.doiTenMon)
 	r.PUT("/menu-items/:menu_item_id/image", h.capNhatAnh)
 	r.GET("/menu-items/:menu_item_id/image", h.docAnh)
@@ -643,4 +647,108 @@ func (h handler) banLai(c *gin.Context) {
 	}
 	out, err := h.svc.BanLai(c.Request.Context(), nguoi(c), id, yc.Reason)
 	traVe(c, err, out)
+}
+
+func (h handler) datThanhPhan(c *gin.Context) {
+	id, ok := docID(c, "menu_item_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		Components []SoPhan `json:"components"`
+		Reason     string   `json:"reason"`
+	}
+	if !docJSON(c, &p) {
+		return
+	}
+	if len(p.Components) == 0 {
+		saiTruong(c, "components")
+		return
+	}
+	da := map[int64]bool{}
+	for i, x := range p.Components {
+		if x.MenuComponentID < 1 || da[x.MenuComponentID] {
+			saiTruong(c, fmt.Sprintf("components[%d].menu_component_id", i))
+			return
+		}
+		if x.Quantity == nil || *x.Quantity < 0 {
+			saiTruong(c, fmt.Sprintf("components[%d].quantity", i))
+			return
+		}
+		da[x.MenuComponentID] = true
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, err := h.svc.DatThanhPhan(c.Request.Context(), nguoi(c), id, p.Components, p.Reason)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) datNhom(c *gin.Context) {
+	id, ok := docID(c, "menu_item_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		Attach []int64 `json:"attach"`
+		Detach []int64 `json:"detach"`
+		Reason string  `json:"reason"`
+	}
+	if !docJSON(c, &p) {
+		return
+	}
+	switch {
+	case !maHopLe(p.Attach):
+		saiTruong(c, "attach")
+		return
+	case !maHopLe(p.Detach) || len(p.Attach)+len(p.Detach) == 0 || slices.ContainsFunc(p.Detach, func(g int64) bool { return slices.Contains(p.Attach, g) }):
+		saiTruong(c, "detach")
+		return
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, err := h.svc.DatNhom(c.Request.Context(), nguoi(c), id, p.Attach, p.Detach, p.Reason)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) datTram(c *gin.Context) {
+	id, ok := docID(c, "menu_component_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		Attach []string `json:"attach"`
+		Detach []string `json:"detach"`
+		Reason string   `json:"reason"`
+	}
+	if !docJSON(c, &p) {
+		return
+	}
+	switch {
+	case len(p.Attach) > 0 && !tramHopLe(p.Attach):
+		saiTruong(c, "attach")
+		return
+	case len(p.Detach) > 0 && !tramHopLe(p.Detach), len(p.Attach)+len(p.Detach) == 0,
+		slices.ContainsFunc(p.Detach, func(t string) bool { return slices.Contains(p.Attach, t) }):
+		saiTruong(c, "detach")
+		return
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, err := h.svc.DatTram(c.Request.Context(), nguoi(c), id, p.Attach, p.Detach, p.Reason)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
 }

@@ -21,7 +21,7 @@ import { FormThemThanhPhan } from "./form-them-thanh-phan";
 import { vienRo } from "./khung-trang";
 
 type Phan = "ten" | "bep" | "chon" | "anh" | "ban";
-/** `con` là biểu mẫu nào của phần Bếp làm: số lượng, thêm thành phần, hay mã thành phần cần gắn trạm. */
+/** `con` là biểu mẫu nào của phần Bếp làm: vắng là sửa cả phần, *them* là tạo thành phần, số là mã thành phần cần sửa trạm. */
 type DangMo = { phan: Phan; con?: "them" | number } | null;
 
 /** Giá món chưa bán, để soát trước khi bán: số của chính hàm giá khách sẽ gặp. */
@@ -85,16 +85,16 @@ export function NganMon({ mon, danhMuc, categories, thanhPhan, nguon, dong, daLu
         {muc("Tên và danh mục", nutSua("ten", "tên và danh mục"), mo?.phan === "ten"
           ? <FormTenDanhMuc mon={mon} categories={categories} danhMucId={danhMuc?.menu_category_id} xong={xong("ten")} thoi={thoi} />
           : <p>{mon.item_name}<span className="block text-sm text-muted-foreground">{danhMuc?.name ?? "Chưa xếp danh mục"}</span></p>, "ten")}
-        {muc("Bếp làm", !!mon.components.length && nutSua("bep", "số phần"), mo?.phan === "bep"
+        {muc("Bếp làm", !!mon.components.length && nutSua("bep", "bếp làm"), mo?.phan === "bep"
           ? tpTram ? <FormTram tp={tpTram} xong={xong("bep")} thoi={thoi} />
             : mo.con === "them" ? <FormThemThanhPhan mon={mon} components={thanhPhan} xong={xong("bep")} thoi={thoi} />
-            : <FormSoPhan mon={mon} xong={xong("bep")} thoi={thoi} />
+            : <FormSoPhan mon={mon} thanhPhan={thanhPhan} themDuoc={tt !== "ngung"} xong={xong("bep")} thoi={thoi} />
           : <><ul className="space-y-2">{mon.components.map((c) => <li key={c.menu_component_id} className="flex flex-wrap items-center justify-between gap-2">
               <p>{c.quantity} × {c.component_name}<span className="block text-sm text-muted-foreground">
                 {[tenCacTram(c.station_codes) || "Chưa có trạm nào, bếp không thấy việc", c.takes_filling && "nhận nhân"].filter(Boolean).join(", ")}</span></p>
-              {c.station_codes.length === 0 && <Button variant="outline" className="min-h-11" aria-label={`Gắn trạm ${c.component_name}`} onClick={() => moPhan({ phan: "bep", con: c.menu_component_id })}>Gắn trạm</Button>}</li>)}</ul>
+              <Button variant="outline" className="min-h-11" aria-label={`${c.station_codes.length ? "Sửa" : "Gắn"} trạm ${c.component_name}`} onClick={() => moPhan({ phan: "bep", con: c.menu_component_id })}>{c.station_codes.length ? "Sửa trạm" : "Gắn trạm"}</Button></li>)}</ul>
             {tt !== "ngung" && <Button variant="outline" className="min-h-11" onClick={() => moPhan({ phan: "bep", con: "them" })}>Thêm thành phần</Button>}</>, "bep")}
-        {muc("Khách chọn", !!nhom.data?.option_groups.some((g) => !g.menu_item_ids.includes(mon.menu_item_id)) && nutSua("chon", "khách chọn"), mo?.phan === "chon"
+        {muc("Khách chọn", !!nhom.data?.option_groups.length && nutSua("chon", "khách chọn"), mo?.phan === "chon"
           ? <FormKhachChon mon={mon} xong={xong("chon")} thoi={thoi} />
           : nhom.isError ? <p role="alert">Chưa đọc được nhóm lựa chọn.</p> : nhom.isPending ? <p role="status">Đang đọc nhóm lựa chọn…</p>
           : <p>{cuaMon.map((g) => g.name).join(" · ") || "Khách không phải chọn gì."}</p>, "chon")}

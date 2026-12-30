@@ -44,26 +44,30 @@ ly_do AS (
  UNION ALL
  SELECT p.combo, 1, p.id, 0, jsonb_build_object('kind', 'component_price', 'name', p.name, 'from_vnd', cu.gia, 'to_vnd', p.base_price_vnd,
    'changed_at', cu.luc)
- FROM (SELECT m.combo, min(greatest(m.gia_luc, l.created_at)) AS gia_luc, c.id, c.name, c.base_price_vnd FROM mon m
-   JOIN menu_item_component l ON l.menu_item_id = m.mon JOIN menu_component c ON c.id = l.menu_component_id
+ FROM (SELECT m.combo, min(greatest(m.gia_luc, (SELECT min(k.created_at) FROM menu_item_component k
+   WHERE k.menu_item_id = l.menu_item_id AND k.menu_component_id = l.menu_component_id))) AS gia_luc, c.id, c.name, c.base_price_vnd FROM mon m
+   JOIN menu_item_component l ON l.menu_item_id = m.mon AND l.retired_at IS NULL JOIN menu_component c ON c.id = l.menu_component_id
    GROUP BY m.combo, c.id, c.name, c.base_price_vnd) p
  CROSS JOIN LATERAL (SELECT (array_agg((v.truoc ->> 'base_price_vnd')::bigint ORDER BY v.luc, v.id))[1] AS gia, max(v.luc) AS luc
    FROM vet v WHERE v.bang = 'menu_component' AND v.dong = p.id AND v.luc > p.gia_luc) cu
  WHERE cu.gia <> p.base_price_vnd
  UNION ALL
- SELECT m.combo, 2, m.mon, l.menu_component_id, jsonb_build_object('kind', 'component_quantity', 'name', c.name, 'item_name', m.ten,
-   'from_quantity', cu.so, 'to_quantity', l.quantity, 'changed_at', cu.luc)
- FROM mon m JOIN menu_item_component l ON l.menu_item_id = m.mon JOIN menu_component c ON c.id = l.menu_component_id
- CROSS JOIN LATERAL (SELECT CASE WHEN l.created_at > m.gia_luc THEN 0 ELSE (array_agg((v.truoc ->> 'quantity')::integer ORDER BY v.luc, v.id))[1] END AS so,
-   greatest(max(v.luc), l.created_at) AS luc
-   FROM vet v WHERE v.bang = 'menu_item_component' AND v.dong = l.id AND v.luc > m.gia_luc) cu
- WHERE cu.so <> l.quantity
+ SELECT m.combo, 2, m.mon, t.tp, jsonb_build_object('kind', 'component_quantity', 'name', c.name, 'item_name', m.ten,
+   'from_quantity', t.cu, 'to_quantity', t.nay, 'changed_at', t.luc)
+ FROM mon m CROSS JOIN LATERAL (SELECT l.menu_component_id AS tp, coalesce(sum(l.quantity) FILTER (WHERE l.retired_at IS NULL), 0) AS nay,
+   coalesce(sum(coalesce(d.so, l.quantity)) FILTER (WHERE l.created_at <= m.gia_luc AND (l.retired_at IS NULL OR l.retired_at > m.gia_luc)), 0) AS cu,
+   max(greatest(d.luc, l.created_at)) AS luc
+   FROM menu_item_component l LEFT JOIN LATERAL (SELECT (array_agg((v.truoc ->> 'quantity')::integer ORDER BY v.luc, v.id))[1] AS so, max(v.luc) AS luc
+     FROM vet v WHERE v.bang = 'menu_item_component' AND v.dong = l.id AND v.luc > m.gia_luc) d ON true
+   WHERE l.menu_item_id = m.mon GROUP BY l.menu_component_id) t JOIN menu_component c ON c.id = t.tp
+ WHERE t.cu <> t.nay
  UNION ALL
  SELECT p.combo, 3, p.id, 0, jsonb_build_object('kind', 'option_surcharge', 'name', p.name, 'from_vnd', cu.gia, 'to_vnd', p.surcharge_vnd,
    'changed_at', cu.luc)
  FROM (SELECT DISTINCT m.combo, m.muc_luc, o.id, o.name, o.surcharge_vnd FROM mon m
    JOIN menu_combo_item_option_surcharge s ON s.menu_combo_item_id = m.mon_combo
-   JOIN menu_option o ON o.id = s.menu_option_id AND o.hidden_at IS NULL) p
+   JOIN menu_option o ON o.id = s.menu_option_id AND o.hidden_at IS NULL
+   JOIN menu_item_option_group g ON g.menu_item_id = m.mon AND g.option_group_id = o.option_group_id AND g.retired_at IS NULL) p
  CROSS JOIN LATERAL (SELECT (array_agg((v.truoc ->> 'surcharge_vnd')::bigint ORDER BY v.luc, v.id))[1] AS gia, max(v.luc) AS luc
    FROM vet v WHERE v.bang = 'menu_option' AND v.dong = p.id AND v.luc > p.muc_luc) cu
  WHERE cu.gia <> p.surcharge_vnd

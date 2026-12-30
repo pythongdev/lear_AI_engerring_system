@@ -431,6 +431,31 @@ var cacCaVet = []caVet{
 			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-items/%d/components/%d", mon, tp), map[string]any{"quantity": 2, "reason": "sửa thành phần kiểm vết"})
 		}}
 	}},
+	{"menu/go_thanh_phan", func(t *testing.T, c canh) dichVet {
+		mon := c.monThuSuat(t, 1000, true, true)["menu_item_id"]
+		tp := c.docSo(t, "SELECT max(menu_component_id) FROM shop.menu_item_component WHERE menu_item_id=$1", mon)
+		id := c.docSo(t, "SELECT id FROM shop.menu_item_component WHERE menu_item_id=$1 AND menu_component_id=$2", mon, tp)
+		return dichVet{"menu_item_component", id, c.chu, "retired_at", nil, "mốc", func() {
+			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-items/%d/components", mon), map[string]any{
+				"components": []any{map[string]any{"menu_component_id": tp, "quantity": 0}}, "reason": "gỡ thành phần kiểm vết"})
+		}}
+	}},
+	{"menu/go_nhom", func(t *testing.T, c canh) dichVet {
+		mon := c.monThuSuat(t, 1000, true)["menu_item_id"]
+		nhom := c.id(t, "INSERT INTO shop.option_group(name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.menu_item_option_group(menu_item_id,option_group_id) VALUES ($1,$2) RETURNING id", mon, nhom)
+		return dichVet{"menu_item_option_group", id, c.chu, "retired_at", nil, "mốc", func() {
+			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-items/%d/option-groups", mon), map[string]any{"detach": []int64{nhom}, "reason": "gỡ nhóm kiểm vết"})
+		}}
+	}},
+	{"menu/go_tram", func(t *testing.T, c canh) dichVet {
+		mon := c.monThuSuat(t, 1000, true)["menu_item_id"]
+		tp := c.docSo(t, "SELECT menu_component_id FROM shop.menu_item_component WHERE menu_item_id=$1", mon)
+		id := c.id(t, "INSERT INTO shop.menu_component_station(menu_component_id,station_code) VALUES ($1,'gap_banh') RETURNING id", tp)
+		return dichVet{"menu_component_station", id, c.chu, "retired_at", nil, "mốc", func() {
+			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-components/%d/stations", tp), map[string]any{"detach": []string{"gap_banh"}, "reason": "gỡ trạm kiểm vết"})
+		}}
+	}},
 	{"nguoi/khep_quay", func(t *testing.T, c canh) dichVet {
 		r := gin.New()
 		r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(c.pool)))

@@ -27,7 +27,8 @@ func (k khung) monCoNhan(t *testing.T, ten string) nhomNhan {
 	o := func(g int64, ten string) int64 {
 		return k.so(t, "INSERT INTO shop.menu_option (option_group_id, name, surcharge_vnd) VALUES ($1, $2, 0) RETURNING id", g, ten)
 	}
-	gNhan, gLuong, gLa := g(ten+" test-Nhân"), g(ten+" test-Lượng nhân"), g(ten+" test-Nhóm lạ")
+	gNhan := k.so(t, "INSERT INTO shop.option_group (name, chooses_filling) VALUES ($1, true) RETURNING id", ten+" test-Nhân · "+t.Name())
+	gLuong, gLa := g(ten+" test-Lượng nhân"), g(ten+" test-Nhóm lạ")
 	n.thit, n.chay = o(gNhan, "test-Thịt"), o(gNhan, "test-Chay")
 	n.thuong, n.nhieu = o(gLuong, "test-Thường"), o(gLuong, "test-Nhiều")
 	n.la = o(gLa, "test-Lạ")

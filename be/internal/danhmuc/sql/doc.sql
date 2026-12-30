@@ -10,9 +10,9 @@ WITH categories AS (
  coalesce((SELECT jsonb_agg(jsonb_build_object(
  'menu_component_id', tp.id, 'component_name', tp.name, 'quantity', x.quantity,
  'base_price_vnd', tp.base_price_vnd, 'takes_filling', tp.takes_filling,
- 'station_codes', (SELECT COALESCE(jsonb_agg(s.station_code ORDER BY s.id), '[]'::jsonb) FROM menu_component_station s WHERE s.menu_component_id = tp.id)) ORDER BY tp.name, tp.id)
+ 'station_codes', (SELECT COALESCE(jsonb_agg(s.station_code ORDER BY s.id), '[]'::jsonb) FROM menu_component_station s WHERE s.menu_component_id = tp.id AND s.retired_at IS NULL)) ORDER BY tp.name, tp.id)
  FROM menu_item_component x JOIN menu_component tp ON tp.id = x.menu_component_id
- WHERE x.menu_item_id = m.id), '[]'::jsonb) AS components
+ WHERE x.menu_item_id = m.id AND x.retired_at IS NULL), '[]'::jsonb) AS components
  FROM menu_item m LEFT JOIN menu_item_category x ON x.menu_item_id = m.id
  LEFT JOIN categories c ON c.id = x.menu_category_id
 )

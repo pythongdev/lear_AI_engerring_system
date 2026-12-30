@@ -139,7 +139,7 @@ func dung(t *testing.T) khung {
 				return err
 			}
 		}
-		q(`INSERT INTO shop.option_group (name) VALUES ($1) RETURNING id`, &gNhan, "test-Nhân"+ten)
+		q(`INSERT INTO shop.option_group (name, chooses_filling) VALUES ($1, true) RETURNING id`, &gNhan, "test-Nhân"+ten)
 		q(`INSERT INTO shop.option_group (name) VALUES ($1) RETURNING id`, &gLuong, "test-Lượng nhân"+ten)
 		q(`INSERT INTO shop.menu_option (option_group_id, name, surcharge_vnd) VALUES ($1, 'test-Thịt', 1000) RETURNING id`, &k.m.thit, gNhan)
 		q(`INSERT INTO shop.menu_option (option_group_id, name, surcharge_vnd) VALUES ($1, 'test-Chay', 0) RETURNING id`, &k.m.chay, gNhan)

@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**SMN-17 (2026-12-30, Claude Code, ADR-190 điểm 11):** tăng MINOR `0.182.0` → `0.183.0`. Thêm ba cửa `PUT` chỉ chủ quán: `/menu-items/{menu_item_id}/components`, `/menu-items/{menu_item_id}/option-groups`, `/menu-components/{menu_component_id}/stations`. Mỗi cửa gắn, gỡ (và đổi số lượng) trong một lần lưu, gửi lại là không đổi gì. Ba mã mới, đều 409: `menu_item_needs_component`, `menu_item_needs_option_group`, `menu_component_needs_station`. Nhóm lựa chọn thêm `chooses_filling`; món trong combo thêm `detached_option_groups`. Ba cửa `POST` cũ còn nguyên.
+
 **SMN-16 (2026-12-30, Claude Code, ADR-190 điểm 10):** tăng MINOR `0.181.0` → `0.182.0`. Thêm `GET /price-changes` (chỉ chủ quán): các lần đổi giá gốc của thành phần, phụ thu của lựa chọn hay giá combo, chọn bằng `kind` và `target_id`, mới nhất trước, trang sau bằng `before_id`. Không thêm mã từ chối.
 
 **SMN-15 (2026-12-30, Claude Code, ADR-190 điểm 9):** tăng MINOR `0.180.0` → `0.181.0`. Thêm `GET /menu-combos/price-reviews` (combo cần xem lại giá, kèm lý do), `POST /menu-combos/{menu_combo_id}/price-keeping` (*Giữ giá cũ*, phải gửi lại `review_code` của danh sách đang thấy) và `…/price-keeping/{menu_combo_price_decision_id}/undoing` (*Hoàn tác*). Ba mã mới: `menu_combo_price_review_stale` (409), `menu_combo_price_decision_not_found` (404), `menu_combo_price_decision_superseded` (409).

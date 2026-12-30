@@ -20,6 +20,7 @@ import { vienRo } from "./khung-trang";
 import { ngayCuaMoc } from "./du-lieu-hom-nay";
 import { ngayDu } from "./khoi-ngay";
 import { tienGia } from "./du-lieu-menu-gia";
+import { NhomDaGo } from "./nhom-da-go";
 
 const laTien = (s: string) => /^\d+$/.test(s) && Number.isSafeInteger(Number(s));
 type NguonMuc = { data?: GoiYMuc; luc: number; loi: boolean; docLai: () => void };
@@ -109,6 +110,7 @@ export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, vuaHien 
     <section aria-label="Tên, giá và món" className={khoi} {...vung("mon")}><h3 className="text-xl font-semibold">Tên, giá và món</h3>
       <PhanMonGia c={c} mon={mon} khoa={gioBan === true} {...phan("mon")} ghi={() => ghi("mon")} /></section>
     <section aria-label="Phụ thu theo món" className={khoi} {...vung("phu-thu")}><h3 className="text-xl font-semibold">Phụ thu theo món</h3>
+      {c.items.map((m) => <NhomDaGo key={m.menu_item_id} m={m} />)}
       {nhom ? <PhanPhuThu c={c} nhom={nhom} nguon={goiY} khoa={gioBan === true} {...phan("phu-thu")} ghi={() => ghi("phu-thu")} />
         : <p role="status">{loiNhom ? "Chưa đọc được lựa chọn phụ thu. Hãy đóng ngăn và đọc lại." : "Đang đọc lựa chọn phụ thu…"}</p>}</section>
     <section aria-label="Ảnh combo" className={khoi} {...vung("anh")}><h3 className="text-xl font-semibold">Ảnh combo</h3>{phan("anh").daLuu && <p role="status" className="font-medium text-success">Đã lưu</p>}

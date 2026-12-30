@@ -5,7 +5,8 @@
 // chuyển danh mục, đổi giá gốc thành phần, ngừng bán — hồi quy I-018 phía FE (mọi lệnh cập nhật mang lý do, thiếu lý do
 // không gửi) và I-013 (FE không gửi giá món, chỉ giá gốc chủ quán gõ); ghi chờ backend xác nhận rồi đọc lại, không ghi
 // tay cache (ADR-102 điểm 2); lời từ chối có field gắn đúng ô; bấm gửi hai lần chỉ gửi một lệnh (fe-02 §3).
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { focusManager } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
@@ -38,11 +39,11 @@ function coTram(id: number): MenuCategory["items"][number]["components"] {
   return bangGia(id).lines[0].components.map((c) => ({ ...c, station_codes: c.takes_filling ? ["trang_banh", "gap_banh"] : ["gap_banh"] }));
 }
 const nhomMau: components["schemas"]["OptionGroupAdmin"][] = [
-  { option_group_id: 5, name: "Nhân", menu_item_ids: [11], prerequisite_option_ids: [], options: [
+  { option_group_id: 5, name: "Nhân", chooses_filling: true, menu_item_ids: [11], prerequisite_option_ids: [], options: [
     { menu_option_id: 51, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null }] },
-  { option_group_id: 6, name: "Lượng nhân", menu_item_ids: [11], prerequisite_option_ids: [51], options: [
+  { option_group_id: 6, name: "Lượng nhân", chooses_filling: false, menu_item_ids: [11], prerequisite_option_ids: [51], options: [
     { menu_option_id: 61, name: "Thường", surcharge_vnd: 0, is_default: true, hidden_at: null }] },
-  { option_group_id: 7, name: "Rau", menu_item_ids: [], prerequisite_option_ids: [], options: [
+  { option_group_id: 7, name: "Rau", chooses_filling: false, menu_item_ids: [], prerequisite_option_ids: [], options: [
     { menu_option_id: 71, name: "Có rau", surcharge_vnd: 0, is_default: true, hidden_at: null }] },
 ];
 
@@ -95,7 +96,7 @@ function bangGia(id: number): PriceQuote {
 }
 
 // Combo 1 đang bán, Combo 2 còn vướng Giò đang ngừng, Combo 3 đã ẩn: cả ba có Bánh cuốn trứng. Combo 4 có Bánh cuốn thịt và Giò, đều ngừng.
-const monCombo = (id: number, item_name: string, discontinued = false) => ({ menu_item_id: id, item_name, quantity: 1, discontinued, surcharges: [] });
+const monCombo = (id: number, item_name: string, discontinued = false) => ({ menu_item_id: id, item_name, quantity: 1, discontinued, surcharges: [], detached_option_groups: [] });
 const comboMau: components["schemas"]["MenuComboList"] = { combos: ([
   [1, null, [monCombo(11, "Bánh cuốn trứng")]], [2, null, [monCombo(11, "Bánh cuốn trứng"), monCombo(30, "Giò", true)]],
   [3, "2026-12-01T01:00:00Z", [monCombo(11, "Bánh cuốn trứng")]], [4, null, [monCombo(10, "Bánh cuốn thịt", true), monCombo(30, "Giò", true)]],
@@ -488,50 +489,97 @@ describe("SMN-06 — mở một món", () => {
     await waitFor(() => expect(ghi(goi).at(-1)?.body).toEqual({ menu_category_id: 2, reason: "xếp lại" }));
   });
 
-  it("đổi số lượng: chỉ gửi phần đã đổi; đang giờ bán thì nhắc, ngoài giờ thì không; hỏng giữa chừng nói phần nào đã lưu", async () => {
+  const moBep = () => moForm("Bánh cuốn trứng", "Sửa bếp làm", "Sửa bếp làm Bánh cuốn trứng");
+  it("SMN-17 A5: đổi số, thêm và gỡ trong một lệnh; đang giờ bán thì nhắc, ngoài giờ thì không; hỏng thì chỉ đúng dòng, bản ghi còn nguyên", async () => {
     let hong = true;
-    const goi = moTrang({ ghi: (g) => g.path.endsWith("/102") && hong ? { status: 404, body: { code: "menu_component_not_found" } } : { status: 200, body: {} } });
-    const { ngan, f } = await moForm("Bánh cuốn trứng", "Sửa số phần", "Đổi số lượng Bánh cuốn trứng");
+    const goi = moTrang({ ghi: () => hong ? { status: 400, body: { code: "invalid_request", field: "components[2].menu_component_id" } } : { status: 200, body: { menu_item_id: 11, components: [] } } });
+    const { ngan, f } = await moBep();
     expect(await within(f).findByText(/Quán đang bán/)).toBeTruthy();
-    go(f, "Số phần Bánh cuốn", "0"); go(f, "Lý do", "bớt"); luu(f);
+    go(f, "Lý do", "sửa suất"); luu(f);
+    expect((await within(f).findByRole("alert")).textContent).toBe("Chưa đổi gì.");
+    go(f, "Số phần Bánh cuốn", "0"); luu(f);
     await waitFor(() => expect(oSai(f, "Số phần Bánh cuốn")).toBe("true")); expect(ghi(goi)).toEqual([]);
-    go(f, "Số phần Bánh cuốn", "4"); go(f, "Số phần Trứng", "2"); luu(f);
-    expect((await within(f).findByRole("alert")).textContent).toMatch(/Đã lưu 4 × Bánh cuốn\. Chưa lưu Trứng\./);
-    hong = false;
-    go(f, "Số phần Bánh cuốn", "3"); luu(f);
-    await trong(ngan, "Bếp làm").findByText(/Đã lưu: 2 × Trứng/);
-    expect(ghi(goi)[0]).toEqual({ method: "PUT", path: "/menu-items/11/components/101", body: { quantity: 4, reason: "bớt" } });
+    go(f, "Số phần Bánh cuốn", "4"); fireEvent.click(within(f).getByRole("button", { name: "Gỡ Trứng" }));
+    expect(within(f).queryByLabelText("Số phần Trứng")).toBeNull(); expect(within(f).getByText("sẽ gỡ khi lưu")).toBeTruthy();
+    go(f, "Thêm thành phần có sẵn", "103"); go(f, "Số phần Chả quế", "2");
+    fireEvent.submit(f); fireEvent.submit(f);
+    await waitFor(() => expect(oSai(f, "Số phần Chả quế")).toBe("true"));
+    expect(ghi(goi)).toEqual([{ method: "PUT", path: "/menu-items/11/components", body: { reason: "sửa suất", components: [
+      { menu_component_id: 101, quantity: 4 }, { menu_component_id: 102, quantity: 0 }, { menu_component_id: 103, quantity: 2 }] } }]);
+    expect((within(f).getByLabelText("Số phần Bánh cuốn") as HTMLInputElement).value).toBe("4");
+    hong = false; luu(f);
+    await trong(ngan, "Bếp làm").findByText("Đã lưu. 4 × Bánh cuốn, đã gỡ Trứng, 2 × Chả quế.");
     cleanup();
     moTrang({ gio: { accepting_orders: false, reason: "outside_selling_hours" } });
-    const { f: f2 } = await moForm("Bánh cuốn trứng", "Sửa số phần", "Đổi số lượng Bánh cuốn trứng");
+    const { f: f2 } = await moBep();
     await new Promise((r) => setTimeout(r, 30));
     expect(within(f2).queryByText(/Quán đang bán/)).toBeNull();
   });
+  it("SMN-17 A3: gỡ hết thành phần thì không gửi, nói nên ngừng bán; Giữ lại và Bỏ trả về như cũ; người khác vừa gỡ thì cũng nói vậy", async () => {
+    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_item_needs_component" } }) });
+    const { f } = await moBep(), nut = (ten: string) => fireEvent.click(within(f).getByRole("button", { name: ten }));
+    go(f, "Lý do", "nhầm"); nut("Gỡ Bánh cuốn"); nut("Gỡ Trứng"); luu(f);
+    expect((await within(f).findByRole("alert")).textContent).toMatch(/còn ít nhất một thành phần.*Ngừng bán/); expect(ghi(goi)).toEqual([]);
+    nut("Giữ lại Bánh cuốn"); nut("Giữ lại Trứng"); go(f, "Thêm thành phần có sẵn", "103"); nut("Bỏ Chả quế"); luu(f);
+    await waitFor(() => expect(within(f).getByRole("alert").textContent).toBe("Chưa đổi gì."));
+    nut("Gỡ Trứng"); luu(f);
+    await waitFor(() => expect(ghi(goi)).toHaveLength(1));
+    await waitFor(() => expect(within(f).getByRole("alert").textContent).toMatch(/Ngừng bán/)); expect(soLanDoc(goi)).toBeGreaterThan(1);
+  });
 
-  it("SMN-01 A5: gắn thêm nhóm lựa chọn; nhóm đã gắn khoá, thiếu nhóm đi kèm thì nói phải gắn gì", async () => {
+  it("SMN-17: tích để gắn, bỏ tích để gỡ nhóm lựa chọn trong một lệnh; thiếu nhóm đi kèm hay còn phần nhận nhân thì nói vì sao", async () => {
     let lan = 0;
-    const goi = moTrang({ ghi: () => ++lan === 1 ? { status: 400, body: { code: "invalid_request", field: "option_group_ids" } } : { status: 201, body: { menu_item_id: 11, option_group_ids: [5, 6, 7] } } });
+    const goi = moTrang({ ghi: () => [{ status: 400, body: { code: "invalid_request", field: "attach" } }, { status: 409, body: { code: "menu_item_needs_option_group" } }, { status: 200, body: { menu_item_id: 11, option_group_ids: [5, 7] } }][lan++] });
     const { ngan, f } = await moForm("Bánh cuốn trứng", "Sửa khách chọn", "Khách chọn Bánh cuốn trứng");
-    expect((within(f).getByRole("checkbox", { name: /Nhân đã gắn/ }) as HTMLInputElement).disabled).toBe(true);
-    go(f, "Lý do", "thêm rau"); luu(f, "Lưu nhóm");
-    expect(await within(f).findByText("Tích ít nhất một nhóm.")).toBeTruthy(); expect(ghi(goi)).toEqual([]);
-    tich(f, "Rau"); luu(f, "Lưu nhóm");
-    expect(await within(f).findByText(/Gắn cả nhóm kia nữa/)).toBeTruthy();
+    expect(within(f).getAllByRole<HTMLInputElement>("checkbox").map((x) => x.checked)).toEqual([true, true, false]);
+    go(f, "Lý do", "nhầm nhóm"); luu(f, "Lưu nhóm");
+    expect(await within(f).findByText(/Chưa đổi gì/)).toBeTruthy(); expect(ghi(goi)).toEqual([]);
+    tich(f, "Rau"); tich(f, "Lượng nhân");
+    expect(within(f).getByText(/không còn Lượng nhân.*thôi tính/)).toBeTruthy();
+    luu(f, "Lưu nhóm"); expect(await within(f).findByText(/Gắn cả nhóm kia nữa/)).toBeTruthy();
+    luu(f, "Lưu nhóm"); expect(await within(f).findByText(/phải giữ nhóm để khách chọn nhân/)).toBeTruthy();
     luu(f, "Lưu nhóm");
-    await trong(ngan, "Khách chọn").findByText(/Đã gắn Rau/);
-    expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-items/11/option-groups", body: { option_group_ids: [7], reason: "thêm rau" } });
+    await trong(ngan, "Khách chọn").findByText("Đã lưu. Đã gắn Rau. Đã gỡ Lượng nhân.");
+    expect(ghi(goi).at(-1)).toEqual({ method: "PUT", path: "/menu-items/11/option-groups", body: { attach: [7], detach: [6], reason: "nhầm nhóm" } });
   });
 
   it("SMN-01 A5: thành phần chưa có trạm thì nói bếp không thấy, và gắn được; đơn dở chặn thì nói đợi", async () => {
     let lan = 0;
     const goi = moTrang({ doc: () => ({ status: 200, body: { categories: [danhMuc(2, "Bánh cuốn", [{ menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: coTram(11).map((c) => ({ ...c, station_codes: [] })) }])], uncategorized_items: [] } }),
-      ghi: () => ++lan === 1 ? { status: 409, body: { code: "menu_component_in_open_order" } } : { status: 201, body: { menu_component_id: 102, station_codes: ["quay"] } } });
-    const { ngan, f } = await moForm("Bánh cuốn trứng", "Gắn trạm Trứng", "Gắn trạm Trứng");
+      ghi: () => ++lan === 1 ? { status: 409, body: { code: "menu_component_in_open_order" } } : { status: 200, body: { menu_component_id: 102, station_codes: ["quay"] } } });
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Gắn trạm Trứng", "Trạm làm Trứng");
     tich(f, "Đứng quầy"); go(f, "Lý do", "quên"); luu(f, "Lưu trạm");
     expect((await within(f).findByRole("alert")).textContent).toMatch(/Đợi xong/);
     luu(f, "Lưu trạm");
-    await trong(ngan, "Bếp làm").findByText(/Đã gắn trạm cho Trứng/);
-    expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-components/102/stations", body: { station_codes: ["quay"], reason: "quên" } });
+    await trong(ngan, "Bếp làm").findByText(/Đã gắn Đứng quầy cho Trứng/);
+    expect(ghi(goi).at(-1)).toEqual({ method: "PUT", path: "/menu-components/102/stations", body: { attach: ["quay"], detach: [], reason: "quên" } });
+  });
+  it("SMN-17 A7: đổi trạm gắn nhầm trong một lệnh; bỏ hết trạm thì không gửi", async () => {
+    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_component_id: 102, station_codes: ["quay"] } }) });
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Sửa trạm Trứng", "Trạm làm Trứng");
+    go(f, "Lý do", "nhầm trạm"); luu(f, "Lưu trạm");
+    expect((await within(f).findByRole("alert")).textContent).toBe("Chưa đổi gì.");
+    tich(f, "Gấp bánh"); luu(f, "Lưu trạm");
+    await waitFor(() => expect(tramSai(f)).toBe("true")); expect(ghi(goi)).toEqual([]);
+    tich(f, "Đứng quầy"); luu(f, "Lưu trạm");
+    await trong(ngan, "Bếp làm").findByText("Đã lưu. Đã gắn Đứng quầy cho Trứng. Đã gỡ Gấp bánh khỏi Trứng.");
+    expect(ghi(goi)).toEqual([{ method: "PUT", path: "/menu-components/102/stations", body: { attach: ["quay"], detach: ["gap_banh"], reason: "nhầm trạm" } }]);
+  });
+
+  it("SMN-17: đang chọn trạm mà người khác gỡ một trạm thì lưu không gắn lại trạm ấy", async () => {
+    let tram: ("trang_banh" | "gap_banh")[] = ["trang_banh", "gap_banh"];
+    const goi = moTrang({ doc: () => ({ status: 200, body: { categories: [danhMuc(2, "Bánh cuốn", [{ menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: coTram(11).map((c) => ({ ...c, station_codes: tram })) }])], uncategorized_items: [] } }),
+      ghi: () => ({ status: 200, body: { menu_component_id: 102, station_codes: ["trang_banh", "quay"] } }) });
+    const { f } = await moForm("Bánh cuốn trứng", "Sửa trạm Trứng", "Trạm làm Trứng");
+    tich(f, "Đứng quầy");
+    const o = () => within(f).getByRole("checkbox", { name: "Gấp bánh" }).getAttribute("aria-checked");
+    expect(o()).toBe("true");
+    tram = ["trang_banh"];
+    act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    await waitFor(() => expect(o()).toBe("false"));
+    focusManager.setFocused(undefined);
+    go(f, "Lý do", "thêm quầy"); luu(f, "Lưu trạm");
+    await waitFor(() => expect(ghi(goi).at(-1)).toMatchObject({ path: "/menu-components/102/stations", body: { attach: ["quay"], detach: [] } }));
   });
 
   it("I018: ngừng bán nêu combo nghỉ theo rồi mới hỏi lý do; Enter không ngừng; combo đang vướng món khác không kể", async () => {

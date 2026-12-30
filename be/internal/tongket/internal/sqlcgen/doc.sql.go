@@ -59,7 +59,7 @@ WITH bills AS (
 ), items AS (
  -- is_portion: bếp làm ra từ hai loại thứ trở lên (shop-facts §4.5), không suy theo tên.
  SELECT l.menu_item_id, m.name, sum(l.quantity)::bigint AS quantity,
-        (SELECT count(*) FROM menu_item_component c WHERE c.menu_item_id = l.menu_item_id) >= 2 AS is_portion
+        (SELECT count(*) FROM menu_item_component c WHERE c.menu_item_id = l.menu_item_id AND c.retired_at IS NULL) >= 2 AS is_portion
  FROM order_line_remaining l JOIN orders o ON o.id = l.sales_order_id JOIN menu_item m ON m.id = l.menu_item_id
  GROUP BY l.menu_item_id, m.name
 ), combos AS (

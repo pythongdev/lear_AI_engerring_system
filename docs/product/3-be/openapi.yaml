@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.182.0
+  version: 0.183.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -7237,6 +7237,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    put:
+      operationId: setItemOptionGroups
+      tags:
+        - menu
+      summary: Gắn và gỡ nhóm lựa chọn của món trong một lần lưu, có lý do (ADR-190 điểm 11)
+      description: >-
+        Gỡ là đặt mốc rút, đơn đã gọi giữ nguyên giá và lựa chọn. Nhóm không nêu tên thì giữ nguyên.
+      parameters:
+        - name: menu_item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItemOptionGroupSet'
+      responses:
+        '200':
+          description: Trạng thái sau khi lưu; đặt lại đúng thứ đang có thì không đổi gì.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItemOptionGroups'
+        '400':
+          description: Yêu cầu sai hình (invalid_request); attach khi nhóm không có thật, trùng, hay chỉ hiện sau một lựa chọn mà món không mang nhóm chứa lựa chọn ấy; detach khi trùng, có mặt ở cả hai bên hay cả hai bên đều rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Không xác định được người bấm (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Người bấm không phải chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_item_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_item_needs_option_group — món còn phần nhận nhân mà không còn nhóm chọn nhân, hoặc còn nhóm chỉ hiện sau một lựa chọn của nhóm vừa gỡ; không gì được lưu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /menu-components/{menu_component_id}/stations:
     post:
       operationId: addComponentStations
@@ -7290,6 +7354,70 @@ paths:
                 $ref: '#/components/schemas/Error'
         '409':
           description: menu_component_station_conflict — đã có trạm ấy; menu_component_in_open_order — thành phần chưa có trạm nào mà còn đơn đang mở mang nó, chờ đơn ấy xong rồi gắn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: setComponentStations
+      tags:
+        - menu
+      summary: Gắn và gỡ trạm của thành phần trong một lần lưu, có lý do (ADR-190 điểm 11)
+      description: >-
+        Gỡ là đặt mốc rút. Đơn đang mở giữ việc đã giao; đơn gọi sau đó mới theo trạm mới. Trạm không nêu tên thì giữ nguyên.
+      parameters:
+        - name: menu_component_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuComponentStationSet'
+      responses:
+        '200':
+          description: Trạng thái sau khi lưu; đặt lại đúng thứ đang có thì không đổi gì.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComponentStations'
+        '400':
+          description: Yêu cầu sai hình (invalid_request); attach, detach khi trạm không có thật, trùng, có mặt ở cả hai bên hay cả hai bên đều rỗng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Không xác định được người bấm (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Người bấm không phải chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_component_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_component_needs_station — gỡ hết trạm; menu_component_in_open_order — thành phần chưa có trạm nào mà còn đơn đang mở mang nó.
           content:
             application/json:
               schema:
@@ -7354,6 +7482,70 @@ paths:
                 $ref: '#/components/schemas/Error'
         '409':
           description: menu_item_discontinued, menu_component_name_conflict, menu_item_component_conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: setItemComponents
+      tags:
+        - menu
+      summary: Đổi số lượng, thêm và gỡ thành phần của món trong một lần lưu, có lý do (ADR-190 điểm 11)
+      description: >-
+        Số lượng 0 là gỡ, thành phần món chưa có là thêm. Thành phần không nêu tên thì giữ nguyên; một dòng sai thì cả lần lưu bị từ chối. Đơn đã gọi giữ nguyên giá.
+      parameters:
+        - name: menu_item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemComponentSet'
+      responses:
+        '200':
+          description: Trạng thái sau khi lưu; đặt lại đúng thứ đang có thì không đổi gì.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemComponents'
+        '400':
+          description: Yêu cầu sai hình (invalid_request); field là components, components[i].menu_component_id (sai mã, trùng, thành phần chưa có trạm nào, hay phần nhận nhân mà món không mang nhóm chọn nhân) hoặc components[i].quantity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Không xác định được người bấm (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Người bấm không phải chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_item_not_found, menu_component_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_item_needs_component — gỡ hết thành phần; menu_item_discontinued — thêm thành phần vào món đã ngừng bán; menu_item_component_conflict — người khác vừa thêm đúng thành phần ấy.
           content:
             application/json:
               schema:
@@ -15576,9 +15768,97 @@ components:
           description: Mọi trạm của thành phần, kể cả trạm vừa gắn.
           items:
             $ref: '#/components/schemas/StationCode'
+    MenuItemOptionGroupSet:
+      type: object
+      required: [reason]
+      description: Phải có ít nhất một mục ở attach hoặc detach; một mục không nằm ở cả hai.
+      properties:
+        attach:
+          type: array
+          description: Nhóm cần gắn; đã gắn sẵn thì bỏ qua.
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        detach:
+          type: array
+          description: Nhóm cần gỡ; món hay thành phần không mang thì bỏ qua.
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    MenuComponentStationSet:
+      type: object
+      required: [reason]
+      description: Phải có ít nhất một mục ở attach hoặc detach; một mục không nằm ở cả hai.
+      properties:
+        attach:
+          type: array
+          description: Trạm cần gắn; đã gắn sẵn thì bỏ qua.
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/StationCode'
+        detach:
+          type: array
+          description: Trạm cần gỡ; món hay thành phần không mang thì bỏ qua.
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/StationCode'
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    ItemComponentSet:
+      type: object
+      required: [components, reason]
+      properties:
+        components:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemComponentQuantity'
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    ItemComponentQuantity:
+      type: object
+      required: [menu_component_id, quantity]
+      properties:
+        menu_component_id:
+          type: integer
+          format: int64
+          minimum: 1
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          description: 0 chỉ có trong yêu cầu, nghĩa là gỡ thành phần khỏi món.
+    ItemComponents:
+      type: object
+      required: [menu_item_id, components]
+      additionalProperties: false
+      properties:
+        menu_item_id:
+          type: integer
+          format: int64
+        components:
+          type: array
+          description: Mọi thành phần món đang mang sau khi lưu.
+          items:
+            $ref: '#/components/schemas/ItemComponentQuantity'
     MenuComboItem:
       type: object
-      required: [menu_item_id, item_name, quantity, discontinued, surcharges]
+      required: [menu_item_id, item_name, quantity, discontinued, surcharges, detached_option_groups]
       properties:
         menu_item_id:
           type: integer
@@ -15597,6 +15877,11 @@ components:
           description: Mức chủ quán đặt cho từng lựa chọn của món này trong combo, theo menu_option_id; cặp chưa đặt không có mặt (hàm giá cộng 0đ). Rỗng trả [].
           items:
             $ref: '#/components/schemas/MenuComboSurcharge'
+        detached_option_groups:
+          type: array
+          description: Tên các nhóm combo này đã đặt mức mà món không còn mang. Mức ấy không còn tính tiền, và tính lại khi gắn nhóm về. Rỗng trả [].
+          items:
+            type: string
     MenuComboSurcharge:
       type: object
       required: [menu_option_id, option_group_name, option_name, surcharge_vnd]
@@ -16550,13 +16835,16 @@ components:
     OptionGroupAdmin:
       type: object
       additionalProperties: false
-      required: [option_group_id, name, menu_item_ids, prerequisite_option_ids, options]
+      required: [option_group_id, name, chooses_filling, menu_item_ids, prerequisite_option_ids, options]
       properties:
         option_group_id:
           type: integer
           format: int64
         name:
           type: string
+        chooses_filling:
+          type: boolean
+          description: Nhóm để khách chọn nhân. Món có phần nhận nhân phải mang ít nhất một nhóm như vậy.
         menu_item_ids:
           type: array
           description: Món mang nhóm này, kể cả món đã ngừng bán (T-211).
@@ -20014,6 +20302,9 @@ components:
         - menu_item_component_conflict
         - menu_component_in_open_order
         - menu_component_station_conflict
+        - menu_item_needs_component
+        - menu_item_needs_option_group
+        - menu_component_needs_station
         - menu_item_option_group_conflict
         - menu_component_name_conflict
         - menu_item_not_found
@@ -20272,6 +20563,9 @@ components:
         menu_item_component_conflict: 409
         menu_component_in_open_order: 409
         menu_component_station_conflict: 409
+        menu_item_needs_component: 409
+        menu_item_needs_option_group: 409
+        menu_component_needs_station: 409
         menu_item_option_group_conflict: 409
         menu_component_name_conflict: 409
         menu_item_not_found: 404
@@ -21312,18 +21606,23 @@ x-constraint-errors:
   menu_component_name_not_blank_check: invalid_request
   menu_component_pkey: internal
   menu_component_station_menu_component_fkey: internal
+  menu_component_active_station_check: menu_component_needs_station
   menu_component_station_once_key: menu_component_station_conflict
+  menu_component_station_retired_after_created_check: internal
   menu_component_station_pkey: internal
   menu_component_station_station_code_check: internal
   menu_item_component_menu_component_fkey: internal
   menu_item_component_menu_item_fkey: internal
+  menu_item_active_component_check: menu_item_needs_component
   menu_item_component_once_key: menu_item_component_conflict
+  menu_item_component_retired_after_created_check: internal
   menu_item_component_pkey: internal
   menu_item_component_quantity_positive_check: invalid_request
   menu_item_name_key: menu_item_name_conflict
   menu_item_name_not_blank_check: invalid_request
   menu_item_option_group_menu_item_fkey: internal
   menu_item_option_group_once_key: menu_item_option_group_conflict
+  menu_item_option_group_retired_after_created_check: internal
   menu_item_option_group_option_group_fkey: internal
   menu_item_option_group_pkey: internal
   menu_item_pkey: internal

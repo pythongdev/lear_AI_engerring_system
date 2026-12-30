@@ -231,6 +231,9 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `menu/them_lua_chon` | `chu_quan` | chủ quán quản lý topping (`master_plan/shop-facts.md` §8.9, 2026-10-19, T-210) · `I-012` |
 | `menu/an_lua_chon` | `chu_quan` | chủ quán quản lý topping — ẩn và bật lại, một cửa hai đường gọi (`master_plan/shop-facts.md` §8.9, 2026-10-19, T-210) · `I-012` |
 | `menu/sua_thanh_phan` | `chu_quan` | `architecture.md` §6.1 · `I-011` · `I-012` |
+| `menu/go_thanh_phan` | `chu_quan` | `I-010` · ADR-190 điểm 11, `SMN-17` — chỉ đặt mốc rút trên thành phần của món; đổi số lượng và gắn đi cùng lần lưu qua cửa của chúng |
+| `menu/go_nhom` | `chu_quan` | `I-010` · ADR-190 điểm 11, `SMN-17` — chỉ đặt mốc rút trên nhóm lựa chọn của món |
+| `menu/go_tram` | `chu_quan` | `I-004` · ADR-190 điểm 11, `SMN-17` — chỉ đặt mốc rút trên trạm của thành phần |
 | `menu/ngung_ban` | `chu_quan` | `architecture.md` §6.1 · `03-lat-cat.md` §3.3.4 |
 | `menu/ban_lai` | `chu_quan` | ADR-126 *Sửa đổi 2026-11-04*; cũng là *Bắt đầu bán* của món chưa bán lần nào, cửa tự khai lý do (`SMN-14`, ADR-190 điểm 8) |
 | `menu/moc_ngung_ban` | `theo_cua_goi` | ADR-126 *Sửa đổi 2026-11-04* |

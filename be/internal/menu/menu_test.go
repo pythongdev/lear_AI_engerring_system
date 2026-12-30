@@ -122,7 +122,7 @@ func (k khung) menuGia(t *testing.T) menuGia {
 	})
 	k.id(t, `INSERT INTO shop.menu_item_component (menu_item_id, menu_component_id, quantity) VALUES ($1, $2, 3) RETURNING id`, m.mon, m.banh)
 	k.id(t, `INSERT INTO shop.menu_item_component (menu_item_id, menu_component_id, quantity) VALUES ($1, $2, 1) RETURNING id`, m.mon, m.gio)
-	m.nhom = k.id(t, `INSERT INTO shop.option_group (name) VALUES ($1) RETURNING id`, ten("nhân"))
+	m.nhom = k.id(t, `INSERT INTO shop.option_group (name, chooses_filling) VALUES ($1, true) RETURNING id`, ten("nhân"))
 	m.chay = k.id(t, `INSERT INTO shop.menu_option (option_group_id, name, surcharge_vnd) VALUES ($1, 'chay', 0) RETURNING id`, m.nhom)
 	m.thit = k.id(t, `INSERT INTO shop.menu_option (option_group_id, name, surcharge_vnd) VALUES ($1, 'thịt', 1000) RETURNING id`, m.nhom)
 	k.id(t, `INSERT INTO shop.menu_item_option_group (menu_item_id, option_group_id) VALUES ($1, $2) RETURNING id`, m.mon, m.nhom)

@@ -11428,6 +11428,9 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
     **Thêm khi thi công (Claude, 2026-12-30, `SMN-16`):** không thêm chỉ mục. Với 1 triệu vết (1,2 GB), các chỉ mục theo bảng đang có của `record_revision` đủ đọc trong 1–4 ms; chỉ trả lần sửa có đổi giá.
 11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. Trạm gắn nhầm vào thành phần
     cũng rút bằng mốc: trạm thừa sinh việc không ai làm, và món đã bưng không được tính tiền tới khi có người bấm xong việc ấy *(sau duyệt, 2026-12-30)*. (`SMN-17`)
+    **Thêm khi thi công (Claude suy ra, 2026-12-30, `SMN-17`):** ba cửa `PUT` nhận trạng thái cần tới, gửi lại thì không đổi gì; đổi số lượng, thêm và gỡ thành phần đi chung một lần lưu. `option_group.chooses_filling` đánh dấu nhóm chọn
+    nhân, đóng nốt chỗ hở ghi ở điểm 2: món nhận nhân mà chỉ mang nhóm khác thì bị từ chối. Nhóm mở ra nhóm khác thì phải gỡ cùng nhau. Gắn lại nhóm thì mức phụ thu combo từng đặt cho nó có hiệu lực lại, và trang Combo nói rõ
+    lúc nó đang không tính. Dòng cuối cùng do database giữ lúc COMMIT.
 12. **Đổi tên lựa chọn** như đổi tên món. **Đổi lựa chọn mặc định** chờ **U-178**. (`SMN-18`)
 
 **Why:** bắt khai đủ ngay lúc tạo thì không có khoảng thời gian nào món bán được mà bếp hay két chưa biết. Dùng lại mốc ngừng và mốc ẩn cho *chưa bán* thì không chỗ đọc nào có thể quên trạng thái mới. Suy lời nhắc từ vết thì hai

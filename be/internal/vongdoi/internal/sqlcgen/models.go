@@ -444,6 +444,7 @@ type MenuComponentStation struct {
 	MenuComponentID int64
 	StationCode     string
 	CreatedAt       pgtype.Timestamptz
+	RetiredAt       pgtype.Timestamptz
 }
 
 type MenuItem struct {
@@ -470,6 +471,7 @@ type MenuItemComponent struct {
 	MenuComponentID int64
 	Quantity        int32
 	CreatedAt       pgtype.Timestamptz
+	RetiredAt       pgtype.Timestamptz
 }
 
 type MenuItemOptionGroup struct {
@@ -477,6 +479,7 @@ type MenuItemOptionGroup struct {
 	MenuItemID    int64
 	OptionGroupID int64
 	CreatedAt     pgtype.Timestamptz
+	RetiredAt     pgtype.Timestamptz
 }
 
 type MenuOption struct {
@@ -518,9 +521,10 @@ type OpeningFloatLine struct {
 }
 
 type OptionGroup struct {
-	ID        int64
-	Name      string
-	CreatedAt pgtype.Timestamptz
+	ID             int64
+	Name           string
+	CreatedAt      pgtype.Timestamptz
+	ChoosesFilling bool
 }
 
 type OptionGroupPrerequisite struct {

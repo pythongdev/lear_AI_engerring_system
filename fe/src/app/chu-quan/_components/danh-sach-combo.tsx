@@ -14,6 +14,7 @@ import type { KieuMenu } from "./du-lieu-danh-muc-combo";
 import { tienGia } from "./du-lieu-menu-gia";
 import type { useGiaCombo } from "./gia-theo-nhan";
 import { vienRo } from "./khung-trang";
+import { NhomDaGo } from "./nhom-da-go";
 
 export type Combo = KieuMenu["MenuCombo"];
 export type OCombo = "ban" | "chua-ban" | "khong-thay" | "an";
@@ -68,6 +69,7 @@ export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hi
         <p>{m.quantity} {thuong(m.item_name)}{m.discontinued && <span className="text-sm font-medium text-destructive"> đang ngừng bán</span>}</p>
         {m.surcharges.length > 0 && <ul className="text-sm text-muted-foreground tabular-nums">{m.surcharges.map((s) => <li key={s.menu_option_id}>{s.option_group_name}, {s.option_name}: {s.surcharge_vnd > 0 && "+"}{tienGia(s.surcharge_vnd)} mỗi suất</li>)}</ul>}
         {m.surcharges.length === 0 && chuaDat(m.menu_item_id) && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null ? " Đặt ở Sửa combo, ngoài giờ bán." : c.first_sold_at === null && " Đặt ở Sửa combo."}</p>}
+        <NhomDaGo m={m} />
       </li>)}</ul></section>
     {c.hidden_at !== null && c.first_sold_at === null ? <div className="space-y-2"><Button variant="outline" className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={sua}>Sửa combo</Button>
       <NutBatDauBan dangGui={lenBan.isPending} gui={() => lenBan.mutateAsync({})} loi={loiMenu} xong={daBan} /></div>

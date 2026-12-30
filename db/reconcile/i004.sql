@@ -18,6 +18,7 @@ WITH can AS (
   JOIN order_line_component c ON c.order_line_id = l.id
   JOIN menu_component_station s
     ON s.menu_component_id = c.menu_component_id AND s.created_at <= pg_temp.luc_no(o.id)
+    AND (s.retired_at IS NULL OR s.retired_at > pg_temp.luc_no(o.id))
   WHERE o.status IN ('in_progress', 'delivering', 'completed') AND s.station_code <> 'canh'),
 co AS (
   SELECT j.sales_order_id AS don, j.order_line_component_id AS tp, j.station_code AS tram,
@@ -49,6 +50,7 @@ WITH can AS (
   JOIN menu_component_station s
     ON s.menu_component_id = c.menu_component_id AND s.station_code = 'canh'
    AND s.created_at <= pg_temp.luc_no(o.id)
+   AND (s.retired_at IS NULL OR s.retired_at > pg_temp.luc_no(o.id))
   GROUP BY 1),
 co AS (
   SELECT sales_order_id AS don, count(*) AS co FROM station_job
@@ -78,9 +80,9 @@ WHERE pg_temp.khoa_gom(t.from_station_job_id) IS DISTINCT FROM pg_temp.khoa_gom(
 -- @@ I-004/8 — thành phần của món đang bán mà chưa có trạm nào
 -- Không trạm thì duyệt đơn không sinh việc, bếp không thấy, mà phép cộng tiền coi phần ấy đã ra (SMN-01, ADR-190 điểm 2).
 SELECT i.id AS mon, i.name AS ten_mon, c.id AS thanh_phan, c.name AS ten_thanh_phan
-FROM menu_item i JOIN menu_item_component x ON x.menu_item_id = i.id JOIN menu_component c ON c.id = x.menu_component_id
+FROM menu_item i JOIN menu_item_component x ON x.menu_item_id = i.id AND x.retired_at IS NULL JOIN menu_component c ON c.id = x.menu_component_id
 WHERE i.discontinued_at IS NULL
-  AND NOT EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.id)
+  AND NOT EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.id AND s.retired_at IS NULL)
 
 -- @@ I-004/9 — bàn chưa đóng mà số việc còn sống khác số suất còn lại × số thành phần
 -- Khách bớt suất (ADR-191) thì việc của phần bớt phải dừng, đúng số ấy và không hơn. Phiên đã đóng đứng ngoài: lúc đóng, việc chưa ra dừng hết.
@@ -93,3 +95,9 @@ LEFT JOIN order_line_remaining l ON l.id = c.order_line_id
 WHERE s.status <> 'closed' AND o.status IN ('in_progress', 'completed')
 GROUP BY o.id, c.id, c.quantity, j.station_code
 HAVING count(*) FILTER (WHERE j.status IN ('pending', 'made', 'served')) <> coalesce(max(l.quantity), 0) * c.quantity
+
+-- @@ I-004/10 — món đang bán mà không còn thành phần nào
+-- Gỡ thứ gắn nhầm là đặt mốc rút (SMN-17); món rỗng thì khách trả 0đ và bếp không có việc.
+SELECT i.id AS mon, i.name AS ten_mon FROM menu_item i
+WHERE i.discontinued_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM menu_item_component x WHERE x.menu_item_id = i.id AND x.retired_at IS NULL)
