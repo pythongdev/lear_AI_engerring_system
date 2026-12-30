@@ -120,6 +120,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-594 **Chủ repo muốn tự đóng vai khách, quầy, chủ quán để bấm thử mà chưa có kịch bản nào viết sẵn** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-594); **xong 2026-12-30**: 40 kịch bản, 51 hình, ở `docs/product/test-senerio/`
 - [x] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11) · **xong 2026-12-30**, chủ repo chưa thử trên bàn thật (A3)
 - [x] VDB-10 **Bàn bỏ quên chưa có cách đóng mà sổ nói được vì sao két lệch** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08; một phần chờ U-170, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-10) · **xong 2026-12-30**, chủ repo chưa thử trên Bàn 03 (A6); lựa chọn *quán mất* tách thành VDB-21
 - [x] VDB-09 **Khách không thấy từng lượt gọi đã ra mấy cái** — L1 · Sonnet high (FE), sau VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-09) · **xong 2026-12-29**, chủ repo chưa thử trên bàn thật (A5)
@@ -337,6 +338,30 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-594"></a>
+### T-594 — Kịch bản bấm thử theo bốn vai, có hình
+
+**Vì sao.** Chủ repo 2026-12-30: *"hãy viết các senerio để testing"*, nguyên văn đủ: đóng vai *"người mua hang quet mã qr, 1 ngoười , 1 nhóm người , ăn tại quán gọi thêm đặt hàng online"*, *"người mua online nhan hàngm, huỷ hàng phàn nàn
+về nhà hàng"*, *"nhân viên , quầy . quản lý cả nhà hàng chỉ dung http://localhost:3000/chu-quan/ các page trong này"*, và *"tạo file .md với hình minh hoạ dễ hiểu"* trong `docs/product/test-senerio/`. Chỉ viết tài liệu, không đổi `fe/`, `be/`, `db/`.
+
+**Đọc.** `docs/command/make.md`, `docs/command/tai-khoan-dev.md`, `master_plan/shop-facts.md` §1, §4.3, §5, §6, `docs/product/0-ba/ban-hang/06-ngoai-le.md`, các trang ở `fe/src/app/chu-quan/`, `fe/src/app/ban/`, `fe/src/app/khach/`.
+
+**Không đụng.** Code, và mọi owner nghiệp vụ. Thư mục mới không sở hữu dữ kiện nào: luật và giá đọc ở owner, kịch bản chỉ nói bấm gì và phải thấy gì.
+
+**Acceptance** (viết 2026-12-30, trước khi viết kịch bản):
+- F1 — Đủ bốn vai và đủ các ca chủ repo nêu: khách tại quán một mình, một nhóm, gọi thêm; khách online đặt, nhận hàng, huỷ, phàn nàn; đứng quầy; chủ quán. Phía quán chỉ mở trang dưới `/chu-quan/`.
+- F2 — Mỗi kịch bản có người đóng vai, việc chuẩn bị, từng bước *bấm gì, phải thấy gì*, ít nhất một hình, và câu *đạt khi*. Không cần biết code.
+- F3 — Mọi bước đã đi thật trên một bản chạy riêng dựng từ đúng code này: tên nút, câu thông báo, số tiền là chữ máy hiện ra, hình là ảnh chụp từ máy.
+- F4 — Bước nào không làm được ở trang dưới `/chu-quan/` thì nói thẳng, kèm việc hay câu hỏi đang giữ nó; không câu nào tự đặt luật kinh doanh.
+- F5 — Tên, số điện thoại, địa chỉ trong hình và chữ đều bịa; `docs/product/00-index.md` trỏ tới thư mục; `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2026-12-30).
+- F1, F2 — 10 + 9 + 8 + 13 kịch bản; script soát mỗi kịch bản có vai, chuẩn bị, bước đánh số liền, hình, *đạt khi*. Ngoài `/chu-quan/` chỉ còn đăng nhập và bước bếp ghi xong đơn web ở `/quay/san-xuat`.
+- F3 — đi thật bằng Playwright trên database, backend, frontend riêng ở `04ca2522`. Mọi chữ in đậm được so với `fe/src` và chữ ghi lại lúc chạy; không hình nào thiếu hay thừa. *CHU-10* lùi ngày trong dữ liệu
+  thay cho chờ một đêm. `DTN-08` vào sau lúc chụp: ngăn giao việc có thêm ô *Bài học kèm theo*, *CHU-8* nói rõ hình chưa có ô ấy; chưa đi lại bước này trên code mới.
+- F4 — README §5 (chỗ chưa làm được, việc đang giữ) và §6 (11 lỗi đã thấy, chưa sửa, chưa có việc trong sổ).
+- F5 — liên hệ trong hình đều bịa; mục lục đã trỏ; `./scripts/gate.sh` xanh.
 
 <a id="t-593"></a>
 ### T-593 — Chia bước dựng bốn trang soạn menu thật

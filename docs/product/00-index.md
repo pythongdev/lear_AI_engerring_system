@@ -177,6 +177,11 @@ Các lát `P3-05`…`P3-13` **thêm** dòng vào bảng này cùng file của m�
 
 Các bước `P4-03`…`P4-12` **thêm** dòng vào bảng này cùng file của mình (kế hoạch pha 4 §5).
 
+## Kịch bản bấm thử
+
+[test-senerio/README.md](test-senerio/README.md) — bốn mươi kịch bản có hình để một người lần lượt đóng vai khách tại quán, khách online,
+đứng quầy và chủ quán (T-594, 2026-12-30). Thư mục ấy **không sở hữu sự thật nào**: luật và giá đọc ở owner của nó.
+
 ## Luật ghi
 
 - **Một sự thật, một owner** (`CLAUDE.md` §2). Sửa ở file của mục, không sửa ở bản lưu.
