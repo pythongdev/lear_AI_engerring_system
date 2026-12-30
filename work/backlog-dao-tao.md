@@ -136,7 +136,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A2 → nhóm *xem một bài (A2)*; mở thử ở máy: khung YouTube phát ngay trong ngăn.
 - A3 → nhóm *chủ quán sửa (A3)*, sáu ca: gửi trùng, mất phản hồi, người khác vừa sửa, dán, gỡ, ẩn.
 - A4 → *quầy đọc cùng danh sách, không có nút thêm, sửa, ẩn hay đổi video*.
-- A5 → **chờ chủ repo mở thử với video thật của quán.**
+- A5 → chủ repo mở trang trên máy thật, thấy đủ 27 bài và cho đóng việc, 2026-12-30. Chưa có lời nào về việc thêm bài và dán link video thật; phần ấy kiểm ở DTN-10 A4.
 - Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, ba dạng, ngăn xem, ngăn sửa: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 20 · 30 px. Ax-4 → hai dòng §2 và dòng `/quay/dao-tao`.
 - Chọn khi thi công: trang chia mục bằng `?muc=`; link cũ `?nguoi=`, `?an=`, `?viec=` vẫn mở đúng mục.
 
