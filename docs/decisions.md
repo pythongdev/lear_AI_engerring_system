@@ -11458,6 +11458,7 @@ trang không thể nói khác nhau về một combo.
 
 **Status:** **Đã chốt** 2026-12-30 (Claude Code, `VDB-12`, mức L2, viết trước code). Chủ repo giao *"Lựa chọn kỹ thuật khác thì tự quyết và ghi vào ADR"*. Lời quán: `master_plan/shop-facts.md` §6.19, §6.20, §6.22, §6.1, §5.4. Mọi điểm
 dưới đây là thiết kế của Claude, trừ hai giới hạn chủ repo nêu khi giao: giá đã chụp của dòng còn lại giữ nguyên, và bớt một phần của combo chưa có luật (**U-179**).
+Cùng ngày, chủ repo nhận hai điểm ấy trong hội thoại (*"làm theo đề xuất của bạn"*): combo chỉ bớt nguyên suất, phần còn lại giữ giá lúc gọi. U-179 đóng.
 
 **Context:** Quầy chỉ huỷ được cả đơn. `order_line.quantity` không hạ được: việc trạm trỏ vào đúng con số ấy bằng khoá ngoại, và vai ứng dụng đã bị thu quyền sửa dòng (`T-341`, I-034). Mười mấy câu đọc lấy số suất và tiền thẳng từ dòng đơn.
 

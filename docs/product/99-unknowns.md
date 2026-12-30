@@ -213,10 +213,6 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
 - **U-174** — Ngày có bán mà **không ai được tick công** thì hiểu là quên tick, hay hôm ấy chủ quán tự bán một mình? Và tiền công điền **theo tuần** cho người không tick ngày nào có nên chia đều bảy
   ngày, thay vì dồn cả vào thứ Bảy? (Mở 2026-12-29, Claude, ở `TKY-17`.) Đang làm tạm: coi là quên tick, nên ngày ấy và cả kỳ báo *còn thiếu số*; số tuần dồn thứ Bảy (**ADR-182** điểm 9).
   Người trả lời: chủ quán. Không chặn việc nào; nhưng ngày bán một mình sẽ báo thiếu mãi, và kỳ kết thúc trước thứ Bảy có thể ghi lãi cao hơn thật.
-<a id="u-179"></a>
-- **U-179** — Khách gọi **combo** rồi **bỏ một phần của combo**, hoặc bỏ một trong hai combo chọn nhân khác nhau, thì **phần còn lại tính giá thế nào**? (Mở 2026-12-30, Claude, `VDB-12`.)
-  Ba cách có thể: giữ nguyên giá combo, tính phần còn lại theo giá món lẻ, hoặc trừ một mức chủ quán đặt. Đang làm tạm (ADR-191 điểm 8): chỉ bớt được cả suất combo; dòng nhiều combo mà một món có hơn một kiểu chọn
-  (kể cả chọn *Hỗn hợp*, vì máy không giữ combo nào mang kiểu nào) thì bớt cả dòng rồi gọi lại phần khách vẫn lấy. Ai trả lời: chủ quán. Chặn gì: riêng nút bớt một phần của combo.
 <a id="u-178"></a>
 - **U-180** — Khách đặt **online** có được **chấm sao** và **báo món hỏng, giao sai** ngay trên trang đơn của mình không; được tới bao lâu sau khi nhận hàng; ai xem và quán xử lý ra sao? (Mở 2026-12-30, Claude, T-596.)
   Hôm nay chỉ khách ngồi tại bàn chấm sao được, khách online phải gọi hotline. Ai trả lời: chủ quán. Đang chặn: `T-600`.
@@ -225,6 +221,8 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
 - **U-181** — Món mới không phải bánh cuốn, trứng hay giò, ví dụ *Bánh chưng rán*, có tính vào số *cái* bếp còn thiếu (Vận hành) và *tổng số bánh* của khách không? Hôm nay không tính, vì máy đếm theo tên ba thứ ấy. Chủ quán trả lời; chặn phần đếm của `T-611`. (Mở 2026-12-31, Claude, SMN-19.)
   Mặc định hôm nay chốt ở `master_plan/shop-facts.md` §4.6; nó quyết giá hiện sẵn trên menu khách, và lựa chọn đang là mặc định thì không ẩn được. Claude đề xuất: cho đổi, có lý do, áp dụng từ lượt gọi sau như phụ thu
   (§6.17), và máy nói trước giá mặc định của món nào đổi theo. Ai trả lời: chủ repo hoặc chủ quán. Chặn gì: riêng phần đổi mặc định của `SMN-18`; phần đổi tên lựa chọn làm được ngay.
+
+**Ngày 2026-12-30, `VDB-12` mở U-179 — đóng cùng ngày** khi chủ repo nhận đề xuất trong hội thoại. Câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 
 **Ngày 2026-12-29, T-585 mở U-171, U-172, U-173 — đóng cùng ngày (T-587)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md` §8.7
 *Lượt 2026-12-29*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
@@ -262,6 +260,10 @@ vì thế mấy ví dụ dưới đây viết `U-` thoải mái mà không bị 
 
 <a id="da-co-loi-giai"></a>
 ### Đã có lời giải — không ghi lại thành Unknown nữa
+
+**Chủ repo trả lời 2026-12-30 (`VDB-12`), trong hội thoại:** *"làm theo đề xuất của bạn"*, sau khi Claude nêu lại cách đang làm tạm. Lời ở `master_plan/shop-facts.md` §6.19, cách làm ở **ADR-191** điểm 8. Lời
+là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
+<a id="u-179"></a>**U-179** — khách bỏ một phần của combo: **chỉ bỏ được nguyên suất combo**; các combo trong cùng một dòng chọn khác nhau thì bỏ cả dòng. Không có giá cho *phần còn lại của một combo*.
 
 **Chủ repo trả lời 2026-12-29 (T-590), trong hội thoại:** *"đồng ý hãy tiếp tục"*, sau khi Claude nêu ba câu kèm đề xuất. Lời ở `master_plan/shop-facts.md` §8.9 lượt mười. Lời là của chủ repo,
 chưa có xác nhận lời đến từ chủ quán.

@@ -1366,7 +1366,9 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
       Không giữ giá cũ của lượt gọi: dòng nào bị sửa thì **mốc khoá giá của chính dòng ấy được đặt
       lại** về thời điểm sửa.
     - **Bớt suất không phải đổi món** (chủ repo giao `VDB-12` 2026-12-30: *"Giá đã chụp của dòng còn lại và đơn đã kết thúc giữ nguyên"*). Khách bỏ vài suất của một
-      dòng thì phần còn lại giữ giá lúc gọi; mốc khoá giá chỉ đặt lại khi khách đổi sang thứ khác. Bỏ một phần của combo thì giá ra sao: **U-179**.
+      dòng thì phần còn lại giữ giá lúc gọi; mốc khoá giá chỉ đặt lại khi khách đổi sang thứ khác. Chủ repo nhận lại điều này cùng ngày,
+      trong hội thoại: *"làm theo đề xuất của bạn"* (đóng `U-179`). Cùng câu ấy chốt **combo chỉ bỏ nguyên suất**, không bỏ một phần; các combo trong cùng một dòng chọn khác nhau thì bỏ cả dòng rồi gọi lại
+      phần khách vẫn lấy. Lời là của chủ repo, chưa có xác nhận lời đến từ chủ quán.
     - ⇒ **Đây là NGOẠI LỆ có chủ ý của §6.17, không phải mâu thuẫn.** §6.17 nói *lượt gọi nào tính
       giá của lượt ấy* — luật ấy trả lời câu *"chủ quán đổi giá thì đơn cũ có bị kéo theo không?"*
       và câu trả lời vẫn là **không**: một lần đổi giá **không bao giờ** tự với ngược vào dòng cũ.
