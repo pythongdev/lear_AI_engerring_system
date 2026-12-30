@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.174.0
+  version: 0.175.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -7024,6 +7024,7 @@ paths:
       tags:
         - menu
       summary: Thêm thành phần vào món đang bán, có lý do
+      description: Phần nhận nhân chỉ thêm được khi món đã mang ít nhất một nhóm lựa chọn; chưa có thì invalid_request ở menu_component_id hoặc component.takes_filling.
       parameters:
         - name: menu_item_id
           in: path

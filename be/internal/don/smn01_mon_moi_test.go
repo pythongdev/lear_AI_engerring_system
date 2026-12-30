@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestI004_MonMoiThemXuongBepVaChuaRaThiChuaTinhTien(t *testing.T) {
@@ -73,4 +74,32 @@ func TestI004_GanTramCungLucDatMon(t *testing.T) {
 	if (gan.status == http.StatusCreated) != (viec == 1) {
 		t.Fatalf("gắn trạm ⇒ %d mà đơn có %d việc", gan.status, viec)
 	}
+}
+
+// Lượt đặt món giữ khoá ngoại (KEY SHARE) trên thành phần tới khi commit; gắn trạm phải chờ nó, không thì đơn ra đời không việc mà thành phần có trạm.
+func TestI004_GanTramChoLuotDatDangGhi(t *testing.T) {
+	c := dungBan(t)
+	mon := c.monThuSuat(t, 5000, false)
+	tp := c.docSo(t, `SELECT menu_component_id FROM shop.menu_item_component WHERE menu_item_id=$1`, mon["menu_item_id"])
+	tx, err := c.owner.Begin(c.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(c.ctx) }()
+	if _, err = tx.Exec(c.ctx, `SELECT 1 FROM shop.menu_component WHERE id=$1 FOR KEY SHARE`, tp); err != nil {
+		t.Fatal(err)
+	}
+	xong := make(chan traLoi, 1)
+	go func() {
+		xong <- c.post(t, fmt.Sprintf("/menu-components/%d/stations", tp), c.chu, map[string]any{"station_codes": []string{"quay"}, "reason": "quên"})
+	}()
+	select {
+	case r := <-xong:
+		t.Fatalf("gắn trạm không chờ lượt đặt đang ghi: %d", r.status)
+	case <-time.After(700 * time.Millisecond):
+	}
+	if err = tx.Commit(c.ctx); err != nil {
+		t.Fatal(err)
+	}
+	canDat(t, <-xong, http.StatusCreated)
 }

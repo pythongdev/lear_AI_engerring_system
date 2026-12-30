@@ -194,3 +194,28 @@ func TestI018_HaiNguoiCungGan(t *testing.T) {
 		}
 	}
 }
+
+// Món đang bán chưa mang nhóm nào mà nhận thêm phần có nhân thì khách không có chỗ chọn, quán thu giá chay. Gắn nhóm trước rồi mới thêm.
+func TestI010_ThemPhanNhanNhanVaoMonChuaCoNhom(t *testing.T) {
+	k := dung(t)
+	n := k.nenNhan(t)
+	r := k.goi(t, "POST", "/menu-items", n.chu, n.than(n.ten, map[string]any{"name": n.ten + " giò", "base_price_vnd": 9000, "quantity": 1, "takes_filling": false, "station_codes": []string{"quay"}}))
+	if r.status != 201 {
+		t.Fatalf("tạo: %v", r)
+	}
+	mon := int64(r.body["menu_item_id"].(float64))
+	path := fmt.Sprintf("/menu-items/%d", mon)
+	coSan := map[string]any{"menu_component_id": n.banh, "quantity": 1, "reason": "thêm bánh"}
+	moi := map[string]any{"quantity": 1, "reason": "thêm bánh", "component": map[string]any{"name": n.ten + " tôm", "base_price_vnd": 5000, "takes_filling": true, "station_codes": []string{"trang_banh"}}}
+	tuChoi(t, k.goi(t, "POST", path+"/components", n.chu, coSan), 400, "invalid_request", "menu_component_id")
+	tuChoi(t, k.goi(t, "POST", path+"/components", n.chu, moi), 400, "invalid_request", "component.takes_filling")
+	if x := k.id(t, `SELECT count(*) FROM shop.menu_item_component WHERE menu_item_id=$1`, mon); x != 1 {
+		t.Fatalf("bị từ chối mà món có %d thành phần", x)
+	}
+	if r = k.goi(t, "POST", path+"/option-groups", n.chu, map[string]any{"option_group_ids": []int64{n.nhan}, "reason": "cho chọn nhân"}); r.status != 201 {
+		t.Fatalf("gắn nhóm: %v", r)
+	}
+	if r = k.goi(t, "POST", path+"/components", n.chu, coSan); r.status != 201 {
+		t.Fatalf("có nhóm rồi thì thêm được: %v", r)
+	}
+}

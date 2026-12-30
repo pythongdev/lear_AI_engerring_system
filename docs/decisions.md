@@ -11265,7 +11265,7 @@ sáu phần, cần thứ chưa ghi ở đâu: nợ mối, chứng từ mua, vi�
    hoà vốn, nhịp lãi chỉ tính ngày đã hết giờ bán; ước hết kỳ lấy trung bình cùng thứ trong 28 ngày, mỗi thứ cần 3 ngày, thứ quán không bán thì bỏ qua; *một tháng* của phép thử là 30 ngày bán.
    Mức hoà vốn và phép thử chỉ hiện khi nguyên liệu và tiền công mỗi thứ có tiền ở ít nhất **50%** ngày bán đã xong (`PhanNgayCoChi`); ít hơn thì nói chưa đủ số, vì khoản mới ghi vài ngày chia cho cả kỳ ra mức hoà vốn
    thấp giả *(chọn của Claude, `TKY-17`, 2026-12-29)*.
-   Phép *Thử đổi một thứ* tính ở màn, bằng **một** hàm có test trên hệ số backend trả, không ghi gì: ngoại lệ duy nhất của ADR-102 điểm 3, khai đích danh file ở `scripts/check-fe-rules.ignore`.
+   Phép *Thử đổi một thứ* tính ở màn, bằng **một** hàm có test trên hệ số backend trả, không ghi gì: ngoại lệ của ADR-102 điểm 3, khai đích danh file ở `scripts/check-fe-rules.ignore`; ngoại lệ thứ hai là hàm so hai số của ADR-190 điểm 4.
    Lược đồ `docs/product/2-db/54-luoc-do-cong-chu-quan.md`.
 3. **Đóng ngày không đếm két** là một kết cục riêng cạnh *đối soát xong*: chỉ chủ quán, chỉ ngày bán đã qua và chưa có số đếm, bắt buộc lý do. Ngày ấy khoá như ngày đã đối soát *(chọn của Claude)*, nhưng không
    có số lệch, không bao giờ hiện là *khớp*, và không là ngày trơn tru: điều kiện két của ADR-186 điểm 5 ở giá trị *chưa ghi*. Còn lượt bán trên giấy chưa nhập thì chưa đóng được.
@@ -11392,7 +11392,7 @@ chỉ viết trong bài. Hợp đồng tăng ở `DTN-01`, `DTN-02`, `DTN-08`. L
 
 **Status:** **Đã chốt** 2026-12-29 (Claude Code viết ở `T-593`, mức **L3**, chỉ thiết kế; thi công ở `SMN-01`…`SMN-19`). Chủ repo xem bản bấm thử rồi nói *"ok hãy làm backlog"*. Lời về luật quán ở
 `master_plan/shop-facts.md` §8.9 lượt mười; mọi điểm dưới đây là thiết kế hay suy ra của Claude, trừ chỗ ghi lời. Bản mẫu: `docs/product/4-fe/thiet_ke/styke/ban-hang/`. Mỗi điểm sửa ADR cũ có hiệu lực **từ khi bước
-ghi trong ngoặc xong**. **Chưa có người duyệt độc lập:** người duyệt `SMN-01` soát mục này.
+ghi trong ngoặc xong**. Duyệt độc lập 2026-12-30 (subagent `duyet`): không trái luật quán; các chỗ sửa theo lời duyệt ghi *sau duyệt*.
 
 **Context:** *Thêm món* tạo thành phần không trạm, nên bếp không nhận việc mà tiền vẫn thu được (hở từ **ADR-130**). Một ô tích ở Topping khoá được phần chọn nhân của mọi món (**ADR-122** không chặn). Combo mới bán ngay với phụ
 thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc không động tới giá combo, và không gì nhắc. Năm việc bấm được ở hai trang. Không chỗ nào giữ thứ tự, combo và danh mục đã ẩn không có đường về.
@@ -11404,6 +11404,8 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
    gác lại nhóm lựa chọn, và câu *`POST /menu-items` vẫn tạo thành phần không trạm*. (`SMN-01`)
    **Thêm khi thi công (Claude suy ra, 2026-12-29, `SMN-01`):** gắn trạm **đầu tiên** cho một thành phần bị từ chối (`menu_component_in_open_order`) khi còn đơn chưa xong mang nó mà chưa có việc bếp, vì đơn ấy sẽ không bao giờ được
    tính là đã ra. Thành phần chưa có trạm thì không dùng lại được cho món khác. Hai cửa gắn thêm đi chung cửa ghi `menu/them_mon`, như ADR-130.
+   **Sau duyệt (Claude, 2026-12-30):** thêm phần nhận nhân vào món đã có cũng phải có nhóm lựa chọn trước. Máy chỉ biết món có nhóm hay không, **không** biết nhóm nào là nhóm nhân, vì không cột nào ghi điều ấy; form tích sẵn đúng nhóm, còn
+   gọi thẳng cửa với riêng nhóm *Rau* thì vẫn lọt. Muốn chặn nốt thì đánh dấu trên `option_group`, xét khi làm `SMN-17`, bước vốn cần biết nhóm *Nhân* để chặn gỡ.
 3. **Lựa chọn mới chỉ mở được nhóm vốn đã có điều kiện.** Nhóm đang luôn hiện thì backend từ chối. Thêm vào **ADR-122** điểm 1. (`SMN-02`)
 4. **Một hàm so hai số, và chỉ một.** Form đổi giá được nói *tăng 1.000đ*, và hỏi lại khi giá mới từ gấp đôi trở lên hoặc từ một nửa trở xuống. Hàm nằm một file riêng, miễn luật `cong-tien` theo khuôn **ADR-187** điểm 2; kết
    quả của nó không bao giờ là số khách phải trả. (`SMN-03`)
@@ -11413,11 +11415,14 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
    cuối cùng* viết cứng ở màn khách chuyển thành vị trí ban đầu. Combo ở dưới, theo tên (§4.9). (`SMN-12`)
 7. **Hiện lại là xoá mốc ẩn trên chính dòng cũ**, có lý do, như bán lại món (**ADR-126**). Làm được cả trong giờ bán, vì lập combo mới cũng vậy. Combo đang hiện không được trùng tên nhau. (`SMN-13`)
 8. ***Chưa bán* không phải trạng thái thứ ba.** Món mới sinh ra đã ngừng bán, combo mới sinh ra đã ẩn, cộng một cột ghi lúc bán lần đầu, còn trống nghĩa là chưa bán bao giờ. Mọi chỗ đang chặn món ngừng, combo ẩn chạy đúng mà không
-   phải sửa. *Bắt đầu bán* đi qua cửa bán lại, hiện lại; không hỏi lý do. (`SMN-14`)
+   phải sửa. *Bắt đầu bán* đi qua cửa bán lại, hiện lại; không hỏi lý do: cửa tự khai lý do cho vết khi mốc bán lần đầu còn trống, các lần sau
+   vẫn bắt buộc `reason`. Sửa **ADR-126** điểm 1 *(sau duyệt, 2026-12-30)*. (`SMN-14`)
 9. **Combo cần xem lại giá là phép suy**, không cất cờ: so giá gốc và phụ thu món lẻ hôm nay với lúc chủ quán quyết giá combo ấy lần cuối, đọc qua vết. Về lại như cũ thì hết nhắc. Combo vừa hiện lại cũng vào danh sách. *Giữ giá cũ* và
-   *Hoàn tác* là hai dòng của một sổ chỉ thêm, dòng sau cùng thắng. Lần đổi giá trước khi cửa này chạy thì không nhắc. (`SMN-15`)
+   *Hoàn tác* là hai dòng của một sổ chỉ thêm, dòng sau cùng thắng. Lần đổi giá trước khi cửa này chạy thì không nhắc. Đổi số
+   lượng, thêm hay gỡ thành phần của món lẻ cũng làm giá món đổi mà phép so này không thấy; `SMN-15` phải so cả suất *(sau duyệt, 2026-12-30)*. (`SMN-15`)
 10. **Lịch sử giá đọc thẳng `record_revision`**, một cửa đọc cho giá gốc, phụ thu và giá combo, chỉ chủ quán. (`SMN-16`)
-11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. (`SMN-17`)
+11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. Trạm gắn nhầm vào thành phần
+    cũng rút bằng mốc: trạm thừa sinh việc không ai làm, và món đã bưng không được tính tiền tới khi có người bấm xong việc ấy *(sau duyệt, 2026-12-30)*. (`SMN-17`)
 12. **Đổi tên lựa chọn** như đổi tên món. **Đổi lựa chọn mặc định** chờ **U-178**. (`SMN-18`)
 
 **Why:** bắt khai đủ ngay lúc tạo thì không có khoảng thời gian nào món bán được mà bếp hay két chưa biết. Dùng lại mốc ngừng và mốc ẩn cho *chưa bán* thì không chỗ đọc nào có thể quên trạng thái mới. Suy lời nhắc từ vết thì hai

@@ -3715,7 +3715,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Thêm thành phần vào món đang bán, có lý do */
+        /**
+         * Thêm thành phần vào món đang bán, có lý do
+         * @description Phần nhận nhân chỉ thêm được khi món đã mang ít nhất một nhóm lựa chọn; chưa có thì invalid_request ở menu_component_id hoặc component.takes_filling.
+         */
         post: operations["addItemComponent"];
         delete?: never;
         options?: never;

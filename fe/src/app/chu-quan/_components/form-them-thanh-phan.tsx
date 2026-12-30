@@ -48,8 +48,9 @@ export function FormThemThanhPhan({ mon, components }: { mon: Mon; components: M
           station_codes: v.station_codes,
         } } : { ...chung, menu_component_id: Number(v.choice) });
         if (r.ok) { setDaLuu(true); form.reset(); return; }
-        const message = loiSanPham(r.failure);
         let o = oBiTuChoi(r.failure)?.replace(/^component\./, "");
+        // Form đã xét sẵn dữ liệu, nên lời từ chối ở ô này là món chưa có chỗ cho khách chọn nhân (SMN-01).
+        const message = o === "takes_filling" || o === "menu_component_id" ? "Món chưa có nhóm lựa chọn nào để khách chọn nhân. Gắn nhóm cho món trước." : loiSanPham(r.failure);
         if (r.failure.kind === "rejected" && r.failure.code === "menu_component_name_conflict") o = "name";
         if (o === "menu_component_id") o = "choice";
         if (o && ["choice", "quantity", "reason", "name", "base_price_vnd", "takes_filling", "station_codes"].includes(o))

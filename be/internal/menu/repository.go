@@ -204,6 +204,15 @@ func (r repository) khoaDungLai(ctx context.Context, id int64, field string) (bo
 	return row.TakesFilling, nil
 }
 
+// phaiCoNhom: món sắp nhận một phần có nhân thì khách phải có chỗ chọn nhân (§4.8 ca 14).
+func (r repository) phaiCoNhom(ctx context.Context, mon int64, o string) error {
+	co, err := r.q.NhomCuaMon(ctx, mon)
+	if err == nil && len(co) == 0 {
+		return saiO(o)
+	}
+	return err
+}
+
 // ganNhom gắn các nhóm mới vào món đã mang nhóm co. Nhóm không có thật, hay nhóm sẽ không bao giờ hiện, thì từ chối cả lượt.
 func (r repository) ganNhom(ctx context.Context, mon int64, co, moi []int64) error {
 	xep := slices.Clone(moi)

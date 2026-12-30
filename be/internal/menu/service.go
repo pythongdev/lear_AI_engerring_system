@@ -264,6 +264,10 @@ type TramCuaThanhPhan struct {
 func (s *Service) GanTram(ctx context.Context, nguoi, tp int64, tram []string, lyDo string) (out TramCuaThanhPhan, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, ThemMon, func(tx pgx.Tx) error {
 		r := newRepository(tx)
+		// FOR UPDATE trước: phải chờ lượt đặt món đang giữ khoá ngoại trên thành phần, rồi mới xét đơn dở.
+		if _, e := r.q.KhoaThanhPhan(ctx, tp); e != nil {
+			return khongThay(e, apierr.CodeMenuComponentNotFound)
+		}
 		row, e := r.q.KhoaThanhPhanDungLai(ctx, tp)
 		if e = khongThay(e, apierr.CodeMenuComponentNotFound); e != nil {
 			return e
@@ -413,7 +417,17 @@ func (s *Service) ThemThanhPhanMon(ctx context.Context, nguoi, mon int64, p GanT
 		var id int64
 		if p.MenuComponentID != nil {
 			id = *p.MenuComponentID
-			if _, e = r.khoaDungLai(ctx, id, "menu_component_id"); e != nil {
+			nhan, e := r.khoaDungLai(ctx, id, "menu_component_id")
+			if e != nil {
+				return e
+			}
+			if nhan {
+				if e = r.phaiCoNhom(ctx, mon, "menu_component_id"); e != nil {
+					return e
+				}
+			}
+		} else if *p.Component.TakesFilling {
+			if e = r.phaiCoNhom(ctx, mon, "component.takes_filling"); e != nil {
 				return e
 			}
 		}

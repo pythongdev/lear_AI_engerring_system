@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**SMN-01, sau duyệt (2026-12-30, Claude Code, ADR-190 điểm 2):** tăng MINOR `0.174.0` → `0.175.0`. `POST /menu-items/{menu_item_id}/components` từ chối phần nhận nhân khi món chưa mang nhóm lựa chọn nào (`invalid_request`, `field` là `menu_component_id` hoặc `component.takes_filling`). Hình thân không đổi, không có mã lỗi mới.
+
 **SMN-04 (2026-12-30, Claude Code, ADR-190 điểm 5):** tăng MINOR `0.173.0` → `0.174.0`. `POST /menu-combos` nhận thêm `surcharges`, không bắt buộc, cùng khuôn và cùng lời từ chối với `PUT /menu-combos/{menu_combo_id}/surcharges`; một mức sai thì combo không được tạo. Thêm `GET /menu-combos/surcharge-suggestions` lớp `chu_quan`: mức theo món lẻ cho một suất, đã nhân số phần nhận nhân. Không có mã lỗi mới.
 
 **SMN-02 (2026-12-29, Claude Code, ADR-190 điểm 3):** tăng MINOR `0.172.0` → `0.173.0`. `POST /option-groups/{option_group_id}/options` từ chối `invalid_request` ở `enables_option_group_ids` khi nhóm được mở đang luôn hiện; khuôn thân và mã không đổi.

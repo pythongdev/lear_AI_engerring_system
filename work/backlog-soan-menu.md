@@ -84,7 +84,10 @@ hàm `record_revision_capture_added_line` ở migration mới nhất sửa nó �
   `I-004/8` chạy trên database dev: 0 dòng, cả sáu thành phần đều có trạm. Hai cửa này chưa có nút trên trang; nút thuộc ngăn sửa từng phần của `SMN-06`.
 - A6 — đi thật trên app riêng ở 390 px: thêm món thử, mở `/ban/1`, chọn nhân mộc nhĩ, giá 15.000đ, gửi, duyệt, màn Vận hành hiện *1 bánh tôm*. Đo ở 320, 390 (sáng, tối), 1360 px: không vi phạm Ax-3. Chủ repo chưa bấm thử.
 - **Bẫy gặp khi làm, không có trong entry:** gắn trạm đầu tiên cho thành phần đang nằm trong đơn dở thì đơn ấy không bao giờ được tính là đã ra. Cửa từ chối bằng `menu_component_in_open_order` (ADR-190 điểm 2).
-- **Còn hở, để `SMN-06`:** thêm phần nhận nhân vào món đã có qua `POST /menu-items/{menu_item_id}/components` chưa đòi món phải có nhóm lựa chọn.
+- Duyệt (subagent `duyet`, 2026-12-30): không có lỗi phải sửa trước khi nhập, bốn chỗ nên sửa, đã sửa ba. Thêm phần nhận nhân vào món chưa có nhóm lựa chọn nay bị từ chối (hợp đồng `0.175.0`). *Thêm món* khoá
+  thành phần dùng lại bằng `FOR KEY SHARE` để không khoá chết với khách đang đặt. Có test giữ khoá của cửa gắn trạm (`TestI004_GanTramChoLuotDatDangGhi`).
+- **Còn hở:** gọi thẳng cửa mà chỉ gửi nhóm *Rau* cho món nhận nhân thì vẫn lọt, xem ADR-190 điểm 2, *sau duyệt*; xét ở `SMN-17`. Câu đối chiếu I-004/2 kêu oan khi gắn trạm trúng đúng lúc khách đặt: việc bếp và tiền
+  không sai, người duyệt ép mới ra.
 
 <a id="smn-02"></a>
 ## SMN-02 — Tích nhầm ở Topping không làm mất phần chọn nhân
@@ -111,6 +114,7 @@ hàm `record_revision_capture_added_line` ở migration mới nhất sửa nó �
 - A1, A2, A3 — `be/internal/menu/smn02_test.go`: chạy trên code cũ thì đỏ (cửa trả 201), trên code mới thì xanh. Có ca kèm một nhóm hợp lệ, bốn người cùng bấm, và hai người thêm chéo nhóm nhau năm lượt không khoá chết nhau (cửa khoá các nhóm theo thứ tự mã).
 - A4 — `topping.tsx` chỉ hỏi về nhóm vốn hiện theo lựa chọn của nhóm đang thêm, nên nhóm *Nhân* có một câu, chọn sẵn *Có*, hai nhóm kia không có ô nào; hai test ở `topping.test.tsx`.
 - A5 — câu chỉ đọc trên database dev: nhóm *Nhân* và *Rau* không có điều kiện nào, *Lượng nhân* có ba điều kiện đều là lựa chọn của *Nhân*. Chưa nhóm nào bị khoá nhầm, không phải sửa dữ liệu.
+- Duyệt (subagent `duyet`, 2026-12-30): không thấy lỗi.
 
 <a id="smn-03"></a>
 ## SMN-03 — Đổi giá món thì nói rõ combo nào vẫn giá cũ
@@ -389,6 +393,7 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A4 — *Hoàn tác* trong tám giây đưa combo về lại danh sách. *Giữ giá cũ* và *Sửa giá* nặng ngang nhau. Hai người cùng bấm không để hai kết quả trái nhau.
 - A5 — Combo ẩn hoặc *chưa bán* không nằm trong danh sách. Lần đổi giá có trước khi cửa này chạy thì không nhắc: mở trang lần đầu, danh sách trống.
 - A6 — Chủ repo đổi giá trứng chín trong giờ bán, hôm sau mở lại vẫn thấy dòng nhắc. Ax-1, Ax-2, Ax-3.
+- A7 — Đổi số lượng, thêm hay gỡ thành phần của món lẻ thì combo có món ấy cũng vào danh sách nhắc (thêm 2026-12-30 theo lời duyệt ADR-190).
 
 **Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-11, SMN-13. Người khác duyệt. **Nhận việc.**
 
@@ -428,6 +433,7 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A2 — Đơn nhập bù cho ngày trước lúc gỡ vẫn tính theo món lúc ấy. Test tại đúng mốc gỡ.
 - A3 — Gỡ thành phần cuối cùng bị từ chối, nói nên ngừng bán. Gỡ nhóm *Nhân* khỏi món còn phần nhận nhân bị từ chối.
 - A4 — Gắn lại thứ vừa gỡ được. Combo có món ấy không vỡ: mức phụ thu của nhóm đã gỡ không còn tính, trang Combo nói ra điều đó.
+- A7 — Gỡ trạm gắn nhầm khỏi một thành phần, có lý do: lượt gọi sau không sinh việc ở trạm ấy, việc đã sinh giữ nguyên; trạm cuối cùng thì không gỡ được (thêm 2026-12-30 theo lời duyệt ADR-190).
 - A5 — *Bếp làm* đổi số lượng, thêm và gỡ trong **một** lần lưu với một lý do: hỏng một vế thì không vế nào ghi.
 - A6 — Giá của mọi món, mọi combo đang có không đổi đồng nào sau migration: so toàn bộ bảng giá trước và sau. Chủ repo gắn nhầm rồi gỡ, thấy giá về như cũ. Ax-1, Ax-2, Ax-3.
 
