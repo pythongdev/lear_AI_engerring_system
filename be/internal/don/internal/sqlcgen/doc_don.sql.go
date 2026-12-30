@@ -41,7 +41,8 @@ SELECT o.id, coalesce(o.table_session_id, 0), coalesce(o.dining_table_id, 0), o.
    FROM order_line_option p WHERE p.order_line_id = k.id)
   ) ORDER BY k.id),'[]'::jsonb) FROM order_line k WHERE k.parent_order_line_id = l.id) END
  ) ORDER BY l.id),'[]'::jsonb) FROM order_line l WHERE l.sales_order_id = o.id AND l.parent_order_line_id IS NULL)::jsonb,
- (SELECT coalesce(jsonb_agg(l.is_takeaway ORDER BY l.id),'[]'::jsonb) FROM order_line l
+ (SELECT coalesce(jsonb_agg(coalesce((SELECT (r.before_image ->> 'is_takeaway')::boolean FROM record_revision r
+   WHERE r.target_table_code = 'order_line' AND r.target_row = l.id ORDER BY r.id LIMIT 1), l.is_takeaway) ORDER BY l.id),'[]'::jsonb) FROM order_line l
   WHERE l.sales_order_id = o.id AND l.parent_order_line_id IS NULL)::jsonb,
  coalesce(o.handover_code,''), coalesce(o.customer_phone,''), o.delivery_address, coalesce(to_jsonb(o.customer_needed_at), 'null'::jsonb)::jsonb, o.customer_name, o.contact_note
 FROM sales_order o LEFT JOIN qr_code q ON q.id = o.qr_code_id
@@ -67,6 +68,7 @@ type DocDonRow struct {
 }
 
 // Dấu là toàn cục: đơn ngoài bàn có hai cột NULL vẫn phải đọc được để từ chối khác nội dung.
+// Dấu mang về là dấu lúc gọi, lấy từ vết đổi đầu tiên: quầy đổi dấu sau đó (VDB-12) không làm lần gửi lại thành khác nội dung.
 func (q *Queries) DocDon(ctx context.Context, submissionCode string) (DocDonRow, error) {
 	row := q.db.QueryRow(ctx, docDon, submissionCode)
 	var i DocDonRow
@@ -87,5 +89,22 @@ func (q *Queries) DocDon(ctx context.Context, submissionCode string) (DocDonRow,
 		&i.CustomerName,
 		&i.ContactNote,
 	)
+	return i, err
+}
+
+const mangVeDocDon = `-- name: MangVeDocDon :one
+SELECT o.id, coalesce(o.table_session_id, 0)::bigint AS phien
+FROM order_line l JOIN sales_order o ON o.id = l.sales_order_id WHERE l.id = $1 AND l.parent_order_line_id IS NULL
+`
+
+type MangVeDocDonRow struct {
+	ID    int64
+	Phien int64
+}
+
+func (q *Queries) MangVeDocDon(ctx context.Context, id int64) (MangVeDocDonRow, error) {
+	row := q.db.QueryRow(ctx, mangVeDocDon, id)
+	var i MangVeDocDonRow
+	err := row.Scan(&i.ID, &i.Phien)
 	return i, err
 }

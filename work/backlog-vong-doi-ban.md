@@ -454,7 +454,17 @@ thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời 
 - A4 — Đánh dấu *gói mang về* cho dòng chưa đem ra; hoá đơn không đổi; bếp và người bưng thấy chữ ấy.
 - A5 — Bớt cùng lúc với bếp báo xong, đem ra, hay đóng phiên: không mất việc, không âm số. Test đua. Chủ repo bớt một suất, thấy cả hai màn đổi. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE; có ADR), sau VDB-08. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE; có ADR), sau VDB-08. Người khác duyệt. **Nhận việc:** 2026-12-30, Claude, worktree `lean_wt/vdb12`, nhánh `vdb12` từ `7519e9a4`. Phạm vi rộng thêm ngoài *Được sửa*: các câu đọc của `tongquan/`, `phien/`, `tongket/` (đều đọc dòng đơn nên phải theo số còn lại), màn Sản xuất, trang theo dõi của khách không đổi, và Sổ một ngày để đọc lại sau khi đóng bàn.
+
+**Bằng chứng** (2026-12-30, Claude). Kịch bản bấm thật, ảnh và số đo ở `../lean_wt/_claude_logs/VDB/` (`that12.mjs`, `khach12.mjs`, `v12-*.png`), ngoài repo.
+- A1: ADR-191, viết trước code.
+- A2: `TestI002_BotMotSuatChuaLam`. Bấm thật: bỏ một bánh thì thẻ 21.000đ còn 17.000đ, trạm bớt một việc, điện thoại khách tự đổi sau 13 giây (khách đọc lại theo chu kỳ).
+- A3: `TestI002_BotSuatDaDemRa`, `TestI020_PhanBiBotChuyenDuocChoBanKhac`; bỏ hết mọi dòng thì đơn huỷ, điện thoại về *Bàn bạn chưa gọi món*. Combo: `TestI002_BotCombo` (U-179).
+- A4: `TestI018_GoiMangVeSauKhiGoi`, `TestI020_SuatRaDoVanConCaiPhaiGoi`, `TestI024_GuiLaiSauKhiDoiDauMangVe`; ca *gói mang về* ở `tram.test.tsx` và `bot-mon.test.tsx`.
+- A5: `TestI020_HaiNguoiCungBot`, `TestI023_BotCungDauCungLuc`, `TestI020_BotCungLucBamMe`, `TestI020_BotCungLucBungRa`, `TestI002_BotCungLucDongBan`. **Chờ chủ repo:** tự bỏ một suất trên máy thật.
+- Ax-2: `TestI018_BotMonTuChoi`, ca `don/bot_mon` và `don/mang_ve` ở `vet_cua_test.go`. Ax-3: đo 390 sáng và tối, 360, 1280 ở sáu chỗ (việc khác, hai ngăn, thẻ, chọn số đem ra, trạm, Tổng kết): không cuộn ngang, không nút nào dưới 44 px, chữ chỉ 14, 16, 20, 24, 30 px.
+- Người duyệt (subagent `duyet`, 2026-12-30) tìm ra sáu lỗi, đã sửa cả: phép kiểm quy ước đọc nhầm view, bảng vòng đời việc trạm thiếu bốn dòng, combo 2 + 2 bị coi là giống nhau, gửi lại đơn sau khi đổi dấu mang về bị từ chối, suất ra dở bị coi là đã bưng hết, nút *Lùi mẻ* mở với mẻ không lùi được.
+- Gate lộ ra câu đọc bảng vận hành mất 1,5 giây trên database vừa dựng, có từ trước việc này, vì PostgreSQL biên dịch JIT. Sửa ở chỗ mở kết nối (ADR-191 điểm 11), ca `TestQC15_KetNoiBackend/tat_jit`; phạm vi thêm `be/internal/platform/postgres/`.
 
 <a id="vdb-13"></a>
 ## VDB-13 — Khách đặt trên web tới nơi thì ngồi ăn được

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.177.0
+  version: 0.178.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2366,6 +2366,7 @@ paths:
         VDB-07 (ADR-188): sessions[].rounds tách phiên theo lượt gọi; cộng các lượt khác awaiting_counter ra đúng items
         và lines_total_vnd. queue là hàng chờ chung của ngày bán, một thứ tự cho màn quán và điện thoại khách.
         cleaning_tables là bàn đã đóng phiên chưa dọn, cũng nằm trong empty_tables.
+        VDB-12 (ADR-191): số món, dòng và tiền đều là phần còn lại sau khi bớt; sessions[].cuts kể từng lần bớt.
       responses:
         '200':
           description: Phiên bàn hiện tại, bàn trống và lịch sử đem ra.
@@ -2373,6 +2374,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceBoard'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /order-line-cuts:
+    get:
+      operationId: listOrderLineCuts
+      tags: [tongquan]
+      summary: Mọi lần bớt món trong một ngày, kể cả của bàn đã đóng.
+      description: >-
+        VDB-12, ADR-191 điểm 10: lớp quay_hoac_chu_quan, chỉ đọc. Ngày là lịch Việt Nam của lúc bấm; cũ trước. Thiếu hay sai hình trả
+        invalid_request field sale_date.
+      parameters:
+        - in: query
+          name: sale_date
+          required: true
+          schema:
+            $ref: '#/components/schemas/SaleDate'
+      responses:
+        '200':
+          description: Các lần bớt của ngày; rỗng là [].
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sale_date, cuts]
+                properties:
+                  sale_date:
+                    $ref: '#/components/schemas/SaleDate'
+                  cuts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrderLineCut'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -8072,6 +8109,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /table-sessions/{table_session_id}/order-line-cuts:
+    post:
+      operationId: cutOrderLines
+      tags: [don]
+      summary: Bớt một hay nhiều suất đã gọi của một bàn.
+      description: >-
+        VDB-12, ADR-191: lớp quay. Được cả hoặc không. quantity là số suất bớt, expected_quantity là số còn lại người bấm đang thấy;
+        máy khác đã đổi số ấy thì trả order_line_quantity_changed (409). Mỗi thành phần nhả cái ít tiến độ nhất trước: pending thành cancelled,
+        made thành discarded, served thành returned. Phần bớt chạm suất đã đem ra mà includes_served là false thì trả
+        order_line_has_served_portions (409). Combo bớt theo cả combo; các combo trong dòng chọn khác nhau thì chỉ bớt được cả dòng, nếu không
+        trả combo_portions_not_divisible (409). Lượt chưa duyệt, đơn huỷ hay phiên đã đóng trả order_line_not_editable (409).
+        Dòng không thuộc phiên, hoặc là suất con của combo, trả order_line_not_found (404). Cùng submission_code và cùng nội dung trả 200 với
+        lần đã ghi; khác nội dung trả submission_code_conflict (409). Đơn hết suất thì sang cancelled.
+      parameters:
+        - name: table_session_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderLineCutRequest'
+      responses:
+        '200':
+          description: Lần bớt đã ghi từ lần gửi trước.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderLineCutCreated'
+        '201':
+          description: Đã bớt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderLineCutCreated'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /order-lines/{order_line_id}/takeaway:
+    put:
+      operationId: setOrderLineTakeaway
+      tags: [don]
+      summary: Đổi dấu gói mang về của một dòng đã gọi tại bàn.
+      description: >-
+        VDB-12, ADR-191 điểm 9: lớp quay. Đổi dòng gốc và mọi suất con; tiền không đổi. Đặt lại đúng giá trị đang có thì trả 200 và không ghi gì.
+        Dòng không còn suất nào chưa đem ra trả order_line_all_served (409). Lượt chưa duyệt, đơn huỷ, phiên đã đóng hay đơn ngoài bàn trả
+        order_line_not_editable (409). Suất con của combo trả order_line_not_found (404).
+      parameters:
+        - name: order_line_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [is_takeaway]
+              properties:
+                is_takeaway:
+                  type: boolean
+      responses:
+        '200':
+          description: Dấu hiện tại của dòng.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [order_line_id, is_takeaway]
+                properties:
+                  order_line_id:
+                    type: integer
+                    format: int64
+                  is_takeaway:
+                    type: boolean
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /dining-tables/{dining_table_id}/cleaning:
     post:
       operationId: cleanTable
@@ -8801,7 +8933,7 @@ paths:
         Lớp quay_hoac_chu_quan (T-515, 2026-12-21; trước đó lớp quay); authz.Read kiểm người đang
         đứng quầy hoặc chủ quán trước khi đọc, không ghi dữ liệu; người ngoài quầy không phải chủ quán
         nhận not_on_counter_duty.
-        Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ, cùng các mẻ chưa lùi liên quan,
+        Việc còn sống và nguồn chuyển hợp lệ của đơn huỷ hay của phần khách vừa bớt (status discarded, VDB-12), cùng các mẻ chưa lùi liên quan,
         đọc trong một câu SQL. T-217, 2026-10-20, phiếu Claude.
       responses:
         '200':
@@ -14503,6 +14635,97 @@ components:
         closed_at:
           $ref: '#/components/schemas/Instant'
           description: Lúc đóng phiên gần nhất của bàn, mốc bắt đầu chờ dọn.
+    OrderLineCutRequest:
+      type: object
+      required: [submission_code, reason, includes_served, lines]
+      properties:
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Vì sao bớt; bỏ khoảng trắng hai đầu rồi phải còn chữ.
+        includes_served:
+          type: boolean
+          description: true khi người bấm đã đọc lời báo là phần bớt có suất đã đem ra. Vắng mặt được đọc là false.
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [order_line_id, quantity, expected_quantity]
+            properties:
+              order_line_id:
+                type: integer
+                format: int64
+                minimum: 1
+              quantity:
+                type: integer
+                format: int32
+                minimum: 1
+              expected_quantity:
+                type: integer
+                format: int32
+                minimum: 1
+    OrderLineCutCreated:
+      type: object
+      additionalProperties: false
+      required: [table_session_id, lines]
+      properties:
+        table_session_id:
+          type: integer
+          format: int64
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [order_line_id, quantity, served_quantity]
+            properties:
+              order_line_id:
+                type: integer
+                format: int64
+              quantity:
+                type: integer
+                format: int32
+              served_quantity:
+                type: integer
+                format: int32
+                description: Trong đó mấy suất đã đem ra, kể cả ra một phần.
+    OrderLineCut:
+      type: object
+      additionalProperties: false
+      description: Một lần bớt của một dòng (ADR-191). Điện thoại khách không nhận hình này.
+      required: [order_line_cut_id, table_session_id, sales_order_id, table_labels, item_name, quantity, served_quantity, reason, person_name, cut_at]
+      properties:
+        order_line_cut_id:
+          type: integer
+          format: int64
+        table_session_id:
+          type: integer
+          format: int64
+        sales_order_id:
+          type: integer
+          format: int64
+        table_labels:
+          type: array
+          items:
+            type: string
+        item_name:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+        served_quantity:
+          type: integer
+          format: int32
+        reason:
+          type: string
+        person_name:
+          type: string
+        cut_at:
+          $ref: '#/components/schemas/Instant'
     ServiceBoardRound:
       type: object
       additionalProperties: false
@@ -14528,7 +14751,7 @@ components:
           description: Lúc bấm gấp của dấu gấp còn sống; null khi không gấp.
         lines:
           type: array
-          description: Dòng gốc của đơn, mỗi dòng luôn có is_takeaway; combo có portions.
+          description: Dòng gốc của đơn, mỗi dòng luôn có is_takeaway, order_line_id, unserved_quantity, unfinished_quantity, uniform_portions; combo có portions.
           items:
             $ref: '#/components/schemas/PriceLine'
         items:
@@ -14543,8 +14766,13 @@ components:
     ServiceBoardSession:
       type: object
       additionalProperties: false
-      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd, first_ordered_at, rounds, opened_at, arrived_at, unserved_since, awaiting_payment_since]
+      required: [table_session_id, session_status, service_group, tables, order_total_vnd, served_amount_vnd, items, lines, lines_total_vnd, first_ordered_at, rounds, opened_at, arrived_at, unserved_since, awaiting_payment_since, cuts]
       properties:
+        cuts:
+          type: array
+          description: Các lần bớt món của phiên (VDB-12), cũ trước; rỗng là [].
+          items:
+            $ref: '#/components/schemas/OrderLineCut'
         table_session_id:
           type: integer
           format: int64
@@ -17979,6 +18207,7 @@ components:
         - 'made'
         - 'served'
         - 'missing'
+        - 'takeaway_missing'
       properties:
         dining_table_id:
           type:
@@ -18010,6 +18239,11 @@ components:
           type: 'integer'
           format: 'int64'
           minimum: 0
+        takeaway_missing:
+          type: 'integer'
+          format: 'int64'
+          minimum: 0
+          description: Trong missing, mấy cái thuộc suất gói mang về (VDB-12).
     ProductionRow:
       type: 'object'
       required:
@@ -18262,7 +18496,7 @@ components:
           const: 20
         jobs:
           type: array
-          description: Việc còn sống hoặc nguồn chuyển hợp lệ của đơn huỷ; sắp theo station_job_id tăng.
+          description: Việc còn sống, hoặc nguồn chuyển hợp lệ của đơn huỷ hay của phần khách vừa bớt khi bàn chưa đóng (status discarded); sắp theo station_job_id tăng.
           items:
             type: object
             additionalProperties: false
@@ -18331,7 +18565,7 @@ components:
                   minimum: 1
               has_served_units:
                 type: boolean
-                description: Có việc served trong station_job_ids; cửa lùi từ chối khi có.
+                description: Có việc served, returned hay discarded trong station_job_ids; cửa lùi từ chối khi có.
     ProductionBoard:
       type: 'object'
       required:
@@ -19470,6 +19704,12 @@ components:
         - order_callback_not_found
         - table_session_not_found
         - table_session_not_from_earlier_day
+        - order_line_not_found
+        - order_line_not_editable
+        - order_line_quantity_changed
+        - order_line_has_served_portions
+        - order_line_all_served
+        - combo_portions_not_divisible
         - table_session_feedback_closed
         - table_session_rating_not_found
         - table_session_note_not_found
@@ -19716,6 +19956,12 @@ components:
         order_callback_not_found: 404
         table_session_not_found: 404
         table_session_not_from_earlier_day: 409
+        order_line_not_found: 404
+        order_line_not_editable: 409
+        order_line_quantity_changed: 409
+        order_line_has_served_portions: 409
+        order_line_all_served: 409
+        combo_portions_not_divisible: 409
         table_session_feedback_closed: 409
         table_session_rating_not_found: 404
         table_session_note_not_found: 404
@@ -20053,6 +20299,23 @@ components:
         is_takeaway:
           type: boolean
           description: Suất gói mang về (shop-facts §6.15). Chỉ có ở lines của sessions[].rounds trong service-board (VDB-07); chỗ khác vắng mặt.
+        order_line_id:
+          type: integer
+          format: int64
+          description: Mã dòng để bớt món hay đổi dấu mang về (VDB-12). Cùng chỗ với is_takeaway, chỗ khác vắng mặt.
+        unserved_quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số suất còn lại bớt được mà không chạm cái đã đem ra. Cùng chỗ với is_takeaway.
+        unfinished_quantity:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số suất còn lại có ít nhất một cái chưa đem ra, kể cả suất ra dở. Lớn hơn 0 thì còn đổi được dấu mang về. Cùng chỗ với is_takeaway.
+        uniform_portions:
+          type: boolean
+          description: false khi dòng nhiều combo có một món mang hơn một kiểu chọn, nên chỉ bớt được cả dòng (U-179). Cùng chỗ với is_takeaway.
         portions:
           type: array
           items:
@@ -20424,6 +20687,18 @@ components:
 # internal (không bao giờ là luật người dùng chạm tới) hoặc unreviewed (chưa lát nào xét — chạy như
 # internal_error). Lát dựng cửa chạm một bảng thì xét lại dòng của bảng ấy (01-hop-dong-api.md §4).
 x-constraint-errors:
+  # VDB-12 (ADR-191): cửa bớt món kiểm hình và số còn lại trước; hai dòng mang mã công khai là lưới cuối.
+  order_line_cut_order_line_fkey: internal
+  order_line_cut_person_fkey: internal
+  order_line_cut_pkey: internal
+  order_line_cut_quantity_positive_check: internal
+  order_line_cut_reason_length_check: internal
+  order_line_cut_reason_not_blank_check: internal
+  order_line_cut_root_line_check: internal
+  order_line_cut_served_quantity_check: internal
+  order_line_cut_submission_code_check: internal
+  order_line_cut_submission_line_key: submission_code_conflict
+  order_line_cut_within_ordered_check: order_line_quantity_changed
   # T-432 (ADR-155): trần độ dài chữ người gõ.
   account_email_length_check: invalid_request
   account_requested_display_name_length_check: invalid_request

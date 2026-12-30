@@ -15,7 +15,7 @@ const thu = (component_name: string, nhan?: string, extra: Partial<ThuVanHanh> =
 const items = [thu("Bánh cuốn", "Thịt", { extra_filling: true }), thu("Bánh cuốn", "Thịt + mộc nhĩ"), thu("Bánh cuốn", "Chay"), thu("Trứng tái"), thu("Trứng chín"), thu("Canh bánh cuốn"), thu("Giò")];
 // VH3-07: phiên đang phục vụ mang session_status "serving" như backend (bàn đủ món mới lên Đủ món).
 const phien = (id: number, service_group: BangVanHanh["sessions"][number]["service_group"], label: string, its = [items[0]]): BangVanHanh["sessions"][number] => ({
-  table_session_id: id, session_status: service_group === "serving" ? "serving" : "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 91123, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  table_session_id: id, session_status: service_group === "serving" ? "serving" : "open", service_group, tables: [{ dining_table_id: id, label }], order_total_vnd: 79123, served_amount_vnd: service_group === "serving" ? 23123 : 0, items: its, lines: [], lines_total_vnd: 91123, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
 });
 type Dong = BangVanHanh["sessions"][number]["lines"][number];
 const dong = (item_name: string, extra: Partial<Dong> = {}): Dong => ({

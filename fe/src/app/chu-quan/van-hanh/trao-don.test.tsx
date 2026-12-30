@@ -15,7 +15,7 @@ const don = (id: number, extra: Partial<Don> = {}): Don => ({ sales_order_id: id
   made_items: [], prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0, remaining_due_vnd: 41000, prepaid_surplus_vnd: 0, ...extra });
 const giao = { channel_code: "delivery", handover_code: "door_delivery" } as const;
 const hangSX = (id: number, made: number) => ({ station_code: "banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 9, pending: 0, made: 9, served: 0, missing: 9,
-  parts: [{ dining_table_id: null, sales_order_id: id, ordered: made, pending: 0, made, served: 0, missing: made }, { dining_table_id: 3, sales_order_id: null, ordered: 2, pending: 0, made: 2, served: 0, missing: 2 }] });
+  parts: [{ dining_table_id: null, sales_order_id: id, ordered: made, pending: 0, made, served: 0, missing: made , takeaway_missing: 0}, { dining_table_id: 3, sales_order_id: null, ordered: 2, pending: 0, made: 2, served: 0, missing: 2 , takeaway_missing: 0}] });
 /** Backend giả có trạng thái: ghi xong thì đơn rời hàng chờ (`mat`). */
 function mo(ds: Don[], { ghi, chu = false, quay = 3 as number | null, mat = true, rows = [] as unknown[] }: { ghi?: (g: GoiDen) => TraLoi; chu?: boolean; quay?: number | null; mat?: boolean; rows?: unknown[] } = {}) {
   let xong = false;

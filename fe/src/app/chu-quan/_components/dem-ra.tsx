@@ -36,7 +36,7 @@ export function demRaCua(p: Phien, bangSX?: BangSanXuat): DemRaThu[] {
 export function demRaLuot(l: Luot, viec: ViecTram[] = []): DemRaThu[] {
   const ds: HangRa[] = [];
   for (const v of viec) {
-    if (v.sales_order_id !== l.sales_order_id || v.order_status === "cancelled") continue;
+    if (v.sales_order_id !== l.sales_order_id || v.order_status === "cancelled" || v.status === "discarded") continue;
     let h = ds.find((x) => x.station_code === v.station_code && khop(x, v));
     if (!h) ds.push(h = { station_code: v.station_code, menu_component_id: v.menu_component_id, filling_option_ids: v.filling_option_ids, made: 0 });
     if (v.status === "made") h.made += 1;
@@ -88,6 +88,8 @@ export function NganChonSo({ phien, luot, dong, bao }: { phien: Phien; luot?: nu
   // Số đã chọn không vượt phần bếp xong của lần đọc mới nhất.
   const da = ds.map((d) => ({ ...d, so: Math.min(chon[khoa(d.item)] ?? 0, d.daLam) }));
   const tong = da.reduce((n, d) => n + d.so, 0);
+  // Người bưng phải biết món nào gói trước khi bày ra đĩa (VDB-12).
+  const goi = (chonLuot ? [chonLuot] : con).flatMap((r) => r.lines.filter((d) => d.is_takeaway && (d.unfinished_quantity ?? 0) > 0));
   const khongGhiDuoc = ghep && !chonLuot;
   async function xacNhan() {
     if (!tong) return;
@@ -106,6 +108,7 @@ export function NganChonSo({ phien, luot, dong, bao }: { phien: Phien; luot?: nu
     </div>}
     {nguon.isError ? <p role="alert">Chưa đọc được số bếp đã làm. {theoLuot ? loiMe(nguon.error as unknown as ApiFailure) : loiVanHanh(nguon.error as unknown as ApiFailure)}</p> : !nguon.data ? <p role="status">Đang đọc số bếp đã làm…</p> : <>
       <p className="vh-muted">Chọn số cái mỗi thứ vừa đem ra; một lần xác nhận là một lệnh cho {chonLuot ? `lượt ${chonLuot.round_no}` : "cả bàn"}.</p>
+      {goi.length > 0 && <p><span className="vh-badge">Gói mang về</span> {goi.map((d) => `${d.quantity} ${d.item_name.toLowerCase()}`).join(" · ")}</p>}
       {!ds.length && <p>{theoLuot ? "Lượt này" : "Bàn này"} đã ra đủ món.</p>}
       {da.map((d) => { const ten = tenThu(d.item), max = Math.min(7, d.daLam);
         return <div key={khoa(d.item)} className="vh-chon-so">

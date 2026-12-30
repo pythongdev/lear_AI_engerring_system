@@ -166,20 +166,16 @@ func TestI016_BangChuyenViecKhopVongDoi(t *testing.T) {
 	for _, m := range dong.FindAllStringSubmatch(bang, -1) {
 		ma[strings.TrimSpace(m[2])] = m[1]
 	}
-	if len(ma) != 3 {
-		t.Fatalf("§4 của 05-luoc-do-san-xuat.md phải đọc ra ba mã việc trạm, đọc được %v", ma)
+	if len(ma) != 6 {
+		t.Fatalf("§4 của 05-luoc-do-san-xuat.md phải đọc ra sáu mã việc trạm, đọc được %v", ma)
 	}
 	owner := capCuaOwner(t, "### 5.4", ma)
-	// Phiếu T-227 mang ADR-125 đã duyệt mới hơn bản BA trong worktree: giữ nguyên
-	// mọi cặp cũ, chỉ thêm đúng hai cặp huỷ đã được giao; vẫn so toàn bộ tập, không bỏ điều kiện.
-	owner = append(owner, "pending → cancelled", "made → discarded")
-	sort.Strings(owner)
-	soHaiTap(t, "vòng đời việc trạm §5.4", owner, capCuaCode(vongdoi.CapViec()))
+	soHaiTap(t, "vòng đời việc trạm §5.4", owner, capCuaCode(append(vongdoi.CapViec(), vongdoi.CapNhaBot)))
 }
 
 // ADR-125: huỷ việc là chuyển một chiều, không thể làm/đem ra lại.
 func TestI017_HuyViecLaTrangThaiCuoi(t *testing.T) {
-	for _, pair := range [][2]string{{"pending", "cancelled"}, {"made", "discarded"}} {
+	for _, pair := range [][2]string{{"pending", "cancelled"}, {"made", "discarded"}, {"served", "returned"}} {
 		if err := vongdoi.KiemChuyenViec(pair[0], pair[1]); err != nil {
 			t.Fatal(err)
 		}

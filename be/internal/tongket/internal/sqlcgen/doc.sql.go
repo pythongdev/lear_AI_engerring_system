@@ -53,18 +53,18 @@ WITH bills AS (
 ), sold_components AS (
  -- TQ3-09: thành phần đã chụp của đúng tập orders; dòng con của combo giữ số suất đã nhân sẵn.
  SELECT c.menu_component_id, m.name, sum(l.quantity::bigint * c.quantity)::bigint AS quantity
- FROM order_line l JOIN orders o ON o.id = l.sales_order_id
+ FROM order_line_remaining l JOIN orders o ON o.id = l.sales_order_id
  JOIN order_line_component c ON c.order_line_id = l.id JOIN menu_component m ON m.id = c.menu_component_id
  GROUP BY c.menu_component_id, m.name
 ), items AS (
  -- is_portion: bếp làm ra từ hai loại thứ trở lên (shop-facts §4.5), không suy theo tên.
  SELECT l.menu_item_id, m.name, sum(l.quantity)::bigint AS quantity,
         (SELECT count(*) FROM menu_item_component c WHERE c.menu_item_id = l.menu_item_id) >= 2 AS is_portion
- FROM order_line l JOIN orders o ON o.id = l.sales_order_id JOIN menu_item m ON m.id = l.menu_item_id
+ FROM order_line_remaining l JOIN orders o ON o.id = l.sales_order_id JOIN menu_item m ON m.id = l.menu_item_id
  GROUP BY l.menu_item_id, m.name
 ), combos AS (
  SELECT l.menu_combo_id, m.name, sum(l.quantity)::bigint AS quantity
- FROM order_line l JOIN orders o ON o.id = l.sales_order_id JOIN menu_combo m ON m.id = l.menu_combo_id
+ FROM order_line_remaining l JOIN orders o ON o.id = l.sales_order_id JOIN menu_combo m ON m.id = l.menu_combo_id
  GROUP BY l.menu_combo_id, m.name
 ), work AS (
  SELECT worker_person_id AS person_id, count(*) AS work_days FROM attendance_day

@@ -16,6 +16,7 @@ import type { components } from "@/lib/api/schema";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 
 import { KhoiLon, PhanGap } from "./an-hien";
+import { banCuaBot, chuBot, useMonDaBot } from "./bot-mon";
 import { lechDen, thoiLuong, useGioCongNgay, type CongNguoi } from "./du-lieu-cong-ngay";
 import { useViec } from "./du-lieu-giao-viec";
 import { loiDocHomNay, phaCuaNgay, tenThoiTiet, tenThu, useGhiNhanh, useThoiTiet, viecHomNay } from "./du-lieu-hom-nay";
@@ -168,7 +169,7 @@ export function KhoiNguoiLam({ ngay, d }: { ngay: string; d: SoNgay | undefined 
 
 // ---- 4. Chuyện trong ngày ----
 export function KhoiChuyenNgay({ ngay }: { ngay: string }) {
-  const troi = useThoiTiet(ngay), min = useToiThieuNgay(ngay), viec = useViec(), nx = useNhanXetNgay(ngay), ghi = useGhiNhanh(ngay);
+  const troi = useThoiTiet(ngay), min = useToiThieuNgay(ngay), viec = useViec(), nx = useNhanXetNgay(ngay), ghi = useGhiNhanh(ngay), bot = useMonDaBot(ngay);
   const w = troi.data?.weather_day, chuTroi = !troi.data ? null : !w ? "Thời tiết chưa ghi" : w.codes.length > 0 ? w.codes.map((m) => tenThoiTiet[m]).join(", ") : "Không tick ô nào";
   const cuaNgay = viec.data ? viecHomNay(viec.data.assigned_tasks, ngay) : null, xong = cuaNgay?.filter((v) => v.done).length ?? 0;
   const sao = nx.data?.sessions.flatMap((p) => p.ratings.filter((r) => r.hidden_at === null).map((r) => ({ p, r }))) ?? [];
@@ -181,6 +182,9 @@ export function KhoiChuyenNgay({ ngay }: { ngay: string }) {
       <DongSo ten="Số tối thiểu đã đặt" phu="Bánh và trứng, số người" so={qm ? `${so(qm.minimum_banh)}, ${qm.minimum_workers} người` : min.isError ? "Chưa đọc được" : min.data ? "Chưa đặt" : "…"} />
       <DongSo ten="Việc giao" phu={!cuaNgay || cuaNgay.length === 0 ? undefined : xong < cuaNgay.length ? `Còn ${cuaNgay.length - xong} việc chưa đánh dấu xong` : "Đã xong hết"} so={cuaNgay ? cuaNgay.length === 0 ? "Không có" : `${xong}/${cuaNgay.length}` : viec.isError ? "Chưa đọc được" : "…"} />
     </ul>}</DocPhan></PhanGap>
+    <PhanGap id="ch-bot" ma="MonDaBot" ten={bot.data?.cuts.length ? `Món đã bỏ, ${bot.data.cuts.length} lần` : "Món đã bỏ"} tom={bot.data?.cuts.length === 0 ? "Không bỏ món nào" : undefined}><DocPhan q={bot} ten="món đã bỏ">{(b) => b.cuts.length === 0
+      ? <p>Ngày này không bàn nào bỏ món sau khi gọi.</p>
+      : <ul aria-label="Món đã bỏ" className="divide-y">{b.cuts.map((c) => <DongSo key={c.order_line_cut_id} ten={`${banCuaBot(c)}: ${c.item_name}`} phu={chuBot(c)} so={<b>{c.quantity} suất</b>} />)}</ul>}</DocPhan></PhanGap>
     <PhanGap id="ch-sao" ma="SaoTrongNgay" ten={sao.length > 0 ? `Khách chấm sao, ${sao.length} lượt` : "Khách chấm sao"} tom={!nx.data ? undefined : ghiChu.length > 0 ? `${ghiChu.length} ghi chú của quán` : sao.length === 0 ? "Chưa bàn nào chấm" : "Không có ghi chú"}><DocPhan q={nx} ten="nhận xét">{() => <>
       {sao.length === 0 && ghiChu.length === 0 && <p>Khách quét mã ở bàn có thể chấm sao sau khi ăn. Ngày này chưa bàn nào chấm.</p>}
       {sao.length > 0 && <ul aria-label="Sao của khách" className="divide-y">{sao.map(({ p, r }) => <DongSo key={r.table_session_rating_id} ten={ban(p)} phu={`Vào ${gioPhut(p.opened_at)}, chấm lúc ${gioPhut(r.created_at)}`} so={<b>{r.stars} sao</b>} />)}</ul>}

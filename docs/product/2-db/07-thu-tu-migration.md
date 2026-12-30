@@ -115,6 +115,7 @@ ngược từ dưới lên, **từng bước một**.
 | 87 | `20261230090000_vet_gan_nhom_tram` | `SMN-01` | Gắn thêm nhóm lựa chọn vào món đã có, hay trạm vào thành phần đã có, để vết trên bản ghi cha và phải khai lý do (I-018, ADR-190 điểm 2). Lùi từ chối khi đã có vết ấy; chưa có thì gỡ hai trigger, trả thân hàm cũ | 2 · 8 · 17 |
 | 88 | `20261230100000_thu_tu_menu` | `SMN-12` | `menu_category` và `menu_item_category` thêm `display_order`, mặc định từ dãy chung nên dòng mới đứng cuối; điền đúng thứ tự khách đang thấy (I-032, ADR-190 điểm 6). Lùi khoá bảng, từ chối khi đã có vết đổi thứ tự; chưa có thì gỡ cột và dãy số | 2 · 8 |
 | 89 | `20261230105000_viec_tro_bai` | `DTN-08` | `assigned_task` thêm bài học được trỏ tới, trống được (I-030, I-057, ADR-189 điểm 8). Lùi khoá bảng, từ chối khi còn việc trỏ tới bài; không còn mới gỡ cột | 24 · 84 |
+| 90 | `20261230120000_bot_mon` | `VDB-12` | `order_line_cut` giữ từng lần bớt suất, chỉ thêm; `order_line_cut_guard()` chặn bớt quá số còn lại và bớt vào suất của combo; view `order_line_remaining` là phần còn lại; việc trạm thêm trạng thái `returned`; vai ứng dụng được sửa đúng cột `order_line.is_takeaway` (I-002, I-004, I-020, ADR-191). Lùi khoá bảng, từ chối khi còn lần bớt hay việc `returned`; không còn mới gỡ | 2 · 5 · 23 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

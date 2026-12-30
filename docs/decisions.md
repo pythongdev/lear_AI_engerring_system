@@ -11441,3 +11441,47 @@ trang không thể nói khác nhau về một combo.
 `SMN-12`, `SMN-13`, `SMN-14`. Món mới thêm một lần bấm mới lên menu.
 
 **Applies to:** `T-589`…`T-593` · `SMN-01`…`SMN-19` (`work/backlog-soan-menu.md`) · ADR-117 · ADR-122 · ADR-126 · ADR-130 · ADR-142 · ADR-152 · ADR-187 · I-004 · I-009 · I-010 · I-018 · I-032 · I-034 · U-175 · U-176 · U-177 · U-178.
+
+## ADR-191 — Bớt món sau khi gọi là một sổ chỉ thêm, dòng đơn không đổi; *gói mang về* sửa ngay trên dòng
+
+**Status:** **Đã chốt** 2026-12-30 (Claude Code, `VDB-12`, mức L2, viết trước code). Chủ repo giao *"Lựa chọn kỹ thuật khác thì tự quyết và ghi vào ADR"*. Lời quán: `master_plan/shop-facts.md` §6.19, §6.20, §6.22, §6.1, §5.4. Mọi điểm
+dưới đây là thiết kế của Claude, trừ hai giới hạn chủ repo nêu khi giao: giá đã chụp của dòng còn lại giữ nguyên, và bớt một phần của combo chưa có luật (**U-179**).
+
+**Context:** Quầy chỉ huỷ được cả đơn. `order_line.quantity` không hạ được: việc trạm trỏ vào đúng con số ấy bằng khoá ngoại, và vai ứng dụng đã bị thu quyền sửa dòng (`T-341`, I-034). Mười mấy câu đọc lấy số suất và tiền thẳng từ dòng đơn.
+
+**Decision:**
+1. **Bảng `order_line_cut`, chỉ thêm.** Một dòng là một lần bớt của một dòng gốc: số suất bớt, trong đó mấy suất đã đem ra, lý do, người bấm, lúc bấm, dấu gửi. `order_line` cùng giá đã chụp đứng nguyên, nên *khách gọi gì lúc đầu* và *ai bớt, lúc nào,
+   vì sao* đều đọc lại được. Database chặn tổng số bớt vượt số đã gọi, và chặn bớt thẳng vào dòng con của combo.
+2. **View `order_line_remaining` là chỗ duy nhất tính *còn lại*:** số suất và tiền của dòng gốc trừ phần đã bớt, dòng con giảm theo cùng tỉ lệ, dòng hết suất thì không còn trong view. Mọi câu đọc tiền, số món và tổng kết đọc view; chỉ phép nổ
+   việc, so lần gửi lại và đường đọc lại đơn gốc đọc bảng.
+3. **Việc trạm.** Mỗi thành phần nhả đúng số đơn vị của phần bớt, lấy cái ít tiến độ nhất trước: chưa làm, rồi đã làm, rồi mới tới đã đem ra. `pending → cancelled` · `made → discarded` · `served → returned`. `returned` là trạng thái mới: món đã ra bàn
+   mà khách không trả tiền; nó vẫn giữ mục mẻ, và mẻ có nó thì không lùi được. Hai cặp đầu đã có từ **ADR-125**.
+4. **Phần bếp làm xong mà bị bớt** chuyển được cho bàn đang chờ đúng thứ ấy chừng nào phiên chưa đóng, như phần của đơn huỷ (§5.4, **ADR-090** điểm 3); chuyển xong thì việc nguồn về `cancelled`. Không ai nhận thì nó đã nằm ở phần bỏ, lý do bớt là lời
+   giải thích, không đòi thêm ghi chú *bánh làm sai*.
+5. **Một cửa, `don/bot_mon`,** `POST /table-sessions/{table_session_id}/order-line-cuts`, nhiều dòng một lần, được cả hoặc không. Người bấm gửi kèm số còn lại đang thấy; máy khác đã đổi số ấy thì từ chối 409. Phần bớt chạm suất đã đem ra mà thân không nói
+   *đã biết* thì cũng từ chối 409. Cùng dấu gửi, cùng nội dung thì trả lại đúng lần cũ. Lớp quyền `quay`, như `don/huy`.
+6. **Đơn nào bớt được:** lượt gọi tại bàn đã duyệt, chưa huỷ, của phiên chưa đóng. *Đơn đã kết thúc* đọc là đơn huỷ hay phiên đã đóng: lượt tại bàn tự sang `completed` khi suất cuối ra bàn trong khi khách còn ngồi, mà A3 đòi bớt được suất đã đem ra. Lượt chưa duyệt
+   thì duyệt hay từ chối; đơn ngoài bàn đứng ngoài việc này.
+7. **Sau khi bớt:** đơn không còn suất nào thì sang `cancelled`, nước chấm của nó nhả theo cùng luật; đơn mà mọi việc còn lại đã ra thì sang `completed`.
+8. **Combo bớt theo cả combo.** Dòng nhiều combo mà một món có hơn một kiểu chọn thì chỉ bớt được cả dòng (**U-179**): đơn chỉ giữ tổng theo kiểu chọn, nên *2 thịt + 2 chay* có thể là hai combo lẫn đều hay một combo thịt, một combo chay, và giá
+   phần còn lại khác nhau.
+9. ***Gói mang về* là cột `is_takeaway` của dòng gốc và mọi dòng con,** sửa bằng cửa `don/mang_ve`, `PUT /order-lines/{order_line_id}/takeaway`, chỉ khi dòng còn suất chưa đem ra. Vai ứng dụng được sửa **đúng cột ấy**, không cột nào khác. Người và lúc đổi nằm ở `record_revision`;
+   phép so lần gửi lại đọc dấu lúc gọi từ vết đầu tiên ở đó.
+10. **Đọc lại:** bảng vận hành mang các lần bớt của phiên đang mở; sau khi đóng thì `GET /order-line-cuts?sale_date=` và mục *Món đã bớt* ở Sổ một ngày. Điện thoại khách chỉ thấy phần còn lại, không thấy lý do hay tên người.
+11. **Backend tắt JIT của PostgreSQL trên mọi kết nối nó mở.** Database vừa dựng chưa có thống kê thì PostgreSQL đoán câu đọc bảng vận hành rất nặng rồi biên dịch nó. Đo 2026-12-30 trên database trống: câu trước `VDB-12` mất 1,5 giây, câu sau
+    `VDB-12` 1,8 giây, gần hết là biên dịch; tắt JIT thì dưới 1 mili giây. Máy bận thì vượt hạn 5 giây và quầy nhận lỗi. `TKY-02` đã gặp cùng chuyện ở một câu khác, nên sửa ở chỗ mở kết nối thay vì sửa từng câu.
+
+**Why:** dòng đơn là ảnh chụp lúc gọi (I-009); một sổ riêng để nguyên ảnh ấy mà vẫn có vết đúng hình §6.22. Đặt phép *còn lại* vào một view thì tiền, số còn thiếu và tổng kết không thể trừ theo hai cách.
+
+**Rejected alternatives:**
+- *Hạ `order_line.quantity`, đọc lại qua `record_revision`.* Phải bỏ khoá ngoại giữ số việc trạm (I-004, I-020) và trả lại quyền sửa dòng mà `T-341` vừa thu.
+- *Huỷ đơn rồi tạo đơn mới không có món ấy.* Mất chỗ trong hàng, việc đã làm phải chuyển sang đơn mới, giá bị chụp lại.
+- *Dòng đơn số âm.* Trái ràng buộc số suất dương, và mọi câu đếm việc phải học số âm.
+- *Cột `cut_quantity` trên dòng.* Hai lần bớt gộp thành một con số, lý do đầu mất chỗ đứng.
+- *Dùng `discarded` cho cả suất đã đem ra.* Máy sẽ mời chuyển món khách đã nhận sang bàn khác.
+- *Tính lại giá phần còn lại theo lúc sửa (§6.19, U-026).* Chủ repo giao việc này với giới hạn giữ giá đã chụp: phần còn lại không phải thứ khách vừa đổi.
+
+**Consequences:** hợp đồng thêm hai đường ghi, một đường đọc, một trạng thái việc trạm và mấy lời từ chối; I-002, I-004, I-020 đọc *số đã gọi* là số còn lại sau khi bớt. Câu đọc mới nào lấy số suất từ `order_line` thay vì view là sai. Bớt nhầm thì gọi lại món ấy, giá theo lúc
+gọi lại.
+
+**Applies to:** `VDB-12` · ADR-090 · ADR-117 · ADR-125 · ADR-188 · I-002 · I-004 · I-009 · I-018 · I-020 · I-034 · U-026 · U-179.

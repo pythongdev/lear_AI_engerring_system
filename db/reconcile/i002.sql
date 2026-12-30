@@ -11,12 +11,12 @@ HAVING count(b.id) <> 1
 -- @@ I-002/2 — phiên đã đóng mà số phải trả khác tổng mọi lượt gọi của phiên
 -- Lượt gọi của mọi bàn trong nhóm ghép cùng mang phiên ấy, nên phép cộng theo phiên đã tính cả
 -- chúng. Đơn Huỷ không vào tổng — trừ đơn đã Hoàn thành rồi mới huỷ SAU khi đóng (shop-facts
--- §6.19): hoá đơn giữ nguyên, tiền đi đường hoàn, nên hoá đơn có lần hoàn được đọc với cả phần ấy.
+-- §6.19): hoá đơn giữ nguyên, suất khách bớt trước khi đóng thì không vào tổng (ADR-191), tiền đi đường hoàn, nên hoá đơn có lần hoàn được đọc với cả phần ấy.
 WITH tong AS (
   SELECT o.table_session_id AS phien,
          coalesce(sum(l.line_total_vnd) FILTER (WHERE o.status <> 'cancelled'), 0) AS con,
          coalesce(sum(l.line_total_vnd) FILTER (WHERE o.status = 'cancelled'), 0)  AS huy
-  FROM sales_order o JOIN order_line l ON l.sales_order_id = o.id
+  FROM sales_order o JOIN order_line_remaining l ON l.sales_order_id = o.id
   WHERE o.table_session_id IS NOT NULL
   GROUP BY 1)
 SELECT b.table_session_id AS phien, b.id AS hoa_don, b.due_vnd AS phai_tra,

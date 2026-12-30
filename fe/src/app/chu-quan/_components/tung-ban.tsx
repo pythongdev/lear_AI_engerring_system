@@ -5,6 +5,7 @@ import { AlignJustify, Check, ChevronDown, CircleAlert, Clock, LayoutGrid, List,
 import { Button } from "@/components/ui/button";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
 import { NganBatDauPhucVu } from "./bat-dau-phuc-vu";
+import { MonDaBot, NganBotMon, NganMangVe, coDongBot, coDongGoi } from "./bot-mon";
 import { BUOC, ST, banGanXong, chuTrangThai, demBan, doiQuan, lucMoi, mucBao, mucCua, type Muc } from "./buoc-ban";
 import { cotVanHanh, demBanh, laBanh, type ThuVanHanh } from "./cot-van-hanh";
 import { NutAnHien, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gioPhut, gonTheo, phuCua, thuCot } from "./dem-ban";
@@ -91,6 +92,7 @@ function TheBan({ m, phien, history, readAt, congThu, duocGhi, dangGhi, chinh, k
     {tt === "chua" ? <>
       <p className="vh-need-sub">Đã mở bàn, chưa có món đã duyệt.</p>
       {luot}
+      <MonDaBot cuts={phien.cuts} />
     </> : <>
       {phien.first_ordered_at && <p className="vh-need-sub"><time dateTime={phien.first_ordered_at}>{cauMoBan(phien.first_ordered_at, readAt)}</time>{tt === "sap" && " · chưa ra món"}</p>}
       {tt === "sap" ? <p className="vh-need-sub">Đặt {D > 0 && <><b>{D}</b> cái: <span className="vh-gon">{demGon(banh)}</span></>}{D ? phuDat && <span className="block">Kèm {phuDat}</span> : phuDat}</p>
@@ -152,6 +154,7 @@ function MonDaDat({ id, phien, history, lichSu = true }: { id: string; phien: Ph
       <b>{i.ordered}</b><div>{tenThanhPhan(i)}<small>đã ra {i.served}{i.missing > 0 && ` · còn ${i.missing}`}</small></div>
       <span className="r">{i.missing > 0 ? <span className="vh-badge warn">◆ Còn {i.missing}</span> : <span className="vh-badge ok">✓ Đủ</span>}</span>
     </li>)}</ul>
+    <MonDaBot cuts={phien.cuts} />
     {lichSu && <><h4>Đã đem ra <span className="vh-muted">· {soLan} lần</span></h4>
     {ra.length ? <ul className="mon-ra">{ra.map((h, k) => <li key={k}>
       <time dateTime={h.served_at}>{gioPhut(h.served_at)}</time> · {h.quantity} {monRa(h)} · {h.person_name} <span className="vh-muted">(lần {lan(h)})</span>
@@ -204,6 +207,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, coCa, moC
   const [moDs, setMoDs] = useState<string[]>([]);
   // Ngăn giữ mã phiên, nên luôn bày theo lần đọc mới nhất; phiên rời bảng thì ngăn tự đóng.
   const [batDau, setBatDau] = useState<number | null>(null), [khac, setKhac] = useState<number | null>(null), [phienCu, setPhienCu] = useState<number | null>(null);
+  const [suaMon, setSuaMon] = useState<{ viec: "bot" | "ve"; phien: number } | null>(null);
   // VDB-10 A5: bàn bỏ quên mà khách vẫn ngồi thì phục vụ tiếp như bàn thường; chỉ nhớ trong lần mở trang, thẻ vẫn báo đỏ.
   const [vanNgoi, setVanNgoi] = useState<number[]>([]);
   const canXuLy = (m: Muc) => !!m.cu && m.tt !== "chua" && !vanNgoi.includes(m.phien!.table_session_id);
@@ -261,6 +265,8 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, coCa, moC
   }
   const viecKhacCua = (m: Muc) => duocGhi ? viecKhac(m, nutChinh(m)?.loai === "bep", { chonSo: () => moChonSo(m.phien!.table_session_id), baoBep: () => setBatDau(m.phien!.table_session_id),
     gap: (r) => { gap.doi(r, `lượt ${r.round_no} của ${m.nhan}`); }, tinhTien: () => viec.tinhTien(m.phien!),
+    botMon: m.phien && !canXuLy(m) && coDongBot(m.phien) ? () => { setTin({ k: m.k, cau: "" }); setSuaMon({ viec: "bot", phien: m.phien!.table_session_id }); } : undefined,
+    mangVe: m.phien && !canXuLy(m) && coDongGoi(m.phien) ? () => setSuaMon({ viec: "ve", phien: m.phien!.table_session_id }) : undefined,
     goiHo: m.phien && !canXuLy(m) && !chuaGoi(m) ? () => moGoiHo(m) : undefined,
     phienCu: m.cu && m.tt !== "chua" && !canXuLy(m) ? () => setPhienCu(m.phien!.table_session_id) : undefined }) : [];
   const the = (m: Muc) => m.phien
@@ -364,6 +370,9 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, coCa, moC
     {(() => { const m = phienCu === null ? undefined : muc.find((x) => x.phien?.table_session_id === phienCu); return m?.cu && m.phien && <NganPhienCu key={phienCu} m={m} phien={m.phien} saleDate={data.sale_date} chuaDocDon={!donCho}
       dong={() => setPhienCu(null)} docLai={() => void tt.docLai()} xong={(cau) => { setPhienCu(null); tt.xongNgoai(cau); }}
       vanNgoi={() => { setVanNgoi((ds) => [...ds.filter((x) => x !== phienCu), phienCu!]); setPhienCu(null); }} />; })()}
+    {(() => { const m = suaMon && muc.find((x) => x.phien?.table_session_id === suaMon.phien); if (!m || !m.phien) return null;
+      const chung = { m, phien: m.phien, coCa, dong: () => setSuaMon(null) };
+      return suaMon.viec === "bot" ? <NganBotMon {...chung} xong={(cau) => { setSuaMon(null); setTin({ k: m.k, cau }); }} /> : <NganMangVe {...chung} />; })()}
     {tra.ngan}
     {goiHo.ngan}
   </section>;

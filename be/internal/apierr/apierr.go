@@ -190,6 +190,14 @@ const (
 	CodeShopNotSeeingOrders Code = "shop_not_seeing_orders"
 	CodeDeliveryJobsNotMade Code = "delivery_jobs_not_made"
 
+	// VDB-12 (ADR-191): bớt món, đổi dấu gói mang về.
+	CodeOrderLineNotFound          Code = "order_line_not_found"
+	CodeOrderLineNotEditable       Code = "order_line_not_editable"
+	CodeOrderLineQuantityChanged   Code = "order_line_quantity_changed"
+	CodeOrderLineHasServedPortions Code = "order_line_has_served_portions"
+	CodeOrderLineAllServed         Code = "order_line_all_served"
+	CodeComboPortionsNotDivisible  Code = "combo_portions_not_divisible"
+
 	CodeSubmissionCodeConflict        Code = "submission_code_conflict"
 	CodeDiningTableNeedsCleaning      Code = "dining_table_needs_cleaning"
 	CodeDiningTableNotNeedingCleaning Code = "dining_table_not_needing_cleaning"
@@ -417,6 +425,12 @@ var statusOf = map[Code]int{
 	CodeSalesOrderNotFound:               404,
 	CodeOrderCallbackNotFound:            404,
 	CodeTableSessionNotFound:             404,
+	CodeOrderLineNotFound:                404,
+	CodeOrderLineNotEditable:             409,
+	CodeOrderLineQuantityChanged:         409,
+	CodeOrderLineHasServedPortions:       409,
+	CodeOrderLineAllServed:               409,
+	CodeComboPortionsNotDivisible:        409,
 	CodeTableSessionFeedbackClosed:       409,
 	CodeTableSessionRatingNotFound:       404,
 	CodeTableSessionNoteNotFound:         404,
@@ -563,6 +577,8 @@ var constraintCodes = map[string]Code{
 	"table_session_rating_device_key_shape_check":        CodeInvalidRequest,
 	"table_session_rating_stars_check":                   CodeInvalidRequest,
 	"table_session_note_hidden_final_check":              CodeTableSessionNoteAlreadyHidden,
+	"order_line_cut_within_ordered_check":                CodeOrderLineQuantityChanged,
+	"order_line_cut_submission_line_key":                 CodeSubmissionCodeConflict,
 	"table_session_rating_hidden_final_check":            CodeTableSessionRatingAlreadyHidden,
 	// QLN-08 (ADR-167): ghi âm — mỗi ghi chú một tệp; khoá tệp và cỡ do cửa đặt.
 	"quick_note_recording_one_per_note_key": CodeQuickNoteRecordingExists,

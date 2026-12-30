@@ -51,7 +51,7 @@ func (r repository) khoaViec(ctx context.Context, ids []int64) ([]viec, error) {
 	out := make([]viec, 0, len(rows))
 	for _, v := range rows {
 		out = append(out, viec{ID: v.ID, DonID: v.SalesOrderID, PhienID: conTro(v.TableSessionID),
-			TrangThai: v.Status, TrangThaiDon: v.OrderStatus, LamSai: v.LamSai})
+			TrangThai: v.Status, TrangThaiDon: v.OrderStatus, TrangThaiPhien: v.SessionStatus, LamSai: v.LamSai})
 	}
 	return out, nil
 }

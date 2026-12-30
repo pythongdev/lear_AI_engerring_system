@@ -11,7 +11,7 @@ afterEach(cleanup);
 type NhanXet = components["schemas"]["TableSessionFeedback"];
 const phien = (id: number, ban: number, session_status: string): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status, service_group: "serving", tables: [{ dining_table_id: ban, label: String(ban) }],
-  order_total_vnd: 40000, served_amount_vnd: 30000, items: [], lines: [], lines_total_vnd: 40000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  order_total_vnd: 40000, served_amount_vnd: 30000, items: [], lines: [], lines_total_vnd: 40000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
 });
 const bang: BangVanHanh = { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   sessions: [phien(11, 1, "serving"), phien(13, 3, "open")], empty_tables: [], serve_history: [], queue: [], cleaning_tables: [] };

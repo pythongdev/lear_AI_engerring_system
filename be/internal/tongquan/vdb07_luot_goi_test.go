@@ -98,7 +98,13 @@ func kiemLuotCongRaPhien(t *testing.T, bang BangVanHanh) {
 				if _, ok := d["is_takeaway"].(bool); !ok {
 					t.Fatalf("dòng của lượt thiếu is_takeaway: %v", d)
 				}
-				delete(d, "is_takeaway")
+				// VDB-12: năm trường chỉ bảng quán có, để bớt món và đổi dấu mang về; điện thoại khách không thấy.
+				for _, k := range []string{"is_takeaway", "order_line_id", "unserved_quantity", "unfinished_quantity", "uniform_portions"} {
+					if _, ok := d[k]; !ok {
+						t.Fatalf("dòng của lượt thiếu %s: %v", k, d)
+					}
+					delete(d, k)
+				}
 				dong = append(dong, d)
 			}
 			for _, m := range r.Items {

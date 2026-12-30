@@ -36,6 +36,7 @@ hoặc cần Claude/chủ quán quyết tiếp, được giữ tên ở §6. H�
 | `sanxuat/ghi_lam_sai` | thêm `wrong_make_note` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `sanxuat/huy_ghi_lam_sai` | sửa `wrong_make_note.cancelled_at`, `cancelled_by_person_id` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `don/huy` | không ô riêng; gọi chuyển đơn | `quay` |
+| `don/bot_mon` | thêm `order_line_cut`; gọi chuyển việc và chuyển đơn | `quay` (VDB-12, 2026-12-30) |
 | `vongdoi/chuyen_viec` | sửa `station_job.status` | `theo_cua_goi` |
 
 `sanxuat.Routes` đăng ký các đường sản xuất; huỷ đơn đăng ký trong `don.Routes`.
@@ -59,11 +60,11 @@ tạo nên không nổ lần hai. Giữ bước phiên Mở → Đang phục v�
 
 `CapViec` giữ các cặp: chưa có → `pending`, `pending` → `made`, `made` → `served`,
 `made` → `pending`; T-227 (2026-10-22, phiếu Claude, ADR-125) thêm `pending → cancelled` và
-`made → discarded` lúc đóng phiên. Không đường ra khỏi hai trạng thái huỷ; cặp ngoài bảng
+`made → discarded` lúc đóng phiên. VDB-12 (2026-12-30, ADR-191) dùng hai cặp ấy cho phần khách bớt và thêm `served → returned`: món đã ra bàn mà khách không trả tiền. Không đường ra khỏi ba trạng thái ấy; cặp ngoài bảng
 trả `station_job_transition_not_allowed`. Đóng huỷ cả việc của đơn đã huỷ từ trước.
 `NhaNguonChuyen` là ngoại lệ trong cùng cửa chuyển việc: chỉ nguồn `made` của đơn huỷ, có lần
 chuyển đã ghi và vật đã đổi đúng chủ, được nhả về `pending`. Cái đã `served` không đổi chủ — nó đã
-ra tới bàn khách (ADR-090 điểm 3; sửa lúc duyệt 2026-10-09, bản thi công nhận cả `served`). Vết sửa mang người quầy và lý do chuyển trạng thái.
+ra tới bàn khách (ADR-090 điểm 3; sửa lúc duyệt 2026-10-09, bản thi công nhận cả `served`). Nguồn `discarded` của phần khách vừa bớt thì nhả về `cancelled` (VDB-12). Vết sửa mang người quầy và lý do chuyển trạng thái.
 
 ## 3. Giao dịch của quầy
 
@@ -76,7 +77,7 @@ Huỷ đơn khoá phiên trước đơn theo cùng thứ tự. Các danh sách �
   không `pending` hoặc của đơn huỷ từ chối cả tập. Thêm mẻ, thêm mỗi vật với mã làm cho và mã
   đang giữ bằng nhau, rồi gọi chuyển việc sang `made`. Cạnh tranh cùng việc được kiểm lại sau khoá.
 - **Lùi mẻ:** khoá mẻ, từ chối không có hoặc đã lùi; kiểm chủ hiện tại của mọi vật. Có `served`
-  thì chặn; có `discarded` trả `production_batch_has_discarded_jobs` (409), cùng tên từ chối
+  hay `returned` thì chặn; có `discarded` trả `production_batch_has_discarded_jobs` (409), cùng tên từ chối
   `production_batch_no_discarded_jobs_check` của migration; có ghi chú còn hiệu lực thì chặn. Ghi người/mốc lùi, đổi mọi bản soi rồi gọi chuyển
   việc về `pending`, cùng giao dịch. Không chỉ đọc `made_for_station_job_id` vì chủ có thể đã đổi.
   Việc của đơn **đã huỷ** cũng về `pending` qua `vongdoi.LuiViecCuaMe` (chỉ cặp `made` → `pending`):
@@ -91,10 +92,12 @@ Huỷ đơn khoá phiên trước đơn theo cùng thứ tự. Các danh sách �
   phiên, ADR-090 điểm 4 *Sửa đổi*). Thiếu cái đã làm cho một item ⇒ `served_quantity_exceeds_made` cho
   cả lần. Chuyển sang `served` qua chuyển việc, rồi đơn gắn phiên mà mọi việc đã served thì hoàn thành
   trong cùng giao dịch; đơn lẻ không tự hoàn thành. Trả `station_job_ids` đã chọn và `completed_order_ids`.
-- **Chuyển:** nguồn thuộc đơn huỷ, `made`, có vật còn hiệu lực, không ghi chú còn sống;
+- **Chuyển:** nguồn thuộc đơn huỷ, `made`, có vật còn hiệu lực, không ghi chú còn sống; hoặc là phần khách vừa bớt (`discarded`) khi bàn ấy chưa đóng (VDB-12);
   đích khác nguồn, `pending`, đơn `in_progress`. Mỗi cặp ghi lần chuyển → đổi chủ vật → nguồn
-  về `pending` → đích sang `made`. Không so khoá gom hai bên; quầy chịu lựa chọn (I-004 tầng 4).
+  về `pending` (phần khách bớt thì về `cancelled`) → đích sang `made`. Không so khoá gom hai bên; quầy chịu lựa chọn (I-004 tầng 4).
   Danh sách sai ở cặp sau lùi cả các cặp trước.
+- **Bớt món** (VDB-12, ADR-191): khoá phiên, đơn, rồi mọi việc của các dòng được chọn. Mỗi thành phần nhả đúng số cái của phần bớt, ít tiến độ nhất trước; một
+  cái qua nhiều trạm thì ra ở một trạm là đã ra. Đơn hết suất thì nước chấm nhả theo và đơn sang `cancelled`; đơn mà việc còn lại đã ra hết thì sang `completed`.
 - **Ghi chú bánh làm sai:** chỉ việc `made`/`served` của đơn huỷ; không ghi chú sống thứ hai.
   Chữ tuỳ chọn, có thì phải còn chữ sau khi bỏ khoảng trắng; không cắt hay chuẩn hoá khi lưu.
   Huỷ ghi chú khoá dòng, chỉ ghi hai cột người/mốc huỷ, có vết, không xoá dòng (ADR-077).
@@ -138,7 +141,7 @@ nguồn chuyển. Khoá gom trong câu đọc mới chép nguyên đoạn đánh
 `TestI019_KhoaGomMotDinhNghia` giữ cả ba bản giống từng byte.
 `batches` chỉ gồm mẻ chưa lùi có ít nhất một thứ ở việc thuộc `jobs`, nhưng
 `station_job_ids` chứa toàn bộ tập `viec_cua_me.sql` trả, kể cả việc ngoài `jobs`.
-`has_served_units` cho biết tập ấy có việc `served`. Hai danh sách sắp tăng theo
+`has_served_units` cho biết tập ấy có việc `served`, `returned` hay `discarded`, tức mẻ không lùi được. Hai danh sách sắp tăng theo
 mã, các mã việc trong mẻ cũng sắp tăng. Hợp đồng 0.46.0 khai hình phản hồi;
 `GET /production-board` giữ nguyên, không thêm mã việc hay mã mẻ.
 
@@ -200,5 +203,5 @@ không đổi thuộc báo cáo thi công. Claude giữ phần tích hợp, cậ
 
 
 T-227 (2026-10-22, phiếu Claude, ADR-125): bảng sản xuất, hàng chờ quầy, gom và chuyển phần
-bỏ việc cancelled/discarded. Việc discarded giữ mục mẻ còn hiệu lực; không xoá việc hay mục mẻ.
+bỏ việc cancelled/discarded; từ VDB-12 (2026-12-30) hàng chờ quầy và phép chuyển nhận lại phần discarded của bàn chưa đóng. Việc discarded giữ mục mẻ còn hiệu lực; không xoá việc hay mục mẻ.
 Cửa đóng phiên và thứ tự huỷ trong giao dịch được mô tả ở `04-luong-tai-ban.md` §4.

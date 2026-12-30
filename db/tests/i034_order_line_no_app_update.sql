@@ -7,13 +7,16 @@
 -- sửa bị thu cho tới khi cửa ấy được thiết kế cùng trigger của nó.
 -- Không thu quá tay: shop_app vẫn đọc và ghi mới được dòng đơn và lựa chọn của dòng.
 -- Viết trước migration (T-341, Claude Code, 2026-11-20): đỏ cho tới khi quyền UPDATE bị thu.
+-- VDB-12 (ADR-191 điểm 9, 2026-12-30): đúng một cột, is_takeaway, sửa được. Khoá ngoại về dòng cha mang cột ấy nên dòng gốc và dòng con
+-- phải đổi cùng câu; không cột nào khác được cấp.
 
 DO $$
 BEGIN
   -- ------------------------------------------------------------------ quyền theo danh mục
   -- has_any_column_privilege bắt cả quyền cấp cho cả bảng lẫn quyền cấp riêng theo cột.
-  IF has_any_column_privilege('shop_app', 'order_line', 'UPDATE') THEN
-    RAISE EXCEPTION 'I-034: vai shop_app còn quyền UPDATE trên order_line (bảng hoặc cột)';
+  IF EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = 'order_line'::regclass AND a.attnum > 0 AND NOT a.attisdropped
+             AND has_column_privilege('shop_app', a.attrelid, a.attnum, 'UPDATE') <> (a.attname = 'is_takeaway')) THEN
+    RAISE EXCEPTION 'I-034: vai shop_app chỉ được UPDATE đúng cột is_takeaway của order_line';
   END IF;
   IF has_any_column_privilege('shop_app', 'order_line_option', 'UPDATE') THEN
     RAISE EXCEPTION 'I-034: vai shop_app còn quyền UPDATE trên order_line_option (bảng hoặc cột)';

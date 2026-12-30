@@ -51,6 +51,14 @@ describe("màn trạm — chỉ đọc", () => {
     expect(within(canh).getByText(/Nước chấm/)).toBeTruthy();
   });
 
+  it("phần còn suất gói mang về thì ghi chữ kèm số ở đúng bàn ấy, phần khác không ghi (VDB-12)", async () => {
+    const [cuon, canh] = bangMau.rows, [ban3, don77] = cuon.parts;
+    mo(() => ({ status: 200, body: { ...bangMau, rows: [{ ...cuon, parts: [{ ...ban3, takeaway_missing: 2 }, don77] }, canh] } }));
+    const vung = within(await screen.findByRole("region", { name: "Trạm cuon" }));
+    expect((await vung.findByText(/Bàn 3/)).textContent).toContain("Gói mang về 2");
+    expect(vung.getByText(/Đơn 77/).textContent).not.toContain("Gói mang về");
+  });
+
   it("bảng không có một nút nào — lúc có bảng, lúc rỗng, lúc lỗi; nút duy nhất của màn là Ghi chú bàn (T-524)", async () => {
     mo();
     await screen.findByRole("region", { name: "Trạm cuon" });

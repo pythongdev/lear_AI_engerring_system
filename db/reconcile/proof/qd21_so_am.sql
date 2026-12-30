@@ -16,6 +16,7 @@ BEGIN
   FOR c IN
     SELECT table_name, column_name FROM information_schema.columns
     WHERE table_schema = 'shop' AND column_name LIKE '%\_vnd' AND is_generated = 'NEVER'
+      AND table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = 'shop') -- view không cất gì
     ORDER BY 1, 2
   LOOP
     EXECUTE format('SELECT min(id) FROM %I', c.table_name) INTO r;

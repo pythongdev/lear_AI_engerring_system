@@ -1370,6 +1370,11 @@ var cacCaVet = []caVet{
 			canDat(t, traLoi{status: status, body: body}, 200)
 		}}
 	}},
+	{"don/mang_ve", func(t *testing.T, c canh) dichVet {
+		_, _, don, _ := c.phienDangPhucVu(t, "mang về")
+		id := c.docSo(t, "SELECT id FROM shop.order_line WHERE sales_order_id=$1 AND parent_order_line_id IS NULL", don)
+		return dichVet{"order_line", id, c.quay, "is_takeaway", false, true, func() { canDat(t, c.mangVe(t, c.quay, id, true), 200) }}
+	}},
 	{"don/needed_at", func(t *testing.T, c canh) dichVet {
 		r := c.post(t, "/online-orders", 0, voiDong(lienHeLay(), dauLanGui(t), c.dong(true)))
 		canDat(t, r, http.StatusCreated)

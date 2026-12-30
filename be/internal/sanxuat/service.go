@@ -30,7 +30,9 @@ type viec struct {
 	PhienID      *int64
 	TrangThai    string
 	TrangThaiDon string
-	LamSai       bool
+	// Rỗng khi đơn không có phiên.
+	TrangThaiPhien string
+	LamSai         bool
 }
 
 type mucRa struct {
@@ -193,7 +195,7 @@ func (s *Service) LuiMe(ctx context.Context, nguoi int64, id int64) (ids []int64
 			if v.TrangThai == "discarded" {
 				return apierr.Error{Code: apierr.CodeProductionBatchHasDiscardedJobs}
 			}
-			if v.TrangThai == "served" {
+			if v.TrangThai == "served" || v.TrangThai == "returned" {
 				return apierr.Error{Code: apierr.CodeProductionBatchHasServedUnits}
 			}
 		}
@@ -329,7 +331,10 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, caps []capChuyen) ([]
 		}
 		for _, cap := range caps {
 			nguon, dich := viecTheoID[cap.From], viecTheoID[cap.To]
-			if nguon.TrangThaiDon != "cancelled" || nguon.TrangThai != "made" { // ADR-090 điểm 3: chỉ đã làm xong rời qua đổi chủ
+			// ADR-090 điểm 3: chỉ cái đã làm xong rời qua đổi chủ. Nguồn là đơn huỷ, hoặc suất khách bớt khi phiên chưa đóng (ADR-191 điểm 4).
+			cuaDonHuy := nguon.TrangThaiDon == "cancelled" && nguon.TrangThai == "made"
+			suatBot := nguon.TrangThai == "discarded" && nguon.TrangThaiPhien != "" && nguon.TrangThaiPhien != "closed"
+			if !cuaDonHuy && !suatBot {
 				return apierr.Error{Code: apierr.CodeTransferSourceNotAvailable}
 			}
 			if nguon.LamSai {
@@ -362,6 +367,9 @@ func (s *Service) Chuyen(ctx context.Context, nguoi int64, caps []capChuyen) ([]
 				return err
 			}
 			nguon.TrangThai = "pending"
+			if suatBot {
+				nguon.TrangThai = "cancelled"
+			}
 			dich.TrangThai = "made"
 			viecTheoID[nguon.ID] = nguon
 			viecTheoID[dich.ID] = dich

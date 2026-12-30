@@ -27,7 +27,7 @@ WITH viec AS MATERIALIZED (
  LEFT JOIN order_line_component c ON c.id = j.order_line_component_id
  -- khoá gom: cuối
  -- Chỉ phần còn sống, không quét cả lịch sử: nhu cầu và ứng viên chỉ lấy từ đây, nguồn là $2.
- WHERE j.status IN ('pending', 'made', 'served')
+ WHERE (j.status IN ('pending', 'made', 'served') OR (j.status = 'discarded' AND j.id = $2::bigint))
    AND (o.status = 'in_progress' OR (s.status IS NOT NULL AND s.status <> 'closed') OR j.id = $2::bigint)
 ), phan AS (
  SELECT station_code, menu_component_id, filling_option_ids,
@@ -36,8 +36,13 @@ WITH viec AS MATERIALIZED (
         count(*) AS ordered, count(*) FILTER (WHERE status = 'pending') AS pending,
         count(*) FILTER (WHERE status = 'made') AS made,
         count(*) FILTER (WHERE status = 'served') AS served,
-        count(*) FILTER (WHERE status <> 'served') AS missing
- FROM viec WHERE $2::bigint = 0 AND order_status <> 'cancelled'
+        count(*) FILTER (WHERE status <> 'served') AS missing,
+        -- Còn phải ra mà là gói mang về, để bếp và người bưng thấy trước khi bày ra đĩa (VDB-12).
+        count(*) FILTER (WHERE m.mang_ve) AS takeaway_missing
+ FROM viec v LEFT JOIN LATERAL (
+   SELECT l.is_takeaway AS mang_ve FROM station_job j JOIN order_line l ON l.id = j.order_line_id WHERE j.id = v.id AND v.status <> 'served'
+ ) m ON true
+ WHERE $2::bigint = 0 AND order_status <> 'cancelled'
    AND (order_status = 'in_progress' OR session_status <> 'closed')
    AND ($1::text = '' OR station_code = $1)
  GROUP BY station_code, menu_component_id, filling_option_ids, dining_table_id,
@@ -48,12 +53,14 @@ WITH viec AS MATERIALIZED (
         sum(made) AS made, sum(served) AS served, sum(missing) AS missing,
         jsonb_agg(jsonb_build_object('dining_table_id', dining_table_id,
           'sales_order_id', sales_order_id, 'ordered', ordered, 'pending', pending,
-          'made', made, 'served', served, 'missing', missing)
+          'made', made, 'served', served, 'missing', missing, 'takeaway_missing', takeaway_missing)
           ORDER BY dining_table_id, sales_order_id) AS parts
  FROM phan GROUP BY station_code, menu_component_id, filling_option_ids
 ), nguon AS (
  SELECT v.id, v.sales_order_id, v.dining_table_id, v.station_code, v.status, v.order_status, v.session_status,
-   v.menu_component_id, v.component_name, v.filling_option_ids, v.order_status = 'cancelled' AND v.status = 'made'
+   v.menu_component_id, v.component_name, v.filling_option_ids,
+   -- Đã làm mà không ai ăn: của đơn huỷ, hoặc của suất khách bớt khi phiên chưa đóng (ADR-191 điểm 4).
+   ((v.order_status = 'cancelled' AND v.status = 'made') OR (v.status = 'discarded' AND v.session_status <> 'closed'))
    AND EXISTS (SELECT 1 FROM production_batch_item i WHERE i.live_station_job_id = v.id)
    AND NOT EXISTS (SELECT 1 FROM wrong_make_note n WHERE n.live_station_job_id = v.id) AS available
  FROM viec v WHERE v.id = $2

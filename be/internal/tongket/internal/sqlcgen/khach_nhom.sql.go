@@ -23,7 +23,7 @@ WITH hoan AS (
   UNION ALL
   SELECT hd.id, o.id, o.created_at FROM hd JOIN sales_order o ON o.table_session_id = hd.table_session_id WHERE o.status <> 'cancelled'
 ), suat AS (
-  SELECT d.hd_id, l.menu_combo_id, sum(l.quantity)::bigint AS so FROM don d JOIN order_line l ON l.sales_order_id = d.id WHERE l.menu_combo_id IS NOT NULL GROUP BY 1, 2
+  SELECT d.hd_id, l.menu_combo_id, sum(l.quantity)::bigint AS so FROM don d JOIN order_line_remaining l ON l.sales_order_id = d.id WHERE l.menu_combo_id IS NOT NULL GROUP BY 1, 2
 ), goi AS (
   SELECT hd_id, min(created_at) AS luc FROM don GROUP BY hd_id
 ), tong_suat AS (

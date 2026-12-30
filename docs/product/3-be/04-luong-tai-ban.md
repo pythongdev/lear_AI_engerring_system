@@ -142,6 +142,10 @@ Sau đó gọi lại `TongTien`, thêm `bill`, rồi `ChuyenPhien(closed)`: sử
 cắt giữa chừng lùi cả việc, đơn, vết, hoá đơn và bàn. Tiền chưa thu vẫn ghi thành nợ,
 không chặn đóng khi phần tiền và tên người nợ hợp lệ.
 
+**Bớt món và gói mang về sau khi gọi** (VDB-12, 2026-12-30, Claude, ADR-191): `POST /table-sessions/{table_session_id}/order-line-cuts` thêm dòng vào `order_line_cut`,
+không sửa dòng đơn. Mọi phép tiền ở trên đọc view `order_line_remaining`, nên suất đã bớt không vào hoá đơn. Bớt được tới lúc phiên đóng, kể cả khi đang chờ thanh
+toán; bớt sau khi quầy đọc số phải trả thì lần đóng bị `payment_parts_mismatch` và quầy đọc lại số mới. `PUT /order-lines/{order_line_id}/takeaway` đổi dấu của dòng còn suất chưa ra, tiền không đổi.
+
 **Bàn bỏ quên, khách đã trả** (VDB-10, 2026-12-29, Claude, ADR-188 điểm 6): cùng cửa, thêm `paid_earlier`. Sau khi khoá phiên và đơn, cửa lấy ngày của lượt
 đã duyệt sớm nhất làm ngày mở bàn, cất vào `bill.paid_earlier_date`; màn không gửi ngày. Có một lượt chưa huỷ nào của ngày đang đóng thì trả
 `table_session_not_from_earlier_day`, vì tiền của lượt ấy nằm trong két hôm nay và ghi chú sẽ giải thích sai số lệch.

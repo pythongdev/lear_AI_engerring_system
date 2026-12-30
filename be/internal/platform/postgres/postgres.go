@@ -20,6 +20,8 @@ func Open(ctx context.Context, dsn, shopTZ string) (*pgxpool.Pool, error) {
 		return nil, err
 	}
 	cfg.ConnConfig.RuntimeParams["timezone"] = shopTZ
+	// ADR-191 điểm 11: mọi câu của backend đều ngắn, biên dịch JIT tốn gấp nghìn lần chạy câu.
+	cfg.ConnConfig.RuntimeParams["jit"] = "off"
 	cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
 		var role string
 		var super bool

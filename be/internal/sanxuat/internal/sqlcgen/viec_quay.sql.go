@@ -26,7 +26,9 @@ WITH viec AS MATERIALIZED (
  LEFT JOIN table_session s ON s.id = o.table_session_id
  LEFT JOIN order_line_component c ON c.id = j.order_line_component_id
  -- khoá gom: cuối
- WHERE j.status IN ('pending', 'made', 'served') AND (o.status = 'in_progress' OR (s.status IS NOT NULL AND s.status <> 'closed')
+ WHERE ((j.status IN ('pending', 'made', 'served') AND (o.status = 'in_progress' OR (s.status IS NOT NULL AND s.status <> 'closed')))
+   -- Suất khách bớt mà bếp đã làm xong: chuyển được cho bàn khác tới khi phiên đóng (ADR-191 điểm 4).
+   OR (j.status = 'discarded' AND s.status <> 'closed')
    OR (o.status = 'cancelled' AND j.status = 'made'
      AND EXISTS (SELECT 1 FROM production_batch_item i WHERE i.live_station_job_id = j.id)
      AND NOT EXISTS (SELECT 1 FROM wrong_make_note n WHERE n.live_station_job_id = j.id)))
@@ -35,7 +37,7 @@ WITH viec AS MATERIALIZED (
    v.menu_component_id, v.component_name, v.filling_option_ids, v.status, v.order_status,
    (SELECT i.production_batch_id FROM production_batch_item i WHERE i.live_station_job_id = v.id) AS production_batch_id,
    (SELECT n.id FROM wrong_make_note n WHERE n.live_station_job_id = v.id) AS wrong_make_note_id,
-   v.order_status = 'cancelled' AND v.status = 'made'
+   ((v.order_status = 'cancelled' AND v.status = 'made') OR v.status = 'discarded')
    AND EXISTS (SELECT 1 FROM production_batch_item i WHERE i.live_station_job_id = v.id)
    AND NOT EXISTS (SELECT 1 FROM wrong_make_note n WHERE n.live_station_job_id = v.id) AS transferable
  FROM viec v
@@ -44,7 +46,7 @@ WITH viec AS MATERIALIZED (
    ARRAY(SELECT i.station_job_id FROM production_batch_item i
      WHERE i.production_batch_id = b.id ORDER BY i.station_job_id) AS station_job_ids,
    EXISTS (SELECT 1 FROM production_batch_item i JOIN station_job j ON j.id = i.station_job_id
-     WHERE i.production_batch_id = b.id AND j.status = 'served') AS has_served_units
+     WHERE i.production_batch_id = b.id AND j.status IN ('served', 'returned', 'discarded')) AS has_served_units
  FROM production_batch b
  WHERE NOT b.is_rolled_back AND EXISTS (
    SELECT 1 FROM production_batch_item i JOIN viec v ON v.id = i.station_job_id

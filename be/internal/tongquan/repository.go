@@ -128,7 +128,7 @@ func (r repository) luotCacPhien(ctx context.Context) ([]donCuaPhien, error) {
 	for _, x := range rows {
 		d := donCuaPhien{TableSessionID: x.TableSessionID, SalesOrderID: x.SalesOrderID, CreatedAt: x.CreatedAt.Time, Approved: x.Approved,
 			HasPendingJob: x.HasPendingJob, UrgentSince: moc(x.UrgentSince), Lines: json.RawMessage(x.Lines), Items: items[x.SalesOrderID], TotalVnd: x.TotalVnd}
-		if err := json.Unmarshal(x.Takeaway, &d.Takeaway); err != nil {
+		if err := json.Unmarshal(x.LineFacts, &d.Facts); err != nil {
 			return nil, err
 		}
 		if d.Items == nil {
@@ -186,6 +186,17 @@ func (r repository) baoNghi(ctx context.Context, ngay string) ([]NguoiNghi, erro
 	out := make([]NguoiNghi, 0, len(rows))
 	for _, x := range rows {
 		out = append(out, NguoiNghi{PersonID: x.PersonID, DisplayName: x.DisplayName})
+	}
+	return out, err
+}
+
+// botMon: ngay rỗng là của mọi phiên chưa đóng (VDB-12, ADR-191 điểm 10).
+func (r repository) botMon(ctx context.Context, ngay string) ([]LanBot, error) {
+	rows, err := r.q.BotMon(ctx, ngay)
+	out := make([]LanBot, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, LanBot{OrderLineCutID: x.ID, TableSessionID: x.TableSessionID, SalesOrderID: x.SalesOrderID, TableLabels: x.TableLabels,
+			ItemName: x.ItemName, Quantity: x.Quantity, ServedQuantity: x.ServedQuantity, Reason: x.Reason, PersonName: x.PersonName, CutAt: x.CreatedAt.Time})
 	}
 	return out, err
 }

@@ -7,7 +7,7 @@ FROM bill b JOIN table_session s ON s.id = b.table_session_id
 JOIN table_session_rating r ON r.table_session_id = s.id AND r.replaced_at IS NULL AND r.hidden_at IS NULL
 CROSS JOIN LATERAL (
   SELECT max(x.giay) AS giay, bool_or(x.thieu) AS thieu FROM (
-    SELECT extract(epoch FROM max(v.luc) - min(j.created_at))::bigint AS giay, bool_or(v.viec IS NULL) AS thieu
+    SELECT extract(epoch FROM max(v.luc) - min(j.created_at))::bigint AS giay, count(v.viec) FILTER (WHERE j.status = 'served') < count(*) FILTER (WHERE j.order_line_id IS NULL OR j.position <= con.quantity * j.component_quantity) AS thieu
     FROM sales_order o JOIN station_job j ON j.sales_order_id = o.id
     LEFT JOIN (
       SELECT x.target_row AS viec, max(x.created_at) AS luc FROM record_revision x
@@ -15,6 +15,7 @@ CROSS JOIN LATERAL (
         AND x.before_image->>'status' = 'made' AND x.after_image->>'status' = 'served'
       GROUP BY x.target_row
     ) v ON v.viec = j.id
+    LEFT JOIN order_line_remaining con ON con.id = j.order_line_id
     WHERE o.table_session_id = s.id AND o.status <> 'cancelled'
     GROUP BY o.id
   ) x

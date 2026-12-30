@@ -31,6 +31,8 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/orders/:sales_order_id/rejection", h.tuChoi)
 	r.POST("/orders/:sales_order_id/urgency", h.danhDauGap)
 	r.POST("/orders/:sales_order_id/urgency/clearing", h.boGap)
+	r.POST("/table-sessions/:table_session_id/order-line-cuts", h.botMon)
+	r.PUT("/order-lines/:order_line_id/takeaway", h.mangVe)
 	r.GET("/order-callbacks", h.danhSachGoiLai)
 	r.POST("/orders/:sales_order_id/callback", h.daGoi)
 	r.GET("/order-intake/status", h.trangThaiNhan)
@@ -442,3 +444,54 @@ func docNgoaiBan(raw map[string]json.RawMessage, phone bool) (YeuCauTaiQuay, err
 
 // KiemHinhDong dùng cùng phép kiểm dòng cho cửa nhập bù (items); tra giá ở service.
 func KiemHinhDong(raw json.RawMessage) error { return kiemHinhDong(raw) }
+
+func docSo(c *gin.Context, ten string) (int64, bool) {
+	id, err := strconv.ParseInt(c.Param(ten), 10, 64)
+	if err != nil || id <= 0 {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: ten})
+		return 0, false
+	}
+	return id, true
+}
+
+func (h handler) botMon(c *gin.Context) {
+	id, ok := docSo(c, "table_session_id")
+	if !ok {
+		return
+	}
+	var yc YeuCauBot
+	if !apierr.ReadJSON(c.Writer, c.Request, &yc) {
+		return
+	}
+	out, replay, err := h.svc.BotMonCuaBan(c.Request.Context(), nguoi(c), id, yc)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	status := http.StatusCreated
+	if replay {
+		status = http.StatusOK
+	}
+	apierr.JSON(c.Writer, status, out)
+}
+
+func (h handler) mangVe(c *gin.Context) {
+	id, ok := docSo(c, "order_line_id")
+	if !ok {
+		return
+	}
+	var raw struct {
+		IsTakeaway *bool `json:"is_takeaway"`
+	}
+	dec := json.NewDecoder(c.Request.Body)
+	if err := dec.Decode(&raw); err != nil || raw.IsTakeaway == nil || dec.Decode(new(any)) != io.EOF {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "is_takeaway"})
+		return
+	}
+	out, err := h.svc.DoiMangVe(c.Request.Context(), nguoi(c), id, *raw.IsTakeaway)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, http.StatusOK, out)
+}

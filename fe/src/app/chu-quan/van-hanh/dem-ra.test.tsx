@@ -20,7 +20,7 @@ const gio = thu(84, "Giò", null);
 const phien = (id: number, tables: { dining_table_id: number; label: string }[], items: ThuVanHanh[]): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status: "open", service_group: "serving", tables, order_total_vnd: 50000, served_amount_vnd: 10000, items,
   lines: [{ menu_item_id: 1, item_name: "Bánh cuốn đã ghi", quantity: 5, unit_price_vnd: 10000, line_total_vnd: 50000, components: [], options: [] }],
-  lines_total_vnd: 50000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  lines_total_vnd: 50000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
 });
 const data: BangVanHanh = {
   sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
@@ -28,7 +28,7 @@ const data: BangVanHanh = {
     phien(2, [{ dining_table_id: 22, label: "Bàn 02" }, { dining_table_id: 23, label: "Bàn 03" }], [thu(81, "Bánh cuốn", "Thịt"), gio])],
   empty_tables: [], queue: [], cleaning_tables: [], serve_history: [],
 };
-const part = (dining_table_id: number, made: number) => ({ dining_table_id, sales_order_id: null, ordered: 5, pending: 0, made, served: 1, missing: 4 });
+const part = (dining_table_id: number, made: number) => ({ dining_table_id, sales_order_id: null, ordered: 5, pending: 0, made, served: 1, missing: 4 , takeaway_missing: 0});
 const hang = (station_code: string, x: Pick<ThuVanHanh, "menu_component_id" | "component_name" | "filling_option_ids">, parts: Hang["parts"]): Hang => ({
   station_code, menu_component_id: x.menu_component_id, component_name: x.component_name, filling_option_ids: x.filling_option_ids,
   ordered: 5, pending: 0, made: 0, served: 1, missing: 4, parts,

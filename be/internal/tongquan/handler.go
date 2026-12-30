@@ -12,6 +12,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/owner-overview", h.doc)
 	r.GET("/owner-day-proposals", h.docDeXuatNgay)
 	r.GET("/service-board", h.docBang)
+	r.GET("/order-line-cuts", h.docBotMon)
 	r.GET("/qr-codes/:code/progress", h.theoDoi)
 	r.GET("/daily-minimums/:sale_date", h.docToiThieu)
 	r.PUT("/daily-minimums/:sale_date", h.dat)
@@ -52,7 +53,10 @@ func (h handler) docDeXuatNgay(c *gin.Context) {
 
 // ngayHopLe đọc sale_date của đường gọi; sai hình thì đã ghi lời từ chối.
 func ngayHopLe(c *gin.Context) (string, bool) {
-	ngay := c.Param("sale_date")
+	return ngayDung(c, c.Param("sale_date"))
+}
+
+func ngayDung(c *gin.Context, ngay string) (string, bool) {
 	d, err := time.Parse("2006-01-02", ngay)
 	if err != nil || d.Year() < 1 || d.Format("2006-01-02") != ngay {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "sale_date"})
@@ -133,6 +137,20 @@ func (h handler) docNguoi(c *gin.Context) {
 func (h handler) docBang(c *gin.Context) {
 	id, _ := middleware.Nguoi(c)
 	out, err := h.svc.DocBang(c.Request.Context(), id)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	apierr.JSON(c.Writer, 200, out)
+}
+
+func (h handler) docBotMon(c *gin.Context) {
+	ngay, ok := ngayDung(c, c.Query("sale_date"))
+	if !ok {
+		return
+	}
+	id, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocBotMon(c.Request.Context(), id, ngay)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
 		return

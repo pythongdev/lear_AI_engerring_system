@@ -81,3 +81,15 @@ SELECT i.id AS mon, i.name AS ten_mon, c.id AS thanh_phan, c.name AS ten_thanh_p
 FROM menu_item i JOIN menu_item_component x ON x.menu_item_id = i.id JOIN menu_component c ON c.id = x.menu_component_id
 WHERE i.discontinued_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.id)
+
+-- @@ I-004/9 — bàn chưa đóng mà số việc còn sống khác số suất còn lại × số thành phần
+-- Khách bớt suất (ADR-191) thì việc của phần bớt phải dừng, đúng số ấy và không hơn. Phiên đã đóng đứng ngoài: lúc đóng, việc chưa ra dừng hết.
+SELECT o.id AS don, c.id AS thanh_phan, j.station_code AS tram, coalesce(max(l.quantity), 0) * c.quantity AS con_lai,
+       count(*) FILTER (WHERE j.status IN ('pending', 'made', 'served')) AS viec_song
+FROM table_session s JOIN sales_order o ON o.table_session_id = s.id
+JOIN station_job j ON j.sales_order_id = o.id
+JOIN order_line_component c ON c.id = j.order_line_component_id
+LEFT JOIN order_line_remaining l ON l.id = c.order_line_id
+WHERE s.status <> 'closed' AND o.status IN ('in_progress', 'completed')
+GROUP BY o.id, c.id, c.quantity, j.station_code
+HAVING count(*) FILTER (WHERE j.status IN ('pending', 'made', 'served')) <> coalesce(max(l.quantity), 0) * c.quantity

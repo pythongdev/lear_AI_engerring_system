@@ -356,3 +356,49 @@ func DocDaTao(ctx context.Context, tx pgx.Tx, submission string) (DaTao, error) 
 	d, _, _, e := newRepository(tx).docDon(ctx, submission)
 	return d, e
 }
+
+// Bớt món và gói mang về (VDB-12, ADR-191).
+func (r repository) botMonLanCu(ctx context.Context, dau string) (cu []DongDaBot, lyDo string, phien int64, err error) {
+	rows, err := r.q.BotMonDocLanCu(ctx, dau)
+	for _, x := range rows {
+		cu = append(cu, DongDaBot{OrderLineID: x.OrderLineID, Quantity: x.Quantity, ServedQuantity: x.ServedQuantity})
+		lyDo, phien = x.Reason, x.TableSessionID.Int64
+	}
+	return cu, lyDo, phien, err
+}
+
+func (r repository) botMonKhoaDon(ctx context.Context, phien int64, dongs []int64) (map[int64]string, error) {
+	rows, err := r.q.BotMonKhoaDon(ctx, sqlcgen.BotMonKhoaDonParams{TableSessionID: pgtype.Int8{Int64: phien, Valid: true}, Column2: dongs})
+	out := make(map[int64]string, len(rows))
+	for _, x := range rows {
+		out[x.ID] = x.Status
+	}
+	return out, err
+}
+
+func (r repository) botMonDocDong(ctx context.Context, phien int64, dongs []int64) (map[int64]*dongGocBot, error) {
+	rows, err := r.q.BotMonDocDong(ctx, sqlcgen.BotMonDocDongParams{TableSessionID: pgtype.Int8{Int64: phien, Valid: true}, Column2: dongs})
+	out := make(map[int64]*dongGocBot, len(rows))
+	for _, x := range rows {
+		out[x.ID] = &dongGocBot{id: x.ID, don: x.SalesOrderID, daGoi: x.DaGoi, conLai: x.ConLai, chiaDeu: x.ChiaDeu}
+	}
+	return out, err
+}
+
+func (r repository) botMonKhoaViec(ctx context.Context, dongs []int64) ([]viecBot, error) {
+	rows, err := r.q.BotMonKhoaViec(ctx, dongs)
+	out := make([]viecBot, len(rows))
+	for i, x := range rows {
+		out[i] = viecBot{id: x.ID, dongGoc: x.DongGoc, thanhPhan: x.ThanhPhan, viTri: int64(x.Position), moiDong: x.MoiDong, trangThai: x.Status}
+	}
+	return out, err
+}
+
+func (r repository) botMonThem(ctx context.Context, g dongGocBot, yc YeuCauBot) error {
+	return r.q.BotMonThem(ctx, sqlcgen.BotMonThemParams{OrderLineID: g.id, Quantity: g.bot, ServedQuantity: g.daRaTrongDo,
+		Reason: yc.Reason, SubmissionCode: yc.SubmissionCode})
+}
+
+func (r repository) doiMangVe(ctx context.Context, dong int64, mang bool) error {
+	return r.q.MangVeDoi(ctx, sqlcgen.MangVeDoiParams{ID: dong, IsTakeaway: mang})
+}

@@ -12,8 +12,12 @@ import (
 var CuaChuyenViec = authz.Door{Code: "vongdoi/chuyen_viec", Need: authz.NeedCallingDoor}
 
 func CapViec() [][2]string {
-	return [][2]string{{"", "pending"}, {"pending", "made"}, {"made", "served"}, {"made", "pending"}, {"pending", "cancelled"}, {"made", "discarded"}}
+	return [][2]string{{"", "pending"}, {"pending", "made"}, {"made", "served"}, {"made", "pending"}, {"pending", "cancelled"}, {"made", "discarded"}, {"served", "returned"}}
 }
+
+// CapNhaBot là cặp §5.4 chỉ đi được khi có vết chuyển cho bàn khác (NhaNguonChuyen); CapViec không có nó nên cửa thường bị từ chối.
+var CapNhaBot = [2]string{"discarded", "cancelled"}
+
 func KiemChuyenViec(tu, den string) error {
 	if !coCap(CapViec(), tu, den) {
 		return apierr.Error{Code: apierr.CodeStationJobTransitionNotAllowed}
@@ -34,7 +38,8 @@ func LuiViecCuaMe(ctx context.Context, tx pgx.Tx, id int64) error {
 }
 
 // NhaNguonChuyen chỉ nhả đơn vị đã huỷ có vết chuyển vừa ghi, sau khi vật đã đổi chủ.
-// Chỉ nguồn made (ADR-090 điểm 3): cái đã ra tới bàn khách không đổi chủ.
+// Chỉ nguồn made (ADR-090 điểm 3): cái đã ra tới bàn khách không đổi chủ. Suất khách bớt khi bếp đã làm xong đang ở discarded;
+// nhả nó thì về cancelled, vì không ai còn chờ nó để làm lại (ADR-191 điểm 4).
 func NhaNguonChuyen(ctx context.Context, tx pgx.Tx, id, transferID int64) error {
 	return doiViec(ctx, tx, id, "pending", transferID, false)
 }
@@ -53,7 +58,10 @@ func doiViec(ctx context.Context, tx pgx.Tx, id int64, den string, transferID in
 		if err != nil {
 			return err
 		}
-		if !hop || don != "cancelled" || tu != "made" {
+		if tu == CapNhaBot[0] {
+			den = CapNhaBot[1]
+		}
+		if !hop || (tu != "discarded" && (don != "cancelled" || tu != "made")) {
 			return apierr.Error{Code: apierr.CodeStationJobTransitionNotAllowed}
 		}
 	} else {

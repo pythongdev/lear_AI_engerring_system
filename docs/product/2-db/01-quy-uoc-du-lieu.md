@@ -200,6 +200,7 @@ cột tiền mang sai hậu tố là một cột mà `QD-20` không bao giờ nh
   SELECT c.table_name, c.column_name
   FROM information_schema.columns c
   WHERE c.table_schema = :schema AND c.column_name LIKE '%!_id' ESCAPE '!'
+     AND c.table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = :schema)
     AND NOT EXISTS (
       SELECT 1
       FROM information_schema.key_column_usage k
@@ -211,6 +212,7 @@ cột tiền mang sai hậu tố là một cột mà `QD-20` không bao giờ nh
         AND k.table_schema = c.table_schema AND k.table_name = c.table_name
         AND k.column_name  = c.column_name);
   ```
+- **Chỉ xét bảng thật** (2026-12-30, `VDB-12`; áp cho cả `QD-21`, `QD-22`, `QD-62`): view không cất gì nên không mang ràng buộc được, cột của nó đọc từ cột bảng đã có ràng buộc.
 - **Nguồn:** owner — **ADR-050** điểm 1 (tầng 1 = khoá ngoại bắt buộc); tên do phiên chọn.
 
 ---
@@ -257,6 +259,7 @@ cột tiền mang sai hậu tố là một cột mà `QD-20` không bao giờ nh
   SELECT c.table_name, c.column_name
   FROM information_schema.columns c
   WHERE c.table_schema = :schema AND c.column_name LIKE '%!_vnd' ESCAPE '!'
+     AND c.table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = :schema)
     AND NOT EXISTS (
       SELECT 1
       FROM information_schema.constraint_column_usage u
@@ -288,6 +291,7 @@ cột tiền mang sai hậu tố là một cột mà `QD-20` không bao giờ nh
   SELECT c.table_name
   FROM information_schema.columns c
   WHERE c.table_schema = :schema AND c.column_name LIKE '%!_vnd' ESCAPE '!'
+     AND c.table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = :schema)
     AND c.table_name NOT IN (:bang_khong_quan_he_so_hoc)
   GROUP BY c.table_schema, c.table_name
   HAVING COUNT(*) >= 2
@@ -612,6 +616,7 @@ so **sau khi đã có dữ liệu** là dựng lại cả bảng lẫn mọi ch�
     AND c.data_type IN ('text', 'character varying', 'character')
     AND c.column_name NOT LIKE '%code' AND c.column_name NOT LIKE '%!_hash' ESCAPE '!'
     AND c.column_name <> 'status'
+     AND c.table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = :schema)
     AND NOT EXISTS (
       SELECT 1 FROM pg_constraint k
       JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = ANY (k.conkey)

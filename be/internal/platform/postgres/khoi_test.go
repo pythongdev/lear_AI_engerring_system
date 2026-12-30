@@ -49,6 +49,21 @@ func TestQC15_KetNoiBackend(t *testing.T) {
 			t.Fatalf("kết nối không đặt múi giờ nhận %q", defaultTZ)
 		}
 	})
+	// ADR-191 điểm 11: database vừa dựng chưa có thống kê thì PostgreSQL biên dịch JIT câu đọc bảng quán, chậm tới quá hạn 5 giây.
+	t.Run("tat_jit", func(t *testing.T) {
+		pool, err := postgres.Open(ctx, appDSN, shopTZ)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pool.Close()
+		var jit string
+		if err := pool.QueryRow(ctx, "SHOW jit").Scan(&jit); err != nil {
+			t.Fatal(err)
+		}
+		if jit != "off" {
+			t.Fatalf("jit=%q, muốn off", jit)
+		}
+	})
 	t.Run("tu_choi_owner", func(t *testing.T) {
 		pool, err := postgres.Open(ctx, ownerDSN, shopTZ)
 		if pool != nil {

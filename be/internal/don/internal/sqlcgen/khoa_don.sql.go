@@ -22,6 +22,42 @@ func (q *Queries) BoGapKhoaDon(ctx context.Context, id int64) (string, error) {
 	return status, err
 }
 
+const botMonKhoaDon = `-- name: BotMonKhoaDon :many
+SELECT o.id, o.status FROM sales_order o
+WHERE o.table_session_id = $1 AND o.id IN (SELECT l.sales_order_id FROM order_line l WHERE l.id = ANY($2::bigint[]))
+ORDER BY o.id FOR UPDATE
+`
+
+type BotMonKhoaDonParams struct {
+	TableSessionID pgtype.Int8
+	Column2        []int64
+}
+
+type BotMonKhoaDonRow struct {
+	ID     int64
+	Status string
+}
+
+func (q *Queries) BotMonKhoaDon(ctx context.Context, arg BotMonKhoaDonParams) ([]BotMonKhoaDonRow, error) {
+	rows, err := q.db.Query(ctx, botMonKhoaDon, arg.TableSessionID, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []BotMonKhoaDonRow
+	for rows.Next() {
+		var i BotMonKhoaDonRow
+		if err := rows.Scan(&i.ID, &i.Status); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const danhDauGapKhoaDon = `-- name: DanhDauGapKhoaDon :one
 SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
 `
@@ -48,6 +84,17 @@ func (q *Queries) DuyetKhoaDon(ctx context.Context, id int64) (DuyetKhoaDonRow, 
 	var i DuyetKhoaDonRow
 	err := row.Scan(&i.Status, &i.ChannelCode, &i.CustomerNeededAt)
 	return i, err
+}
+
+const mangVeKhoaDon = `-- name: MangVeKhoaDon :one
+SELECT status FROM sales_order WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) MangVeKhoaDon(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, mangVeKhoaDon, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
 }
 
 const neededAtKhoaDon = `-- name: NeededAtKhoaDon :one

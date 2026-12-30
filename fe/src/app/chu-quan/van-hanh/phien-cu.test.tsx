@@ -13,7 +13,7 @@ const DOC = "2026-12-29T01:40:00Z", XUA = "2026-12-15T01:00:00Z", NAY = "2026-12
 const thit = (ordered: number, served: number): ThuVanHanh => ({ menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], options: [{ option_group_name: "Nhân", option_name: "Thịt" }], extra_filling: false, ordered, served, missing: ordered - served });
 const luot = (id: number, so: number, luc: string, them: Partial<Phien["rounds"][number]> = {}): Phien["rounds"][number] => ({ sales_order_id: id, round_no: so, created_at: luc, status: "in_kitchen", urgent_since: null, lines: [], items: [thit(4, 0)], total_vnd: 20000, ...them });
 const phien = (id: number, luc: string, them: Partial<Phien> = {}): Phien => ({ table_session_id: id, session_status: "serving", service_group: "serving", tables: [{ dining_table_id: id, label: String(id) }], order_total_vnd: 480000, served_amount_vnd: 111000,
-  items: [thit(40, 28)], lines: [], lines_total_vnd: 480000, first_ordered_at: luc, rounds: [luot(id * 10 + 1, 1, luc)], opened_at: luc, arrived_at: luc, unserved_since: luc, awaiting_payment_since: null, ...them });
+  items: [thit(40, 28)], lines: [], lines_total_vnd: 480000, first_ordered_at: luc, rounds: [luot(id * 10 + 1, 1, luc)], opened_at: luc, arrived_at: luc, unserved_since: luc, awaiting_payment_since: null, cuts: [], ...them });
 const loi = (status: number, code: string): TraLoi => ({ status, body: { code, message: "x" } });
 function mo({ ds = [phien(3, XUA), phien(5, NAY)], quyen = true, cho = [] as unknown[], hang = 200, made = 0, ghi = (g: GoiDen): TraLoi => g.path.endsWith("/bill-request")
   ? { status: 200, body: { table_session_id: 3, status: "awaiting_payment", due_vnd: 111000 } } : { status: 201, body: { bill_id: 9, table_session_id: 3, due_vnd: 111000 } } } = {}) {
@@ -25,7 +25,7 @@ function mo({ ds = [phien(3, XUA), phien(5, NAY)], quyen = true, cho = [] as unk
       case "/order-callbacks": return { status: 200, body: { callbacks: [] } };
       case "/sessions/current": return { status: 200, body: { person_id: 7, display_name: "Chủ", role_code: "chu_quan", is_owner: quyen, must_change_password: false, counter_duty_id: null } };
       case "/service-board": return { status: 200, body: { sale_date: "2026-12-29", read_at: DOC, sessions: ds, empty_tables: [], queue: [], cleaning_tables: [], serve_history: [] } };
-      case "/production-board": return { status: 200, body: { ...doc, rows: made ? [{ station_code: "trang_banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 12, pending: 12 - made, made, served: 0, missing: 12, parts: [{ dining_table_id: 3, sales_order_id: null, ordered: 12, pending: 12 - made, made, served: 0, missing: 12 }] }] : [] } };
+      case "/production-board": return { status: 200, body: { ...doc, rows: made ? [{ station_code: "trang_banh", menu_component_id: 81, component_name: "Bánh cuốn", filling_option_ids: [11], ordered: 12, pending: 12 - made, made, served: 0, missing: 12, parts: [{ dining_table_id: 3, sales_order_id: null, ordered: 12, pending: 12 - made, made, served: 0, missing: 12 , takeaway_missing: 0}] }] : [] } };
       case "/counter/station-jobs": return { status: 200, body: { jobs: [] } };
       case "/dining-tables": return { status: 200, body: { tables: [] } };
       default: return { status: 404, body: { code: "not_found" } };

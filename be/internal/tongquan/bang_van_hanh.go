@@ -39,6 +39,8 @@ type PhienBan struct {
 	ArrivedAt            *time.Time   `json:"arrived_at"`
 	UnservedSince        *time.Time   `json:"unserved_since"`
 	AwaitingPaymentSince *time.Time   `json:"awaiting_payment_since"`
+	// VDB-12: các lần bớt món của phiên, cũ trước.
+	Cuts []LanBot `json:"cuts"`
 }
 
 // LuotCuaBan: một đơn chưa huỷ của phiên trên bảng quán. Điện thoại khách nhận bản chiếu LuotGoi của chính lượt này.
@@ -69,6 +71,35 @@ type MucHang struct {
 type BanChoDon struct {
 	DiningTableID int64     `json:"dining_table_id"`
 	ClosedAt      time.Time `json:"closed_at"`
+}
+
+// LanBot: một lần bớt của một dòng (ADR-191): ai, lúc nào, vì sao, mấy suất và trong đó mấy suất đã đem ra.
+type LanBot struct {
+	OrderLineCutID int64     `json:"order_line_cut_id"`
+	TableSessionID int64     `json:"table_session_id"`
+	SalesOrderID   int64     `json:"sales_order_id"`
+	TableLabels    []string  `json:"table_labels"`
+	ItemName       string    `json:"item_name"`
+	Quantity       int32     `json:"quantity"`
+	ServedQuantity int32     `json:"served_quantity"`
+	Reason         string    `json:"reason"`
+	PersonName     string    `json:"person_name"`
+	CutAt          time.Time `json:"cut_at"`
+}
+
+type SoBotMon struct {
+	SaleDate string   `json:"sale_date"`
+	Cuts     []LanBot `json:"cuts"`
+}
+
+// DocBotMon đọc mọi lần bớt trong một ngày, kể cả của bàn đã đóng.
+func (s *Service) DocBotMon(ctx context.Context, nguoi int64, ngay string) (SoBotMon, error) {
+	out := SoBotMon{SaleDate: ngay}
+	err := authz.Read(ctx, s.pool, nguoi, authz.NeedCounterOrOwner, func(tx pgx.Tx) (e error) {
+		out.Cuts, e = newRepository(tx).botMon(ctx, ngay)
+		return e
+	})
+	return out, err
 }
 
 type mocPhien struct {
@@ -150,8 +181,18 @@ func docBang(ctx context.Context, tx pgx.Tx, saleDate string) (BangVanHanh, erro
 	if err != nil {
 		return out, err
 	}
+	bot, err := repo.botMon(ctx, "")
+	if err != nil {
+		return out, err
+	}
 	for i := range out.Sessions {
 		s := &out.Sessions[i]
+		s.Cuts = []LanBot{}
+		for _, c := range bot {
+			if c.TableSessionID == s.TableSessionID {
+				s.Cuts = append(s.Cuts, c)
+			}
+		}
 		s.OrderTotalVnd, err = phien.TongTien(ctx, tx, s.TableSessionID)
 		if err != nil {
 			return out, err

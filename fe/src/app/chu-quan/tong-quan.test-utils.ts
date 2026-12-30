@@ -55,7 +55,7 @@ export const phien = (id: number, ban: number[], items: K["ServiceBoardItem"][],
   p: Partial<K["ServiceBoardSession"]> = {}): K["ServiceBoardSession"] => ({
   table_session_id: id, session_status: "serving", service_group: items.length ? "serving" : "no_order",
   tables: ban.map((b) => ({ dining_table_id: b, label: String(b) })), order_total_vnd: 0, served_amount_vnd: 0, items, lines: [],
-  lines_total_vnd: 0, first_ordered_at, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, ...p,
+  lines_total_vnd: 0, first_ordered_at, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [], ...p,
 });
 /** Năm bàn: 2 đã ra đủ · 4+5 ghép còn thiếu · 7 chưa gọi · 1 và 3 trống. */
 export function bang(p: Partial<K["ServiceBoard"]> = {}): K["ServiceBoard"] {

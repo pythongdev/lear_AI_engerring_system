@@ -7,7 +7,7 @@ type Phien = BangVanHanh["sessions"][number];
 const NGAY = "2026-12-28", LUC = "2026-12-28T04:01:00Z", truoc = (giay: number) => new Date(Date.parse(LUC) - giay * 1000).toISOString();
 const phien = (id: number, group: Phien["service_group"], thieu: number, extra: Partial<Phien> = {}): Phien => ({
   table_session_id: id, session_status: group === "serving" ? "serving" : "open", service_group: group, tables: [{ dining_table_id: id, label: String(id) }],
-  order_total_vnd: 0, served_amount_vnd: 0, lines: [], lines_total_vnd: 0, first_ordered_at: group === "no_order" ? null : truoc(600), rounds: [], opened_at: truoc(6000), arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  order_total_vnd: 0, served_amount_vnd: 0, lines: [], lines_total_vnd: 0, first_ordered_at: group === "no_order" ? null : truoc(600), rounds: [], opened_at: truoc(6000), arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
   items: group === "no_order" ? [] : [{ menu_component_id: 1, component_name: "Giò", filling_option_ids: [], options: [], extra_filling: false, ordered: 5, served: 5 - thieu, missing: thieu }], ...extra });
 const don = (id: number, ban: number | null, giay: number): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "qr_table", dining_table_id: ban,
   created_at: truoc(giay), customer_phone: null, customer_needed_at: null, total_vnd: 0, lines: [], items: [] });

@@ -560,6 +560,17 @@ type OrderLineComponent struct {
 	CreatedAt          pgtype.Timestamptz
 }
 
+type OrderLineCut struct {
+	ID             int64
+	OrderLineID    int64
+	Quantity       int32
+	ServedQuantity int32
+	Reason         string
+	SubmissionCode string
+	PersonID       int64
+	CreatedAt      pgtype.Timestamptz
+}
+
 type OrderLineOption struct {
 	ID              int64
 	OrderLineID     int64
@@ -568,6 +579,19 @@ type OrderLineOption struct {
 	OptionName      string
 	SurchargeVnd    int64
 	CreatedAt       pgtype.Timestamptz
+}
+
+type OrderLineRemaining struct {
+	ID                int64
+	SalesOrderID      int64
+	ParentOrderLineID pgtype.Int8
+	MenuItemID        pgtype.Int8
+	MenuComboID       pgtype.Int8
+	ItemName          string
+	IsTakeaway        bool
+	UnitPriceVnd      int64
+	Quantity          int32
+	LineTotalVnd      int64
 }
 
 type PaperLedger struct {

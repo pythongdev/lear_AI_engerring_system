@@ -28,6 +28,7 @@ WITH don AS MATERIALIZED (
  SELECT v.sales_order_id, v.menu_component_id, v.filling_option_ids, min(v.component_name) AS component_name,
         min(j.order_line_id) AS order_line_id, 1::bigint AS so_cai, bool_and(v.status = 'served') AS da_ra_het
  FROM viec v JOIN station_job j ON j.id = v.id
+ WHERE v.status IN ('pending', 'made', 'served')
  GROUP BY v.sales_order_id, v.menu_component_id, v.filling_option_ids, j.order_line_component_id, j.position,
           CASE WHEN j.order_line_component_id IS NULL THEN j.id END
  UNION ALL

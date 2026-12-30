@@ -1,4 +1,4 @@
--- kêu: I-019/1 I-004/2
+-- kêu: I-019/1 I-004/2 I-004/9
 -- Khoá "đơn vị đứng tên đúng đơn của dòng nó" bị gỡ; một cái bánh bàn 10 gọi bị đếm về bàn 11.
 ALTER TABLE station_job DROP CONSTRAINT station_job_order_line_fkey;
 DO $$ DECLARE s10 bigint := pg_temp.bc_phien(ARRAY[pg_temp.bc_ban('10')]);

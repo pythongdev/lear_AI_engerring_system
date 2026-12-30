@@ -202,8 +202,11 @@ với tập mã trong ràng buộc kiểm — mỗi dòng giữ đúng dạng c�
 | `station_job.status` | `pending` | Chưa làm (§5.4) |
 | `station_job.status` | `made` | Đã làm xong, còn ở bếp (§5.4) |
 | `station_job.status` | `served` | Đã ra bàn (§5.4) |
-| `station_job.status` | `cancelled` | Huỷ khi chưa làm (ADR-125) |
-| `station_job.status` | `discarded` | Đã làm nhưng bỏ khi đóng phiên, vẫn giữ mục mẻ (ADR-125) |
+| `station_job.status` | `cancelled` | Thôi, không ai chờ nữa (§5.4) |
+| `station_job.status` | `discarded` | Đã làm mà bỏ (§5.4) |
+| `station_job.status` | `returned` | Đã ra bàn mà khách bỏ (§5.4) |
+
+`discarded` và `returned` vẫn giữ mục mẻ, vì cái ấy đã làm thật (ADR-125 điểm 3, ADR-191 điểm 3).
 
 `served` là tên của **trạng thái** *Đã ra bàn* — với đơn mang đi, owner đọc nó là *đóng gói và trao*
 (§5.4 dòng thứ ba của bảng). Mã không nói **ai** bấm, **theo đơn vị nào**, hay **lúc nào** với đơn

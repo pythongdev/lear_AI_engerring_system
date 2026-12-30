@@ -213,6 +213,10 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
 - **U-174** — Ngày có bán mà **không ai được tick công** thì hiểu là quên tick, hay hôm ấy chủ quán tự bán một mình? Và tiền công điền **theo tuần** cho người không tick ngày nào có nên chia đều bảy
   ngày, thay vì dồn cả vào thứ Bảy? (Mở 2026-12-29, Claude, ở `TKY-17`.) Đang làm tạm: coi là quên tick, nên ngày ấy và cả kỳ báo *còn thiếu số*; số tuần dồn thứ Bảy (**ADR-182** điểm 9).
   Người trả lời: chủ quán. Không chặn việc nào; nhưng ngày bán một mình sẽ báo thiếu mãi, và kỳ kết thúc trước thứ Bảy có thể ghi lãi cao hơn thật.
+<a id="u-179"></a>
+- **U-179** — Khách gọi **combo** rồi **bỏ một phần của combo**, hoặc bỏ một trong hai combo chọn nhân khác nhau, thì **phần còn lại tính giá thế nào**? (Mở 2026-12-30, Claude, `VDB-12`.)
+  Ba cách có thể: giữ nguyên giá combo, tính phần còn lại theo giá món lẻ, hoặc trừ một mức chủ quán đặt. Đang làm tạm (ADR-191 điểm 8): chỉ bớt được cả suất combo; dòng nhiều combo mà một món có hơn một kiểu chọn
+  (kể cả chọn *Hỗn hợp*, vì máy không giữ combo nào mang kiểu nào) thì bớt cả dòng rồi gọi lại phần khách vẫn lấy. Ai trả lời: chủ quán. Chặn gì: riêng nút bớt một phần của combo.
 <a id="u-178"></a>
 - **U-178** — Chủ quán có được **đổi lựa chọn mặc định** của một nhóm không, ví dụ hết thịt thì nhóm *Nhân* mặc định thành *Chay*, và đổi thì có hiệu lực ngay giữa giờ bán không? (Mở 2026-12-29, Claude, T-593.)
   Mặc định hôm nay chốt ở `master_plan/shop-facts.md` §4.6; nó quyết giá hiện sẵn trên menu khách, và lựa chọn đang là mặc định thì không ẩn được. Claude đề xuất: cho đổi, có lý do, áp dụng từ lượt gọi sau như phụ thu

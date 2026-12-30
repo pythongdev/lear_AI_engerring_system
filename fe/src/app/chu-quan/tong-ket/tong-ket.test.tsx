@@ -302,6 +302,19 @@ describe("TKY-04 A3: người làm và chuyện trong ngày", () => {
     fireEvent.click(k.getByRole("button", { name: /^Hiện Ghi nhanh/ }));
     expect(k.getByText("Mua thêm giấy")).toBeTruthy();
   });
+  it("chuyện: món đã bỏ kể bàn, món, số suất, lý do, ai, lúc nào của đúng ngày đang xem; không bỏ món nào thì nói rõ (VDB-12)", async () => {
+    const lan = { order_line_cut_id: 1, table_session_id: 4, table_labels: ["05"], sales_order_id: 51, item_name: "Suất trứng", quantity: 1, served_quantity: 1, reason: "Khách đổi ý", person_name: "Lan", cut_at: "2026-10-19T01:00:00Z" };
+    const goi = moTrang({ cua: { "/order-line-cuts": { sale_date: "2026-10-19", cuts: [lan] } } });
+    const k = await khoi("Chuyện trong ngày");
+    fireEvent.click(await k.findByRole("button", { name: /^Hiện Món đã bỏ, 1 lần/ }));
+    const dong = within(k.getByRole("list", { name: "Món đã bỏ" })).getAllByRole("listitem");
+    expect(dong).toHaveLength(1);
+    expect(dong[0].textContent).toBe("Bàn 05: Suất trứngKhách đổi ý. Lan, 08:00. 1 suất đã bưng ra1 suất");
+    expect(goi.some((g) => g.path === "/order-line-cuts")).toBe(true);
+    cleanup();
+    moTrang({ cua: { "/order-line-cuts": { sale_date: "2026-10-19", cuts: [] } } });
+    expect(await (await khoi("Chuyện trong ngày")).findByText("Không bỏ món nào")).toBeTruthy();
+  });
   it("chưa tick thời tiết và chưa có bàn nào chấm thì nói rõ, không để trống", async () => {
     moTrang({ cua: { "/weather-days/2026-10-19": troi("2026-10-19", null) } });
     const k = await khoi("Chuyện trong ngày");

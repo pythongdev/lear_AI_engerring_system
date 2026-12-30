@@ -64,6 +64,8 @@ POS — không bao giờ tách thành nhiều hoá đơn. Với **nhóm bàn gh�
 "cùng một phiên": lượt gọi từ bàn 4 và lượt gọi từ bàn 5 của cùng nhóm vẫn ra **một** hoá đơn
 (`master_plan/shop-facts.md` §6.16).
 
+Suất khách đã bớt sau khi gọi (`master_plan/shop-facts.md` §6.19, ADR-191, 2026-12-30) không vào tổng, kể cả suất đã đem ra: dòng đơn giữ nguyên ảnh chụp, tổng đọc phần còn lại.
+
 ⚠️ **Máy chưa giữ vế mới** tới khi `T-227` xong: hôm nay `phien.TongTien` còn cộng mọi đơn không huỷ.
 
 **Why:**
@@ -109,6 +111,8 @@ nhân ấy — nó có **hai** loại việc (`shop-facts.md` §5.3): **nước 
 đơn đều có **đúng một**, không nhân theo số suất; **canh** có số lượng **bằng đúng** con số khách
 chọn trên dòng *canh bánh cuốn* — không suất nào kèm sẵn bát nào, nên khách không chọn canh thì đơn
 **không** có việc canh nào. Một đơn **chưa duyệt** sinh **không** việc nào, ở cả năm trạm.
+Khách bớt suất sau khi gọi (ADR-191, 2026-12-30) thì ở mỗi thành phần và trạm, số việc còn sống đúng bằng số suất **còn lại** × số thành phần; việc của phần bớt
+chuyển sang trạng thái dừng, không bị xoá.
 
 *Câu về trạm `canh` viết lại 2026-09-27 (T-103, Claude Code), theo lời chủ quán đã chốt ở `U-046` ·
 `U-048` (2026-09-08): bản trước nói *"đúng một việc cho trạm `canh`"*, hết đúng từ khi canh thành
@@ -819,7 +823,7 @@ nhận nhiều hơn số nó đã gọi, kể cả khi một **mẻ** phục v�
 nhiều việc cùng lúc (`docs/product/0-ba/ban-hang/03-lat-cat.md` §3.4.8). Cùng một ràng buộc áp cho
 con số ở giữa: **đã làm xong, còn ở bếp** của một bàn cũng không vượt số bàn ấy đã gọi, và tổng
 *đã làm xong, còn ở bếp* + *đã bưng ra bàn* của một bàn không vượt số đã gọi — ba trạng thái của
-một việc trạm loại trừ nhau (`05-vong-doi.md` §5.4).
+một việc trạm loại trừ nhau (`05-vong-doi.md` §5.4). *Đã gọi* là số còn lại sau khi khách bớt (ADR-191, 2026-12-30), nên bớt món cũng không làm *còn thiếu* thành số âm.
 
 **Why:**
 Con số *đã phục vụ* là thứ quầy dùng để trả lời *"bàn này còn thiếu gì"* (`shop-facts.md` §5.4,

@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const botMonKhoaPhien = `-- name: BotMonKhoaPhien :one
+SELECT status FROM table_session WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) BotMonKhoaPhien(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, botMonKhoaPhien, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
+}
+
 const duyetKhoaPhien = `-- name: DuyetKhoaPhien :one
 SELECT status FROM table_session WHERE id = $1 FOR UPDATE
 `
@@ -39,6 +50,17 @@ func (q *Queries) KhoaPhien(ctx context.Context, diningTableID int64) (KhoaPhien
 	var i KhoaPhienRow
 	err := row.Scan(&i.ID, &i.Status)
 	return i, err
+}
+
+const mangVeKhoaPhien = `-- name: MangVeKhoaPhien :one
+SELECT status FROM table_session WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) MangVeKhoaPhien(ctx context.Context, id int64) (string, error) {
+	row := q.db.QueryRow(ctx, mangVeKhoaPhien, id)
+	var status string
+	err := row.Scan(&status)
+	return status, err
 }
 
 const tuChoiKhoaPhien = `-- name: TuChoiKhoaPhien :one

@@ -12,7 +12,7 @@ const thit = (missing: number): ThuVanHanh => ({ menu_component_id: 81, componen
   options: [{ option_group_name: "Nhân", option_name: "Thịt" }], extra_filling: false, ordered: 4, served: 4 - missing, missing });
 const phien = (id: number, ban: number, session_status: string, missing = 0, first_ordered_at: string | null = null): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status, service_group: "serving", tables: [{ dining_table_id: ban, label: String(ban) }],
-  order_total_vnd: 40000, served_amount_vnd: 30000, items: [thit(missing)], lines: [], lines_total_vnd: 40000, first_ordered_at, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  order_total_vnd: 40000, served_amount_vnd: 30000, items: [thit(missing)], lines: [], lines_total_vnd: 40000, first_ordered_at, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
 });
 const data: BangVanHanh = { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   // Bàn 01 còn thiếu (nhóm Bàn đang phục vụ), Bàn 02 chờ thanh toán, Bàn 03 chưa gọi, Bàn 06 đủ món chưa tính tiền.

@@ -82,6 +82,8 @@ BEGIN
                         ' ' ORDER BY table_name, column_name)
       FROM information_schema.columns
       WHERE table_schema = 'shop' AND table_name LIKE 'order!_line%' ESCAPE '!'
+        -- view không cất gì (order_line_remaining, VDB-12)
+        AND table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = 'shop')
         AND column_name LIKE '%!_vnd' ESCAPE '!')
      IS DISTINCT FROM 'order_line.line_total_vnd(t) order_line.unit_price_vnd '
                       'order_line_component.base_price_vnd order_line_option.surcharge_vnd' THEN
@@ -91,6 +93,7 @@ BEGIN
     SELECT table_name, column_name, is_generated
     FROM information_schema.columns
     WHERE table_schema = 'shop' AND table_name LIKE 'order!_line%' ESCAPE '!'
+      AND table_name NOT IN (SELECT table_name FROM information_schema.views WHERE table_schema = 'shop')
       AND column_name LIKE '%!_vnd' ESCAPE '!'
     ORDER BY table_name, column_name
   LOOP

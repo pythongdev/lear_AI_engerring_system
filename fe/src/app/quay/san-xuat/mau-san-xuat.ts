@@ -12,14 +12,14 @@ export const bangMau: S["ProductionBoard"] = {
       station_code: "cuon", menu_component_id: 101, component_name: "Bánh cuốn", filling_option_ids: [51],
       ordered: 6, pending: 2, made: 3, served: 1, missing: 5,
       parts: [
-        { dining_table_id: 3, sales_order_id: null, ordered: 4, pending: 1, made: 2, served: 1, missing: 3 },
-        { dining_table_id: null, sales_order_id: 77, ordered: 2, pending: 1, made: 1, served: 0, missing: 2 },
+        { dining_table_id: 3, sales_order_id: null, ordered: 4, pending: 1, made: 2, served: 1, missing: 3 , takeaway_missing: 0},
+        { dining_table_id: null, sales_order_id: 77, ordered: 2, pending: 1, made: 1, served: 0, missing: 2 , takeaway_missing: 0},
       ],
     },
     {
       station_code: "canh", menu_component_id: null, component_name: "Nước chấm", filling_option_ids: [],
       ordered: 1, pending: 0, made: 1, served: 0, missing: 1,
-      parts: [{ dining_table_id: 3, sales_order_id: null, ordered: 1, pending: 0, made: 1, served: 0, missing: 1 }],
+      parts: [{ dining_table_id: 3, sales_order_id: null, ordered: 1, pending: 0, made: 1, served: 0, missing: 1 , takeaway_missing: 0}],
     },
   ],
 };

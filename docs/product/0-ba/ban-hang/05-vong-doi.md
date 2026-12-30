@@ -171,7 +171,7 @@ Hai cỡ việc, cả hai đều chạy đúng bảng này: việc **cấp thàn
 lên theo số suất; việc **cấp đơn** — nước chấm — mỗi đơn đúng **một** việc cho trạm `canh`, không
 nhân lên (`shop-facts.md` §6.6).
 
-**Bắt đầu:** `Chưa làm`. **Kết thúc:** `Đã ra bàn`.
+**Bắt đầu:** `Chưa làm`. **Kết thúc:** `Đã ra bàn`; hoặc một trong ba trạng thái dừng ở bốn dòng cuối bảng, khi khách bỏ món hay phiên đóng sớm.
 
 | Trạng thái nguồn | Sự kiện | Trạng thái đích | Ai kích hoạt |
 |---|---|---|---|
@@ -179,9 +179,13 @@ nhân lên (`shop-facts.md` §6.6).
 | Chưa làm | Quầy bấm **"đã làm xong"** cho **một mẻ** bếp vừa làm xong | **Đã làm xong, còn ở bếp** | *Người đứng quầy*, trên POS — **ba trạm bếp không bấm gì** (`shop-facts.md` §5.4) |
 | Đã làm xong, còn ở bếp | Việc được **bưng ra bàn**, hoặc **đóng gói và trao** với đơn mang đi | **Đã ra bàn** | *Người đứng quầy*, trên POS (chủ quán chốt 2026-09-01) |
 | Đã làm xong, còn ở bếp | Quầy nhận ra vừa bấm **nhầm** một mẻ và **lùi** lại | **Chưa làm** | *Người đứng quầy*, trên POS — **không có mốc thời gian cứng**, quầy quyết từng ca (chủ quán chốt 2026-09-01) |
+| Chưa làm | Khách bỏ suất ấy, hoặc phiên bàn đóng khi món chưa làm | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (ADR-125 cho lúc đóng phiên, 2026-10-22; ADR-191 cho lúc bỏ món, 2026-12-30) |
+| Đã làm xong, còn ở bếp | Khách bỏ suất ấy, hoặc phiên bàn đóng khi món chưa bưng | **Đã làm mà bỏ** | *Người đứng quầy*, trên POS (như dòng trên) |
+| Đã ra bàn | Khách bỏ suất đã bưng ra, và không trả tiền suất ấy | **Đã ra bàn mà khách bỏ** | *Người đứng quầy*, trên POS (ADR-191, 2026-12-30) |
+| Đã làm mà bỏ | Quầy chuyển cái ấy cho bàn khác đang chờ đúng thứ đó | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (ADR-191 điểm 4, 2026-12-30) |
 
 **Vòng đời này KHÁC kế hoạch gốc, và khác vì lời chủ quán.** Kế hoạch gốc §7 viết
-`Chưa làm → Đang làm → Hoàn thành`. Vẫn **ba** trạng thái, nhưng trạng thái giữa không phải
+`Chưa làm → Đang làm → Hoàn thành`. Đường đi thường vẫn **ba** trạng thái, nhưng trạng thái giữa không phải
 *Đang làm*:
 
 - **Quán không ghi được `Đang làm`.** Chủ quán đã **bỏ mọi nút bấm ở trạm bếp** (chốt 2026-08-31,
@@ -224,9 +228,10 @@ Ba điều phải đọc kèm bảng:
   (§4.8). ⇒ **Vì không có luật cứng nên mỗi lần lùi phải để lại vết** — lùi mẻ nào, lúc mấy giờ,
   ai bấm. Đó không phải luật mới: `quality/invariants.md` I-012 đã buộc mọi thao tác chạm tiền
   truy ngược được, và một mẻ lùi sai là một suất tính nhầm.
-- **Việc trạm không có nhánh huỷ của riêng nó.** Nó sống chết theo đơn: đơn sang `Huỷ` thì mọi việc
-  chưa xong của đơn ấy rời bảng bếp cùng lúc. Không có ai đứng ở trạm huỷ được một việc — quyền huỷ
-  chỉ nằm ở quầy, và nó là quyền huỷ **đơn** (`shop-facts.md` §6.13).
+- **Trạm không huỷ được việc nào; quầy huỷ thì việc dừng theo.** Đơn sang `Huỷ` thì mọi việc chưa
+  xong của đơn ấy rời bảng bếp cùng lúc. Khách bỏ một suất thì đúng việc của suất ấy dừng, phần còn
+  lại làm tiếp (`shop-facts.md` §6.19, ADR-191, 2026-12-30). Cả hai quyền chỉ nằm ở quầy
+  (`shop-facts.md` §6.13).
 - **Không có trạng thái "tạm dừng".** Hết nguyên liệu giữa buổi thì đường xử lý của quán là chủ
   quán bấm **tạm dừng nhận đơn** — chặn đơn **mới**, không chạm việc đang làm (§3.2.6,
   `shop-facts.md` §6.8, `quality/invariants.md` I-008). Còn ca **món hết sau khi khách đã đặt** là

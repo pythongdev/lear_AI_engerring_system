@@ -55,7 +55,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-001` | 1 → `I-001/1` · 2 → `I-001/2` |
 | `I-002` | 1 → `I-002/1` · 2 → `I-002/2` · 3 → `I-002/3` |
 | `I-003` | 1 → `I-003/1` · 2 → `I-003/2` · 3 → §2 |
-| `I-004` | 1 → `I-004/1` · 2 → `I-004/2` · 3 → `I-004/3` · 4 → `I-004/4` · 5 → §2 (phép đọc, **F-044** đã đóng) · 6 → `I-004/6` · 7 → `I-004/7` · 8 → `I-004/8` *(SMN-01, 2026-12-29)* |
+| `I-004` | 1 → `I-004/1` · 2 → `I-004/2` · 3 → `I-004/3` · 4 → `I-004/4` · 5 → §2 (phép đọc, **F-044** đã đóng) · 6 → `I-004/6` · 7 → `I-004/7` · 8 → `I-004/8` *(SMN-01, 2026-12-29)* · 9 → `I-004/9` *(phần khách bớt, VDB-12, ADR-191)* |
 | `I-005` | 1 → `I-005/1` · 2 → `I-005/2` · 3 → `I-005/3` |
 | `I-006` | 1 → **`I-007/1`** (pha 1: *cùng một tập với `I-007`, không đối chiếu hai lần*) · 2 → `I-006/2` |
 | `I-007` | 1 → `I-007/1` · 2 → `I-007/2` · 3 → `I-007/3` |
@@ -340,6 +340,7 @@ làm khác.
 - **`I-002/2`**: đơn Huỷ không vào tổng — trừ khi hoá đơn của phiên có một lần hoàn và số phải trả
   bằng đúng tổng **cả** đơn huỷ: đọc là đơn đã Hoàn thành rồi mới huỷ sau khi đóng (`shop-facts.md`
   §6.19), tiền đi đường hoàn.
+- **`I-002/2`, `I-020/1`, `I-020/2`, `I-004/9`** đọc số đã gọi từ view `order_line_remaining`, tức phần còn lại sau khi khách bớt (VDB-12, 2026-12-30). `I-004/2`, `I-004/4` đọc số lúc gọi: chúng đếm mọi việc đã nổ, kể cả việc đã dừng.
 - **`I-004/6`** loại đơn vị có ghi chú bánh làm sai còn hiệu lực: thứ ấy đã đối soát
   (`T-127`, **ADR-077**, lời đóng **U-064**). Ghi chú đã huỷ thì đơn vị về lại tập; thứ chưa chuyển,
   chưa ghi chú vẫn kêu. Không bàn nào chờ là người đứng quầy quyết ở tầng 4.

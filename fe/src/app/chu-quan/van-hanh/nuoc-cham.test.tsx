@@ -19,15 +19,15 @@ const nuocCham = (ordered: number, served: number): ThuVanHanh => ({ menu_compon
 const bang = (session_status: string, nuoc: ThuVanHanh): BangVanHanh => ({
   sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z", empty_tables: [], serve_history: [], queue: [], cleaning_tables: [],
   sessions: [{ table_session_id: 11, session_status, service_group: "serving", tables: [{ dining_table_id: 21, label: "Bàn 01" }],
-    order_total_vnd: 40000, served_amount_vnd: 40000, items: [thit, nuoc], lines: [], lines_total_vnd: 40000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null }],
+    order_total_vnd: 40000, served_amount_vnd: 40000, items: [thit, nuoc], lines: [], lines_total_vnd: 40000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [] }],
 });
 // Một hàng của bảng nhu cầu: phần của Bàn 01 và phần của một bàn khác (đã làm sẵn, không được lẫn vào).
 const hangCanh = (ordered: number, made: number): components["schemas"]["ProductionRow"] => ({
   station_code: "canh", menu_component_id: null, component_name: "nước chấm", filling_option_ids: [],
   ordered: ordered + 1, pending: ordered - made, made: made + 1, served: 0, missing: ordered + 1,
   parts: [
-    { dining_table_id: 21, sales_order_id: null, ordered, pending: ordered - made, made, served: 0, missing: ordered },
-    { dining_table_id: 22, sales_order_id: null, ordered: 1, pending: 0, made: 1, served: 0, missing: 1 },
+    { dining_table_id: 21, sales_order_id: null, ordered, pending: ordered - made, made, served: 0, missing: ordered , takeaway_missing: 0},
+    { dining_table_id: 22, sales_order_id: null, ordered: 1, pending: 0, made: 1, served: 0, missing: 1 , takeaway_missing: 0},
   ],
 });
 

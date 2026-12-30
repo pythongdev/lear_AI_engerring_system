@@ -144,7 +144,7 @@ khối nào không phải phép kiểm thì **không** được rào bằng `sql
   doanh thu qua lát (`I-014`) đổi kiểu ngầm ở giữa. Một cột mốc bằng `timestamp` (không múi giờ) là
   *giờ đồng hồ trần* mà `QD-30` cấm. `varchar(n)` đặt một giới hạn không ai chốt, và cắt tên món
   bằng một lời từ chối không ai hiểu.
-- **Phép kiểm:**
+- **Phép kiểm** (*sửa 2026-12-30, `VDB-12`*: cột `id` của view không thể là cột tự tăng, nên view chỉ được miễn vế ấy; kiểu dữ liệu vẫn bị chấm):
   ```sql
   SELECT table_name, column_name, data_type
   FROM information_schema.columns
@@ -155,8 +155,10 @@ khối nào không phải phép kiểm thì **không** được rào bằng `sql
          OR (data_type = 'jsonb') <> (column_name LIKE '%!_image' ESCAPE '!')
          OR (data_type = 'numeric') <> (column_name LIKE '%!_measure' ESCAPE '!'
                                         OR column_name LIKE '%!_ratio' ESCAPE '!')
-         OR (column_name = 'id' AND (data_type <> 'bigint' OR is_identity <> 'YES'
-                                     OR identity_generation <> 'ALWAYS'))
+         OR (column_name = 'id' AND data_type <> 'bigint')
+         OR (column_name = 'id' AND (is_identity <> 'YES' OR identity_generation <> 'ALWAYS')
+             AND table_name NOT IN (SELECT table_name FROM information_schema.views
+                                    WHERE table_schema = :schema))
          OR (column_name LIKE '%!_id'  ESCAPE '!' AND data_type <> 'bigint')
          OR (column_name LIKE '%!_vnd' ESCAPE '!' AND data_type <> 'bigint'));
   ```

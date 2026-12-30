@@ -24,7 +24,7 @@ export function BangSanXuat({ duLieu: { bang, menu, ban, tenHang, tenPhan } }: {
       <CardHeader><CardTitle><h2>Trạm {code}</h2></CardTitle></CardHeader>
       <CardContent><ul className="space-y-4">{rows.filter((h) => h.station_code === code).map((h) => <li key={khoaHang(h)} className="space-y-2">
         <h3 className="font-semibold">{tenHang(h)}</h3><p><CacSo so={h} /></p>
-        {h.parts.map((p) => <p key={khoaPhan(p)}>{tenPhan(p)} · <CacSo so={p} /></p>)}
+        {h.parts.map((p) => <p key={khoaPhan(p)}>{tenPhan(p)} · <CacSo so={p} />{p.takeaway_missing > 0 && <b> · Gói mang về {p.takeaway_missing}</b>}</p>)}
       </li>)}</ul></CardContent>
     </Card></section>)}
   </div>;

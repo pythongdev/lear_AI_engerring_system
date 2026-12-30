@@ -177,6 +177,8 @@ sql:
     queries:
       - internal/don/sql
       - internal/don/sql/bo_gap
+      - internal/don/sql/bot_mon
+      - internal/don/sql/mang_ve
       - internal/don/sql/danh_dau_gap
       - internal/don/sql/duyet
       - internal/don/sql/huy

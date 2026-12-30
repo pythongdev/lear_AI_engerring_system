@@ -44,21 +44,21 @@ WITH viec_can AS MATERIALIZED (
  WHERE o.status <> 'cancelled'
 ),
  -- tạm tính: đầu
- -- ADR-125: đếm suất đã ra, lấy min qua thành phần của dòng gốc và mọi dòng con.
+ -- ADR-125: đếm suất đã ra, lấy min qua thành phần của dòng gốc và mọi dòng con. Số suất là phần còn lại sau khi bớt (ADR-191).
 don_vi AS (
  SELECT g.id, g.sales_order_id, g.quantity,
         sum(l.line_total_vnd) AS amount_vnd
- FROM order_line g JOIN don_nguon o ON o.id = g.sales_order_id
+ FROM order_line_remaining g JOIN don_nguon o ON o.id = g.sales_order_id
  -- Đơn khách gửi chưa duyệt không mang suất nào (shop-facts §6 quy tắc 2), kể cả thành phần không trạm.
  JOIN sales_order da_duyet ON da_duyet.id = g.sales_order_id AND da_duyet.id_if_approved IS NOT NULL
- JOIN order_line l ON l.id = g.id OR l.parent_order_line_id = g.id
+ JOIN order_line_remaining l ON l.id = g.id OR l.parent_order_line_id = g.id
  WHERE g.parent_order_line_id IS NULL
  GROUP BY g.id, g.sales_order_id, g.quantity
 ), thanh_phan_da_ra AS (
  SELECT d.id, c.id AS component_id,
         floor(count(u.position) FILTER (WHERE u.da_ra_het)::numeric * d.quantity
               / (l.quantity::numeric * c.quantity)) AS so_suat
- FROM don_vi d JOIN order_line l ON l.id = d.id OR l.parent_order_line_id = d.id
+ FROM don_vi d JOIN order_line_remaining l ON l.id = d.id OR l.parent_order_line_id = d.id
  JOIN order_line_component c ON c.order_line_id = l.id
  LEFT JOIN LATERAL (
    SELECT j.position, bool_and(j.status = 'served') AS da_ra_het
@@ -83,6 +83,8 @@ don_vi AS (
         bool_and(v.status = 'served') AS da_ra_het
  FROM viec v JOIN station_job j ON j.id = v.id
  JOIN sales_order o ON o.id = v.sales_order_id JOIN don_nguon n ON n.id = o.id
+ -- Việc của suất đã bớt không còn là phần của bàn (ADR-191).
+ WHERE v.status IN ('pending', 'made', 'served')
  GROUP BY o.table_session_id, v.menu_component_id, v.filling_option_ids,
           j.order_line_component_id, j.position,
           CASE WHEN j.order_line_component_id IS NULL THEN j.id END
@@ -143,13 +145,13 @@ don_vi AS (
    'menu_option_id',p.menu_option_id,'option_group_name',p.option_group_name,
    'option_name',p.option_name,'surcharge_vnd',p.surcharge_vnd) ORDER BY p.menu_option_id),'[]'::jsonb)
    FROM order_line_option p WHERE p.order_line_id = k.id)
-  ) ORDER BY k.id),'[]'::jsonb) FROM order_line k WHERE k.parent_order_line_id = l.id) END
- ) ORDER BY l.sales_order_id, l.id),'[]'::jsonb) FROM order_line l
+  ) ORDER BY k.id),'[]'::jsonb) FROM order_line_remaining k WHERE k.parent_order_line_id = l.id) END
+ ) ORDER BY l.sales_order_id, l.id),'[]'::jsonb) FROM order_line_remaining l
    JOIN sales_order o ON o.id = l.sales_order_id
    WHERE o.table_session_id = s.id AND o.id_if_approved IS NOT NULL
      AND o.status <> 'cancelled' AND l.parent_order_line_id IS NULL))::jsonb AS lines,
  -- T-313: tổng của lines tính ở backend (ADR-102 điểm 3), gồm cả dòng suất như total_vnd của hàng chờ.
- coalesce((SELECT sum(l.line_total_vnd) FROM order_line l JOIN sales_order o ON o.id = l.sales_order_id
+ coalesce((SELECT sum(l.line_total_vnd) FROM order_line_remaining l JOIN sales_order o ON o.id = l.sales_order_id
    WHERE o.table_session_id = s.id AND o.id_if_approved IS NOT NULL AND o.status <> 'cancelled'), 0)::bigint AS lines_total_vnd
  FROM phien_mo s
 ), lich_su AS (

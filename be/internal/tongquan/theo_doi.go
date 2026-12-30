@@ -52,7 +52,7 @@ type donCuaPhien struct {
 	HasPendingJob  bool
 	UrgentSince    *time.Time
 	Lines          json.RawMessage
-	Takeaway       []bool
+	Facts          []dongCuaQuan
 	Items          []ThuCuaBan
 	TotalVnd       int64
 }
@@ -68,7 +68,7 @@ func chiaLuot(dons []donCuaPhien) (map[int64][]LuotCuaBan, map[int64]int, error)
 		case r.HasPendingJob:
 			status = "in_kitchen"
 		}
-		lines, err := ganMangVe(r.Lines, r.Takeaway)
+		lines, err := ganChoQuan(r.Lines, r.Facts)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -80,14 +80,28 @@ func chiaLuot(dons []donCuaPhien) (map[int64][]LuotCuaBan, map[int64]int, error)
 	return luot, so, nil
 }
 
-// ganMangVe gắn is_takeaway vào từng dòng gốc; hai mảng cùng thứ tự.
-func ganMangVe(lines json.RawMessage, mang []bool) (json.RawMessage, error) {
+// dongCuaQuan: thứ chỉ bảng quán thấy của một dòng gốc — mã dòng để bớt và đổi dấu mang về, số suất bớt được mà không chạm cái đã ra (VDB-12).
+type dongCuaQuan struct {
+	OrderLineID        int64 `json:"order_line_id"`
+	IsTakeaway         bool  `json:"is_takeaway"`
+	UnservedQuantity   int64 `json:"unserved_quantity"`
+	UnfinishedQuantity int64 `json:"unfinished_quantity"`
+	UniformPortions    bool  `json:"uniform_portions"`
+}
+
+// ganChoQuan gắn các trường của dongCuaQuan vào từng dòng gốc; hai mảng cùng thứ tự.
+func ganChoQuan(lines json.RawMessage, facts []dongCuaQuan) (json.RawMessage, error) {
 	var ds []map[string]json.RawMessage
 	if err := json.Unmarshal(lines, &ds); err != nil {
 		return nil, err
 	}
 	for i := range ds {
-		ds[i]["is_takeaway"] = json.RawMessage(strconv.FormatBool(mang[i]))
+		f := facts[i]
+		ds[i]["order_line_id"] = json.RawMessage(strconv.FormatInt(f.OrderLineID, 10))
+		ds[i]["is_takeaway"] = json.RawMessage(strconv.FormatBool(f.IsTakeaway))
+		ds[i]["unserved_quantity"] = json.RawMessage(strconv.FormatInt(f.UnservedQuantity, 10))
+		ds[i]["unfinished_quantity"] = json.RawMessage(strconv.FormatInt(f.UnfinishedQuantity, 10))
+		ds[i]["uniform_portions"] = json.RawMessage(strconv.FormatBool(f.UniformPortions))
 	}
 	return json.Marshal(ds)
 }

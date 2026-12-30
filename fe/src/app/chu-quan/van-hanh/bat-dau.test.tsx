@@ -11,7 +11,7 @@ const thit: ThuVanHanh = { menu_component_id: 81, component_name: "Bánh cuốn"
   options: [{ option_group_name: "Nhân", option_name: "Thịt" }], extra_filling: false, ordered: 2, served: 0, missing: 2 };
 const phien = (id: number, tables: { dining_table_id: number; label: string }[]): BangVanHanh["sessions"][number] => ({
   table_session_id: id, session_status: "serving", service_group: "waiting", tables, order_total_vnd: 20000, served_amount_vnd: 0,
-  items: [thit], lines: [], lines_total_vnd: 20000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null,
+  items: [thit], lines: [], lines_total_vnd: 20000, first_ordered_at: null, rounds: [], opened_at: "2025-02-03T00:00:00Z", arrived_at: null, unserved_since: null, awaiting_payment_since: null, cuts: [],
 });
 const data: BangVanHanh = { sale_date: "2025-02-03", read_at: "2025-02-03T03:17:29Z",
   sessions: [phien(21, [{ dining_table_id: 2, label: "2" }]), phien(22, [{ dining_table_id: 5, label: "5" }, { dining_table_id: 6, label: "6" }])],
@@ -21,7 +21,7 @@ const viec = (station_job_id: number, station_code: string, dining_table_id: num
   sales_order_id: 9, menu_component_id: 81, filling_option_ids: [11], wrong_make_note_id: null, production_batch_id: null });
 const jobs = { jobs: [viec(101, "trang_banh", 2), viec(102, "trang_banh", 2), viec(103, "gap_banh", 2), viec(104, "gap_banh", 2),
   viec(105, "gap_banh", 2, "made"), viec(106, "trang_banh", 7)] };
-const part = (made: number) => ({ dining_table_id: 2, sales_order_id: null, ordered: 2, pending: 0, made, served: 0, missing: 2 });
+const part = (made: number) => ({ dining_table_id: 2, sales_order_id: null, ordered: 2, pending: 0, made, served: 0, missing: 2 , takeaway_missing: 0});
 // Bếp chưa xong gì thì thẻ có *Bắt đầu phục vụ*; `xong` là bếp đã xong đủ.
 let xong = false;
 const board = { read_at: "2025-02-03T03:17:30Z", poll_interval_seconds: 20 as const, rows: [

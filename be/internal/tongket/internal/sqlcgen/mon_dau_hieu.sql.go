@@ -19,7 +19,7 @@ WITH luu AS (
 ), goi AS (
   SELECT o.table_session_id, l.menu_item_id, l.menu_combo_id, count(DISTINCT o.id) AS don
   FROM bill b JOIN sales_order o ON o.table_session_id = b.table_session_id AND o.status <> 'cancelled'
-  JOIN order_line l ON l.sales_order_id = o.id
+  JOIN order_line_remaining l ON l.sales_order_id = o.id
   WHERE b.sale_date BETWEEN $1::text::date AND $2::text::date
   GROUP BY o.table_session_id, l.menu_item_id, l.menu_combo_id
 ), ban AS (

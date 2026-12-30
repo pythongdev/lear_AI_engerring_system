@@ -10,9 +10,10 @@ import (
 )
 
 const daRaHet = `-- name: DaRaHet :one
-SELECT NOT EXISTS (SELECT 1 FROM station_job WHERE sales_order_id = $1 AND status <> 'served')
+SELECT NOT EXISTS (SELECT 1 FROM station_job WHERE sales_order_id = $1 AND status IN ('pending', 'made'))
 `
 
+// Việc của suất đã bớt không còn phải ra (ADR-191), nên chỉ hỏi việc còn sống.
 func (q *Queries) DaRaHet(ctx context.Context, salesOrderID int64) (bool, error) {
 	row := q.db.QueryRow(ctx, daRaHet, salesOrderID)
 	var not_exists bool
