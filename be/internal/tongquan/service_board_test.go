@@ -237,7 +237,7 @@ SET CONSTRAINTS ALL IMMEDIATE;`); err != nil {
 	want := fmt.Sprintf(`[
  {"menu_item_id":%[3]d,"item_name":"test-t225-item","quantity":1,"unit_price_vnd":500,"line_total_vnd":500,
   "components":[{"menu_component_id":%[5]d,"component_name":"test-t225-canh","quantity":1,"takes_filling":false,"base_price_vnd":100}],"options":[]},
- {"menu_combo_id":%[1]d,"item_name":"Combo đã chụp","quantity":3,"unit_price_vnd":5000,"line_total_vnd":15000,
+ {"menu_combo_id":%[1]d,"item_name":"Combo đã chụp","quantity":3,"unit_price_vnd":5000,"line_total_vnd":17700,
   "components":[],"options":[],"portions":[
    {"menu_item_id":%[2]d,"item_name":"Suất Z","quantity":3,"unit_price_vnd":700,"line_total_vnd":2100,
     "components":[{"menu_component_id":%[4]d,"component_name":"Bánh đã chụp","quantity":2,"takes_filling":true,"base_price_vnd":100}],
@@ -250,10 +250,37 @@ SET CONSTRAINTS ALL IMMEDIATE;`); err != nil {
   "components":[{"menu_component_id":%[4]d,"component_name":"Bánh đã chụp","quantity":2,"takes_filling":true,"base_price_vnd":100}],
   "options":[{"menu_option_id":%[6]d,"option_group_name":"Nhân đã chụp","option_name":"Thịt đã chụp","surcharge_vnd":300}]}
 ]`, cb, ib, ic, mb, mc, thit, nhieu)
-	soLinesJSON(t, phienCuaBan(t, lai, "test-t313-combo").Lines, want)
+	// T-595: dòng combo gồm tiền các suất (15000 + 2100 + 600), như PriceLine của hợp đồng; lines của lượt nói cùng con số.
+	p := phienCuaBan(t, lai, "test-t313-combo")
+	soLinesJSON(t, p.Lines, want)
+	var tongGoc int64
+	for _, r := range p.Rounds {
+		tongGoc += tongDong(t, r.Lines)
+	}
+	if got := tongDong(t, p.Lines); got != p.LinesTotalVnd || tongGoc != p.LinesTotalVnd {
+		t.Fatalf("cộng dòng gốc phải ra lines_total_vnd %d: lines %d, các lượt %d", p.LinesTotalVnd, got, tongGoc)
+	}
 	// Tổng gồm cả dòng suất (2100 + 600), không chỉ dòng gốc (500 + 15000 + 8400 = 23900).
 	if got := phienCuaBan(t, lai, "test-t313-combo").LinesTotalVnd; got != 500+15000+2100+600+8400 {
 		t.Fatalf("lines_total_vnd = %d, muốn 26600", got)
+	}
+
+	// T-595 trên ADR-191: bớt một trong ba combo thì dòng combo là phần còn lại (10000 + 1400 + 400), không cộng suất đã bớt.
+	if _, err := tx.Exec(ctx, `
+SELECT set_config('shop.actor_person_id', (SELECT min(id) FROM person)::text, true), set_config('shop.revision_reason', 'test-t595', true);
+INSERT INTO order_line_cut(order_line_id,quantity,served_quantity,reason,submission_code)
+SELECT id, 1, 0, 'test-t595', gen_random_uuid()::text FROM order_line WHERE item_name = 'Combo đã chụp';`); err != nil {
+		t.Fatal(err)
+	}
+	if lai, err = docBang(ctx, tx, b.SaleDate); err != nil {
+		t.Fatal(err)
+	}
+	p, tongGoc = phienCuaBan(t, lai, "test-t313-combo"), 0
+	for _, r := range p.Rounds {
+		tongGoc += tongDong(t, r.Lines)
+	}
+	if got := tongDong(t, p.Lines); p.LinesTotalVnd != 500+11800+8400 || got != p.LinesTotalVnd || tongGoc != p.LinesTotalVnd {
+		t.Fatalf("sau khi bớt: lines_total_vnd %d, cộng lines %d, cộng các lượt %d, muốn 20700 cả ba", p.LinesTotalVnd, got, tongGoc)
 	}
 }
 

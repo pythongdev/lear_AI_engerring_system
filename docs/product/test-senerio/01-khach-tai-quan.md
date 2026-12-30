@@ -163,12 +163,10 @@ KTQ-1.
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
 | 1 | Khách, quầy | Khách gọi **Suất trứng chín** và một bát canh. Quầy phục vụ xong. | Trang khách có mục **Chấm bữa ăn**, câu hỏi **Bạn thấy bữa ăn thế nào?** |
-| 2 | Khách | Bấm ngôi sao thứ hai. | **Bạn đã chấm 2 sao. Bấm sao khác để chấm lại.** |
+| 2 | Khách | Bấm ngôi sao thứ hai. | Hai ngôi sao đầu sáng lên. **Bạn đã chấm 2 sao. Bấm sao khác để chấm lại.** |
 | 3 | Quầy | Kéo xuống **Nhận xét hôm nay** ở cuối trang Vận hành. | Bàn 09 ghi **2 sao** kèm giờ khách chấm, không phải tải lại trang. |
 | 4 | Quầy | Bấm **Ghi chú** ở Bàn 09, gõ lời khách nói và việc quán đã làm, bấm **Gửi ghi chú**. | Ghi chú nằm ngay dưới sao, kèm tên người ghi và giờ. Ghi rồi thì không sửa được. |
 | 5 | Chủ quán | Mở `/chu-quan/van-hanh`, kéo xuống **Nhận xét hôm nay**. | Đọc được cả sao của khách và ghi chú của quầy, cùng một chỗ. |
-
-Hôm nay năm ngôi sao không sáng lên sau khi bấm, chỉ có dòng chữ đổi. Đó là lỗi đã biết, không phải bạn bấm trượt.
 
 ![Khách chấm 2 sao, quầy ghi lại, chủ quán đọc](hinh/ktq-7.webp)
 

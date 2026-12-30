@@ -6,7 +6,7 @@ import { NganDay } from "@/components/shared/ngan-day";
 import { useApi } from "@/lib/api/provider";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { loiThuTien, type BangSanXuat, type HangChoChuQuan } from "./du-lieu-van-hanh";
-import { KhungThuTien } from "./khung-thu-tien";
+import { KhungThuTien, cauNoGiam, cauPhanTien } from "./khung-thu-tien";
 
 // VDB-05: đoạn cuối của đơn không bàn — đưa món, rời quán, trao hay giao xong kèm thu tiền, huỷ. Bốn cửa backend có sẵn; mọi số tiền
 // (`remaining_due_vnd`, hai phần trả trước) và số việc còn lại là của GET /counter/queue, màn không cộng.
@@ -53,7 +53,7 @@ export function NganTraoDon({ don, laChu, dong, xong }: { don: DonLam; laChu: bo
       const goi = { params: { path: { sales_order_id: id } }, body: { ...p, prepaid_cash_vnd: don.prepaid_cash_vnd, prepaid_transfer_vnd: don.prepaid_transfer_vnd } };
       const r = await call(giao ? api.POST("/orders/{sales_order_id}/delivered", goi) : api.POST("/orders/{sales_order_id}/handover", goi));
       if (!r.ok) return loiTraoDon(r.failure);
-      xong(`${giao ? "Đã giao xong" : "Đã trao"} đơn ${id}, hoá đơn ${tien(r.data.due_vnd)}.`);
+      xong(`${giao ? "Đã giao xong" : "Đã trao"} đơn ${id}, hoá đơn ${tien(r.data.due_vnd)}${cauNoGiam(p) && `${daTra && `, trả trước ${daTra}`}, ${cauPhanTien(p)}`}.`);
       return null;
     }}>
     {daTra && <p>Tổng đơn {tien(don.total_vnd)}. Khách đã trả trước {daTra}{don.remaining_due_vnd > 0 ? ", chỉ thu phần còn lại." : ", không phải thu thêm."}</p>}

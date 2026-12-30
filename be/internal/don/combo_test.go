@@ -108,7 +108,34 @@ func kiemTraVe(t *testing.T, r traLoi, k comboThu) int64 {
 	if int64(d["menu_combo_id"].(float64)) != k.id || len(d["portions"].([]any)) == 0 {
 		t.Fatalf("dòng combo trả về thiếu mã combo hay suất: %v", d)
 	}
+	// T-595: đơn một dòng thì tiền của dòng combo là tổng đơn (giá combo + tiền các suất), như PriceLine của hợp đồng.
+	if got := int64(d["line_total_vnd"].(float64)); got != giaComboThu+2*mucComboThu {
+		t.Fatalf("dòng combo trả về %dđ, muốn %dđ: %v", got, giaComboThu+2*mucComboThu, d)
+	}
 	return r.so(t, "sales_order_id")
+}
+
+// T-595: hàng chờ của quầy nói cùng tiền dòng combo với đơn khách nhận về (I-034).
+func TestI034_HangChoTienDongCombo(t *testing.T) {
+	n := dungTien(t)
+	k := n.comboThat(t)
+	don := kiemTraVe(t, n.post(t, "/online-orders", 0, voiDong(lienHeGiao(), dauLanGui(t), k.dong(true))), k)
+	status, q := n.goi(t, "GET", "/counter/queue", n.quay, nil)
+	if status != http.StatusOK {
+		t.Fatalf("hàng chờ: %d %v", status, q)
+	}
+	for _, o := range q["orders"].([]any) {
+		d := o.(map[string]any)
+		if int64(d["sales_order_id"].(float64)) != don {
+			continue
+		}
+		dong := d["lines"].([]any)[0].(map[string]any)
+		if dong["line_total_vnd"] != d["total_vnd"] || int64(d["total_vnd"].(float64)) != giaComboThu+2*mucComboThu {
+			t.Fatalf("dòng combo %v khác tổng đơn %v", dong["line_total_vnd"], d["total_vnd"])
+		}
+		return
+	}
+	t.Fatalf("hàng chờ không có đơn %d: %v", don, q)
 }
 
 // --- năm kênh ghi combo bằng cùng con số tính thử; giá gửi kèm bị bỏ (I-034 · I-013) ------------------------

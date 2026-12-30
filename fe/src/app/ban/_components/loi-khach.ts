@@ -8,7 +8,10 @@ export const CAU_NGOAI_GIO = "Đơn chưa được gửi. Quán mở cửa 6h–
 export const QUET_LAI = "Bạn vui lòng quét lại mã trên bàn.";
 // T-518: bàn vừa thu tiền, chờ dọn — khách không có gì để sửa trong phiếu, chỉ còn cách báo nhân viên.
 const CAU_BAN_CHO_DON = "Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên.";
-export function loiKhach(f: ApiFailure) {
+// Backend trả field dạng lines[2].menu_item_id hay lines[0].portions[1].option_ids: chỉ số đầu là dòng trong giỏ (T-595).
+const dongLoi = (f: { field?: string | null }) => { const m = /^lines\[(\d+)\]/.exec(f.field ?? ""); return m ? Number(m[1]) : undefined; };
+/** `tenDong`: tên các dòng đã gửi, đúng thứ tự, để câu báo gọi tên món. */
+export function loiKhach(f: ApiFailure, tenDong: string[] = []) {
   if (f.kind !== "rejected") return "Chưa xác nhận được kết quả. Bạn có thể bấm Gửi lại.";
   switch (f.code) {
     case "order_intake_paused": return CAU_TAM_DUNG;
@@ -16,6 +19,14 @@ export function loiKhach(f: ApiFailure) {
     case "shop_not_seeing_orders": return CAU_MAT_KET_NOI;
     case "qr_code_not_current": return QUET_LAI;
     case "dining_table_needs_cleaning": return CAU_BAN_CHO_DON;
+    case "menu_item_discontinued": case "menu_item_not_found": case "menu_combo_hidden": case "menu_combo_not_found": {
+      const ten = tenDong[dongLoi(f) ?? -1];
+      return ten ? `${ten} đã hết bán. Bạn bỏ món này khỏi giỏ rồi gửi lại.` : "Có món đã hết bán. Bạn kiểm tra lại giỏ rồi gửi lại.";
+    }
+    case "menu_option_hidden": case "menu_option_not_found": case "option_combination_invalid": {
+      const ten = tenDong[dongLoi(f) ?? -1];
+      return ten ? `Lựa chọn của ${ten} không còn. Bạn bỏ món này rồi chọn lại.` : "Có lựa chọn không còn. Bạn kiểm tra lại giỏ rồi gửi lại.";
+    }
     default: return loiCombo(f.code) ?? "Chưa gửi được phiếu. Bạn vui lòng kiểm tra lại thông tin.";
   }
 }

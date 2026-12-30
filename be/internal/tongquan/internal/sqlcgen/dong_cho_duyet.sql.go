@@ -38,6 +38,8 @@ SELECT d.id AS sales_order_id, d.table_session_id::bigint AS table_session_id, d
  u.marked_at AS urgent_since,
  coalesce((SELECT jsonb_agg(
    a.body || CASE WHEN a.menu_combo_id IS NULL THEN '{}'::jsonb ELSE jsonb_build_object(
+     -- Tiền dòng combo gồm tiền các suất, như PriceLine của hợp đồng (T-595).
+     'line_total_vnd', a.line_total_vnd + (SELECT coalesce(sum(k.line_total_vnd),0) FROM anh k WHERE k.parent_order_line_id = a.id),
      'portions', coalesce((SELECT jsonb_agg(k.body ORDER BY k.id) FROM anh k WHERE k.parent_order_line_id = a.id), '[]'::jsonb)
    ) END ORDER BY a.id)
    FROM anh a WHERE a.sales_order_id = d.id AND a.parent_order_line_id IS NULL), '[]'::jsonb)::jsonb AS lines,

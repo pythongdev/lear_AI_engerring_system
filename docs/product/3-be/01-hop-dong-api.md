@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**T-595 (2026-12-30, Claude Code):** hợp đồng không đổi, không tăng bản. Code trả đúng câu đã có ở `PriceLine`: `line_total_vnd` của dòng combo ở đơn đã ghi gồm tiền các suất. Trước đó các cửa đọc đơn, hàng chờ, bảng phục vụ và theo dõi bàn trả riêng giá combo.
+
 **SMN-18 (2026-12-30, Claude Code, ADR-190 điểm 12):** tăng MINOR `0.183.0` → `0.184.0`. Thêm `PUT /menu-options/{menu_option_id}` (chỉ chủ quán): đổi tên lựa chọn, có lý do; trùng tên trong nhóm trả `menu_option_name_taken`. Đổi lựa chọn mặc định chờ `U-178`, chưa có đường gọi.
 
 **SMN-17 (2026-12-30, Claude Code, ADR-190 điểm 11):** tăng MINOR `0.182.0` → `0.183.0`. Thêm ba cửa `PUT` chỉ chủ quán: `/menu-items/{menu_item_id}/components`, `/menu-items/{menu_item_id}/option-groups`, `/menu-components/{menu_component_id}/stations`. Mỗi cửa gắn, gỡ (và đổi số lượng) trong một lần lưu, gửi lại là không đổi gì. Ba mã mới, đều 409: `menu_item_needs_component`, `menu_item_needs_option_group`, `menu_component_needs_station`. Nhóm lựa chọn thêm `chooses_filling`; món trong combo thêm `detached_option_groups`. Ba cửa `POST` cũ còn nguyên.

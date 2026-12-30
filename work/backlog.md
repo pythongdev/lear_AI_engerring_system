@@ -113,6 +113,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
+- [x] T-595 **Mười một lỗi thấy khi đi thử làm khách, quầy và chủ quán đọc sai hoặc không hiểu máy nói gì** — L2 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-595); **xong 2026-12-30**, duyệt ba lượt
 - [x] T-594 **Chủ repo muốn tự đóng vai khách, quầy, chủ quán để bấm thử mà chưa có kịch bản nào viết sẵn** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-594); **xong 2026-12-30**: 40 kịch bản, 51 hình, ở `docs/product/test-senerio/`
 - [x] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12) · **xong 2026-12-30**, chủ repo chưa thử trên máy thật (A5)
 - [x] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11) · **xong 2026-12-30**, chủ repo chưa thử trên bàn thật (A3)
@@ -338,6 +339,35 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-595"></a>
+### T-595 — Sửa mười một lỗi đã thấy khi đi thử
+
+**Vì sao.** Chủ repo 2026-12-30: *"sửa 11 lỗi ở mục 6 đi"*, tức mục 6 của `docs/product/test-senerio/README.md`. L2 vì ba lỗi là con số tiền hiện sai.
+
+**Không đụng.** Số tiền ghi vào sổ, cách tính giá, lược đồ. FE không cộng trừ tiền (`docs/product/4-fe/01-khung-fe.md` §6).
+
+**Acceptance** (viết 2026-12-30, trước khi sửa):
+- G1 — KTQ-7: chấm sao thì sao từ một tới số ấy sáng lên.
+- G2 — CHU-5: có giảm giá hay ghi nợ thì câu báo nói đúng tiền đã nhận, tiền nợ, tiền giảm; không gọi số trước giảm là *đã thu*.
+- G3 — KOL-1, KOL-3: `line_total_vnd` của dòng combo ở đơn đã ghi gồm tiền các suất, đúng câu `PriceLine` của hợp đồng, ở mọi cửa trả dòng đơn; tổng đơn không đổi; cộng các dòng gốc ra đúng tổng.
+- G4 — QUAY-6: đơn web chờ duyệt ghi giờ khách hẹn, khác ngày thì kèm ngày.
+- G5, G6 — QUAY-5, QUAY-1: quên tên người nợ, quên nhận ca thì có câu tiếng Việt nói phải làm gì, không lộ mã.
+- G7 — QUAY-4: món đã duyệt mà chưa ra hết thì máy khách nói cả số tiền nếu tính lúc này, bằng số quầy thu.
+- G8 — CHU-2: món hết bán còn trong giỏ thì câu báo gọi tên món.
+- G9 — KOL-6: nút *Đặt đơn* mờ thì ngay dưới nút nói còn thiếu ô nào; số điện thoại không gọi được thì chưa đặt được.
+- G10 — KOL-9: `/dat-mon` nói quán chưa nhận đơn ngay khi mở trang.
+- G11 — CHU-11: trang khách để combo dưới món lẻ, đúng lời chủ quán (`master_plan/shop-facts.md`, T-242 và T-590) và đúng câu ở ngăn *Xếp thứ tự menu*.
+- G12 — mỗi lỗi có test đỏ trước khi sửa; mục 6 và các kịch bản không còn nói lỗi đã sửa; `./scripts/gate.sh` xanh; người khác duyệt diff.
+
+**Bàn giao** (Claude, 2026-12-30). Worktree `loi-thu`, gốc `d19547e5`; nhập sau VDB-12 và SMN-13 tới SMN-18.
+- Test: `fe/src/app/ban/di-thu.test.tsx`, `fe/src/app/dat-mon/di-thu.test.tsx`, `trao-don.test.tsx`, `thu-tien.test.tsx`, `van-hanh.test.tsx`, `TestI034_HangChoTienDongCombo`, `service_board_test.go`.
+- Duyệt lần 1 (`duyet`): ba điểm, đã sửa kèm test đỏ khi bỏ chỗ sửa — *Gửi lại* sau khi menu đổi gọi nhầm tên món; đơn không bàn chưa nói số đã nhận khi có nợ hay giảm; xoá trắng số lượng thì nút mờ không nói lý do.
+- Duyệt lần 2 (`duyet`): ba điểm đạt; nêu thêm ca lựa chọn trong giỏ vừa bị ẩn thì nút mờ không nói lý do, đã sửa kèm test.
+- Duyệt lần 3 (`duyet`), sau khi đặt lên VDB-12 và SMN-18: không còn lỗi.
+- Chưa thấy trên màn thật, chỉ có test: câu báo có giảm giá, thông báo quán đóng ở `/dat-mon`, câu cho lựa chọn vừa bị ẩn. Hình trong kịch bản chụp trước khi sửa.
+- Ngưỡng *số điện thoại từ 9 chữ số*: chủ repo đồng ý 2026-12-30.
+- Rebase lên VDB-12: phép cộng suất combo ở `bang_van_hanh.sql` đọc `order_line_remaining` (ADR-191), nếu không thì bảng quán tính cả suất đã bớt; `TestI009_BangVanHanhLinesComboBaPhanVaMonLe` thêm ca bớt một combo.
 
 <a id="t-594"></a>
 ### T-594 — Kịch bản bấm thử theo bốn vai, có hình

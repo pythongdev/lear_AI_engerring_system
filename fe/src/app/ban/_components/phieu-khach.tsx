@@ -32,9 +32,12 @@ import "./thuc-don-khach.css";
 import { loiKhach } from "./loi-khach";
 
 const CANH = "Canh bánh cuốn";
+// Hợp đồng để số điện thoại của đơn là chữ tự do, tối đa 20 ký tự. Ở đây chỉ chặn số chắc chắn không gọi được: dưới 9 chữ số (T-595).
+const goiDuoc = (s: string) => s.replace(/\D/g, "").length >= 9;
 
-type Phieu = { loai: "qr"; ma: string; body: components["schemas"]["QrOrderRequest"] }
-  | { loai: "web"; body: components["schemas"]["OnlineOrderRequest"] };
+/** `ten`: tên các dòng đúng lúc dựng phiếu. Gửi lại sau khi menu đổi thì giỏ có thể đã bớt dòng, còn phiếu thì không (T-595). */
+type Phieu = { ten: string[] } & ({ loai: "qr"; ma: string; body: components["schemas"]["QrOrderRequest"] }
+  | { loai: "web"; body: components["schemas"]["OnlineOrderRequest"] });
 
 // DKL-03: useRouter chỉ gọi khi đơn web vừa đặt xong — nhiều test cũ render PhieuKhach không có app router.
 function DieuHuong({ toi }: { toi: string }) {
@@ -68,6 +71,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
     return r.data;
   } });
   const lines = dungLai(nhap, menu.data);
+  const tenDong = lines.map((d) => d.combo ? d.combo.name : d.mon.item_name);
   const quotes = useGiaCombo(lines, true);
   // Bộ soạn dùng cả ở quầy; khách chỉ thấy lời trung tính cho lỗi không phải lỗi combo đã có chữ.
   const quotesKhach = quotes.map((q) => q.isError ? { ...q, error: new Error(q.error.message.includes("Mã:") ? "Chưa tính được giá. Bạn vui lòng thử lại." : q.error.message) } : q);
@@ -76,7 +80,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   const tong = useQuery({ queryKey: ["price-quotes", "khach", khoaNhap, bodyGia, menu.dataUpdatedAt], enabled: duMon,
     queryFn: async () => {
       const r = await call(api.POST("/price-quotes", { body: bodyGia }));
-      if (!r.ok) throw new Error(r.failure.kind === "rejected" ? loiKhach(r.failure) : "Chưa tính được tổng. Bạn vui lòng thử lại.");
+      if (!r.ok) throw new Error(r.failure.kind === "rejected" ? loiKhach(r.failure, tenDong) : "Chưa tính được tổng. Bạn vui lòng thử lại.");
       return r.data;
     },
   });
@@ -116,7 +120,10 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   const [lanSoan, setLanSoan] = useState(0);
   const [dangXem, setDangXem] = useState<DangXem>("danh-sach");
   const phieu = useRef<Phieu | null>(null);
-  const duThongTin = !web || !!(cach && sdt.trim() && (cach === "delivery" ? diaChi.trim() : gioCan));
+  // T-595: nút Đặt đơn mờ thì nói còn thiếu gì, theo thứ tự các ô trên màn.
+  const conThieu = !web ? [] : [lines.some((d) => !Number.isInteger(d.quantity) || d.quantity <= 0) && "số lượng món", !cach && "cách nhận hàng", !sdt.trim() ? "số điện thoại" : !goiDuoc(sdt) && "số điện thoại đủ số để quán gọi lại",
+    cach === "delivery" && !diaChi.trim() && "địa chỉ giao", cach === "pickup" && !gioCan && "giờ cần hàng"].filter((x) => typeof x === "string");
+  const duThongTin = !conThieu.length;
   const hopLe = duMon && duThongTin && tong.isSuccess && !tong.isFetching;
   // QR-07: thanh giỏ đếm món và bát canh riêng; tổng chỉ là total_vnd của báo giá backend.
   const soLuong = (d: (typeof lines)[number]) => Number.isFinite(d.quantity) ? d.quantity : 0;
@@ -131,6 +138,10 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   const loiGia = duMon && tong.isError && !tong.isFetching ? tong.error.message : null;
   const tinhLai = () => { if (duMon) void tong.refetch(); quotes.forEach((q) => { if (q.isError) void q.refetch(); }); };
   const lyDoTat = !lines.length || hopLe || dangGui ? null : tong.isFetching || quotes.some((q) => q.isFetching) ? "Đang tính giá, chờ một chút." : "Chưa gửi được vì quán chưa tính xong giá.";
+  // Chủ quán vừa ẩn một lựa chọn đang nằm trong giỏ thì dòng ấy không còn giá.
+  const matGia = lines.findIndex((d) => !d.combo && !giaDong(d));
+  const lyDoWeb = !web || dangGui || choGuiLai || hopLe ? null : !lines.length ? "Bạn chưa chọn món nào." : conThieu.length ? `Còn thiếu: ${conThieu.join(", ")}.`
+    : matGia >= 0 ? `Chưa có giá cho ${tenDong[matGia]} với lựa chọn này. Bạn bỏ món này rồi chọn lại.` : null;
   const suaDong = (i: number, quantity: number) => sua(khoaNhap, lines.map((d, j) => j === i ? doiSoDong(d, quantity) : d));
 
   async function gui() {
@@ -143,12 +154,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
       if (!phieu.current) {
         const submission_code = crypto.randomUUID();
         const dong = lines.map(dongGui);
-        phieu.current = web ? { loai: "web", body: {
+        phieu.current = web ? { ten: tenDong, loai: "web", body: {
           submission_code, channel_code: cach as "delivery" | "pickup", customer_phone: sdt,
           delivery_address: cach === "delivery" ? diaChi : null,
           customer_needed_at: gioCan ? `${gioCan}:00+07:00` : null,
           customer_name: ten.trim() ? ten : null, contact_note: ghiChu.trim() ? ghiChu : null, lines: dong,
-        } } : { loai: "qr", ma: ma!, body: {
+        } } : { ten: tenDong, loai: "qr", ma: ma!, body: {
           submission_code,
           // OpenAPI không required is_takeaway, mặc định false. Type sinh đánh dấu required vì default;
           // phiếu khách phải bỏ trường này trên dây theo hợp đồng và phiếu P4-10.
@@ -160,7 +171,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
         ? await call(api.POST("/qr-codes/{code}/orders", { params: { path: { code: p.ma } }, body: p.body }))
         : await call(api.POST("/online-orders", { body: p.body }));
       if (!r.ok) {
-        setLoi(loiKhach(r.failure));
+        setLoi(loiKhach(r.failure, p.ten));
         const chuaRo = r.failure.kind !== "rejected";
         setChoGuiLai(chuaRo);
         if (!chuaRo) phieu.current = null;
@@ -241,7 +252,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
       {bao && <p role="status">{bao}{!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="mt-2 flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)] px-3 text-[var(--accent)]">Theo dõi món</Link>}</p>}
       {/* T-483: ở màn QR, lỗi gửi dính ngay trên ThanhGio — để cuối form thì khuất sau thanh giỏ, khách tưởng đã gửi. */}
       {loi && (web ? <p role="alert">{loi}</p> : <p role="alert" className="qr-loi-gui"><CircleAlert aria-hidden="true" size={18} />{loi}</p>)}
-      {web ? <button data-component="CartBottomBar" className="mt-3 flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border-0 bg-[var(--accent)] px-3 text-[15px] text-brand-foreground" type="submit" disabled={dangGui || (!choGuiLai && !hopLe)}>
+      {web ? <button data-component="CartBottomBar" className="mt-3 flex h-[52px] w-full items-center justify-between gap-2 rounded-xl border-0 bg-[var(--accent)] px-3 text-[15px] text-brand-foreground" type="submit" disabled={dangGui || (!choGuiLai && !hopLe)} aria-describedby={lyDoWeb ? "dat-don-ly-do" : undefined}>
         <span aria-hidden="true" className="rounded-md bg-brand-foreground/20 px-[9px] py-[3px] text-[12px]">{lines.reduce((n, d) => n + (Number.isFinite(d.quantity) ? d.quantity : 0), 0)}</span>
         <span>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : web ? "Đặt đơn" : "Đặt món"}</span>
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
@@ -251,6 +262,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
           <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
         <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}<ChevronRight size={18} aria-hidden="true" /></button>
       </div>}
+      {lyDoWeb && <p id="dat-don-ly-do" className="mt-2 text-center text-[13px] text-[var(--muted)]">{lyDoWeb}</p>}
     </form>
     <Dialog open={nhacCanh} onOpenChange={setNhacCanh}>
       <DialogContent showCloseButton={false}>

@@ -7,6 +7,7 @@ import { Clock, Copy, Info, MapPin, MessageCircle, Phone, Wifi } from "lucide-re
 import { NganDay } from "@/components/shared/ngan-day";
 import { call } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
+import type { components } from "@/lib/api/schema";
 import { SHOP_DELIVERY_HOURS, SHOP_DIA_CHI, SHOP_HOTLINE, SHOP_OPENING_HOURS, SHOP_WIFI, SHOP_ZALO_URL, SITE_NAME, gioNgan, gioTron, hienSoDienThoai } from "@/lib/seo";
 
 // QR-10: hàng bốn nút ở đầu màn QR mở cùng một ngăn Giới thiệu quán. Mọi giá trị đọc từ hằng số một chỗ ở lib/seo.ts
@@ -17,6 +18,8 @@ const LY_DO: Record<string, string> = {
   outside_selling_hours: "Ngoài giờ bán",
   shop_not_seeing_orders: "Tạm chưa nhận món",
 };
+/** Một nhãn cho trang bàn và trang đặt web. */
+export const nhanTrangThai = (t: components["schemas"]["IntakeStatus"]) => t.accepting_orders ? "Đang mở" : LY_DO[t.reason ?? ""] ?? "Tạm chưa nhận món";
 const GIO_BAN = `${gioNgan(SHOP_OPENING_HOURS.opens)}–${gioNgan(SHOP_OPENING_HOURS.closes)}`;
 
 export function GioiThieuQuan() {
@@ -29,7 +32,7 @@ export function GioiThieuQuan() {
     return r.data;
   } });
   const dangMo = trangThai.data?.accepting_orders;
-  const nhanMo = trangThai.data ? (dangMo ? "Đang mở" : LY_DO[trangThai.data.reason ?? ""] ?? "Tạm chưa nhận món") : "Giờ mở cửa";
+  const nhanMo = trangThai.data ? nhanTrangThai(trangThai.data) : "Giờ mở cửa";
   async function chepMatKhau() {
     try { await navigator.clipboard.writeText(SHOP_WIFI.matKhau); setBao("Đã chép mật khẩu wifi"); }
     catch { setBao("Chưa chép được — bạn gõ tay mật khẩu giúp quán nhé"); }

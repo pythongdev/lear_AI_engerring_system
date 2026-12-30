@@ -121,6 +121,8 @@ export function BanDaGoi({ ma, nhanBan }: { ma: string; nhanBan?: string }) {
       </li>;
     })}</ul>
     {daDuyet > 0 && <p className="bua-nay__tien"><span>Tạm tính cả bữa</span><b>{tien(tong)}</b></p>}
+    {/* Quán chỉ thu món đã ra (shop-facts §6). served_amount_vnd là đúng số quầy thu; khác tạm tính khi còn món chưa ra (T-595). */}
+    {daDuyet > 0 && session.served_amount_vnd !== tong && <p className="bua-nay__phu">Quán chỉ thu tiền món đã ra, hiện là <b>{tien(session.served_amount_vnd)}</b>.</p>}
     {(choDuyet || !daDuyet) && <p className="bua-nay__phu">{daDuyet ? "Chưa gồm lượt đang chờ quầy duyệt." : "Tiền hiện sau khi quầy duyệt."}</p>}
     <p className="bua-nay__phu">Muốn bỏ món, đổi bàn hay tính tiền, bạn gọi nhân viên.</p>
     <a className="bua-nay__goi-them" href="#thuc-don">Gọi thêm</a>

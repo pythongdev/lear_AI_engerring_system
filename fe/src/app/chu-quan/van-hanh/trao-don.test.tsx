@@ -118,6 +118,15 @@ describe("VDB-05 A2, A4, A5: thu tiền", () => {
     fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
     await waitFor(() => expect(posts(g)[0]?.body).toEqual({ cash_vnd: 10000, transfer_vnd: 20000, debt_vnd: 10000, debtor_name: "Anh Tư", debt_note: "mai trả", discount_vnd: 1000,
       discount_customer_name: "Chị Lan", prepaid_cash_vnd: 0, prepaid_transfer_vnd: 0 }));
+    expect(await screen.findByText("Đã trao đơn 12, hoá đơn 41.000đ, thu 10.000đ tiền mặt và 20.000đ chuyển khoản, ghi nợ 10.000đ, giảm 1.000đ.")).toBeTruthy();
+  });
+  it("T-595: đơn trả trước một phần rồi nợ phần còn lại thì câu báo nói cả hai", async () => {
+    mo([don(12, { prepaid_transfer_vnd: 20000, remaining_due_vnd: 21000 })]);
+    fireEvent.click(await nut("Trao và thu tiền đơn 12"));
+    const h = await ngan("Đơn 12 · trao và thu tiền"), go = (nhan: string, value: string) => fireEvent.change(h.getByLabelText(nhan), { target: { value } });
+    go("Cho nợ (đồng)", "21000"); go("Tên người nợ", "Anh Tư"); go("Ghi chú khoản nợ", "mai trả");
+    fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
+    expect(await screen.findByText("Đã trao đơn 12, hoá đơn 41.000đ, trả trước 20.000đ chuyển khoản, ghi nợ 21.000đ.")).toBeTruthy();
   });
   it.each([
     ["chưa nhận ca", { status: 403, body: { code: "not_on_counter_duty" } }, /Hãy nhận ca quầy/],

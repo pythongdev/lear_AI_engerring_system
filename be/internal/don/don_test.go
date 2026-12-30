@@ -28,6 +28,7 @@ import (
 	"banhcuon/be/internal/ket"
 	"banhcuon/be/internal/menu"
 	"banhcuon/be/internal/middleware"
+	"banhcuon/be/internal/nhandon"
 	"banhcuon/be/internal/phien"
 	"banhcuon/be/internal/platform/postgres"
 	"banhcuon/be/internal/platform/realtime"
@@ -95,6 +96,7 @@ func dung(t *testing.T) khung {
 	sanxuat.Routes(r, sanxuat.NewService(pool))
 	// P3-07: đường gọi của luồng tại bàn (ADR-087).
 	don.Routes(r, don.NewService(pool, realtime.AlwaysSeeing{}))
+	nhandon.Routes(r, nhandon.NewService(pool, nil))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 	// P3-08 thêm có chủ ý (ADR-088): cửa tạo lượt gọi xét giờ bán tại mốc của đồng hồ (I-008), nên mọi

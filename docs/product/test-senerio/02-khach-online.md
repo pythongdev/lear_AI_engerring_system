@@ -154,11 +154,9 @@ sổ giữ chỗ này.
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
 | 1 | Khách | Chọn 3 **Bánh cuốn**, kéo xuống cuối trang. | Tóm tắt ghi 12.000đ. |
-| 2 | Khách | Chọn **Giao tận nơi**, để trống số điện thoại hoặc địa chỉ. | Nút **Đặt đơn** mờ, bấm không được. |
+| 2 | Khách | Chọn **Giao tận nơi**, để trống số điện thoại và địa chỉ. | Nút **Đặt đơn** mờ, ngay dưới ghi **Còn thiếu: số điện thoại, địa chỉ giao.** Gõ số *12* thì ghi **số điện thoại đủ số để quán gọi lại**. |
 | 3 | Khách | Điền đủ số điện thoại và địa chỉ. | Nút **Đặt đơn** sáng lên. |
-| 4 | Khách | Đổi sang **Đến lấy**, để trống **Giờ cần hàng**. | Nút lại mờ. Chọn giờ thì sáng. |
-
-Khi nút mờ, máy không nói còn thiếu ô nào. Khách không đoán ra thì đây là chỗ dễ bỏ cuộc.
+| 4 | Khách | Đổi sang **Đến lấy**, để trống **Giờ cần hàng**. | Nút lại mờ, ghi **Còn thiếu: giờ cần hàng.** Chọn giờ thì sáng. |
 
 ![Thiếu thông tin thì nút mờ, đủ thì nút sáng](hinh/kol-6.webp)
 
@@ -220,11 +218,11 @@ make dev BANHCUON_DEV_BO_GIO_BAN=0
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
 | 1 | Khách | Mở `/ban/5`. | Đầu trang ghi **Ngoài giờ bán · 6:00–11:00**. |
-| 2 | Khách | Mở `/dat-mon`. | Trang đặt web **không** nói gì về giờ, khách vẫn chọn món và điền như thường. |
+| 2 | Khách | Mở `/dat-mon`. | Đầu trang ghi **Ngoài giờ bán. Quán chưa nhận đơn lúc này, bạn vẫn xem được menu.** kèm giờ bán. |
 | 3 | Khách | Chọn món, điền đủ, bấm **Đặt đơn**. | **Đơn chưa được gửi. Quán mở cửa 6h–11h sáng**. Giỏ còn nguyên. |
 
 Thử xong thì dừng lại, chạy `make dev` như cũ.
 
-![Trang bàn báo ngoài giờ, trang web chỉ báo khi bấm đặt](hinh/kol-9.webp)
+![Trang bàn báo ngoài giờ, trang web từ chối khi bấm đặt](hinh/kol-9.webp)
 
 **Đạt khi:** ngoài giờ bán không đơn nào vào được, dù khách đặt ở bàn hay trên web.

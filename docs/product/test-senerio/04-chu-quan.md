@@ -58,6 +58,9 @@ Việc **Đếm két và đối soát ngày** ghi là ở trang Tổng kết, nh
 | 4 | Khách | Tải lại trang. | Số món giảm đúng 5: giò và bốn combo có giò. |
 | 5 | Chủ quán | Bấm ô **Ngừng bán**, chạm Giò bán rời, **Bán lại món này**, điền **Lý do bán lại**, bấm **Bán lại**. | **Đã bán lại Giò bán rời.** Khách tải lại thì đủ món như cũ. |
 
+Khách đã bỏ giò vào giỏ từ trước bước 3 mà bấm gửi thì máy gọi đúng tên: **Giò bán rời đã hết bán. Bạn bỏ món này khỏi giỏ rồi gửi
+lại.**
+
 ![Ngừng bán, máy kể combo nghỉ theo, khách hết thấy](hinh/chu-2.webp)
 
 **Đạt khi:** không khách nào gọi được món đã hết, kể cả khi món ấy nằm trong combo.
@@ -115,10 +118,8 @@ máy nói rõ điều đó trong cùng ngăn.
 |---|---|---|---|
 | 1 | Quầy | Bấm **Tính tiền**, **Thu tiền**, tìm ô giảm giá, rồi bấm **Huỷ**. | Phải thu 50.000đ. Màn của quầy không có ô giảm giá. |
 | 2 | Chủ quán | Mở `/chu-quan/van-hanh`, ở Bàn 12 bấm **Thu tiền**. | Có thêm ô **Giảm cả đơn (đồng) — chỉ chủ quán**. |
-| 3 | Chủ quán | Giảm 5000, điền **Tên khách được giảm**, **Tiền mặt (đồng)** gõ 45000, bấm **Xác nhận đã thu**. | Bàn 12 đóng, chờ dọn. |
+| 3 | Chủ quán | Giảm 5000, điền **Tên khách được giảm**, **Tiền mặt (đồng)** gõ 45000, bấm **Xác nhận đã thu**. | **Đã thu 45.000đ tiền mặt, giảm 5.000đ. Đã đóng Bàn 12, bàn đang chờ dọn.** |
 | 4 | Chủ quán | Mở `/chu-quan/tong-ket`. | Tiền bán tăng 45.000đ, không phải 50.000đ. |
-
-Sau bước 3 màn ghi *Đã thu 50.000đ*. Đó là câu báo sai, sổ vẫn ghi đúng 45.000đ, nên phải nhìn bước 4.
 
 ![Chủ quán bấm Thu tiền, ghi số giảm và tên khách](hinh/chu-5.webp)
 

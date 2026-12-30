@@ -40,6 +40,7 @@ export function useCanGoiLai(duocGhi: boolean) {
 }
 export function loiVanHanh(f: ApiFailure) {
   if (f.kind === "rejected" && f.code === "unauthenticated") return "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+  if (f.kind === "rejected" && f.code === "not_on_counter_duty") return "Bạn chưa đứng quầy. Hãy nhận ca quầy rồi đọc lại.";
   return `Hãy đọc lại. Mã: ${f.kind === "rejected" ? f.code : f.kind}.`;
 }
 
@@ -87,6 +88,7 @@ export function loiThuTien(f: ApiFailure) {
     case "invalid_request":
       if (f.field === "discount_customer_name") return "Có giảm giá thì phải ghi tên khách được giảm.";
       if (f.field === "discount_vnd") return "Số giảm không được lớn hơn số phải thu.";
+      if (f.field === "debtor_name") return "Có nợ thì phải ghi tên người nợ.";
       return `Thông tin chưa đúng${f.field ? ` ở ô ${f.field}` : ""}.`;
     default: return loiVanHanh(f);
   }

@@ -12,6 +12,17 @@ import { NganDay } from "@/components/shared/ngan-day";
 const docSo = (s: string) => Number(s.replace(/\D/g, "") || "0");
 export type PhanTien = { cash_vnd: number; transfer_vnd: number; debt_vnd: number; debtor_name?: string; debt_note?: string; discount_vnd?: number; discount_customer_name?: string };
 
+const noi = (ds: (string | false)[]) => ds.filter(Boolean).join(", ");
+/** Phần nợ và phần giảm của câu báo sau khi ghi, rỗng khi không có. Đọc đúng các ô backend vừa nhận, không cộng trừ (T-595). */
+export const cauNoGiam = (p: PhanTien) => noi([p.debt_vnd > 0 && `ghi nợ ${tien(p.debt_vnd)}`, !!p.discount_vnd && `giảm ${tien(p.discount_vnd)}`]);
+/** Phần vừa nhận theo từng cách trả, rồi phần nợ và phần giảm. */
+export function cauPhanTien(p: PhanTien) {
+  const nhan = [p.cash_vnd > 0 && `${tien(p.cash_vnd)} tiền mặt`, p.transfer_vnd > 0 && `${tien(p.transfer_vnd)} chuyển khoản`].filter(Boolean).join(" và ");
+  return noi([!!nhan && `thu ${nhan}`, cauNoGiam(p)]);
+}
+/** due_vnd là số trước giảm và gồm cả nợ, nên chỉ gọi là *đã thu* khi không có hai phần ấy. */
+export const cauDaThu = (p: PhanTien, due: number) => cauNoGiam(p) ? `Đã ${cauPhanTien(p)}` : `Đã thu ${tien(due)}`;
+
 export function KhungThuTien({ tieuDe, phaiThu, laChu, ghiChuNo = false, khoa = false, nutGui = "Xác nhận đã thu", children, dong, gui }: {
   tieuDe: string; phaiThu: number; laChu: boolean; /** Đơn không bàn: có nợ thì cửa bắt ghi chú (ADR-089). */ ghiChuNo?: boolean; khoa?: boolean; nutGui?: string;
   children?: ReactNode; dong: () => void; /** Trả câu lỗi để ở lại ngăn, `null` khi xong. */ gui: (p: PhanTien) => Promise<string | null>;

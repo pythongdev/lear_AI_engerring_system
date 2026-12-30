@@ -291,6 +291,29 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
     {/* QR-09: dải Yêu thích chỉ ở danh mục Tất cả khi ô tìm trống. */}
     {dangChon === "all" && !tim.trim() && yeuThich}
     {!khoiMon.length && !comboLoc.length && <p>Không có món nào khớp.</p>}
+    {khoiMon.map((k) => <section key={k.key} aria-labelledby={coDanhMuc ? `${id}-category-${k.key}` : undefined} data-component="ProductList" className="menu-section">
+      <h2 id={`${id}-category-${k.key}`} className="menu-section-title">{k.name}</h2>
+      {k.items.map((mon) => { const n = soTrongGio((d) => d.mon?.menu_item_id === mon.menu_item_id); return <article className={lopThe(n)} data-component="ProductCard" key={mon.menu_item_id}>
+        {gonQr && !(mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau"))
+          ? hangGon(mon.item_name, giaChu(mon), mon.option_groups, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), () => moNgan({ mon })) : <>
+        <Link href={chiTiet("mon", mon.menu_item_id)} aria-label={`Xem chi tiết món ${mon.item_name}`} className="menu-photo">
+          <AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} className="menu-image" />
+          <span className="menu-photo-caption">Xem chi tiết ảnh</span>
+        </Link>
+        {dsQr && huyHieu(n, mon.item_name)}
+        <div className="menu-card-body">
+          <div className="menu-card-heading"><h3>{mon.item_name}</h3>{!dsQr && huyHieu(n, mon.item_name)}<div className="menu-price">{giaMon(mon)}</div></div>
+          {maBan === undefined && <NutTim ten={mon.item_name} dong={{ menu_item_id: mon.menu_item_id, option_ids: chonNhom(mon.option_groups, []) }} />}
+          {mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau")
+            ? chonSoBatCanh(mon)
+            : <>{chipMacDinh(mon.option_groups)}{maBan === undefined && mon.option_groups.length > 0 && boChon(`mon-${mon.menu_item_id}`, mon.option_groups)}
+              {dsQr ? hangDs(mon.item_name, mon.option_groups, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), () => moNgan({ mon })) : maBan === undefined || mon.item_name === "Canh bánh cuốn"
+                ? stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => onChange([...lines, { mon, quantity: 1, is_takeaway: false, option_ids: daChon(`mon-${mon.menu_item_id}`, mon.option_groups) }]))
+                : stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), false, () => moNgan({ mon }))}</>}
+        </div></>}
+      </article>; })}
+    </section>)}
+    {/* Combo dưới món lẻ: chủ quán chốt 2026-10-23, giữ lại 2026-12-29 (T-595). */}
     {comboLoc.length > 0 && <section data-component="ComboSection" className="menu-section">
       <h2 className="menu-section-title">COMBO</h2>
       {comboLoc.map((combo) => { const n = soTrongGio((d) => d.combo?.menu_combo_id === combo.menu_combo_id); return <article className={lopThe(n)} data-component="ComboCard" key={combo.menu_combo_id}>
@@ -316,28 +339,6 @@ export function ThucDonKhach({ items, combos = [], categories = [], lines, onCha
         </div></>}
       </article>; })}
     </section>}
-    {khoiMon.map((k) => <section key={k.key} aria-labelledby={coDanhMuc ? `${id}-category-${k.key}` : undefined} data-component="ProductList" className="menu-section">
-      <h2 id={`${id}-category-${k.key}`} className="menu-section-title">{k.name}</h2>
-      {k.items.map((mon) => { const n = soTrongGio((d) => d.mon?.menu_item_id === mon.menu_item_id); return <article className={lopThe(n)} data-component="ProductCard" key={mon.menu_item_id}>
-        {gonQr && !(mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau"))
-          ? hangGon(mon.item_name, giaChu(mon), mon.option_groups, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), () => moNgan({ mon })) : <>
-        <Link href={chiTiet("mon", mon.menu_item_id)} aria-label={`Xem chi tiết món ${mon.item_name}`} className="menu-photo">
-          <AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} className="menu-image" />
-          <span className="menu-photo-caption">Xem chi tiết ảnh</span>
-        </Link>
-        {dsQr && huyHieu(n, mon.item_name)}
-        <div className="menu-card-body">
-          <div className="menu-card-heading"><h3>{mon.item_name}</h3>{!dsQr && huyHieu(n, mon.item_name)}<div className="menu-price">{giaMon(mon)}</div></div>
-          {maBan === undefined && <NutTim ten={mon.item_name} dong={{ menu_item_id: mon.menu_item_id, option_ids: chonNhom(mon.option_groups, []) }} />}
-          {mon.item_name === "Canh bánh cuốn" && mon.option_groups.some((g) => g.option_group_name === "Rau")
-            ? chonSoBatCanh(mon)
-            : <>{chipMacDinh(mon.option_groups)}{maBan === undefined && mon.option_groups.length > 0 && boChon(`mon-${mon.menu_item_id}`, mon.option_groups)}
-              {dsQr ? hangDs(mon.item_name, mon.option_groups, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), () => moNgan({ mon })) : maBan === undefined || mon.item_name === "Canh bánh cuốn"
-                ? stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => onChange([...lines, { mon, quantity: 1, is_takeaway: false, option_ids: daChon(`mon-${mon.menu_item_id}`, mon.option_groups) }]))
-                : stepper(mon.item_name, (d) => d.mon?.menu_item_id === mon.menu_item_id, () => themThang((d) => d.mon?.menu_item_id === mon.menu_item_id && !d.is_takeaway, () => onChange(gopMon(lines, mon, chonNhom(mon.option_groups, []), 1))), false, () => moNgan({ mon }))}</>}
-        </div></>}
-      </article>; })}
-    </section>)}
     {thongTin}
     {maBan === undefined && <section ref={summary} tabIndex={-1} className="summary mt-3 scroll-mt-16 rounded-[10px] border border-[var(--line)] bg-[var(--card)] p-3" data-component="OrderSummary">
       <h2 className="text-[14px] font-medium">Tóm tắt đơn hàng</h2>

@@ -10,7 +10,7 @@ import { chiaBoQuen } from "./buoc-ban";
 import { NhomCanGoiLai } from "./can-goi-lai";
 import { demBanh, type ThuVanHanh } from "./cot-van-hanh";
 import { NutAnHien, chuLuaChon, gioPhut } from "./dem-ban";
-import { NhomDonDangLam } from "./don-gap";
+import { NhomDonDangLam, chuLuc } from "./don-gap";
 import { loiVanHanh, useBanQuan, useCanGoiLai, useHangChoChuQuan, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { tenBanHien } from "./nhan-ban";
 import { useThuTien } from "./thu-tien-ban";
@@ -31,12 +31,12 @@ const monGon = (don: DonCho) => don.lines.map((d) => [d.quantity, d.item_name.to
 function NutCongThu({ id, bat, doi }: { id: number; bat: boolean; doi: () => void }) {
   return <Button variant="outline" className="vh-nut-thu" aria-pressed={bat} aria-label={`Cộng thử đơn ${id}`} onClick={doi}>{bat && <Check aria-hidden="true" />}Cộng thử</Button>;
 }
-function TheDon({ don, tenBan, duocGhi, dangGhi, duyet, tuChoi, nutThu }: {
-  don: DonCho; tenBan: (id: number | null) => string | undefined; duocGhi: boolean; dangGhi: boolean; duyet: () => void; tuChoi: () => void; nutThu?: ReactNode;
+function TheDon({ don, readAt, tenBan, duocGhi, dangGhi, duyet, tuChoi, nutThu }: {
+  don: DonCho; readAt: string | undefined; tenBan: (id: number | null) => string | undefined; duocGhi: boolean; dangGhi: boolean; duyet: () => void; tuChoi: () => void; nutThu?: ReactNode;
 }) {
   return <article aria-label={`Đơn ${don.sales_order_id}`} className="vh-don">
     <div className="vh-don-head"><BieuTuongKenh kenh={don.channel_code} /><h3>Đơn {don.sales_order_id} · {tenKenh(don, tenBan)}</h3><span className="vh-badge warn">◆ Chờ duyệt</span></div>
-    <p className="vh-need-sub">Nhận lúc <time dateTime={don.created_at}>{gioPhut(don.created_at)}</time>{don.customer_phone && <> · Số liên hệ <span className="so">{don.customer_phone}</span></>}</p>
+    <p className="vh-need-sub">Nhận lúc <time dateTime={don.created_at}>{gioPhut(don.created_at)}</time>{don.customer_needed_at && <> · Hẹn <b>{chuLuc(don.customer_needed_at, readAt)}</b></>}{don.customer_phone && <> · Số liên hệ <span className="so">{don.customer_phone}</span></>}</p>
     <ul className="vh-don-mon">{don.lines.map((d, i) => <li key={i}><b>{d.quantity}</b>{[d.item_name, chuLuaChon(d.options)].filter(Boolean).join(" ")}</li>)}</ul>
     <p className="vh-don-tong"><span>Tổng đơn</span><b>{tien(don.total_vnd)}</b></p>
     {duocGhi && <div className="vh-act2">
@@ -97,7 +97,7 @@ export function ViecTiepTheo({ data, thu, chonDon, doiDon, duocGhi, laChu }: {
   // Từ chối mở từ ngăn Đơn chờ duyệt thì xong (giữ hay từ chối) quay về ngăn.
   const tuChoi = (d: DonCho, tuNgan: boolean) => { if (tuNgan) setMoNgan(false); tra.tuChoi({ id: d.sales_order_id, ten: tenDon(d), sau: tuNgan ? () => setMoNgan(true) : undefined }); };
   const soNhom = [canGoi, don, dangLam].filter((x) => x.length).length;
-  const the = (d: DonCho, tuNgan: boolean) => <TheDon key={d.sales_order_id} don={d} tenBan={tenBan} duocGhi={duocGhi} dangGhi={tra.dangGhi}
+  const the = (d: DonCho, tuNgan: boolean) => <TheDon key={d.sales_order_id} don={d} readAt={hang.data?.read_at} tenBan={tenBan} duocGhi={duocGhi} dangGhi={tra.dangGhi}
     duyet={() => tra.duyet(d.sales_order_id, tenDon(d))} tuChoi={() => tuChoi(d, tuNgan)} nutThu={nutThu(d)} />;
   return <section id="vh-viec" aria-label="Việc tiếp theo" className="vh-card space-y-2 vh-khoi" tabIndex={-1}>
     <div className="vh-sec-head"><h2>Việc tiếp theo{soNhom > 0 && <span className="vh-muted"> · {soNhom}</span>}</h2>
@@ -121,7 +121,7 @@ export function ViecTiepTheo({ data, thu, chonDon, doiDon, duocGhi, laChu }: {
           <ul className="vh-viec-con" id="vh-viec-duyet" hidden={!moDuyet}>
             {don.map((d) => <li key={d.sales_order_id} aria-label={`Đơn ${d.sales_order_id}`}>
               <span className="than"><b><BieuTuongKenh kenh={d.channel_code} />Đơn {d.sales_order_id} · {tenKenh(d, tenBan)} · {tien(d.total_vnd)}</b>
-                <small>Nhận <time dateTime={d.created_at}>{gioPhut(d.created_at)}</time>{d.lines.length > 0 && ` · ${monGon(d)}`}</small></span>
+                <small>Nhận <time dateTime={d.created_at}>{gioPhut(d.created_at)}</time>{d.customer_needed_at && ` · hẹn ${chuLuc(d.customer_needed_at, hang.data?.read_at)}`}{d.lines.length > 0 && ` · ${monGon(d)}`}</small></span>
               {(duocGhi || coThu(d)) && <div className={`vh-hd ${duocGhi ? "duyet" : "mot"}`}>
                 {duocGhi && <Button className="vh-primary" disabled={tra.dangGhi} aria-label={`Duyệt đơn ${d.sales_order_id}`} onClick={() => tra.duyet(d.sales_order_id, tenDon(d))}>Duyệt</Button>}
                 {nutThu(d)}

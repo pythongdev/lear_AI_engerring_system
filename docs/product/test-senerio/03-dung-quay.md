@@ -27,7 +27,7 @@ Cách mở các cửa sổ, cách đọc hình và phiếu kiểm nằm ở [REA
 | 1 | Quầy | Mở `/nhan-vien/dang-nhap`, gõ tài khoản đứng quầy, đánh dấu **Đăng nhập tại quầy (bắt đầu đứng quầy)**, bấm **Đăng nhập**. | Máy vào trang quầy. |
 | 2 | Quầy | Mở `/chu-quan/van-hanh`. | Góc trên ghi **Người đứng quầy · đang đứng quầy**. Dưới tên trang ghi **Đang nhận tín hiệu**. |
 | 3 | Quầy | Bấm **Đăng xuất**. | Về trang đăng nhập. |
-| 4 | Quầy | Đăng nhập lại nhưng cố ý quên đánh dấu, rồi mở `/chu-quan/van-hanh`. | Trang không đọc được bàn nào: **Chưa ai nhận ca quầy trên máy này nên đơn hẹn chưa tự xuống bếp được. Hãy nhận ca quầy.** |
+| 4 | Quầy | Đăng nhập lại nhưng cố ý quên đánh dấu, rồi mở `/chu-quan/van-hanh`. | Trang không đọc được bàn nào: **Chưa ai nhận ca quầy trên máy này nên đơn hẹn chưa tự xuống bếp được. Hãy nhận ca quầy.** Chỗ nào không đọc được thì ghi **Bạn chưa đứng quầy. Hãy nhận ca quầy rồi đọc lại.** |
 | 5 | Quầy | Đăng xuất, đăng nhập lại có đánh dấu. | Trang chạy bình thường như bước 2. |
 
 ![Đăng nhập có đánh dấu, trang chạy, và trang khi quên đánh dấu](hinh/quay-1.webp)
@@ -97,7 +97,7 @@ Cách mở các cửa sổ, cách đọc hình và phiếu kiểm nằm ở [REA
 |---|---|---|---|
 | 1 | Khách, quầy | Khách gọi 2 **Giò bán rời** và một bát canh. Quầy duyệt, bấm hết **Xong**, chưa đem ra. | Cả đơn 18.000đ. |
 | 2 | Quầy | Bấm **Việc khác**, **Chọn số đem ra**, ở dòng Giò chọn 1, bấm **Đem ra**. | **Đã ghi đem ra 1 cái cho Bàn 10: 1 giò.** |
-| 3 | Quầy | Đọc thẻ. | Thẻ ghi **1/2**, và **Thu lúc này 9.000đ · cả đơn 18.000đ**. |
+| 3 | Quầy | Đọc thẻ. | Thẻ ghi **1/2**, và **Thu lúc này 9.000đ · cả đơn 18.000đ**. Máy khách cũng ghi **Quán chỉ thu tiền món đã ra, hiện là 9.000đ.** |
 | 4 | Quầy | Bấm **Việc khác**, **Tính tiền**, đọc câu hỏi, chọn nút có chữ **tính tiền luôn**. | Máy hỏi trước: **Tính tiền thì phần ấy bị bỏ, bếp dừng làm và không thu tiền phần ấy.** Chọn xong, phải thu 9.000đ. |
 | 5 | Quầy | Bấm **Thu tiền**, thu như thường. | **Đã thu 9.000đ và đóng Bàn 10. Bàn đang chờ dọn.** |
 
@@ -117,7 +117,7 @@ Cách mở các cửa sổ, cách đọc hình và phiếu kiểm nằm ở [REA
 | 1 | Quầy | Bấm **Tính tiền**, **Thu tiền**. | **Phải thu 60.000đ**. |
 | 2 | Quầy | **Tiền mặt (đồng)** gõ 30000, **Chuyển khoản (đồng)** gõ 20000, bấm **Xác nhận đã thu**. | Máy không cho thu: **Tiền mặt, chuyển khoản và nợ cộng lại chưa bằng số phải thu (sau giảm giá).** |
 | 3 | Quầy | **Cho nợ (đồng)** gõ 10000, điền **Tên người nợ**, bấm **Xác nhận đã thu**. | Ngăn đóng lại. |
-| 4 | Quầy | Nhìn thông báo. | **Đã thu 60.000đ và đóng Bàn 08. Bàn đang chờ dọn.** |
+| 4 | Quầy | Nhìn thông báo. | **Đã thu 30.000đ tiền mặt và 20.000đ chuyển khoản, ghi nợ 10.000đ. Đã đóng Bàn 08, bàn đang chờ dọn.** |
 
 Lúc khách quay lại trả nợ thì chưa có màn nào để ghi, xem [README.md](README.md#chua-lam-duoc).
 
@@ -135,11 +135,9 @@ Lúc khách quay lại trả nợ thì chưa có màn nào để ghi, xem [READM
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
 | 1 | Khách | Đơn thứ nhất giao tận nơi, 2 **Suất trứng tái** và 2 canh. Đơn thứ hai đến lấy sau 15 phút, 2 **Bánh trứng chín** và 1 canh. Đơn thứ ba đến lấy 9:30 sáng mai, 10 **Bánh cuốn** và 2 canh. | Quầy thấy **3 đơn chờ duyệt**: 50.000đ, 18.000đ, 40.000đ. |
-| 2 | Quầy | Đọc từng đơn, bấm **Duyệt** từng đơn. | Ba đơn chuyển sang nhóm **3 đơn đang làm**. |
+| 2 | Quầy | Đọc từng đơn, đơn đến lấy có ghi giờ hẹn, bấm **Duyệt** từng đơn. | Ba đơn chuyển sang nhóm **3 đơn đang làm**. |
 | 3 | Quầy | Đọc nhóm ấy. | Đơn hẹn sáng mai ghi **chưa xuống bếp**. Hai đơn kia ghi bếp còn bao nhiêu việc. |
 | 4 | Quầy | Ở đơn đến lấy sau 15 phút, bấm **Gấp**. Xong bấm **Bỏ gấp**. | Đơn ấy lên đầu, có nhãn **Gấp**. Bỏ gấp thì về chỗ cũ. |
-
-Đơn chờ duyệt chưa ghi giờ khách hẹn; duyệt xong mới thấy.
 
 ![Ba đơn chờ duyệt, ba đơn đang làm, một đơn gấp](hinh/quay-6.webp)
 

@@ -18,7 +18,9 @@ WITH queue_orders AS (
  -- Bỏ khoá null như omitempty của gia.Dong: PriceLine không có trường nào được null (T-218).
  jsonb_strip_nulls((SELECT coalesce(jsonb_agg(jsonb_build_object(
   'menu_item_id',l.menu_item_id,'item_name',l.item_name,'quantity',l.quantity,
-  'unit_price_vnd',l.unit_price_vnd,'line_total_vnd',l.line_total_vnd,
+  -- Tiền dòng combo gồm tiền các suất, như PriceLine của hợp đồng và gia.Tinh (T-595); dòng món không có dòng con.
+  'unit_price_vnd',l.unit_price_vnd,'line_total_vnd',l.line_total_vnd
+   + (SELECT coalesce(sum(k.line_total_vnd),0) FROM order_line k WHERE k.parent_order_line_id = l.id),
   'components',(SELECT coalesce(jsonb_agg(jsonb_build_object(
    'menu_component_id',c.menu_component_id,'component_name',c.component_name,'quantity',c.quantity,
    'takes_filling',c.takes_filling,'base_price_vnd',c.base_price_vnd) ORDER BY c.position),'[]'::jsonb)

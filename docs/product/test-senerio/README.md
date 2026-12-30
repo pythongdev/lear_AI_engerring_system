@@ -60,6 +60,9 @@ Mỗi hình là ảnh chụp từ máy. Số trong vòng tròn là số bước 
 ai: xanh dương là khách, cam là quầy, xanh lá là chủ quán. Hai nút nổi *Mở trò chuyện* và *Sơ đồ* được giấu trong hình cho đỡ
 che chữ.
 
+Hình chụp trước khi sửa `T-595`, nên vài chỗ khác máy bây giờ: menu khách nay để combo **dưới** món lẻ, sao đã chấm thì sáng, và
+có thêm các câu nói ở KOL-6, KOL-9, QUAY-4, QUAY-6. Chữ trong bảng là chữ mới; hình khác chữ thì tin chữ.
+
 Giờ, ngày và số đơn trên máy bạn sẽ khác. Bàn nào đang có khách từ kịch bản trước thì dùng bàn khác, số bàn không quan trọng.
 
 ## 4. Phiếu kiểm
@@ -132,21 +135,10 @@ Tính tới 2026-12-30, khi chỉ dùng các trang dưới `/chu-quan/`. Gặp n
 
 ## 6. Lỗi đã thấy khi đi thử
 
-Danh sách ngày 2026-12-30, chưa lỗi nào được sửa. Sửa xong lỗi nào thì xoá dòng ấy.
+Mười một lỗi thấy ngày 2026-12-30 đã sửa cùng ngày (`T-595`), nên bảng này đang trống. Thấy lỗi mới thì thêm một dòng.
 
 | Thấy gì | Ở kịch bản |
 |---|---|
-| Bấm chấm sao mà ngôi sao không sáng lên, chỉ có dòng chữ đổi | KTQ-7 |
-| Giảm 5.000đ, thu 45.000đ mà màn báo *Đã thu 50.000đ*; sổ vẫn ghi đúng 45.000đ | CHU-5 |
-| Trang *Đơn của bạn* ghi giá combo chưa cộng nhân, nên cộng các dòng không ra tổng: Suất giò 21.000đ mà tổng 25.000đ | KOL-1, KOL-3 |
-| Đơn web chờ duyệt không ghi giờ khách hẹn | QUAY-6 |
-| Ghi nợ mà quên tên thì máy báo *Thông tin chưa đúng ở ô debtor_name* | QUAY-5 |
-| Quên nhận ca thì màn hiện cả mã *not_on_counter_duty* | QUAY-1 |
-| Bỏ món chưa ra rồi tính tiền, quầy thu 9.000đ mà máy khách vẫn ghi 18.000đ tới khi đóng bàn | QUAY-4 |
-| Món vừa ngừng bán còn trong giỏ khách: máy chỉ bảo kiểm tra lại thông tin, không nói món nào | CHU-2 |
-| Nút *Đặt đơn* mờ mà không nói còn thiếu ô nào; số điện thoại gõ *12* vẫn nhận | KOL-6 |
-| Trang `/dat-mon` không nói quán đã đóng cho tới khi khách bấm đặt | KOL-9 |
-| Ngăn *Xếp thứ tự menu* ghi *Combo luôn ở dưới cùng*, nhưng trang khách để combo lên trên | CHU-11 |
 
 ## 7. Thấy sai thì ghi lại
 

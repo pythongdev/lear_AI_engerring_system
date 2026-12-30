@@ -9,7 +9,7 @@ import { useApi } from "@/lib/api/provider";
 import { call } from "@/lib/api/client";
 import { cauSo } from "./dem-ban";
 import { loiDuyetDon, loiThuTien, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
-import { KhungThuTien } from "./khung-thu-tien";
+import { KhungThuTien, cauDaThu, cauNoGiam } from "./khung-thu-tien";
 import { nhanBan, tenBanHien, veThe } from "./nhan-ban";
 
 type Phien = BangVanHanh["sessions"][number];
@@ -94,7 +94,7 @@ function NganThuTien({ phien, donMoi, laChu, dong, xong }: { phien: Phien; donMo
   return <KhungThuTien tieuDe={`${nhanBan(phien)} · thu tiền`} phaiThu={phien.served_amount_vnd} laChu={laChu} khoa={!!donMoi} dong={dong} gui={async (p) => {
     const r = await call(api.POST("/table-sessions/{table_session_id}/closing", { params: { path: { table_session_id: phien.table_session_id } }, body: p }));
     if (!r.ok) return loiThuTien(r.failure);
-    xong(`Đã thu ${tien(r.data.due_vnd)} và đóng ${nhanBan(phien)}. Bàn đang chờ dọn.`);
+    xong(cauNoGiam(p) ? `${cauDaThu(p, r.data.due_vnd)}. Đã đóng ${nhanBan(phien)}, bàn đang chờ dọn.` : `${cauDaThu(p, r.data.due_vnd)} và đóng ${nhanBan(phien)}. Bàn đang chờ dọn.`);
     return null;
   }}>
     {donMoi === undefined && <p role="alert">Chưa đọc được đơn chờ duyệt. Thu tiền lúc này có thể bỏ mất lượt khách vừa gửi thêm.</p>}

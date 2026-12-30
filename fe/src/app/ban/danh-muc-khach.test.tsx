@@ -5,13 +5,13 @@
 // - Có ít nhất một phần tử trong `menu.categories` ⇒ hàng thẻ `<nav aria-label="Danh mục">` gồm các nút có `aria-pressed`,
 //   theo thứ tự: "Tất cả" (bấm sẵn), mỗi danh mục theo ĐÚNG thứ tự API (không tự xếp lại), "Món khác" khi có món
 //   `menu_category_id` null, "Combo" khi có combo. Bấm một nút ⇒ nút ấy `aria-pressed="true"`, các nút khác "false".
-// - "Tất cả": khối COMBO như cũ (tiêu đề "COMBO"), rồi mỗi danh mục một `<section>` có tiêu đề cấp 2 là tên danh mục và
+// - "Tất cả": COMBO đứng cuối (T-595: chủ quán chốt combo dưới món lẻ, shop-facts T-242 · T-590); trước nó mỗi danh mục một `<section>` có tiêu đề cấp 2 là tên danh mục và
 //   là vùng (`role="region"`) mang tên ấy, rồi vùng "Món khác" cho món chưa xếp. Danh mục không có món nào khớp tìm kiếm
 //   thì ẩn cả khối.
 // - Chọn một danh mục ⇒ chỉ khối danh mục ấy; "Món khác" ⇒ chỉ khối ấy; "Combo" ⇒ chỉ khối COMBO. Ô "Tìm món nhanh" lọc
 //   trong lựa chọn đang bấm; không còn gì ⇒ "Không có món nào khớp.".
 // - Đổi thẻ không làm mất giỏ (dải "{n} món" giữ nguyên).
-// - `menu.categories` rỗng ⇒ không có hàng thẻ, bố cục cũ giữ nguyên: COMBO rồi một khối "MÓN LẺ" chứa mọi món.
+// - `menu.categories` rỗng ⇒ không có hàng thẻ, một khối "MÓN LẺ" chứa mọi món rồi tới COMBO.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
@@ -60,14 +60,14 @@ const them = (name: string) => {
   if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
 };
 
-// QR-09: màn QR có dải "Yêu thích của bạn" trên COMBO ở Tất cả (backend giả không có cửa yêu thích ⇒ dải báo không đọc được). QR-14: màn QR không còn khối "Tóm tắt đơn hàng" (thanh giỏ đếm thay).
+// QR-09: màn QR có dải "Yêu thích của bạn" trên cùng ở Tất cả (backend giả không có cửa yêu thích ⇒ dải báo không đọc được). QR-14: màn QR không còn khối "Tóm tắt đơn hàng" (thanh giỏ đếm thay).
 it("D1 hàng thẻ theo đúng thứ tự API, Tất cả bấm sẵn và bày mọi khối theo danh mục", () => {
   mo(menuCoDanhMuc());
   const nhan = within(theDanhMuc()).getAllByRole("button").map((b) => b.textContent?.trim());
   expect(nhan).toEqual(["Tất cả", "Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]);
   expect(nut("Tất cả").getAttribute("aria-pressed")).toBe("true");
   for (const ten of ["Bánh cuốn", "Ăn kèm", "Món khác", "Combo"]) expect(nut(ten).getAttribute("aria-pressed")).toBe("false");
-  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "Bánh cuốn", "Ăn kèm", "Món khác", "COMBO"]);
   expect(monTrong("Bánh cuốn")).toEqual(["Bánh cuốn"]);
   expect(new Set(monTrong("Ăn kèm"))).toEqual(new Set(["Canh", "Chả quế"]));
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
@@ -91,7 +91,7 @@ it("D2 chọn một thẻ chỉ bày khối của thẻ ấy; Tất cả trả l
   expect(monTrong("Món khác")).toEqual(["Nước chanh"]);
 
   fireEvent.click(nut("Tất cả"));
-  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "COMBO", "Bánh cuốn", "Ăn kèm", "Món khác"]);
+  expect(tieuDe2()).toEqual(["Yêu thích của bạn", "Bánh cuốn", "Ăn kèm", "Món khác", "COMBO"]);
 });
 
 it("D3 tìm món lọc trong thẻ đang bấm; không còn gì thì báo không khớp", () => {

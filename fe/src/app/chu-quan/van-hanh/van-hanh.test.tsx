@@ -169,6 +169,18 @@ describe("Vận hành", () => {
     expect(vung.queryByRole("listitem", { name: "Đơn 82" })).toBeNull();
     expect(screen.getByRole("listitem", { name: "đơn 82 của Bàn D, chờ duyệt" })).toBeTruthy();
   });
+  it("T-595: đơn web chờ duyệt ghi giờ khách hẹn ở dòng và ở ngăn chi tiết; khác ngày thì kèm ngày, không hẹn thì không ghi", async () => {
+    const d = (id: number, customer_needed_at: string | null): HangChoChuQuan["orders"][number] => ({ sales_order_id: id, channel_code: "pickup", dining_table_id: null,
+      created_at: data.read_at, customer_phone: "0900", customer_needed_at, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] });
+    mo(undefined, () => ({ status: 200, body: { ...hangRong, orders: [d(71, "2025-02-03T06:48:00Z"), d(72, "2025-02-04T02:30:00Z"), d(73, null)] } }), true);
+    const vung = within(screen.getByRole("region", { name: "Việc tiếp theo" }));
+    expect((await vung.findByRole("listitem", { name: "Đơn 71" })).textContent).toContain("hẹn 13:48 ·");
+    expect(vung.getByRole("listitem", { name: "Đơn 72" }).textContent).toContain("hẹn 09:30 ngày 04/02");
+    expect(vung.getByRole("listitem", { name: "Đơn 73" }).textContent).not.toContain("hẹn");
+    fireEvent.click(vung.getByRole("button", { name: "Xem chi tiết từng đơn" }));
+    expect((await screen.findByRole("article", { name: "Đơn 72" })).textContent).toContain("Hẹn 09:30 ngày 04/02");
+    expect(screen.getByRole("article", { name: "Đơn 73" }).textContent).not.toContain("Hẹn");
+  });
   it("bảng phục vụ lỗi vẫn duyệt được đơn chờ trong nhóm Duyệt (T-334, dời ở VH3-03)", async () => {
     const don: HangChoChuQuan["orders"][number] = { sales_order_id: 79, channel_code: "delivery", dining_table_id: null,
       created_at: data.read_at, customer_phone: "0900", customer_needed_at: null, total_vnd: 7000, lines: [dong("Canh bánh cuốn")], items: [] };
@@ -852,9 +864,9 @@ describe("Vận hành", () => {
     expect(Array.from(document.querySelectorAll(".mon-ra li")).map((li) => li.textContent)).toEqual(
       ["10:16 · 9 lần sau · Người thử (lần 2)", "10:16 · 9 lần trước · Người thử (lần 1)"]);
   });
-  it.each([['unauthenticated', 'đăng nhập lại'], ['not_on_counter_duty', 'not_on_counter_duty']])("lỗi đầu %s có Alert, không khối dữ liệu", async (code, text) => {
+  it.each([['unauthenticated', 'đăng nhập lại'], ['not_on_counter_duty', 'Bạn chưa đứng quầy. Hãy nhận ca quầy rồi đọc lại.']])("lỗi đầu %s có Alert, không khối dữ liệu", async (code, text) => {
     mo(() => ({ status: 403, body: { code } })); const a = await screen.findByRole("alert");
-    expect(a.textContent).toContain("Chưa đọc được tình hình bàn"); expect(a.textContent).toContain(text);
+    expect(a.textContent).toContain("Chưa đọc được tình hình bàn"); expect(a.textContent).toContain(text); expect(a.textContent).not.toContain(code);
     expect(screen.queryByRole("region", { name: "Bảng tổng thiếu" })).toBeNull();
   });
   it("VH-10: tải lần đầu chỉ có câu đang đọc, chưa có khối dữ liệu hay câu rỗng", async () => {

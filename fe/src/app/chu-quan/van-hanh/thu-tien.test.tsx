@@ -116,6 +116,17 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
     await waitFor(() => expect(posts(g)).toHaveLength(1));
     expect(posts(g)[0].body).toEqual({ cash_vnd: 0, transfer_vnd: 20000, debt_vnd: 5000, debtor_name: "Anh Tư", discount_vnd: 5000, discount_customer_name: "Chị Lan" });
+    // T-595: không gọi số trước giảm, gồm cả nợ, là "đã thu".
+    expect(await ket()).toBe("Đã thu 20.000đ chuyển khoản, ghi nợ 5.000đ, giảm 5.000đ. Đã đóng Bàn 02, bàn đang chờ dọn.");
+  });
+  it("T-595: ghi nợ cả hoá đơn thì câu báo không nói đã thu", async () => {
+    mo();
+    await bamThe("Thu tiền Bàn 02");
+    const h = within(await ngan());
+    fireEvent.change(h.getByLabelText("Cho nợ (đồng)"), { target: { value: "30000" } });
+    fireEvent.change(h.getByLabelText("Tên người nợ"), { target: { value: "Anh Tư" } });
+    fireEvent.click(h.getByRole("button", { name: "Xác nhận đã thu" }));
+    expect(await ket()).toBe("Đã ghi nợ 30.000đ. Đã đóng Bàn 02, bàn đang chờ dọn.");
   });
   it("A2: người đứng quầy không phải chủ quán không thấy ô giảm giá", async () => {
     mo({ chu: false });
@@ -153,6 +164,7 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     [loi(422, "debtor_name_mismatch"), /tên người nợ/],
     [loi(403, "owner_only"), /Chỉ chủ quán/],
     [loi(400, "invalid_request", "discount_customer_name"), /tên khách được giảm/],
+    [loi(400, "invalid_request", "debtor_name"), /^Có nợ thì phải ghi tên người nợ\.$/],
   ])("A4: thu tiền bị từ chối %# → lời tiếng Việt trong ngăn, ngăn còn mở", async (tl, chu) => {
     mo({ ghi: () => tl });
     await bamThe("Thu tiền Bàn 02");
