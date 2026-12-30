@@ -15,10 +15,8 @@ function useGhiMenu<B, R>(gui: (body: B) => Promise<ApiResult<R>>, khoa: "menu-c
     if (r.ok) {
       await Promise.all([
         qc.invalidateQueries({ queryKey: [khoa] }),
-        ...(khoa === "menu-combos" ? [
-          qc.invalidateQueries({ queryKey: ["menu"] }),
-          qc.invalidateQueries({ queryKey: ["price-quotes"] }),
-        ] : []),
+        qc.invalidateQueries({ queryKey: ["menu"] }),
+        ...(khoa === "menu-combos" ? [qc.invalidateQueries({ queryKey: ["price-quotes"] })] : []),
       ]);
     } else if (r.failure.kind === "rejected") {
       const code = r.failure.code;
@@ -46,12 +44,6 @@ export function useAnDanhMuc(menu_category_id: number) {
   const api = useApi();
   return useGhiMenu((body: KieuMenu["HideMenuCategory"]) => call(api.POST("/menu-categories/{menu_category_id}/hiding", {
     params: { path: { menu_category_id } }, body,
-  })), "menu-categories");
-}
-export function useXepDanhMuc(menu_item_id: number) {
-  const api = useApi();
-  return useGhiMenu((body: KieuMenu["AssignMenuItemCategory"]) => call(api.PUT("/menu-items/{menu_item_id}/category", {
-    params: { path: { menu_item_id } }, body,
   })), "menu-categories");
 }
 export function useCombo(moiTrong = 0) {

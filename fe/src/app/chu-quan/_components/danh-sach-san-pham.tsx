@@ -1,9 +1,10 @@
 "use client";
 // Danh sách món của trang Sản phẩm (SMN-05): ba dạng xem cùng dữ liệu, cùng thứ tự backend. Chỉ bày; giá là số /menu trả.
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Ellipsis } from "lucide-react";
 import { useId } from "react";
 import { cn } from "cn";
+import { Button } from "@/components/ui/button";
 import type { DangXem } from "@/components/shared/chuyen-dang-xem";
 import { AnhSanPham } from "./anh-san-pham";
 import type { useCombo } from "./du-lieu-danh-muc-combo";
@@ -56,11 +57,12 @@ function DongMon({ mon, dang, moMon, nguon }: { mon: Mon; dang: DangXem; moMon: 
   </li>;
 }
 
-export function NhomMon({ ten, items, dang, moMon, nguon }: { ten: string; items: Mon[]; dang: DangXem; moMon: (m: Mon) => void; nguon: NguonPhu }) {
+export function NhomMon({ ten, items, dang, moMon, nguon, moViec }: { moViec?: () => void; ten: string; items: Mon[]; dang: DangXem; moMon: (m: Mon) => void; nguon: NguonPhu }) {
   const id = useId();
   return <section aria-labelledby={id} className="min-w-0 space-y-3">
-    <div className="flex items-baseline gap-2"><h2 id={id} className="text-xl font-semibold">{ten}</h2>
-      {items.length > 0 && <span className="text-sm text-muted-foreground">{items.length} món</span>}</div>
+    <div className="flex min-h-11 items-center gap-2"><h2 id={id} className="text-xl font-semibold">{ten}</h2>
+      {items.length > 0 && <span className="text-sm text-muted-foreground">{items.length} món</span>}
+      {moViec && <Button variant="ghost" size="icon" className="ml-auto size-11" aria-label={`Việc của danh mục ${ten}`} onClick={moViec}><Ellipsis aria-hidden="true" /></Button>}</div>
     {items.length === 0 ? <p className="text-muted-foreground">Chưa có món. Khách chưa thấy danh mục này.</p>
       : <ul className={khung[dang].ul}>{items.map((m) => <DongMon key={m.menu_item_id} mon={m} dang={dang} moMon={moMon} nguon={nguon} />)}</ul>}
   </section>;

@@ -23,7 +23,7 @@ const bieuTuongMuc: Record<MucTrucTiep["route"], { hinh: LucideIcon; gon?: strin
   "/chu-quan/khoan-chi": { hinh: Wallet },
 };
 const nhomQuanLy = [
-  { ma: "ban_hang", nhan: "Bán hàng" },
+  { ma: "thuc_don", nhan: "Thực đơn" },
   { ma: "nhan_su", nhan: "Nhân sự" },
 ] as const;
 

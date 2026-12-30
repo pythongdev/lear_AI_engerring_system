@@ -240,7 +240,13 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A4 — Chỉ còn một danh mục thì không hiện ô chuyển danh mục. Danh mục chưa có món thì nói khách chưa thấy nó.
 - A5 — Chủ repo thêm nhóm *Đặc sản*, chuyển một món vào, mở menu khách thấy nhóm mới. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-06. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-06. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `chu-quan.test.tsx`: nhóm *Thực đơn* gồm Sản phẩm, Combo, Topping, Menu & giá, đúng thứ tự.
+- A2, A3, A4 — `danh-muc.test.tsx`, `san-pham.test.tsx`; đi thật: `/chu-quan/danh-muc` mở ra trang Sản phẩm.
+- A5 — đi thật ở 390 px: thêm danh mục *Đặc sản*, trang nói khách chưa thấy nó; chuyển *Bánh trứng vàng* vào thì `GET /menu` có nhóm *Đặc sản*. Chủ repo chưa bấm thử.
+- Ax-3 — đo ngăn danh mục ở bốn khung: không vi phạm.
 
 <a id="smn-08"></a>
 ## SMN-08 — Topping sửa mức cộng ngay tại chỗ

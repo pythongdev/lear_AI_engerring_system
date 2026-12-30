@@ -77,17 +77,16 @@ describe("khung chủ quán", () => {
     expect(within(nav).getByRole("link", { name: "Tổng kết" }).getAttribute("aria-current")).toBeNull();
   });
 
-  it("Combo và Danh mục sáng ở route của mình", async () => {
-    duongDan = "/chu-quan/danh-muc";
+  it("SMN-07: Combo sáng ở route của mình; không còn mục Danh mục", async () => {
+    duongDan = "/chu-quan/combo";
     moKhung(200, phien(true));
     const nav = await screen.findByRole("navigation");
     moTrangKhac(nav);
-    const danhMuc = within(nav).getByRole("link", { name: "Danh mục" });
-    expect(danhMuc.getAttribute("href")).toBe("/chu-quan/danh-muc");
-    expect(danhMuc.getAttribute("aria-current")).toBe("page");
+    expect(within(nav).queryByRole("link", { name: "Danh mục" })).toBeNull();
+    expect(within(within(nav).getByRole("list", { name: "Thực đơn" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Sản phẩm", "Combo", "Topping", "Menu & giá"]);
     const combo = within(nav).getByRole("link", { name: "Combo" });
     expect(combo.getAttribute("href")).toBe("/chu-quan/combo");
-    expect(combo.getAttribute("aria-current")).toBeNull();
+    expect(combo.getAttribute("aria-current")).toBe("page");
   });
 
   it("Nhân viên sáng ở route của nó", async () => {
@@ -128,7 +127,7 @@ describe("khung chủ quán", () => {
     const nut = moTrangKhac(nav);
     expect(nut.getAttribute("aria-expanded")).toBe("true");
     for (const [ten, cacTrang] of [
-      ["Bán hàng", ["Sản phẩm", "Menu & giá", "Danh mục", "Combo", "Topping"]],
+      ["Thực đơn", ["Sản phẩm", "Combo", "Topping", "Menu & giá"]],
       ["Nhân sự", ["Nhân viên", "Giao việc", "Đào tạo"]],
     ] as const) {
       expect(within(within(nav).getByRole("list", { name: ten })).getAllByRole("link").map((m) => m.textContent)).toEqual(cacTrang);
@@ -193,11 +192,10 @@ describe("khung chủ quán", () => {
       { nhan: "Vận hành", route: "/chu-quan/van-hanh", nhom: "truc_tiep" },
       { nhan: "Tổng kết", route: "/chu-quan/tong-ket", nhom: "truc_tiep" },
       { nhan: "Khoản chi", route: "/chu-quan/khoan-chi", nhom: "truc_tiep" },
-      { nhan: "Sản phẩm", route: "/chu-quan/san-pham", nhom: "ban_hang" },
-      { nhan: "Menu & giá", route: "/chu-quan/menu-gia", nhom: "ban_hang" },
-      { nhan: "Danh mục", route: "/chu-quan/danh-muc", nhom: "ban_hang" },
-      { nhan: "Combo", route: "/chu-quan/combo", nhom: "ban_hang" },
-      { nhan: "Topping", route: "/chu-quan/topping", nhom: "ban_hang" },
+      { nhan: "Sản phẩm", route: "/chu-quan/san-pham", nhom: "thuc_don" },
+      { nhan: "Combo", route: "/chu-quan/combo", nhom: "thuc_don" },
+      { nhan: "Topping", route: "/chu-quan/topping", nhom: "thuc_don" },
+      { nhan: "Menu & giá", route: "/chu-quan/menu-gia", nhom: "thuc_don" },
       { nhan: "Nhân viên", route: "/chu-quan/nhan-vien", nhom: "nhan_su" },
       { nhan: "Giao việc", route: "/chu-quan/giao-viec", nhom: "nhan_su" },
       { nhan: "Đào tạo", route: "/chu-quan/dao-tao", nhom: "nhan_su" },

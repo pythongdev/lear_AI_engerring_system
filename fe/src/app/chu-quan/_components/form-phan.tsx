@@ -19,9 +19,11 @@ export function OChu({ nhan, o, loi, so = false, ...props }: { nhan: string; o: 
     {loi[o] && <FieldError id={`${id}-loi`}>{loi[o]}</FieldError>}</Field>;
 }
 
-export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, chiBamNut = false, nhanLyDo = "Lý do", children }: {
+export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: coLyDo = true, chiBamNut = false, nhanLyDo = "Lý do", children }: {
   ten: string; nut: string; cacO?: string[]; xet?: () => LoiO; gui: (lyDo: string) => Promise<Hong | void>; thoi: () => void;
   nhanLyDo?: string;
+  /** false: việc thêm mới, không hỏi lý do. */
+  lyDo?: boolean;
   /** Câu dưới ô khi lý do không bắt buộc. */
   lyDoTuyY?: string;
   /** Ngừng bán: Enter không được tính là bấm nút. */
@@ -35,7 +37,7 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, chiBam
     e.preventDefault();
     if (chot.current) return;
     const l = xet?.() ?? {};
-    if (lyDoTuyY === undefined && !lyDo.trim()) l.reason = "Nhập lý do.";
+    if (coLyDo && lyDoTuyY === undefined && !lyDo.trim()) l.reason = "Nhập lý do.";
     setLoi(l);
     if (Object.keys(l).length) return;
     chot.current = true; setBan(true);
@@ -48,7 +50,7 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, chiBam
     if (chiBamNut && e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
   }}>
     <fieldset disabled={ban} className="space-y-4">{children?.(loi)}
-      <OChu nhan={nhanLyDo} o="reason" loi={loi} value={lyDo} onChange={(e) => setLyDo(e.target.value)} />
+      {coLyDo && <OChu nhan={nhanLyDo} o="reason" loi={loi} value={lyDo} onChange={(e) => setLyDo(e.target.value)} />}
       {lyDoTuyY && <p className="text-sm text-muted-foreground">{lyDoTuyY}</p>}</fieldset>
     {loi.chung && <p role="alert" className="text-destructive">{loi.chung}</p>}
     <div className="grid grid-cols-[1fr_2fr] gap-2">

@@ -1,7 +1,7 @@
 "use client";
 // Sản phẩm: thứ tự và trạng thái từ /menu-categories, giá từ /menu, số combo đếm từ /menu-combos; không tính giá tại FE.
 
-import { ExternalLink, Search } from "lucide-react";
+import { ExternalLink, Plus, Search } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "cn";
@@ -10,10 +10,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { boDau } from "@/lib/bo-dau";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useSanPham, type Mon } from "./du-lieu-san-pham";
+import { useSanPham, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
 import { useCombo } from "./du-lieu-danh-muc-combo";
 import { useMenuGia } from "./du-lieu-menu-gia";
 import { NhomMon } from "./danh-sach-san-pham";
+import { NganDanhMuc, NganThemDanhMuc } from "./danh-muc";
 import { NganMon } from "./ngan-mon";
 import { FormThemMon } from "./form-them-mon";
 import { leChu, vienRo } from "./khung-trang";
@@ -31,8 +32,10 @@ export function TrangSanPham() {
   const [tim, setTim] = useState("");
   const [dang, setDang] = useState<DangXem>("the");
   const [chon, setChon] = useState<Mon | null>(null);
+  const [themDm, setThemDm] = useState(false);
+  const [suaDm, setSuaDm] = useState<DanhSachMon["categories"][number]>();
   const [anhVersion, setAnhVersion] = useState(0);
-  const [thongBaoAnh, setThongBaoAnh] = useState("");
+  const [thongBao, setThongBao] = useState("");
   // Ngăn ở cấp trang: món chuyển nhóm không làm mất form và câu báo sau ghi.
   const danhMuc = data?.categories.find((c) => c.items.some((m) => m.menu_item_id === chon?.menu_item_id));
   const mon = chon && (danhMuc?.items.find((m) => m.menu_item_id === chon.menu_item_id)
@@ -46,8 +49,8 @@ export function TrangSanPham() {
   const dangTim = boDau(tim) !== "";
   // Danh mục trống chỉ nói ở ô Đang bán; lọc hay tìm mà không có món nào thì bỏ cả nhóm cho gọn.
   const nhom = data ? [
-    ...data.categories.map((c) => ({ id: String(c.menu_category_id), ten: c.name, items: hien(c.items), trong: c.items.length === 0 })),
-    { id: "chua-xep", ten: "Chưa xếp danh mục", items: hien(data.uncategorized_items), trong: false },
+    ...data.categories.map((c) => ({ id: String(c.menu_category_id), ten: c.name, c, items: hien(c.items), trong: c.items.length === 0 })),
+    { id: "chua-xep", ten: "Chưa xếp danh mục", c: undefined, items: hien(data.uncategorized_items), trong: false },
   ].filter((n) => n.items.length > 0 || (n.trong && loc === "ban" && !dangTim)) : [];
   const khac: Loc = loc === "ban" ? "ngung" : "ban";
   const oKhac = dangTim ? tatCa.filter((m) => thuoc(m, khac) && khop(m)) : [];
@@ -61,7 +64,7 @@ export function TrangSanPham() {
         <div className="min-w-0"><h1 className="text-3xl font-semibold">Sản phẩm</h1>
           {data && <p>{dem("ban")} món đang bán</p>}</div>
         {!!data?.categories.length && <FormThemMon categories={data.categories} mons={tatCa}
-          daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBaoAnh(`Đã cập nhật ảnh ${ten}.`); }} />}
+          daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBao(`Đã cập nhật ảnh ${ten}.`); }} />}
       </div>
     </header>
     <div className={cn("space-y-4", leChu)}>
@@ -75,7 +78,7 @@ export function TrangSanPham() {
       {query.isError && <Alert role="alert"><AlertDescription>
         Chưa đọc được danh sách món.{data ? " Đang hiện bản đọc trước." : " Hãy thử lại."}
       </AlertDescription></Alert>}
-      {thongBaoAnh && <p role="status">{thongBaoAnh}</p>}
+      {thongBao && <p role="status">{thongBao}</p>}
       {data && <>
         <div className="grid gap-2 lg:flex lg:items-center">
           <div role="group" aria-label="Lọc món" className="flex flex-wrap gap-2 lg:mr-auto">
@@ -87,7 +90,7 @@ export function TrangSanPham() {
           <ChuyenDangXem nhan="Dạng xem món" dangChon={dang} chon={setDang} className="[&_button]:text-foreground lg:w-80" />
         </div>
         {query.isFetching && <p role="status">Đang đọc lại danh sách…</p>}
-        {nhom.map((n) => <NhomMon key={n.id} ten={n.ten} items={n.items} dang={dang} moMon={setChon} nguon={nguon} />)}
+        {nhom.map((n) => <NhomMon key={n.id} ten={n.ten} items={n.items} dang={dang} moMon={setChon} nguon={nguon} moViec={n.c && (() => setSuaDm(n.c))} />)}
         {!coMon && (dangTim ? <p>Không có món nào tên “{tim.trim()}” ở ô {TEN_LOC[loc]}.</p>
           : loc === "ngung" && <p className="text-muted-foreground">Không có món nào đang ngừng bán.</p>)}
         {oKhac.length > 0 && <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
@@ -95,11 +98,14 @@ export function TrangSanPham() {
           <Button variant="outline" className="min-h-11" onClick={() => setLoc(khac)}>Sang ô {TEN_LOC[khac]}</Button>
         </div>}
         {data.categories.length === 0 && <p>Chưa có danh mục. Hãy thêm danh mục trước khi thêm món.</p>}
+        <Button variant="outline" className="min-h-11" onClick={() => setThemDm(true)}><Plus aria-hidden="true" />Thêm danh mục</Button>
       </>}
     </div>
+    {themDm && <NganThemDanhMuc bao={setThongBao} dong={() => setThemDm(false)} />}
+    {suaDm && <NganDanhMuc c={suaDm} bao={setThongBao} dong={() => setSuaDm(undefined)} />}
     {mon && <NganMon key={mon.menu_item_id} mon={mon} danhMuc={danhMuc} categories={data?.categories ?? []} nguon={nguon} dong={() => setChon(null)}
       thanhPhan={thanhPhan.filter((c) => !mon.components?.some((x) => x.menu_component_id === c.menu_component_id))}
-      daLuuAnh={() => { setAnhVersion(Date.now()); setThongBaoAnh(`Đã cập nhật ảnh ${mon.item_name}.`); }}
+      daLuuAnh={() => { setAnhVersion(Date.now()); setThongBao(`Đã cập nhật ảnh ${mon.item_name}.`); }}
       focusThay={() => document.querySelector<HTMLElement>("input[type=search]")} />}
   </div>;
 }
