@@ -788,7 +788,7 @@ describe("Vận hành", () => {
     expect(mo1.map((x) => x.textContent)).toEqual([
       "●Bàn A + BĐang ra mónthiếu 42 · 7 canh · chưa tính tiền", "●Bàn DĐang ra mónthiếu 7 · chưa tính tiền",
       "◆Bàn CSắp phục vụ11 cái"]);
-    expect(b.getByRole("list", { name: "Danh sách bàn, Gọi món" }).textContent).toBe("◌Bàn EChưa gọi mónchưa gọi món");
+    expect(b.getByRole("list", { name: "Danh sách bàn, Gọi món" }).textContent).toBe("◌Bàn EChưa gọi mónchưa gọi mónGọi hộ");
     expect(within(ds).getAllByRole("button").filter((x) => !x.hasAttribute("aria-expanded")).map((x) => x.getAttribute("aria-label")))
       .toEqual(["Đem ra Bàn D", "Bắt đầu phục vụ Bàn C", "Cộng thử Bàn C"]);
     expect(b.queryByRole("group", { name: "Bàn D" })).toBeNull();

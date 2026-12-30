@@ -11,6 +11,7 @@ import { NutAnHien, cauSo, chuLuaChon, cong, cotTongThieu, demGon, gioPhut, gonT
 import { demRaCua, gonDem, luotConThieu, tongDaLam, useGuiDemRa } from "./dem-ra";
 import { loiVanHanh, useBangSanXuat, useBanQuan, type BangVanHanh, type BanQuan, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { cauMoBan, choBaoLau, ngayThang } from "./gio-cho";
+import { useGoiHo } from "./goi-ho";
 import { CacLuot, TheoLuotGoi, useDauGap } from "./luot-goi";
 import { nhanBan, tenBanHien } from "./nhan-ban";
 import { NganPhienCu, luotHomNay } from "./phien-cu";
@@ -191,9 +192,9 @@ function soGon(m: Muc) {
   if (m.don.length) return `${m.don.length} đơn chờ duyệt`;
   return m.tt === "ra" ? `thiếu ${cauSo(p.items, "missing", true)}` : m.tt === "thu" || m.tt === "du" ? tien(p.served_amount_vnd) : m.tt === "sap" ? cauSo(p.items, "ordered") : "";
 }
-export type TungBanRef = { toiThe: (id: string) => void };
-export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo, baoDemRa, ref }: {
-  data: BangVanHanh; hang?: HangChoChuQuan; /** `undefined` là chưa biết chắc, kể cả khi `hang` còn bản cũ. */ donCho: HangChoChuQuan["orders"] | undefined; congThu?: CongThu; duocGhi: boolean; laChu: boolean;
+export type TungBanRef = { toiThe: (id: string) => void; goiHoMoi: () => void };
+export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, coCa, moChonSo, baoDemRa, ref }: {
+  data: BangVanHanh; hang?: HangChoChuQuan; /** `undefined` là chưa biết chắc, kể cả khi `hang` còn bản cũ. */ donCho: HangChoChuQuan["orders"] | undefined; congThu?: CongThu; duocGhi: boolean; laChu: boolean; /** Người đang xem có ca quầy; cửa gọi hộ đòi điều này kể cả với chủ quán (L5). */ coCa: boolean;
   moChonSo: (phien: number, luot?: number) => void; baoDemRa: (cau: string) => void; ref?: Ref<TungBanRef>;
 }) {
   const [xem, setXem] = useState<"ban" | "luot">("ban");
@@ -208,7 +209,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
   const canXuLy = (m: Muc) => !!m.cu && m.tt !== "chua" && !vanNgoi.includes(m.phien!.table_session_id);
   const phienCua = (ma: number | null) => data.sessions.find((p) => p.table_session_id === ma);
   const [tin, setTin] = useState<{ k: string; cau: string }>({ k: "", cau: "" });
-  const [cauGap, setCauGap] = useState("");
+  const [cauGap, setCauGap] = useState(""), [cauGoiHo, setCauGoiHo] = useState("");
   const sx = useBangSanXuat(), demRa = useGuiDemRa(), gap = useDauGap(setCauGap);
   // Kết quả duyệt, từ chối hiện ngay ở thẻ vừa bấm.
   const tra = useTraLoiDon((cau) => setTin((t) => ({ ...t, cau })));
@@ -225,6 +226,13 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
   const maChoDon = new Set(choDon.map((b) => b.dining_table_id));
   // Bàn chờ dọn cũng nằm ở empty_tables, nên chưa đọc được GET /dining-tables thì không nói số bàn trống.
   const trong = banQuan.data ? data.empty_tables.filter((b) => !maChoDon.has(b.dining_table_id)).length : null;
+  const goiHo = useGoiHo({ coCa, trong: data.empty_tables.filter((b) => !maChoDon.has(b.dining_table_id)).map((b) => ({ ma: b.dining_table_id, label: b.label })), xong: (x) => {
+    const cau = `Đã gọi hộ ${x.ban.ten}, tổng ${tien(x.tong)}. Bếp thấy ngay.`;
+    if (!x.docDuoc) { setCauGoiHo(`${cau} Chưa đọc lại được bảng bàn, hãy bấm đọc lại.`); return; }
+    setTin({ k: `p${x.phien}`, cau }); toiThe(`vh-ban-${x.phien}`);
+  } });
+  const moGoiHo = (m: Muc | null) => { setCauGoiHo(""); setTin({ k: "", cau: "" }); goiHo.mo(m && { ma: m.phien!.tables[0].dining_table_id, ten: m.nhan }); };
+  const chuaGoi = (m: Muc) => m.tt === "chua" && !m.don.length;
   const dangGhi = viec.dangGhi || demRa.dangGhi || tra.dangGhi;
   async function demHet(m: Muc, p: Phien) {
     setTin({ k: m.k, cau: "" });
@@ -237,6 +245,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
     const p = m.phien;
     if (!duocGhi || !p) return null;
     if (canXuLy(m)) return { chu: "Xử lý phiên cũ", nhan: `Xử lý phiên cũ của ${m.nhan}`, lam: () => setPhienCu(p.table_session_id), loai: "khac" };
+    if (chuaGoi(m)) return { chu: "Gọi hộ", nhan: `Gọi hộ ${m.nhan}`, lam: () => moGoiHo(m), loai: "khac" };
     if (m.tt === "sap" || m.tt === "ra") {
       const ds = demRaCua(p, sx.data).filter((d) => d.daLam > 0), n = tongDaLam(ds);
       if (p.tables.length > 1 && !luotConThieu(p).length) return null;
@@ -252,6 +261,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
   }
   const viecKhacCua = (m: Muc) => duocGhi ? viecKhac(m, nutChinh(m)?.loai === "bep", { chonSo: () => moChonSo(m.phien!.table_session_id), baoBep: () => setBatDau(m.phien!.table_session_id),
     gap: (r) => { gap.doi(r, `lượt ${r.round_no} của ${m.nhan}`); }, tinhTien: () => viec.tinhTien(m.phien!),
+    goiHo: m.phien && !canXuLy(m) && !chuaGoi(m) ? () => moGoiHo(m) : undefined,
     phienCu: m.cu && m.tt !== "chua" && !canXuLy(m) ? () => setPhienCu(m.phien!.table_session_id) : undefined }) : [];
   const the = (m: Muc) => m.phien
     ? <TheBan key={m.k} m={m} phien={m.phien} history={data.serve_history} readAt={luc} congThu={congThu} duocGhi={duocGhi} dangGhi={dangGhi} chinh={nutChinh(m)}
@@ -263,7 +273,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
     setMoBan(true); setXem("ban"); setDang("the"); setLoc("tat-ca");
     requestAnimationFrame(() => { const the = document.getElementById(id); the?.scrollIntoView?.({ block: "start" }); the?.focus({ preventScroll: true }); });
   };
-  useImperativeHandle(ref, () => ({ toiThe }));
+  useImperativeHandle(ref, () => ({ toiThe, goiHoMoi: () => moGoiHo(null) }));
   // VDB-04 A2: dòng đỏ ở Quản lý hôm nay dẫn tới /chu-quan/van-hanh#vh-ban-{phiên}; bảng đọc xong thì khối này mới gắn, nên tự đi tới thẻ.
   useEffect(() => {
     const the = /^#vh-ban-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
@@ -282,6 +292,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
       if (m.tt === "sap") return n("Bắt đầu", "Bắt đầu phục vụ", () => setBatDau(p.table_session_id));
       if (m.tt === "ra") return n("Đem ra", "Đem ra", () => m.cu ? demRaCu(p) : moChonSo(p.table_session_id));
     }
+    if (p && chuaGoi(m)) return n("Gọi hộ", "Gọi hộ", () => moGoiHo(m));
     if (m.tt === "du" && p) return n("Tính tiền", "Tính tiền", () => viec.tinhTien(p));
     if (m.tt === "thu" && p) return n("Thu tiền", "Thu tiền", () => viec.moThu(p), true);
     if (m.tt === "don" && m.ban) return n("Đã dọn", "Đã dọn", () => viec.daDon(m.ban!));
@@ -302,6 +313,7 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
   return <section id="vh-tung-ban" aria-label="Từng bàn" className="vh-card space-y-2 vh-khoi">
     <div className="vh-sec-head"><h2>Từng bàn{so > 0 && <span className="vh-muted"> · {so} bàn đang mở{trong !== null && `, ${trong} bàn trống`}</span>}</h2>
       {so > 0 && <NutAnHien mo={moBan} doi={() => setMoBan(!moBan)} ten="từng bàn" vung="vh-tung-ban-than" />}</div>
+    {cauGoiHo && <p role="status" aria-label="Kết quả gọi hộ">{cauGoiHo}</p>}
     {!so && <p className="vh-muted">Chưa có bàn nào đang mở.</p>}
     <div id="vh-tung-ban-than" hidden={!moBan} className="space-y-2">
       {so > 0 && trong === 0 && <div className="vh-het-ban" role="note"><b>Hết bàn trống</b>
@@ -353,5 +365,6 @@ export function TungBan({ data, hang, donCho, congThu, duocGhi, laChu, moChonSo,
       dong={() => setPhienCu(null)} docLai={() => void tt.docLai()} xong={(cau) => { setPhienCu(null); tt.xongNgoai(cau); }}
       vanNgoi={() => { setVanNgoi((ds) => [...ds.filter((x) => x !== phienCu), phienCu!]); setPhienCu(null); }} />; })()}
     {tra.ngan}
+    {goiHo.ngan}
   </section>;
 }

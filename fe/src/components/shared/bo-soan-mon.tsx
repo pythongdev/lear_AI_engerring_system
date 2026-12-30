@@ -99,6 +99,9 @@ export function giaDong(dong: DongSoan) {
   if (dong.combo) return undefined;
   return dong.mon.prices.find((p) => p.option_ids.length === dong.option_ids.length && p.option_ids.every((id) => dong.option_ids.includes(id)));
 }
+/** Phiếu đủ để gửi: có dòng, số lượng nguyên dương, mỗi dòng đã có giá backend trả. */
+export const duMon = (lines: DongSoan[], quotes: ReturnType<typeof useGiaCombo>) =>
+  lines.length > 0 && lines.every((d, i) => Number.isInteger(d.quantity) && d.quantity > 0 && (d.combo ? quotes[i].isSuccess && !quotes[i].isFetching : giaDong(d)));
 export function LuaChon({ groups, ids, name, onChange }: { groups: Nhom[]; ids: number[]; name: string; onChange: (ids: number[]) => void }) {
   return groups.filter((g) => coMat(g, ids)).map((g) => <fieldset key={g.option_group_id} className="space-x-3">
     <legend>{g.option_group_name}</legend>

@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
-- [ ] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11)
 - [ ] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12)
 - [ ] VDB-13 **Khách đặt trên web tới nơi muốn ngồi ăn thì phải gọi lại từ đầu** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau VDB-05, VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-13)
 - [ ] VDB-14 **Khách mới quét mã ở bàn chưa tính tiền thì món vào hoá đơn khách cũ** — L3 · Opus xhigh (thiết kế, ADR), sau VDB-08, VDB-09, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-14)
@@ -134,6 +133,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11) · **xong 2026-12-30**, chủ repo chưa thử trên bàn thật (A3)
 - [x] VDB-10 **Bàn bỏ quên chưa có cách đóng mà sổ nói được vì sao két lệch** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08; một phần chờ U-170, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-10) · **xong 2026-12-30**, chủ repo chưa thử trên Bàn 03 (A6); lựa chọn *quán mất* tách thành VDB-21
 - [x] VDB-09 **Khách không thấy từng lượt gọi đã ra mấy cái** — L1 · Sonnet high (FE), sau VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-09) · **xong 2026-12-29**, chủ repo chưa thử trên bàn thật (A5)
 - [x] VDB-08 **Một việc của bàn có hai chỗ bấm, không biết nên làm bàn nào trước** — L2 · Opus high (FE), sau VDB-05, VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-08); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, subagent `duyet`), sửa một lỗi: *Làm trước* bỏ sót khách mới ngồi vào bàn bỏ quên; còn chờ chủ repo mở trang làm hết một bàn (A6)

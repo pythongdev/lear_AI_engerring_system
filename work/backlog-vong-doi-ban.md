@@ -420,7 +420,19 @@ thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời 
 - A2 — Gửi xong ngăn đóng, thẻ có lượt mới, không phải duyệt. Bàn chờ dọn, hết món, mất phản hồi đều có câu nói rõ; gửi lại không ra hai đơn.
 - A3 — Chủ quán chưa nhận ca thì thấy câu bảo nhận ca trước khi soạn, không phải sau khi soạn xong (L5). Chủ repo gọi hộ một bàn mà không rời trang. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high, sau VDB-08. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, sau VDB-08.
+
+**Nhận việc.** Claude, 2026-12-30, nhánh `vdb11` từ `531fdeeb`, worktree `../lean_wt/vdb11`.
+
+**Chọn của Claude (2026-12-30):** bàn bỏ quên chưa xử lý thì không có *Gọi hộ*, để món khách mới không vào hoá đơn cũ. Mất phản hồi mà đóng ngăn thì phiếu được giữ, lần mở sau hiện lại đúng phiếu ấy. Nhận ca quầy hôm nay chỉ có một lối là chọn *Đăng nhập tại quầy* lúc đăng nhập, nên câu nhắc chỉ tới đó.
+
+**Bằng chứng** (`fe/src/app/chu-quan/van-hanh/goi-ho.test.tsx`):
+- A1 — ca *khách mới* (bàn trống, lựa chọn, *Mang về*), ca *bàn đang mở* (bàn chọn sẵn, combo).
+- A2 — ca *khách mới* (bấm lặp một đơn, thẻ mới có câu báo), ca *mất phản hồi*, bốn ca *bị từ chối*, ca *đọc lại bảng lỗi*. Trang Quầy dùng chung khuôn gửi: `fe/src/app/quay/` xanh, không sửa test nào.
+- A3 — ca *chủ quán chưa nhận ca*, với cả `0` (backend trả) và `null`. Chủ repo gọi hộ một bàn trên máy thật: **chưa làm**.
+- Ax-3 — chụp và đo trang thật với API giả ở 390 px sáng và tối, 360, 1280 px: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 24 px.
+
+**Đổi kỳ vọng test, có chủ ý:** `the-ban`, `dem-ra`, `thu-tien`, `van-hanh.test.tsx` thêm *Gọi hộ* vào nút của thẻ, Danh sách và *Việc khác*.
 
 <a id="vdb-12"></a>
 ## VDB-12 — Bớt một món, đánh dấu gói mang về sau khi đã gọi

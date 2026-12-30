@@ -121,7 +121,7 @@ describe("Vận hành — ghi đem ra một lệnh cho cả bàn (VH3-04)", () =
     await waitFor(() => expect(within(d).getAllByRole("button").map((x) => x.textContent)).toEqual(["Báo bếp xong", "Việc khác", "Hiện chi tiết · 0 lần đem ra"]));
     fireEvent.click(within(d).getByRole("button", { name: "Việc khác của Bàn 01" }));
     const khac = await screen.findByRole("dialog", { name: "Bàn 01 · việc khác" });
-    expect([...khac.querySelectorAll(".vh-viec-khac b")].map((x) => x.textContent)).toEqual(["Chọn số đem ra", "Tính tiền"]);
+    expect([...khac.querySelectorAll(".vh-viec-khac b")].map((x) => x.textContent)).toEqual(["Chọn số đem ra", "Gọi hộ thêm món", "Tính tiền"]);
     fireEvent.click(within(khac).getAllByRole("button", { name: /^Đóng/ })[0]);
     fireEvent.click(within(d).getByRole("button", { name: "Báo bếp xong Bàn 01" }));
     expect(await screen.findByRole("dialog", { name: "Bàn 01 · báo bếp xong" })).toBeTruthy();

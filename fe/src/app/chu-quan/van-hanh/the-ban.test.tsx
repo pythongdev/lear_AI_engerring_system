@@ -99,7 +99,7 @@ describe("VDB-08 A2, A3: một nút chính, việc ít gặp ở Việc khác, �
   it("Việc khác chỉ kê việc đã có cửa ghi, đúng từng việc của bàn đang ra món", async () => {
     mo({ b: () => bang([hai()]), sx: [hangSX(1, 2, 7)] });
     await screen.findByRole("button", { name: "Đem ra 2 cái cho Bàn 01: 2 thịt" });
-    expect(tenViec(await viecKhac("Bàn 01"))).toEqual(["Chọn số đem ra", "Báo bếp xong", "Làm gấp lượt 1", "Bỏ gấp lượt 2", "Tính tiền"]);
+    expect(tenViec(await viecKhac("Bàn 01"))).toEqual(["Chọn số đem ra", "Báo bếp xong", "Gọi hộ thêm món", "Làm gấp lượt 1", "Bỏ gấp lượt 2", "Tính tiền"]);
   });
   it("Báo bếp xong từ Việc khác mở ngăn báo bếp của đúng bàn, đóng thì focus về nút Việc khác", async () => {
     mo({ b: () => bang([hai()]), sx: [hangSX(1, 2, 7)] });

@@ -182,12 +182,12 @@ describe("Vận hành — tính tiền, thu tiền, dọn bàn (T-512)", () => {
     expect(nut("Bàn 01")).toEqual(["Đem ra", "Việc khác"]);
     // Chờ thanh toán: Phải thu là số backend, nút Thu tiền.
     expect(the("Bàn 02").querySelector(".vh-ban-thu")!.textContent).toBe("Phải thu30.000đ");
-    expect(nut("Bàn 02")).toEqual(["Thu tiền"]);
-    // Đủ món: Đã ra đủ, nút Tính tiền; bàn chưa gọi không nút; bàn chờ dọn nút Đã dọn.
+    expect(nut("Bàn 02")).toEqual(["Thu tiền", "Việc khác"]);
+    // Đủ món: Đã ra đủ, nút Tính tiền; bàn chưa gọi có Gọi hộ (VDB-11); bàn chờ dọn nút Đã dọn.
     expect(the("Bàn 06").textContent).toContain("Đã ra đủ 4 cái: 4 thịt");
-    expect(nut("Bàn 06")).toEqual(["Tính tiền"]);
+    expect(nut("Bàn 06")).toEqual(["Tính tiền", "Việc khác"]);
     expect(the("Bàn 03").querySelector(".vh-badge")!.textContent).toBe("◌ Chưa gọi món");
-    expect(nut("Bàn 03")).toEqual([]);
+    expect(nut("Bàn 03")).toEqual(["Gọi hộ"]);
     expect(nut("Bàn 04")).toEqual(["Đã dọn"]);
     fireEvent.click(within(the("Bàn 06")).getByRole("button", { name: "Tính tiền Bàn 06" }));
     expect(await ket()).toBe("Bàn 06 chờ thanh toán: phải thu 30.000đ.");

@@ -292,6 +292,15 @@
 .trang-van-hanh .vh-nhac-cu small { font-size:14px; }
 .trang-van-hanh .vh-hoi-nut { display:grid; gap:8px; }
 .trang-van-hanh .vh-hoi-nut button { min-height:44px; height:auto; white-space:normal; }
+/* VDB-11: ngăn Gọi hộ. Bộ soạn món dùng chung với trang Quầy, nên cỡ chữ và chỗ bấm của trang này đặt ở lớp bọc. */
+.trang-van-hanh .vh-soan { display:grid; gap:16px; min-width:0; font-size:16px; }
+.trang-van-hanh .vh-soan button { height:auto; min-height:44px; padding:8px 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-text); font-size:16px; white-space:normal; }
+.trang-van-hanh .vh-soan h2 { font-size:16px; font-weight:600; }
+.trang-van-hanh .vh-soan input[type="number"] { min-height:44px; font-size:16px; }
+.trang-van-hanh .vh-soan input[type="radio"], .trang-van-hanh .vh-soan input[type="checkbox"] { width:20px; height:20px; accent-color:var(--vh-accent); }
+.trang-van-hanh .vh-soan-ban { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.trang-van-hanh .vh-soan-ban > p { grid-column:1 / -1; }
+.trang-van-hanh .vh-soan-ban button[aria-pressed="true"] { background:var(--vh-accent); border-color:var(--vh-accent); color:var(--vh-on-accent); }
 /* VDB-10: các lựa chọn của ngăn Xử lý phiên cũ, theo .lua của bản mẫu. */
 .trang-van-hanh .vh-lua { display:grid; gap:8px; }
 .trang-van-hanh .vh-lua button { min-height:56px; padding:8px 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-align:left; }

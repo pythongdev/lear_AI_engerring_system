@@ -92,8 +92,8 @@ function BepCanLam({ data, boQuen, serving, waiting, thu, chon, doi }: { data: B
   </section>;
 }
 // VH-15: chip một dòng cho mỗi thứ trong cột — Trứng tách tái/chín, Khác ghi tên thứ (Giò) — để nhãn và số không vỡ dòng.
-function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, baoDemRa, tungBan, duocGhi, laChu }: {
-  data?: BangVanHanh; thu: ThuThem[]; chon: number[]; doi: (ids: number[]) => void; chonDon: number[]; doiDon: (ids: number[]) => void; moChonSo: (phien: number, luot?: number) => void; baoDemRa: (cau: string) => void; tungBan: RefObject<TungBanRef | null>; duocGhi: boolean; laChu: boolean;
+function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, baoDemRa, tungBan, duocGhi, laChu, coCa }: {
+  data?: BangVanHanh; thu: ThuThem[]; chon: number[]; doi: (ids: number[]) => void; chonDon: number[]; doiDon: (ids: number[]) => void; moChonSo: (phien: number, luot?: number) => void; baoDemRa: (cau: string) => void; tungBan: RefObject<TungBanRef | null>; duocGhi: boolean; laChu: boolean; coCa: boolean;
 }) {
   // Đọc hàng chờ ở đây (gắn từ lần đầu) để khối Từng bàn dùng chung bản đọc, không kéo lại khi nó gắn sau.
   const hang = useHangChoChuQuan();
@@ -110,7 +110,7 @@ function NoiDung({ data, thu, chon, doi, chonDon, doiDon, moChonSo, baoDemRa, tu
   } };
   return <>
     {data && <><BepCanLam data={data} boQuen={cu.map(cauChuaCong).filter((c) => c !== null)} serving={serving} waiting={waiting} thu={thu} chon={chon} doi={doi} />
-      <TungBan data={data} hang={hang.data} donCho={donChoChac(hang)} congThu={congThu} duocGhi={duocGhi} laChu={laChu} moChonSo={moChonSo} baoDemRa={baoDemRa} ref={tungBan} /></>}
+      <TungBan data={data} hang={hang.data} donCho={donChoChac(hang)} congThu={congThu} duocGhi={duocGhi} laChu={laChu} coCa={coCa} moChonSo={moChonSo} baoDemRa={baoDemRa} ref={tungBan} /></>}
     {/* T-523: đọc riêng GET /table-sessions/feedback, nên vẫn hiện khi bảng bàn lỗi. Cuối trang, sau Từng bàn (chủ repo 2026-12-23). */}
     <KhoiNhanXet bang={data} duocGhi={duocGhi} laChu={laChu} />
   </>;
@@ -181,6 +181,8 @@ function NoiDungTrangVanHanh() {
   const phien = usePhien();
   const duocGhi = !phien.isError && !!phien.data?.ok && (phien.data.data.is_owner || phien.data.data.counter_duty_id != null);
   const laChu = !!phien.data?.ok && phien.data.data.is_owner;
+  // Backend trả 0 khi phiên đăng nhập không mở ca quầy.
+  const coCa = !!phien.data?.ok && !!phien.data.data.counter_duty_id;
   // Ngăn Chọn số mở từ thẻ bàn, *Theo lượt gọi* và ngăn báo bếp xong; giữ mã phiên để bày theo lần đọc mới nhất.
   const [chonSo, setChonSo] = useState<{ phien: number; luot?: number } | null>(null);
   const [ketQua, setKetQua] = useState("");
@@ -219,6 +221,7 @@ function NoiDungTrangVanHanh() {
         <h1>Vận hành</h1>
         <p>{query.data && <span>Ngày bán {ngayBan(query.data.sale_date)} · đọc lúc <time dateTime={query.data.read_at}>{gio(query.data.read_at)}</time></span>}<ChamTinHieu /></p>
       </div>
+      {data && duocGhi && <Button variant="outline" className="vh-sm" onClick={() => tungBan.current?.goiHoMoi()}>Gọi hộ khách mới</Button>}
       <Button variant="outline" size="icon" className="vh-icon-btn" aria-label="Đọc lại tình hình bàn" aria-busy={query.isFetching} disabled={query.isFetching} onClick={() => void query.refetch()}><RotateCw aria-hidden="true" /></Button>
     </header>
     <BaoMatKetNoi className="vh-bao-dut" tieuDe={query.data ? `Mất kết nối — đang hiện bản đọc lúc ${gioPhut(query.data.read_at)}` : "Mất kết nối"} moTa="Máy tự nối lại. Số trên màn có thể đã cũ." />
@@ -230,7 +233,7 @@ function NoiDungTrangVanHanh() {
     {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
-    <NoiDung data={data} thu={thu} chon={chon} doi={doi} chonDon={chonDon} doiDon={doiDon} moChonSo={moChonSo} baoDemRa={setKetQua} tungBan={tungBan} duocGhi={duocGhi} laChu={laChu} />
+    <NoiDung data={data} thu={thu} chon={chon} doi={doi} chonDon={chonDon} doiDon={doiDon} moChonSo={moChonSo} baoDemRa={setKetQua} tungBan={tungBan} duocGhi={duocGhi} laChu={laChu} coCa={coCa} />
     {ketQua && <p role="status" aria-label="Kết quả đem ra">{ketQua}</p>}
     {phienChon && duocGhi && <NganChonSo key={`${chonSo!.phien}-${chonSo!.luot ?? ""}`} phien={phienChon} luot={chonSo!.luot} dong={() => setChonSo(null)} bao={setKetQua} />}
   </div>;

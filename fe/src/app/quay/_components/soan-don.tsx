@@ -1,22 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
-import { BoSoanMon, giaDong, dongGui, useGiaCombo, type DongSoan } from "@/components/shared/bo-soan-mon";
+import { BoSoanMon, dongGui, duMon, useGiaCombo, type DongSoan } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
+import { loiSoanDon, useGuiMotLan, useMenuSoan } from "@/components/shared/du-lieu-soan-don";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { call } from "@/lib/api/client";
+import { call, type ApiResult } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 import { useBan } from "./du-lieu-hang-cho";
-import { loiSoanDon, useMenuSoan } from "./du-lieu-soan-don";
 
 type Phieu = { loai: "ban"; body: components["schemas"]["TableOrderRequest"]; nhan: string }
   | { loai: "dien-thoai"; body: components["schemas"]["PhoneOrderRequest"] };
+type DaTao = { sales_order_id: number; total_vnd: number };
 
 export function SoanDon({ dienThoai = false }: { dienThoai?: boolean }) {
   const api = useApi();
@@ -32,51 +33,34 @@ export function SoanDon({ dienThoai = false }: { dienThoai?: boolean }) {
   const [ten, setTen] = useState("");
   const [ghiChu, setGhiChu] = useState("");
   const [bao, setBao] = useState<string | null>(null);
-  const [loi, setLoi] = useState<string | null>(null);
-  const [dangGui, setDangGui] = useState(false);
-  const [choGuiLai, setChoGuiLai] = useState(false);
-  const chot = useRef(false);
-  const phieu = useRef<Phieu | null>(null);
   const quotes = useGiaCombo(lines);
-  const duMon = lines.length > 0 && lines.every((d, i) => Number.isInteger(d.quantity) && d.quantity > 0 && (d.combo ? quotes[i].isSuccess && !quotes[i].isFetching : giaDong(d)));
-  const hopLe = duMon && (dienThoai ? !!(cach && sdt.trim() && gioCan && (cach !== "door_delivery" || diaChi.trim())) : !!banId);
+  const hopLe = duMon(lines, quotes) && (dienThoai ? !!(cach && sdt.trim() && gioCan && (cach !== "door_delivery" || diaChi.trim())) : !!banId);
 
-  async function gui() {
-    if (chot.current || (!phieu.current && !hopLe)) return;
-    chot.current = true;
-    setDangGui(true);
-    setLoi(null);
-    setBao(null);
-    try {
-      if (!phieu.current) {
-        const submission_code = crypto.randomUUID();
-        const dong = lines.map(dongGui);
-        phieu.current = dienThoai ? { loai: "dien-thoai", body: {
-          submission_code, handover_code: cach as "door_delivery" | "shop_pickup", customer_phone: sdt,
-          delivery_address: cach === "door_delivery" ? diaChi : null,
-          customer_needed_at: `${gioCan}:00+07:00`, customer_name: ten.trim() ? ten : null, contact_note: ghiChu.trim() ? ghiChu : null,
-          lines: dong,
-        } } : { loai: "ban", nhan: ban.data?.tables.find((b) => b.dining_table_id === Number(banId))?.label ?? "", body: {
-          submission_code, dining_table_id: Number(banId), lines: dong.map((d, i) => ({ ...d, is_takeaway: lines[i].is_takeaway })),
-        } };
-      }
-      const p = phieu.current;
-      const r = p.loai === "ban" ? await call(api.POST("/table-orders", { body: p.body })) : await call(api.POST("/phone-orders", { body: p.body }));
-      if (!r.ok) {
-        setLoi(loiSoanDon(r.failure));
-        const chuaRo = r.failure.kind !== "rejected";
-        setChoGuiLai(chuaRo);
-        if (!chuaRo) phieu.current = null;
-        return;
-      }
-      setBao(p.loai === "ban" ? `Đã gửi lượt gọi ${p.nhan} · tổng ${tien(r.data.total_vnd)}` : `Đã tạo đơn ${r.data.sales_order_id} · tổng ${tien(r.data.total_vnd)}`);
-      phieu.current = null;
-      setChoGuiLai(false);
+  const { gui: guiPhieu, dangGui, choGuiLai, loi } = useGuiMotLan(
+    (p: Phieu): Promise<ApiResult<DaTao>> => p.loai === "ban" ? call(api.POST("/table-orders", { body: p.body })) : call(api.POST("/phone-orders", { body: p.body })), loiSoanDon,
+    async (p, data) => {
+      setBao(p.loai === "ban" ? `Đã gửi lượt gọi ${p.nhan} · tổng ${tien(data.total_vnd)}` : `Đã tạo đơn ${data.sales_order_id} · tổng ${tien(data.total_vnd)}`);
       setLines([]);
       if (dienThoai) { setCach(""); setSdt(""); setDiaChi(""); setGioCan(""); setTen(""); setGhiChu(""); }
       const results = await Promise.allSettled(["menu", "dining-tables", "counter/queue", "preorder-reminders"].map((key) => qc.invalidateQueries({ queryKey: [key] }, { throwOnError: true })));
-      if (results.some((r) => r.status === "rejected")) setLoi("Đã lưu nhưng chưa đọc lại được. Hãy đọc lại dữ liệu.");
-    } finally { chot.current = false; setDangGui(false); }
+      if (results.some((r) => r.status === "rejected")) return "Đã lưu nhưng chưa đọc lại được. Hãy đọc lại dữ liệu.";
+    });
+  function lapPhieu(): Phieu {
+    const submission_code = crypto.randomUUID();
+    const dong = lines.map(dongGui);
+    return dienThoai ? { loai: "dien-thoai", body: {
+      submission_code, handover_code: cach as "door_delivery" | "shop_pickup", customer_phone: sdt,
+      delivery_address: cach === "door_delivery" ? diaChi : null,
+      customer_needed_at: `${gioCan}:00+07:00`, customer_name: ten.trim() ? ten : null, contact_note: ghiChu.trim() ? ghiChu : null,
+      lines: dong,
+    } } : { loai: "ban", nhan: ban.data?.tables.find((b) => b.dining_table_id === Number(banId))?.label ?? "", body: {
+      submission_code, dining_table_id: Number(banId), lines: dong.map((d, i) => ({ ...d, is_takeaway: lines[i].is_takeaway })),
+    } };
+  }
+  async function gui() {
+    if (!choGuiLai && !hopLe) return;
+    setBao(null);
+    await guiPhieu(lapPhieu);
   }
   const khoa = dangGui || choGuiLai;
   return <div className="space-y-4">
