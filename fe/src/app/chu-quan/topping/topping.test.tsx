@@ -167,6 +167,28 @@ describe("trang topping", () => {
     expect(f.textContent).toMatch(/đã có lựa chọn cùng tên/);
   });
 
+  it("SMN-18: đổi tên cần lý do, tên cũ không gửi, trùng tên về ô Tên; đổi được cả mặc định; nói trước nếu màn bếp có ô riêng theo tên", async () => {
+    let lan = 0;
+    const goi = moTrang(() => ++lan === 1 ? { status: 409, body: { code: "menu_option_name_taken" } } : { status: 200, body: { menu_option_id: 2, name: "Thịt băm" } });
+    const d = await moNgan("Thịt");
+    fireEvent.click(within(d).getByRole("button", { name: "Đổi tên Thịt" }));
+    const f = within(d).getByRole("form", { name: "Đổi tên Thịt" });
+    expect(within(d).getAllByRole("form")).toHaveLength(1); expect(within(f).queryByText(/ô riêng cho/)).toBeNull();
+    fireEvent.submit(f); expect(await within(f).findByText("Vẫn là tên cũ, chưa đổi gì.")).toBeTruthy(); expect(within(f).getByText("Nhập lý do.")).toBeTruthy();
+    go(f, "Tên lựa chọn", "Thịt + mộc nhĩ"); expect(within(f).getByText(/chuyển sang ô Mộc nhĩ, số vẫn đủ/)).toBeTruthy();
+    go(f, "Tên lựa chọn", " Thịt băm "); expect(within(f).getByText(/ô riêng cho Thịt.*số vẫn đủ.*nửa thịt nửa mộc nhĩ/)).toBeTruthy();
+    go(f, "Lý do", "cho rõ"); expect(cacGhi(goi)).toHaveLength(0);
+    fireEvent.submit(f); fireEvent.submit(f);
+    await waitFor(() => expect(within(f).getByLabelText("Tên lựa chọn").getAttribute("aria-invalid")).toBe("true"));
+    expect(cacGhi(goi)).toEqual([{ method: "PUT", path: "/menu-options/2", body: { name: "Thịt băm", reason: "cho rõ" } }]);
+    fireEvent.submit(f);
+    expect(await screen.findByText("Đã đổi tên Thịt thành Thịt băm.")).toBeTruthy(); expect(soLanDoc(goi)).toBeGreaterThan(1);
+  });
+  it("SMN-18: nhóm không phải nhân thì đổi tên không nhắc gì về ô bếp", async () => {
+    moTrang(); const d = await moNgan("Ít rau");
+    fireEvent.click(within(d).getByRole("button", { name: "Đổi tên Ít rau" }));
+    go(d, "Tên lựa chọn", "Không rau"); expect(within(d).queryByText(/ô riêng/)).toBeNull();
+  });
   it("ẩn, bật lại bắt buộc lý do và gửi đúng đường gọi", async () => {
     const goi = moTrang(() => ({ status: 200, body: { menu_option_id: 6 } }));
     await nhom("Nhân");

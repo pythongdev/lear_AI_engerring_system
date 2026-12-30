@@ -306,6 +306,30 @@ func (s *Service) DoiTenMon(ctx context.Context, nguoi, id int64, ten, lyDo stri
 	return
 }
 
+var DoiTenLuaChon = authz.Door{Code: "menu/doi_ten_lua_chon", Need: authz.NeedOwner}
+
+type LuaChonTen struct {
+	MenuOptionID int64  `json:"menu_option_id"`
+	Name         string `json:"name"`
+}
+
+// DoiTenLuaChon: chỉ đổi chữ. Mức cộng, mức trong combo, mặc định theo mã nên đứng yên; đơn cũ giữ tên đã chụp.
+func (s *Service) DoiTenLuaChon(ctx context.Context, nguoi, id int64, ten, lyDo string) (out LuaChonTen, err error) {
+	err = authz.Run(ctx, s.pool, nguoi, DoiTenLuaChon, func(tx pgx.Tx) error {
+		r := newRepository(tx)
+		if e := khongThay(r.khoaLuaChon(ctx, id), apierr.CodeMenuOptionNotFound); e != nil {
+			return e
+		}
+		if e := r.khaiLyDo(ctx, strings.TrimSpace(lyDo)); e != nil {
+			return e
+		}
+		var e error
+		out, e = r.doiTenLuaChon(ctx, id, ten)
+		return e
+	})
+	return
+}
+
 // --- T-210: topping (master_plan/shop-facts.md §8.9 *QUẢN LÝ TOPPING*) ------------------------
 
 var ThemLuaChon = authz.Door{Code: "menu/them_lua_chon", Need: authz.NeedOwner}

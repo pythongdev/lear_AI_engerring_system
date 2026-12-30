@@ -96,6 +96,11 @@ func (r repository) doiTenMon(ctx context.Context, id int64, ten string) (Mon, e
 	return Mon{row.ID, row.Name}, e
 }
 
+func (r repository) doiTenLuaChon(ctx context.Context, id int64, ten string) (LuaChonTen, error) {
+	row, e := r.q.DoiTenLuaChon(ctx, sqlcgen.DoiTenLuaChonParams{ID: id, Name: ten})
+	return LuaChonTen{row.ID, row.Name}, e
+}
+
 // --- T-210: topping ---------------------------------------------------------------------------
 
 type LuaChonNhom struct {

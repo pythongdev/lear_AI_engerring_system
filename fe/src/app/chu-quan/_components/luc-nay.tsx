@@ -29,7 +29,7 @@ type Phan = components["schemas"]["OverviewPortion"];
 
 // ---- Đếm trên số backend trả ----
 type Nhom = "banh" | "trung" | "gio" | "khac";
-/** Nhóm và tên đọc được của một thứ, xếp loại bằng đúng `cotVanHanh`. Thứ lạ vào *khac* với tên đã chụp, không bị bỏ. */
+/** Nhóm và tên đọc được của một thứ, xếp loại bằng đúng `cotVanHanh`. Bánh có nhân lạ (nhân mới, nhân đổi tên — SMN-18) vẫn là bánh; thứ lạ khác vào *khac* với tên đã chụp. */
 export function loaiThu(thu: ThuVanHanh): { nhom: Nhom; ten: string; thuTu: number } {
   const { cot, dong } = cotVanHanh(thu);
   const thuTu = tenCot.indexOf(cot);
@@ -38,7 +38,7 @@ export function loaiThu(thu: ThuVanHanh): { nhom: Nhom; ten: string; thuTu: numb
     case "Thịt": case "Mộc nhĩ": case "Chay": return { nhom: "banh", ten: `Bánh ${cot.toLowerCase()}${nhieu}`, thuTu };
     case "Trứng": return { nhom: "trung", ten: `Trứng ${dong}${nhieu}`, thuTu };
     case "Canh": return { nhom: "khac", ten: "Canh", thuTu };
-    default: return { nhom: dong === "Giò" ? "gio" : "khac", ten: `${dong.charAt(0).toUpperCase()}${dong.slice(1)}${nhieu}`, thuTu };
+    default: return { nhom: thu.component_name === "Bánh cuốn" ? "banh" : dong === "Giò" ? "gio" : "khac", ten: `${dong.charAt(0).toUpperCase()}${dong.slice(1)}${nhieu}`, thuTu };
   }
 }
 export function demThieu(phien: Phien[]): Record<Nhom, number> {

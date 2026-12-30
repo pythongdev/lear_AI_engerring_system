@@ -8,8 +8,8 @@ import { NganDay } from "@/components/shared/ngan-day";
 import type { ApiFailure } from "@/lib/api/client";
 import { chiaBoQuen } from "./buoc-ban";
 import { NhomCanGoiLai } from "./can-goi-lai";
-import type { ThuVanHanh } from "./cot-van-hanh";
-import { NutAnHien, chuLuaChon, cong, cotTongThieu, gioPhut, thuCot } from "./dem-ban";
+import { demBanh, type ThuVanHanh } from "./cot-van-hanh";
+import { NutAnHien, chuLuaChon, gioPhut } from "./dem-ban";
 import { NhomDonDangLam } from "./don-gap";
 import { loiVanHanh, useBanQuan, useCanGoiLai, useHangChoChuQuan, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
 import { tenBanHien } from "./nhan-ban";
@@ -19,7 +19,6 @@ import { useTraLoiDon } from "./tra-loi-don";
 // VDB-08 (ADR-188 điểm 2; sửa ADR-176 điểm 1): khối *Việc tiếp theo* chỉ còn khách cần gọi lại và đơn web. Mọi việc của bàn ở thẻ bàn (tung-ban.tsx).
 type Phien = BangVanHanh["sessions"][number];
 export type ThuThem = { k: string; ten: string; gon: string; hang: string; phu: string; ban: string; items: ThuVanHanh[] };
-const demCot = (items: ThuVanHanh[], f: "ordered" | "served" | "missing") => cotTongThieu.reduce((n, c) => n + cong(thuCot(items, c), f), 0);
 export const theoGioNhan = (a: { created_at: string }, b: { created_at: string }) => Date.parse(a.created_at) - Date.parse(b.created_at);
 const tenKenh = (don: HangChoChuQuan["orders"][number], tenBan: (id: number | null) => string | undefined) =>
   don.channel_code === "qr_table" ? tenBanHien(tenBan(don.dining_table_id) ?? (don.dining_table_id == null ? "" : `#${don.dining_table_id}`)) : don.channel_code === "delivery" ? "Giao tận nơi" : "Khách đến lấy";
@@ -49,7 +48,7 @@ function TheDon({ don, tenBan, duocGhi, dangGhi, duyet, tuChoi, nutThu }: {
 }
 // Một câu cho cả dòng kết quả ở đầu khối và đầu ngăn Đơn chờ duyệt, để hai nơi không nói hai số.
 export function CauCongThu({ serving, thu }: { serving: Phien[]; thu: ThuThem[] }) {
-  const truoc = demCot(serving.flatMap((p) => p.items), "missing"), them = demCot(thu.flatMap((t) => t.items), "missing");
+  const truoc = demBanh(serving.flatMap((p) => p.items), "missing"), them = demBanh(thu.flatMap((t) => t.items), "missing");
   return thu.length ? <>Cộng thử {thu.map((t) => t.gon).join(", ")}: bếp thiếu từ <b>{truoc}</b> lên <b>{truoc + them}</b> (+{them}).</>
     : <>Bếp đang thiếu <b>{truoc}</b> cái. Chạm Cộng thử ở một đơn có bàn để xem tổng thiếu nếu nhận đơn ấy.</>;
 }

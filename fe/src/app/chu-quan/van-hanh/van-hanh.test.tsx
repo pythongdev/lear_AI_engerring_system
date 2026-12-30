@@ -253,6 +253,17 @@ describe("Vận hành", () => {
     expect(the.textContent).toContain("Còn 2 bánh cuốn tôm");
     expect(screen.getByRole("region", { name: "Bếp cần làm" }).textContent).toContain("Khác còn thiếu: 2 bánh cuốn tôm");
   });
+  it("SMN-18 A2: nhân vừa đổi tên không còn ô riêng mà vẫn nằm trong tổng thiếu, cộng thử và dòng nhiều nhân", async () => {
+    const p = phien(3, "serving", "03", [thu("Bánh cuốn", "Mộc nhĩ", { ordered: 4, served: 0, missing: 4 }), thu("Bánh cuốn", "Thịt băm", { ordered: 6, served: 0, missing: 6, extra_filling: true })]);
+    const c = phien(31, "waiting", "C", [thu("Bánh cuốn", "Thịt băm", { ordered: 5, served: 0, missing: 5 }), thu("Canh bánh cuốn", undefined, { ordered: 1, served: 0, missing: 1 })]);
+    mo(() => ({ status: 200, body: { ...data, sessions: [p, c] } }), undefined, true);
+    await bang();
+    fireEvent.click(thuThem("Bàn C"));
+    expect(ketQua().querySelector("p")!.textContent).toBe("Cộng thử C: bếp thiếu từ 10 lên 15 (+5).");
+    const bep = screen.getByRole("region", { name: "Bếp cần làm" }).textContent;
+    expect(bep).toContain("tổng thiếu từ 10 lên 15 (+5)");
+    expect(bep).toMatch(/Nhiều nhân còn thiếu:.*6 bánh cuốn thịt băm/);
+  });
   it("VDB-04 A1, A3: bàn bỏ quên — dòng đỏ ở đầu Từng bàn chạm là tới thẻ, thẻ khung đỏ; 12 cái của nó không vào thanh còn thiếu, Bếp cần làm, Bàn đang phục vụ", async () => {
     const cu = new Date(Date.parse(data.read_at) - 13 * 86_400_000).toISOString();
     const quen = { ...phien(3, "serving", "03", [thu("Bánh cuốn", "Mộc nhĩ", { ordered: 12, served: 0, missing: 12 })]), first_ordered_at: cu };

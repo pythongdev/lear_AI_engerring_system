@@ -26,6 +26,7 @@ sql:
       - internal/menu/sql/doi_ten
       - internal/menu/sql/doi_gia_thanh_phan
       - internal/menu/sql/doi_phu_thu
+      - internal/menu/sql/doi_ten_lua_chon
       - internal/menu/sql/ngung_ban
       - internal/menu/sql/ban_lai
       - internal/menu/sql/moc_ngung_ban

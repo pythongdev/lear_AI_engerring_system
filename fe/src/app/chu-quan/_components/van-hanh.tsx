@@ -10,7 +10,7 @@ import { useApi } from "@/lib/api/provider";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { BaoMatKetNoi, TinHieuProvider, useTrangThaiTinHieu } from "@/lib/realtime/tin-hieu";
 import { chiaBoQuen, type Muc } from "./buoc-ban";
-import { banhNhanLa, cotVanHanh } from "./cot-van-hanh";
+import { banhNhanLa, cotVanHanh, demBanh } from "./cot-van-hanh";
 import { cauChuaCong, cauSo, cong, cotTongThieu, gio, gioPhut, gonTheo, thuCot, type CotHienThi } from "./dem-ban";
 import { NganChonSo } from "./dem-ra";
 import { useBangVanHanh, useHangChoChuQuan, donChoChac, loiVanHanh, type BangVanHanh, type HangChoChuQuan } from "./du-lieu-van-hanh";
@@ -50,13 +50,14 @@ function BepCanLam({ data, boQuen, serving, waiting, thu, chon, doi }: { data: B
   const tatCa = serving.flatMap((p) => p.items);
   const dangRa = serving.filter((p) => cong(p.items, "missing") > 0);
   const truoc = (c: CotHienThi) => cong(thuCot(tatCa, c), "missing");
-  const tong = (f: (c: CotHienThi) => number) => cotTongThieu.reduce((n, c) => n + f(c), 0);
+  // Cộng bằng `demBanh`, không cộng năm ô: bánh có nhân chưa có ô riêng (nhân mới, nhân đổi tên) vẫn phải nằm trong tổng.
+  const tongTruoc = demBanh(tatCa, "missing"), tongThem = demBanh(thu.flatMap((t) => t.items), "missing");
   const them = (ts: ThuThem[]) => (c: CotHienThi) => cong(thuCot(ts.flatMap((t) => t.items), c), "missing");
   const soBanRa = new Set([...dangRa.map((p) => `p${p.table_session_id}`), ...thu.map((t) => t.ban)]).size;
   const trung = new Map<string, number>();
   for (const i of thuCot(tatCa, "Trứng")) if (i.missing > 0) { const loai = cotVanHanh(i).dong.toLowerCase(); trung.set(loai, (trung.get(loai) ?? 0) + i.missing); }
   const nhieu = serving.map((p) => {
-    const x = cotTongThieu.map((c) => { const n = cong(thuCot(p.items, c).filter((i) => i.extra_filling), "missing"); return n ? `${n} ${c.toLowerCase()}` : ""; }).filter(Boolean);
+    const x = cotTongThieu.map((c) => { const n = cong(thuCot(p.items, c).filter((i) => i.extra_filling), "missing"); return n ? `${n} ${c.toLowerCase()}` : ""; }).concat(gonTheo(banhNhanLa(p.items).filter((i) => i.extra_filling), "missing")).filter(Boolean);
     return x.length ? `${nhanBan(p)}: ${x.join(", ")}` : "";
   }).filter(Boolean);
   const hang = (nhan: ReactNode, f: (c: CotHienThi) => number, lop = "", dau = "") => <div className={`ss-row ${lop}`} role="row">
@@ -73,7 +74,7 @@ function BepCanLam({ data, boQuen, serving, waiting, thu, chon, doi }: { data: B
         {hang(<><b>Trước khi cộng</b><small>{dangRa.length} bàn</small></>, truoc)}
         {thu.map((t) => <Fragment key={t.k}>{hang(<><b>Thêm {t.hang}</b>{t.phu && <small>{t.phu}</small>}</>, them([t]), "ss-add", "+")}</Fragment>)}
       </div>
-      <p className="ss-note">Nếu nhận {thu.map((t) => t.ten).join(", ")}: <b>{soBanRa}</b> bàn cùng ra món, tổng thiếu từ <b>{tong(truoc)}</b> lên <b>{tong(truoc) + tong(them(thu))}</b> (+{tong(them(thu))}).</p>
+      <p className="ss-note">Nếu nhận {thu.map((t) => t.ten).join(", ")}: <b>{soBanRa}</b> bàn cùng ra món, tổng thiếu từ <b>{tongTruoc}</b> lên <b>{tongTruoc + tongThem}</b> (+{tongThem}).</p>
     </div>}
     {waiting.length > 0 && <div className="vh-bep-thu">
       <p>Thử thêm bàn sắp phục vụ</p>
@@ -88,7 +89,7 @@ function BepCanLam({ data, boQuen, serving, waiting, thu, chon, doi }: { data: B
     {trung.size > 0 && <p className="vh-bep-ghi"><b>Trứng còn thiếu:</b> {[...trung].map(([loai, n]) => `${loai} ${n}`).join(" · ")}</p>}
     {nhanLa && <p className="vh-bep-ghi"><b>Khác còn thiếu:</b> {nhanLa}</p>}
     {nhieu.length > 0 && <p className="vh-bep-ghi"><b>Nhiều nhân còn thiếu:</b> {nhieu.join(" · ")}</p>}
-    {!coGi && <p className="vh-muted">{tong(truoc) ? "Chưa có bàn sắp phục vụ để thử thêm." : "Bếp không thiếu gì."}</p>}
+    {!coGi && <p className="vh-muted">{tongTruoc ? "Chưa có bàn sắp phục vụ để thử thêm." : "Bếp không thiếu gì."}</p>}
   </section>;
 }
 // VH-15: chip một dòng cho mỗi thứ trong cột — Trứng tách tái/chín, Khác ghi tên thứ (Giò) — để nhãn và số không vỡ dòng.

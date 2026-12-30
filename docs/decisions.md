@@ -11432,6 +11432,9 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
     nhân, đóng nốt chỗ hở ghi ở điểm 2: món nhận nhân mà chỉ mang nhóm khác thì bị từ chối. Nhóm mở ra nhóm khác thì phải gỡ cùng nhau. Gắn lại nhóm thì mức phụ thu combo từng đặt cho nó có hiệu lực lại, và trang Combo nói rõ
     lúc nó đang không tính. Dòng cuối cùng do database giữ lúc COMMIT.
 12. **Đổi tên lựa chọn** như đổi tên món. **Đổi lựa chọn mặc định** chờ **U-178**. (`SMN-18`)
+    **Thêm khi thi công (Claude suy ra, 2026-12-30, `SMN-18`):** màn bếp xếp ô bánh theo tên nhân đã chụp trên đơn, nên đổi tên *Thịt*, *Mộc nhĩ*, *Chay* là
+    bánh ấy rời ô riêng sang phần *Khác*, dưới tên mới. Máy không chặn mà nói trước khi lưu; mọi con số tổng đếm bằng `demBanh` nên không hụt. Muốn ô đi theo
+    nhân sau khi đổi tên thì dòng của bảng phục vụ phải mang mã lựa chọn, là việc khác.
 
 **Why:** bắt khai đủ ngay lúc tạo thì không có khoảng thời gian nào món bán được mà bếp hay két chưa biết. Dùng lại mốc ngừng và mốc ẩn cho *chưa bán* thì không chỗ đọc nào có thể quên trạng thái mới. Suy lời nhắc từ vết thì hai
 trang không thể nói khác nhau về một combo.

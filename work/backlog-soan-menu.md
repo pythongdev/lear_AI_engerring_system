@@ -563,6 +563,26 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 
 **Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-08; A3, A4 chờ U-178. Người khác duyệt. **Nhận việc.**
 
+**Bằng chứng A1, A2** (2026-12-30, Claude; A3, A4 còn chờ U-178 nên việc chưa tick):
+- A1 — cửa `PUT /menu-options/{menu_option_id}` (`menu/doi_ten_lua_chon`). `TestI009_DoiTenLuaChonDonCuGiuTen`: cùng một combo đặt trước và sau khi đổi, đơn cũ giữ tên cũ, đơn mới và bảng Vận hành mang tên mới, tổng tiền bằng nhau. Trình duyệt: đổi *Thịt* thành *Thịt băm* thì `GET /menu` có tên mới, hết tên cũ; 320, 390, 1360 px sáng và tối không tràn, không chữ hay nút dưới ngưỡng.
+- A2 — trùng tên, kể cả trùng lựa chọn đã ẩn, trả `409 menu_option_name_taken`, trang báo ở ô *Tên lựa chọn* (`topping.test.tsx`).
+- A2, những chỗ trong `fe/src/` nhận nhân theo tên:
+
+| Chỗ | Đổi tên thì sao | Xử lý |
+|---|---|---|
+| `chu-quan/_components/cot-van-hanh.ts` (*Thịt*, *Mộc nhĩ*, *Chay*), dùng ở Vận hành và trang theo dõi của khách | bánh rời ô riêng, sang *Khác* với tên mới | nói trước ở ngăn đổi tên |
+| `luc-nay.tsx` `loaiThu` (*Quản lý hôm nay*) | bánh bị đếm vào *khác*, số bánh thiếu **hụt** | **sửa**: vẫn là bánh · `luc-nay.test.tsx` |
+| `viec-tiep-theo.tsx`, `van-hanh.tsx` (tổng khi cộng thử) | cộng năm ô nên tổng **hụt** | **sửa**: đếm bằng `demBanh` · `van-hanh.test.tsx` |
+| `van-hanh.tsx` (*Nhiều nhân còn thiếu*) | dòng ấy **thiếu** bánh nhân đổi tên | **sửa**: thêm phần nhân lạ · `van-hanh.test.tsx` |
+| `dem-ban.tsx`, `tung-ban.tsx`, `ban/_components/theo-doi-mon.tsx` | ô riêng hết số, có dòng riêng cho nhân lạ, tổng đủ | có sẵn từ `VDB-01` |
+| `components/shared/bo-soan-mon.tsx` (*Thịt*, *Mộc nhĩ*), `thuc-don-khach.tsx`, `lua-chon-the.tsx`, `yeu-thich/dung-dia.tsx` | cách chọn *nửa thịt nửa mộc nhĩ* của combo biến mất, chọn từng nhân vẫn được; khách đang chọn cách ấy đúng lúc đổi tên thì combo thêm vào ra **toàn mộc nhĩ** | nói trước ở ngăn đổi tên; **sửa**: `chiaNhan` theo lựa chọn khách đang thấy · `bo-soan-mon.test.ts` |
+| Một bàn có lượt gọi trước và lượt gọi sau khi đổi tên | hai lượt chung một dòng theo mã lựa chọn, số đủ; cả dòng mang **một** tên, tên đứng trước theo thứ tự chữ, tới khi bàn đóng | để nguyên, chỉ kéo dài một lượt bàn |
+| `components/shared/du-lieu-san-xuat.ts` (`tenHang`), màn sản xuất ở quầy | tra tên theo mã ở menu hiện tại nên việc của đơn cũ cũng hiện tên mới ngay, số không đổi | để nguyên, bếp và quầy cùng gọi một tên |
+| *Thường*, *Nhiều nhân* của nhóm *Lượng nhân* (`thuc-don/`, `thuc-don-khach.tsx`, `yeu-thich/lua-chon.tsx`) | khách thấy đúng tên mới thay cho chữ *Vừa*, *Nhiều* | không cần; backend nhận *nhiều nhân* theo **tên nhóm** và mặc định, không theo tên lựa chọn |
+| `components/shared/dem-thanh-phan.ts`, `chia-nhan.tsx` | theo tên nhóm *Nhân*, mà tên nhóm không đổi được | không ảnh hưởng |
+
+**Duyệt A1, A2** (2026-12-30, subagent `duyet`): nhập được. Tìm ra ca *Mộc nhĩ và thịt* đang chọn lúc đổi tên và lời nhắc thiếu khi nhân chuyển sang ô riêng khác; cả hai đã sửa kèm test.
+
 <a id="smn-19"></a>
 ## SMN-19 — Nghiệm thu bốn trang soạn menu
 

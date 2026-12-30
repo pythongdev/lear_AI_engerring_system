@@ -48,11 +48,13 @@ export function coHonHop(combo: Combo) {
 }
 export function chiaNhan(combo: Combo, ids: number[], honHop: boolean) {
   const portions = soSuat(combo, 1);
+  // Chủ quán đổi tên nhân lúc khách đang mở menu thì cách chia nửa nửa hết hiệu lực: theo lựa chọn khách đang thấy (SMN-18).
+  const chia = honHop && coHonHop(combo);
   let conThit = Math.ceil(portions.filter((p) => nhanRieng(p.mon, "Thịt") !== undefined).length / 2);
   return portions.map((p) => {
     let chon = ids;
     const nhan = p.mon.option_groups.find((g) => g.option_group_name === "Nhân");
-    if (honHop && nhan) {
+    if (chia && nhan) {
       const ma = nhanRieng(p.mon, conThit-- > 0 ? "Thịt" : "Mộc nhĩ");
       chon = [...ids.filter((id) => !nhan.options.some((o) => o.menu_option_id === id)), ...(ma === undefined ? [] : [ma])];
     }

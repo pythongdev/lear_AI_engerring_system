@@ -31,6 +31,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.PUT("/menu-items/:menu_item_id/image", h.capNhatAnh)
 	r.GET("/menu-items/:menu_item_id/image", h.docAnh)
 	r.PUT("/menu-components/:menu_component_id/base-price", h.doiGiaThanhPhan)
+	r.PUT("/menu-options/:menu_option_id", h.doiTenLuaChon)
 	r.PUT("/menu-options/:menu_option_id/surcharge", h.doiPhuThu)
 	r.PUT("/menu-items/:menu_item_id/components/:menu_component_id", h.suaThanhPhan)
 	r.POST("/menu-items/:menu_item_id/discontinuation", h.ngungBan)
@@ -483,6 +484,31 @@ func (h handler) doiTenMon(c *gin.Context) {
 		return
 	}
 	out, e := h.svc.DoiTenMon(c.Request.Context(), nguoi(c), id, p.Name, p.Reason)
+	traVe(c, e, out)
+}
+
+func (h handler) doiTenLuaChon(c *gin.Context) {
+	id, ok := docID(c, "menu_option_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		Name   string `json:"name"`
+		Reason string `json:"reason"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	p.Name = strings.TrimSpace(p.Name)
+	p.Reason = strings.TrimSpace(p.Reason)
+	if p.Name == "" {
+		saiTruong(c, "name")
+		return
+	}
+	if !coLyDo(c, p.Reason) {
+		return
+	}
+	out, e := h.svc.DoiTenLuaChon(c.Request.Context(), nguoi(c), id, p.Name, p.Reason)
 	traVe(c, e, out)
 }
 

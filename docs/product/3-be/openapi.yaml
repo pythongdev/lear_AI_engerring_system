@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.183.0
+  version: 0.184.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6814,6 +6814,70 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           description: Không tồn tại (menu_component_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi hệ thống (internal_error).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-options/{menu_option_id}:
+    put:
+      operationId: renameMenuOption
+      tags:
+        - menu
+      summary: Đổi tên lựa chọn, có lý do (ADR-190 điểm 12)
+      description: Lượt gọi sau mang tên mới; đơn đã gọi giữ tên cũ. Mức cộng, mức trong combo và mặc định không đổi.
+      parameters:
+        - name: menu_option_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuOptionRename'
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuOptionIdentity'
+        '400':
+          description: Yêu cầu sai hình (invalid_request).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập (unauthenticated).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Chỉ chủ quán (owner_only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tồn tại (menu_option_not_found).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: menu_option_name_taken — nhóm đã có lựa chọn cùng tên, kể cả lựa chọn đã ẩn.
           content:
             application/json:
               schema:
@@ -15639,6 +15703,29 @@ components:
           maxLength: 500
           type: string
           minLength: 1
+    MenuOptionRename:
+      type: object
+      required: [name, reason]
+      properties:
+        name:
+          maxLength: 100
+          type: string
+          minLength: 1
+        reason:
+          maxLength: 500
+          type: string
+          minLength: 1
+          pattern: '\S'
+    MenuOptionIdentity:
+      type: object
+      required: [menu_option_id, name]
+      additionalProperties: false
+      properties:
+        menu_option_id:
+          type: integer
+          format: int64
+        name:
+          type: string
     MenuItemCreate:
       type: object
       description: >-

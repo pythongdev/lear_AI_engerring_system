@@ -25,6 +25,8 @@ describe("phép đếm trên số backend trả", () => {
   it("xếp loại bằng cotVanHanh; thứ lạ giữ tên đã chụp, không bị bỏ", () => {
     expect(loaiThu(thu("Bánh cuốn", 1, { nhan: "Thịt + mộc nhĩ" }))).toMatchObject({ nhom: "banh", ten: "Bánh mộc nhĩ" });
     expect(loaiThu(thu("Bánh cuốn", 1, { nhan: "Thịt", extra_filling: true }))).toMatchObject({ nhom: "banh", ten: "Bánh thịt nhiều nhân" });
+    // SMN-18: chủ quán đổi tên một nhân thì bánh ấy vẫn là bánh.
+    expect(loaiThu(thu("Bánh cuốn", 1, { nhan: "Thịt băm" }))).toMatchObject({ nhom: "banh", ten: "Bánh cuốn Thịt băm" });
     expect(loaiThu(thu("Trứng Vàng", 1))).toMatchObject({ nhom: "trung", ten: "Trứng vàng" });
     expect(loaiThu(thu("Giò", 1))).toMatchObject({ nhom: "gio", ten: "Giò" });
     expect(loaiThu(thu("Món đổi tên", 1))).toMatchObject({ nhom: "khac", ten: "Món đổi tên" });

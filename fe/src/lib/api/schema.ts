@@ -3746,6 +3746,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/menu-options/{menu_option_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Đổi tên lựa chọn, có lý do (ADR-190 điểm 12)
+         * @description Lượt gọi sau mang tên mới; đơn đã gọi giữ tên cũ. Mức cộng, mức trong combo và mặc định không đổi.
+         */
+        put: operations["renameMenuOption"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/menu-options/{menu_option_id}/surcharge": {
         parameters: {
             query?: never;
@@ -8783,6 +8803,15 @@ export interface components {
         MenuItemRename: {
             name: string;
             reason: string;
+        };
+        MenuOptionRename: {
+            name: string;
+            reason: string;
+        };
+        MenuOptionIdentity: {
+            /** Format: int64 */
+            menu_option_id: number;
+            name: string;
         };
         /** @description Tạo món đủ để bán ngay trong một giao dịch (ADR-190 điểm 2). Mỗi thành phần hoặc dùng lại thứ đang có, hoặc tạo mới kèm trạm; option_group_ids gắn cùng lúc. Có phần nhận nhân mà không gửi nhóm nào, hay gửi nhóm chỉ hiện sau một lựa chọn mà thiếu nhóm chứa lựa chọn ấy, trả invalid_request ở option_group_ids. Danh mục phải đang hiện. Giá món do gia.Tinh tính từ thành phần. */
         MenuItemCreate: {
@@ -18799,6 +18828,86 @@ export interface operations {
             };
             /** @description Không tồn tại (menu_component_not_found). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Lỗi hệ thống (internal_error). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    renameMenuOption: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                menu_option_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuOptionRename"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuOptionIdentity"];
+                };
+            };
+            /** @description Yêu cầu sai hình (invalid_request). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Chưa đăng nhập (unauthenticated). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Chỉ chủ quán (owner_only). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Không tồn tại (menu_option_not_found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description menu_option_name_taken — nhóm đã có lựa chọn cùng tên, kể cả lựa chọn đã ẩn. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

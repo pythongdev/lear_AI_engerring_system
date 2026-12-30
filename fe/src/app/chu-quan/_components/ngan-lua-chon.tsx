@@ -5,25 +5,30 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
+import { cotVanHanh } from "./cot-van-hanh";
 import { CacLanDoiGia } from "./cac-lan-doi-gia";
 import type { ApiFailure } from "@/lib/api/client";
 import { KeoTheoPhuThu, useHoiLaiGia } from "./doi-gia-keo-theo";
 import { useCombo } from "./du-lieu-danh-muc-combo";
-import { loiTopping, oLoiTopping, useAnLuaChon, useDoiMuc, useThemLuaChon, type LuaChonTopping, type NhomTopping } from "./du-lieu-topping";
+import { loiTopping, oLoiTopping, useAnLuaChon, useDoiMuc, useDoiTenLuaChon, useThemLuaChon, type LuaChonTopping, type NhomTopping } from "./du-lieu-topping";
 import { FormPhan, OChu, type Hong, type LoiO } from "./form-phan";
 import { vienRo } from "./khung-trang";
 
 const hong = (f: ApiFailure): Hong => ({ o: oLoiTopping(f), loi: loiTopping(f) });
 const laTien = (s: string) => /^\d+$/.test(s.trim()) && Number.isSafeInteger(Number(s));
 const loiTien = "Ghi số đồng, từ 0 trở lên.";
+/** Màn bếp xếp ô bánh theo tên nhân đã chụp trên đơn, nên đổi tên là đổi ô; số không mất. */
+const oBep = (nhom: string, ten: string) => cotVanHanh({ component_name: "Bánh cuốn", options: [{ option_group_name: nhom, option_name: ten }] }).cot;
+const NHAN_HON_HOP = ["Thịt", "Mộc nhĩ"];
 type Chung = { dong: () => void; bao: (chu: string) => void };
 
 export function NganLuaChon({ o, nhom, tinhTien, dong, bao }: { o: LuaChonTopping; nhom: NhomTopping; tinhTien: boolean } & Chung) {
   const dangHien = o.hidden_at === null;
-  const doi = useDoiMuc(o.menu_option_id), an = useAnLuaChon(o.menu_option_id, dangHien);
+  const doi = useDoiMuc(o.menu_option_id), an = useAnLuaChon(o.menu_option_id, dangHien), doiTen = useDoiTenLuaChon(o.menu_option_id);
   const giu = useGiuPhanDangGhi();
-  const [mo, setMo] = useState<"muc" | "an">(tinhTien && dangHien ? "muc" : "an");
+  const [mo, setMo] = useState<"muc" | "an" | "ten">(tinhTien && dangHien ? "muc" : "an");
   const [muc, setMuc] = useState(String(o.surcharge_vnd));
+  const [ten, setTen] = useState(o.name);
   const hoiLai = useHoiLaiGia(o.surcharge_vnd, muc);
   const roi = () => giu.thu(dong);
   useNutLuiDong(true, roi);
@@ -36,6 +41,12 @@ export function NganLuaChon({ o, nhom, tinhTien, dong, bao }: { o: LuaChonToppin
     if (!r.ok) return hong(r.failure);
     xong(`Đã đổi mức cộng của ${o.name}.`);
   }
+  const xetTen = (): LoiO => !ten.trim() ? { name: "Nhập tên lựa chọn." } : ten.trim() === o.name ? { name: "Vẫn là tên cũ, chưa đổi gì." } : {};
+  async function guiTen(reason: string): Promise<Hong | void> {
+    const r = await doiTen.mutateAsync({ name: ten.trim(), reason });
+    if (!r.ok) return hong(r.failure);
+    xong(`Đã đổi tên ${o.name} thành ${r.data.name}.`);
+  }
   async function guiAn(reason: string): Promise<Hong | void> {
     const r = await an.mutateAsync({ reason });
     if (!r.ok) return hong(r.failure);
@@ -47,7 +58,13 @@ export function NganLuaChon({ o, nhom, tinhTien, dong, bao }: { o: LuaChonToppin
       {hoiLai.khoi}<KeoTheoPhuThu luaChonId={o.menu_option_id} /></>}</FormPhan>}
     {mo === "an" && !(dangHien && o.is_default) && <FormPhan ten={`${dangHien ? "Ẩn" : "Bật lại"} ${o.name}`} nut={dangHien ? "Ẩn lựa chọn" : "Bật lại"} chiBamNut={dangHien} gui={guiAn} thoi={thoi}>{() =>
       <p>{dangHien ? "Khách không chọn được lựa chọn này nữa. Đơn cũ giữ nguyên." : "Khách chọn lại được lựa chọn này, với mức cộng đang ghi."}</p>}</FormPhan>}
-    {dangHien && (o.is_default ? <p className="text-muted-foreground">Đang là mặc định nên không ẩn được.</p>
+    {mo === "ten" && <FormPhan ten={`Đổi tên ${o.name}`} nut="Lưu tên" cacO={["name"]} xet={xetTen} gui={guiTen} thoi={thoi}>{(loi) => <>
+      <OChu nhan="Tên lựa chọn" o="name" loi={loi} value={ten} onChange={(e) => setTen(e.target.value)} />
+      <p className="text-sm text-muted-foreground">Khách, bếp và quầy thấy tên mới từ lượt gọi sau. Đơn cũ giữ tên cũ, mức cộng không đổi.</p>
+      {nhom.chooses_filling && oBep(nhom.name, o.name) !== "Khác" && oBep(nhom.name, ten.trim()) !== oBep(nhom.name, o.name) && <p className="rounded-xl bg-muted p-3">Bảng Vận hành và trang theo dõi của khách có ô riêng cho {o.name}. Đổi tên thì bánh nhân này {oBep(nhom.name, ten.trim()) === "Khác" ? "rời ô ấy và được gọi bằng tên mới" : `chuyển sang ô ${oBep(nhom.name, ten.trim())}`}, số vẫn đủ.{NHAN_HON_HOP.includes(o.name) && " Combo cũng mất cách chọn chia sẵn nửa thịt nửa mộc nhĩ."}</p>}</>}</FormPhan>}
+    {mo !== "ten" && <div className="flex items-center justify-between gap-3 border-t pt-3 first:border-t-0 first:pt-0"><p className="font-medium">Tên chưa đúng?</p>
+      <Button variant="outline" className="min-h-11" aria-label={`Đổi tên ${o.name}`} onClick={() => giu.thu(() => setMo("ten"))}>Đổi tên</Button></div>}
+    {mo !== "ten" && dangHien && (o.is_default ? <p className="text-muted-foreground">Đang là mặc định nên không ẩn được.</p>
       : mo === "muc" && <div className="flex items-center justify-between gap-3 border-t pt-3"><p className="font-medium">Hết hàng, hay không bán nữa?</p>
         <Button variant="outline" className="min-h-11 text-destructive" aria-label={`Ẩn ${o.name}`} onClick={() => giu.thu(() => setMo("an"))}>Ẩn</Button></div>)}
     {mo === "muc" && <CacLanDoiGia loai="option" id={o.menu_option_id} />}

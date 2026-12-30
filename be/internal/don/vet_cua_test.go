@@ -316,6 +316,13 @@ var cacCaVet = []caVet{
 			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-options/%d/surcharge", id), map[string]any{"surcharge_vnd": 2000, "reason": "đổi phụ thu kiểm vết"})
 		}}
 	}},
+	{"menu/doi_ten_lua_chon", func(t *testing.T, c canh) dichVet {
+		group := c.id(t, "INSERT INTO shop.option_group(name) VALUES ($1) RETURNING id", t.Name())
+		id := c.id(t, "INSERT INTO shop.menu_option(option_group_id,name,surcharge_vnd) VALUES ($1,'cũ',0) RETURNING id", group)
+		return dichVet{"menu_option", id, c.chu, "name", "cũ", "mới", func() {
+			c.suaMenu(t, c.chu, "PUT", fmt.Sprintf("/menu-options/%d", id), map[string]any{"name": " mới ", "reason": "đổi tên lựa chọn kiểm vết"})
+		}}
+	}},
 	{"menu/doi_ten", func(t *testing.T, c canh) dichVet {
 		cu, moi := "test-cũ · "+t.Name(), "test-mới · "+t.Name()
 		// Món đã ngừng bán: không có thành phần nên không được lọt vào GET /menu của các test sau.

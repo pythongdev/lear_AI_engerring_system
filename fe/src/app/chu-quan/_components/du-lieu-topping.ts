@@ -33,6 +33,12 @@ export function useThemLuaChon(option_group_id: number) {
     params: { path: { option_group_id } }, body,
   })));
 }
+export function useDoiTenLuaChon(menu_option_id: number) {
+  const api = useApi();
+  return useGhiTopping((body: KieuTopping["MenuOptionRename"]) => call(api.PUT("/menu-options/{menu_option_id}", {
+    params: { path: { menu_option_id } }, body,
+  })));
+}
 export function useDoiMuc(menu_option_id: number) {
   const api = useApi();
   return useGhiTopping((body: KieuTopping["OptionSurchargeChange"]) => call(api.PUT("/menu-options/{menu_option_id}/surcharge", {
