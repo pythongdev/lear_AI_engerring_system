@@ -297,7 +297,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 **Bằng chứng (2026-12-30, Claude Code):**
 - A1 — `db/seed/bai-hoc-goi-y.sql`, chạy bằng `make bai-hoc-goi-y`; test là khối *bài học gợi ý* trong `scripts/db-check.sh`: nạp đủ 27 bài, sửa một bài, ẩn một bài, chạy lại thì mọi dòng giữ nguyên; chưa có chủ quán thì dừng và nói rõ. Đổi file nạp cho đè bài cũ, dựng lại bài ẩn, sinh dấu ngẫu nhiên hay bỏ kiểm chủ quán thì test đỏ. Trên database dùng thử, 27 bài đọc ra khớp từng chữ với `BAI0`.
 - A2 — cùng khối ấy: bài nào mang mã video thì đỏ. Ba chỗ *(Bạn điền … vào đây.)* còn nguyên.
-- A3 — lệnh đã chạy trên database dùng thử; **còn chờ** chủ repo chạy trên database thật rồi mở trang Đào tạo.
+- A3 — chủ repo chạy lệnh trên database thật ngày 2026-12-30: *nạp 27 bài, bỏ qua 0 bài*, mở trang Đào tạo và báo *"đã thấy đủ 27 bài"*.
 
 <a id="dtn-10"></a>
 ## DTN-10 — Nghiệm thu bài học và hồ sơ
