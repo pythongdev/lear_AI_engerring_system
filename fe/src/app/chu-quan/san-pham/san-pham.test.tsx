@@ -94,14 +94,16 @@ function bangGia(id: number): PriceQuote {
   return { lines: [line], total_vnd: line.line_total_vnd };
 }
 
-// SMN-05: hai combo đang hiện và một combo đã ẩn cùng có Bánh cuốn trứng.
-const comboMau: components["schemas"]["MenuComboList"] = { combos: [[1, null], [2, null], [3, "2026-12-01T01:00:00Z"]].map(([id, an]) => ({
-  menu_combo_id: Number(id), name: `Combo ${id}`, price_vnd: 30000, image_url: null, person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z",
-  hidden_at: an as string | null, hidden_by_person_id: null, hidden_by_name: null,
-  items: [{ menu_item_id: 11, item_name: "Bánh cuốn trứng", quantity: 1 }] as never })) };
+// Combo 1 đang bán, Combo 2 còn vướng Giò đang ngừng, Combo 3 đã ẩn: cả ba có Bánh cuốn trứng. Combo 4 có Bánh cuốn thịt và Giò, đều ngừng.
+const monCombo = (id: number, item_name: string, discontinued = false) => ({ menu_item_id: id, item_name, quantity: 1, discontinued, surcharges: [] });
+const comboMau: components["schemas"]["MenuComboList"] = { combos: ([
+  [1, null, [monCombo(11, "Bánh cuốn trứng")]], [2, null, [monCombo(11, "Bánh cuốn trứng"), monCombo(30, "Giò", true)]],
+  [3, "2026-12-01T01:00:00Z", [monCombo(11, "Bánh cuốn trứng")]], [4, null, [monCombo(10, "Bánh cuốn thịt", true), monCombo(30, "Giò", true)]],
+] as const).map(([id, an, items]) => ({ menu_combo_id: id, name: `Combo ${id}`, price_vnd: 30000, image_url: null, person_id: 1, person_name: "Chủ",
+  created_at: "2026-10-16T01:00:00Z", hidden_at: an, hidden_by_person_id: null, hidden_by_name: null, items: [...items] })) };
 
 type TraLoi = { status: number; body?: unknown };
-function moTrang(tl: { combo?: TraLoi; doc?: (lan: number) => TraLoi; menu?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
+function moTrang(tl: { combo?: TraLoi; gio?: { accepting_orders: boolean; reason: string | null }; doc?: (lan: number) => TraLoi; menu?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLoi } = {}) {
   let lan = 0;
   let lanMenu = 0;
   return voiBackend(<Page />, (g) => {
@@ -114,6 +116,7 @@ function moTrang(tl: { combo?: TraLoi; doc?: (lan: number) => TraLoi; menu?: (la
       return tl.menu ? tl.menu(lanMenu) : { status: 200, body: menuMau };
     }
     if (g.method === "GET" && g.path === "/menu-combos") return tl.combo ?? { status: 200, body: comboMau };
+    if (g.method === "GET" && g.path === "/order-intake/status") return { status: 200, body: { read_at: "2026-12-30T03:00:00Z", delivery_deferred: false, ...(tl.gio ?? { accepting_orders: true, reason: null }) } };
     if (g.method === "GET" && g.path === "/option-groups") return { status: 200, body: { option_groups: nhomMau } };
     if (g.method === "POST" && g.path === "/price-quotes") {
       return { status: 200, body: bangGia((g.body as { lines: { menu_item_id: number }[] }).lines[0].menu_item_id) };
@@ -136,7 +139,7 @@ async function moCapNhat(ten: string) {
   const ngung = await screen.findByRole("button", { name: /^Ngừng bán \d+$/ });
   if (!screen.queryByRole("button", { name: `Cập nhật ${ten}` })) fireEvent.click(ngung);
   fireEvent.click(await screen.findByRole("button", { name: `Cập nhật ${ten}` }));
-  return screen.findByRole("dialog", { name: `Cập nhật ${ten}` });
+  return screen.findByRole("dialog", { name: ten });
 }
 
 // SMN-05: mỗi món một dòng danh sách, chạm cả dòng là mở; trước đây là dòng bảng.
@@ -407,299 +410,184 @@ describe("trang sản phẩm — thêm món", () => {
   });
 });
 
-describe("trang sản phẩm — ngăn Cập nhật", () => {
-  it("mở ngăn Cập nhật của món đang bán không báo trùng key", async () => {
-    const loi = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      moTrang();
-      const ngan = await moCapNhat("Bánh cuốn trứng");
-      expect(await within(ngan).findByRole("form", { name: "Thêm thành phần" })).toBeTruthy();
-      expect(loi.mock.calls.filter((args) => args.some((arg) => typeof arg === "string" && arg.includes("same key"))))
-        .toEqual([]);
-    } finally {
-      loi.mockRestore();
-    }
-  });
-});
-
-describe("trang sản phẩm — đổi tên món", () => {
-  async function moDoiTen(ten: string) {
-    const ngan = await moCapNhat(ten);
-    return within(ngan).getByRole("form", { name: `Đổi tên ${ten}` });
+// SMN-06 (2026-12-30): sáu phần, mỗi lúc một biểu mẫu. Giữ các lời hứa cũ của ngăn Cập nhật (P4A-04, T-238, T-243, T-257): mọi lần sửa có lý do,
+// lời từ chối về đúng ô, bấm hai lần một lệnh, ghi xong đọc lại, không gửi giá món (I-013, I-018). Đổi giá gốc nay chỉ ở Menu & giá.
+describe("SMN-06 — mở một món", () => {
+  const trong = (ngan: HTMLElement, ten: string) => within(within(ngan).getByRole("region", { name: ten }));
+  async function moForm(mon: string, nut: string, form: string) {
+    const ngan = await moCapNhat(mon);
+    fireEvent.click(await within(ngan).findByRole("button", { name: nut }));
+    return { ngan, f: within(ngan).getByRole("form", { name: form }) };
   }
+  const moTen = (mon: string) => moForm(mon, "Sửa tên và danh mục", `Sửa tên và danh mục ${mon}`);
+  const luu = (f: HTMLElement, ten = "Lưu") => fireEvent.click(within(f).getByRole("button", { name: ten }));
 
-  it("tên cũ điền sẵn; thiếu lý do thì không gửi", async () => {
+  it("sáu phần chỉ để đọc, chưa có biểu mẫu nào; mở phần khác thì phần cũ đóng", async () => {
     const goi = moTrang();
-    const f = await moDoiTen("Bánh cuốn trứng");
-    expect((within(f).getByLabelText("Tên mới") as HTMLInputElement).value).toBe("Bánh cuốn trứng");
-    go(f, "Tên mới", "Bánh cuốn trứng gà");
-    go(f, "Lý do", "   ");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên" }));
-    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
-    expect(ghi(goi)).toEqual([]);
-  });
-
-  it("gửi tên và lý do tới đúng món, báo theo tên backend trả, đọc lại danh sách", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_item_id: 11, name: "Bánh cuốn trứng gà" } }) });
-    const f = await moDoiTen("Bánh cuốn trứng");
-    go(f, "Tên mới", "Bánh cuốn trứng gà");
-    go(f, "Lý do", "Ghi rõ trứng gà");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên" }));
-    expect(await screen.findByText("Đã đổi tên thành Bánh cuốn trứng gà.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{
-      method: "PUT", path: "/menu-items/11", body: { name: "Bánh cuốn trứng gà", reason: "Ghi rõ trứng gà" },
-    }]);
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-    await waitFor(() => expect(soLanDocGia(goi)).toBe(2));
-    // Lưu xong ngăn vẫn mở để cập nhật tiếp.
-    expect(screen.getByRole("dialog", { name: "Cập nhật Bánh cuốn trứng" })).toBeTruthy();
-  });
-
-  it("món ngừng bán vẫn đổi tên, chuyển danh mục được; có form bán lại thay form ngừng bán, không đổi giá ở đây", async () => {
-    const goi = moTrang();
-    const ngan = await moCapNhat("Bánh cuốn thịt");
-    expect(within(ngan).getByRole("form", { name: "Đổi tên Bánh cuốn thịt" })).toBeTruthy();
-    expect(within(ngan).getByRole("form", { name: "Chuyển danh mục Bánh cuốn thịt" })).toBeTruthy();
-    expect(within(ngan).queryByRole("form", { name: /^Ngừng bán/ })).toBeNull();
-    // T-243 (ADR-126 điểm 4): câu "Chưa có cách bán lại" nhường chỗ cho form Bán lại.
-    expect(within(ngan).getByRole("form", { name: "Bán lại Bánh cuốn thịt" })).toBeTruthy();
-    expect(ngan.textContent ?? "").not.toMatch(/Chưa có cách bán lại/);
-    expect(ngan.textContent ?? "").toMatch(/không đổi giá ở đây/);
-    expect(within(ngan).queryByRole("form", { name: /^Giá gốc/ })).toBeNull();
+    const ngan = await moCapNhat("Bánh cuốn trứng");
+    await waitFor(() => expect(within(ngan).getAllByRole("region").map((r) => r.getAttribute("aria-label")))
+      .toEqual(["Tên và danh mục", "Bếp làm", "Khách chọn", "Giá", "Trong 2 combo", "Ảnh"]));
+    expect(within(ngan).queryByRole("form")).toBeNull();
+    expect(trong(ngan, "Bếp làm").getByText(/3 × Bánh cuốn/).textContent).toMatch(/Tráng bánh, Gấp bánh, nhận nhân/);
+    expect(await trong(ngan, "Khách chọn").findByText("Nhân · Lượng nhân")).toBeTruthy();
+    expect(within(trong(ngan, "Giá").getByRole("list", { name: "Giá bán" })).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["Thịt35.000đ", "Chay30.000đ"]);
+    expect(trong(ngan, "Giá").getByRole("link", { name: /Đổi ở Menu/ }).getAttribute("href")).toBe("/chu-quan/menu-gia#mon-11");
+    fireEvent.click(within(ngan).getByRole("button", { name: "Sửa tên và danh mục" }));
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đổi ảnh" }));
+    expect(within(ngan).getAllByRole("form")).toHaveLength(1);
     expect(soLanThu(goi)).toBe(0);
   });
 
-  it("tên trùng (409): lỗi gắn ô Tên mới", async () => {
-    moTrang({ ghi: () => ({ status: 409, body: { code: "menu_item_name_conflict" } }) });
-    const f = await moDoiTen("Chả quế");
-    go(f, "Tên mới", "Bánh cuốn trứng");
-    go(f, "Lý do", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu tên" }));
-    await waitFor(() => expect(oSai(f, "Tên mới")).toBe("true"));
-    expect(f.textContent ?? "").toMatch(/trùng/);
-  });
-});
-
-describe("trang sản phẩm — chuyển danh mục", () => {
-  async function formDanhMuc(ten: string) {
-    const ngan = await moCapNhat(ten);
-    return within(ngan).getByRole("form", { name: `Chuyển danh mục ${ten}` });
-  }
-
-  it("chọn được danh mục khác đang hiện, theo thứ backend; chuyển cần lý do, thiếu thì không gửi", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: danhMuc(1, "Đồ uống", []) }) });
-    const f = await formDanhMuc("Bánh cuốn trứng");
-    const chon = within(f).getByLabelText("Danh mục mới") as HTMLSelectElement;
-    expect([...chon.options].filter((o) => o.value !== "").map((o) => [o.value, o.textContent])).toEqual([["1", "Đồ uống"]]);
-    fireEvent.change(chon, { target: { value: "1" } });
-    go(f, "Lý do chuyển", "   ");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu danh mục" }));
-    await waitFor(() => expect(oSai(f, "Lý do chuyển")).toBe("true"));
-    expect(ghi(goi)).toEqual([]);
-    go(f, "Lý do chuyển", "Xếp lại menu");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu danh mục" }));
-    expect(await screen.findByText("Đã chuyển Bánh cuốn trứng sang Đồ uống.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{
-      method: "PUT", path: "/menu-items/11/category", body: { menu_category_id: 1, reason: "Xếp lại menu" },
-    }]);
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  it("I018: đổi tên và danh mục một lần lưu, một lý do; ngăn còn mở, phần ấy ghi Đã lưu", async () => {
+    const goi = moTrang({ ghi: (g) => ({ status: 200, body: g.path.endsWith("/category") ? danhMuc(1, "Đồ uống", []) : { menu_item_id: 11, name: "Bánh cuốn trứng gà" } }) });
+    const { ngan, f } = await moTen("Bánh cuốn trứng");
+    expect((within(f).getByLabelText("Tên món") as HTMLInputElement).value).toBe("Bánh cuốn trứng");
+    expect([...(within(f).getByLabelText("Danh mục") as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(["Bánh cuốn", "Đồ uống"]);
+    go(f, "Tên món", "Bánh cuốn trứng gà"); go(f, "Danh mục", "1"); go(f, "Lý do", "   "); luu(f);
+    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true")); expect(ghi(goi)).toEqual([]);
+    go(f, "Lý do", " Xếp lại "); fireEvent.submit(f); fireEvent.submit(f);
+    expect((await trong(ngan, "Tên và danh mục").findByRole("status")).textContent).toBe("Đã lưu. Đã đổi tên thành Bánh cuốn trứng gà. Đã chuyển sang Đồ uống.");
+    expect(ghi(goi)).toEqual([
+      { method: "PUT", path: "/menu-items/11", body: { name: "Bánh cuốn trứng gà", reason: "Xếp lại" } },
+      { method: "PUT", path: "/menu-items/11/category", body: { menu_category_id: 1, reason: "Xếp lại" } }]);
+    expect(within(ngan).queryByRole("form")).toBeNull();
+    expect(soLanDoc(goi)).toBeGreaterThan(1); expect(soLanDocGia(goi)).toBeGreaterThan(1);
   });
 
-  it("món chưa xếp: xếp lần đầu không hỏi lý do, thân lệnh chỉ có menu_category_id", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: danhMuc(2, "Bánh cuốn", []) }) });
-    const f = await formDanhMuc("Chả quế");
-    expect(within(f).queryByLabelText("Lý do chuyển")).toBeNull();
-    const chon = within(f).getByLabelText("Danh mục mới") as HTMLSelectElement;
-    expect([...chon.options].filter((o) => o.value !== "").map((o) => o.value)).toEqual(["2", "1"]);
-    fireEvent.change(chon, { target: { value: "2" } });
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu danh mục" }));
-    expect(await screen.findByText("Đã chuyển Chả quế sang Bánh cuốn.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{ method: "PUT", path: "/menu-items/20/category", body: { menu_category_id: 2 } }]);
+  it("tên lưu rồi mà danh mục vừa bị ẩn: nói rõ vế nào xong, không báo đã lưu", async () => {
+    moTrang({ ghi: (g) => g.path.endsWith("/category") ? { status: 409, body: { code: "menu_category_hidden" } } : { status: 200, body: { menu_item_id: 11, name: "Tên mới" } } });
+    const { f } = await moTen("Bánh cuốn trứng");
+    go(f, "Tên món", "Tên mới"); go(f, "Danh mục", "1"); go(f, "Lý do", "thử"); luu(f);
+    expect((await within(f).findByRole("alert")).textContent).toMatch(/Đã đổi tên thành Tên mới\. Danh mục chưa chuyển\. .*không còn dùng được/);
   });
 
-  it("chưa chọn danh mục: không gửi, đánh dấu ô Danh mục mới", async () => {
-    const goi = moTrang();
-    const f = await formDanhMuc("Bánh cuốn trứng");
-    go(f, "Lý do chuyển", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu danh mục" }));
-    await waitFor(() => expect(oSai(f, "Danh mục mới")).toBe("true"));
-    expect(ghi(goi)).toEqual([]);
+  it("món chưa xếp: xếp lần đầu không hỏi lý do; chưa đổi gì thì không gửi; tên trùng về ô Tên món", async () => {
+    const goi = moTrang({ ghi: (g) => g.path.endsWith("/category") ? { status: 200, body: danhMuc(2, "Bánh cuốn", []) } : { status: 409, body: { code: "menu_item_name_conflict" } } });
+    const { ngan, f } = await moTen("Chả quế");
+    expect(within(f).getByText(/Chỉ cần lý do nếu món từng thuộc/)).toBeTruthy();
+    luu(f); expect((await within(f).findByRole("alert")).textContent).toBe("Chưa đổi gì."); expect(ghi(goi)).toEqual([]);
+    go(f, "Tên món", "Bánh cuốn trứng"); go(f, "Lý do", "thử"); luu(f);
+    await waitFor(() => expect(oSai(f, "Tên món")).toBe("true")); expect(f.textContent).toMatch(/trùng/);
+    go(f, "Tên món", "Chả quế"); go(f, "Lý do", ""); go(f, "Danh mục", "2"); luu(f);
+    await trong(ngan, "Tên và danh mục").findByText(/Đã chuyển sang Bánh cuốn/);
+    expect(ghi(goi).at(-1)).toEqual({ method: "PUT", path: "/menu-items/20/category", body: { menu_category_id: 2 } });
   });
 
-  it("danh mục đích vừa bị ẩn (409 menu_category_hidden): báo trong form và đọc lại danh sách", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_category_hidden" } }) });
-    const f = await formDanhMuc("Bánh cuốn trứng");
-    fireEvent.change(within(f).getByLabelText("Danh mục mới"), { target: { value: "1" } });
-    go(f, "Lý do chuyển", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu danh mục" }));
-    await waitFor(() => expect(f.textContent ?? "").toMatch(/không còn dùng được/));
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-  });
-});
-
-describe("trang sản phẩm — giá gốc thành phần", () => {
-  async function formGia(mon: string, thanhPhan: string) {
-    const ngan = await moCapNhat(mon);
-    return within(ngan).findByRole("form", { name: `Giá gốc ${thanhPhan}` });
-  }
-
-  it("liệt kê thành phần đọc qua tính thử với tổ hợp đầu của món", async () => {
-    const goi = moTrang();
-    const ngan = await moCapNhat("Bánh cuốn trứng");
-    expect(await within(ngan).findByRole("form", { name: "Giá gốc Bánh cuốn" })).toBeTruthy();
-    expect(within(ngan).getByRole("form", { name: "Giá gốc Trứng" })).toBeTruthy();
-    // SMN-03 A5: câu chung chung nhường chỗ cho tên món, tên combo ngay trong form.
-    expect(ngan.textContent ?? "").not.toMatch(/mọi món dùng chung thành phần này đổi giá theo/);
-    expect(await within(within(ngan).getByRole("form", { name: "Giá gốc Trứng" })).findByText("Đổi ngay")).toBeTruthy();
-    const thu = goi.filter((g) => g.path === "/price-quotes");
-    expect(thu).toHaveLength(1);
-    expect(thu[0].body).toEqual({ lines: [{ menu_item_id: 11, quantity: 1, option_ids: [51] }] });
-    // Giá gốc hiện tại điền sẵn đúng số backend trả.
-    const f = within(ngan).getByRole("form", { name: "Giá gốc Bánh cuốn" });
-    expect((within(f).getByLabelText("Giá gốc mới (đồng)") as HTMLInputElement).value).toBe("10000");
+  it("món từng ở danh mục đã ẩn (400 field=reason): lỗi về ô Lý do, điền rồi gửi kèm", async () => {
+    let lan = 0;
+    const goi = moTrang({ ghi: () => ++lan === 1 ? { status: 400, body: { code: "invalid_request", field: "reason" } } : { status: 200, body: danhMuc(2, "Bánh cuốn", []) } });
+    const { f } = await moTen("Chả quế");
+    go(f, "Danh mục", "2"); luu(f);
+    await waitFor(() => expect(oSai(f, "Lý do")).toBe("true"));
+    go(f, "Lý do", "xếp lại"); luu(f);
+    await waitFor(() => expect(ghi(goi).at(-1)?.body).toEqual({ menu_category_id: 2, reason: "xếp lại" }));
   });
 
-  it("gửi đúng giá gốc chủ quán gõ và lý do, không gửi giá món; xong thì đọc lại menu, danh sách và tính thử", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_component_id: 102, base_price_vnd: 6000 } }) });
-    const f = await formGia("Bánh cuốn trứng", "Trứng");
-    go(f, "Giá gốc mới (đồng)", "6000");
-    go(f, "Lý do đổi giá", "Trứng lên giá");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu giá" }));
-    expect(await screen.findByText("Đã đổi giá gốc Trứng.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{
-      method: "PUT", path: "/menu-components/102/base-price", body: { base_price_vnd: 6000, reason: "Trứng lên giá" },
-    }]);
-    await waitFor(() => expect(soLanDocGia(goi)).toBe(2));
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-    await waitFor(() => expect(soLanThu(goi)).toBe(2));
+  it("đổi số lượng: chỉ gửi phần đã đổi; đang giờ bán thì nhắc, ngoài giờ thì không; hỏng giữa chừng nói phần nào đã lưu", async () => {
+    let hong = true;
+    const goi = moTrang({ ghi: (g) => g.path.endsWith("/102") && hong ? { status: 404, body: { code: "menu_component_not_found" } } : { status: 200, body: {} } });
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Sửa số phần", "Đổi số lượng Bánh cuốn trứng");
+    expect(await within(f).findByText(/Quán đang bán/)).toBeTruthy();
+    go(f, "Số phần Bánh cuốn", "0"); go(f, "Lý do", "bớt"); luu(f);
+    await waitFor(() => expect(oSai(f, "Số phần Bánh cuốn")).toBe("true")); expect(ghi(goi)).toEqual([]);
+    go(f, "Số phần Bánh cuốn", "4"); go(f, "Số phần Trứng", "2"); luu(f);
+    expect((await within(f).findByRole("alert")).textContent).toMatch(/Đã lưu 4 × Bánh cuốn\. Chưa lưu Trứng\./);
+    hong = false;
+    go(f, "Số phần Bánh cuốn", "3"); luu(f);
+    await trong(ngan, "Bếp làm").findByText(/Đã lưu: 2 × Trứng/);
+    expect(ghi(goi)[0]).toEqual({ method: "PUT", path: "/menu-items/11/components/101", body: { quantity: 4, reason: "bớt" } });
+    cleanup();
+    moTrang({ gio: { accepting_orders: false, reason: "outside_selling_hours" } });
+    const { f: f2 } = await moForm("Bánh cuốn trứng", "Sửa số phần", "Đổi số lượng Bánh cuốn trứng");
+    await new Promise((r) => setTimeout(r, 30));
+    expect(within(f2).queryByText(/Quán đang bán/)).toBeNull();
   });
 
-  it("thiếu lý do, giá âm hoặc không nguyên: không gửi, đánh dấu đúng ô", async () => {
-    const goi = moTrang();
-    const f = await formGia("Bánh cuốn trứng", "Trứng");
-    go(f, "Giá gốc mới (đồng)", "6000");
-    go(f, "Lý do đổi giá", " ");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu giá" }));
-    await waitFor(() => expect(oSai(f, "Lý do đổi giá")).toBe("true"));
-    go(f, "Lý do đổi giá", "thử");
-    for (const sai of ["-1", "1500.5", "abc"]) {
-      go(f, "Giá gốc mới (đồng)", sai);
-      fireEvent.click(within(f).getByRole("button", { name: "Lưu giá" }));
-      await waitFor(() => expect(oSai(f, "Giá gốc mới (đồng)")).toBe("true"));
-    }
-    expect(ghi(goi)).toEqual([]);
+  it("SMN-01 A5: gắn thêm nhóm lựa chọn; nhóm đã gắn khoá, thiếu nhóm đi kèm thì nói phải gắn gì", async () => {
+    let lan = 0;
+    const goi = moTrang({ ghi: () => ++lan === 1 ? { status: 400, body: { code: "invalid_request", field: "option_group_ids" } } : { status: 201, body: { menu_item_id: 11, option_group_ids: [5, 6, 7] } } });
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Sửa khách chọn", "Khách chọn Bánh cuốn trứng");
+    expect((within(f).getByRole("checkbox", { name: /Nhân đã gắn/ }) as HTMLInputElement).disabled).toBe(true);
+    go(f, "Lý do", "thêm rau"); luu(f, "Lưu nhóm");
+    expect(await within(f).findByText("Tích ít nhất một nhóm.")).toBeTruthy(); expect(ghi(goi)).toEqual([]);
+    tich(f, "Rau"); luu(f, "Lưu nhóm");
+    expect(await within(f).findByText(/Gắn cả nhóm kia nữa/)).toBeTruthy();
+    luu(f, "Lưu nhóm");
+    await trong(ngan, "Khách chọn").findByText(/Đã gắn Rau/);
+    expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-items/11/option-groups", body: { option_group_ids: [7], reason: "thêm rau" } });
   });
 
-  it("lời từ chối có field base_price_vnd gắn ô Giá gốc mới", async () => {
-    moTrang({ ghi: () => ({ status: 400, body: { code: "invalid_request", field: "base_price_vnd" } }) });
-    const f = await formGia("Bánh cuốn trứng", "Trứng");
-    go(f, "Giá gốc mới (đồng)", "6000");
-    go(f, "Lý do đổi giá", "thử");
-    fireEvent.click(within(f).getByRole("button", { name: "Lưu giá" }));
-    await waitFor(() => expect(oSai(f, "Giá gốc mới (đồng)")).toBe("true"));
+  it("SMN-01 A5: thành phần chưa có trạm thì nói bếp không thấy, và gắn được; đơn dở chặn thì nói đợi", async () => {
+    let lan = 0;
+    const goi = moTrang({ doc: () => ({ status: 200, body: { categories: [danhMuc(2, "Bánh cuốn", [{ menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, components: coTram(11).map((c) => ({ ...c, station_codes: [] })) }])], uncategorized_items: [] } }),
+      ghi: () => ++lan === 1 ? { status: 409, body: { code: "menu_component_in_open_order" } } : { status: 201, body: { menu_component_id: 102, station_codes: ["quay"] } } });
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Gắn trạm Trứng", "Gắn trạm Trứng");
+    tich(f, "Đứng quầy"); go(f, "Lý do", "quên"); luu(f, "Lưu trạm");
+    expect((await within(f).findByRole("alert")).textContent).toMatch(/Đợi xong/);
+    luu(f, "Lưu trạm");
+    await trong(ngan, "Bếp làm").findByText(/Đã gắn trạm cho Trứng/);
+    expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-components/102/stations", body: { station_codes: ["quay"], reason: "quên" } });
   });
 
-  it("bấm lưu giá hai lần liền chỉ gửi một lệnh", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_component_id: 102, base_price_vnd: 6000 } }) });
-    const f = await formGia("Bánh cuốn trứng", "Trứng");
-    go(f, "Giá gốc mới (đồng)", "6000");
-    go(f, "Lý do đổi giá", "thử");
-    const nut = within(f).getByRole("button", { name: "Lưu giá" });
-    fireEvent.click(nut);
-    fireEvent.click(nut);
-    expect(await screen.findByText("Đã đổi giá gốc Trứng.")).toBeTruthy();
-    expect(ghi(goi)).toHaveLength(1);
-  });
-});
-
-describe("trang sản phẩm — ngừng bán", () => {
-  async function formNgung(ten: string) {
-    const ngan = await moCapNhat(ten);
-    return within(ngan).getByRole("form", { name: `Ngừng bán ${ten}` });
-  }
-
-  it("thiếu lý do thì không gửi; có lý do thì gửi đúng thân, báo và đọc lại", async () => {
+  it("I018: ngừng bán nêu combo nghỉ theo rồi mới hỏi lý do; Enter không ngừng; combo đang vướng món khác không kể", async () => {
     const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_item_id: 11, discontinued_at: "2026-10-23T05:00:00Z" } }) });
-    const f = await formNgung("Bánh cuốn trứng");
-    fireEvent.click(within(f).getByRole("button", { name: "Ngừng bán" }));
-    await waitFor(() => expect(oSai(f, "Lý do ngừng bán")).toBe("true"));
-    expect(ghi(goi)).toEqual([]);
+    const { ngan, f } = await moForm("Bánh cuốn trứng", "Ngừng bán món này", "Ngừng bán Bánh cuốn trứng");
+    expect(await within(f).findByText("1 combo nghỉ theo, khách không thấy nữa:")).toBeTruthy();
+    expect(within(f).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["Combo 1"]);
+    luu(f, "Ngừng bán"); await waitFor(() => expect(oSai(f, "Lý do ngừng bán")).toBe("true"));
     go(f, "Lý do ngừng bán", "Hết mùa");
-    fireEvent.click(within(f).getByRole("button", { name: "Ngừng bán" }));
-    expect(await screen.findByText("Đã ngừng bán Bánh cuốn trứng.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{
-      method: "POST", path: "/menu-items/11/discontinuation", body: { reason: "Hết mùa" },
-    }]);
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-    await waitFor(() => expect(soLanDocGia(goi)).toBe(2));
-  });
-
-  it("món đã ngừng bán ở backend (409 menu_item_discontinued): báo và đọc lại danh sách", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_item_discontinued" } }) });
-    const f = await formNgung("Bánh cuốn trứng");
-    go(f, "Lý do ngừng bán", "Hết mùa");
-    fireEvent.click(within(f).getByRole("button", { name: "Ngừng bán" }));
-    await waitFor(() => expect(f.textContent ?? "").toMatch(/đã ngừng bán/i));
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-  });
-});
-
-// T-243 — bán lại món đã ngừng (ADR-126, U-104 đóng 2026-10-24): POST /menu-items/{id}/resumption thân { reason }. Claude viết
-// TRƯỚC khi có code. Hợp đồng màn: món ngừng bán có form "Bán lại <tên>" (ô "Lý do bán lại" bắt buộc, nút "Bán lại"); món đang bán
-// không có form ấy; xong báo "Đã bán lại <tên>." và đọc lại danh sách cùng giá; 409 menu_item_not_discontinued báo món đang bán
-// và đọc lại; bấm hai lần chỉ một lệnh.
-describe("T-243 — bán lại món đã ngừng", () => {
-  async function formBanLai(ten: string) {
-    const ngan = await moCapNhat(ten);
-    return within(ngan).getByRole("form", { name: `Bán lại ${ten}` });
-  }
-
-  it("I018: thiếu lý do thì không gửi; có lý do thì gửi đúng thân một lần, báo và đọc lại", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_item_id: 10 } }) });
-    const f = await formBanLai("Bánh cuốn thịt");
-    fireEvent.click(within(f).getByRole("button", { name: "Bán lại" }));
-    await waitFor(() => expect(oSai(f, "Lý do bán lại")).toBe("true"));
-    go(f, "Lý do bán lại", "   ");
-    fireEvent.click(within(f).getByRole("button", { name: "Bán lại" }));
-    await waitFor(() => expect(oSai(f, "Lý do bán lại")).toBe("true"));
+    expect(fireEvent.keyDown(within(f).getByLabelText("Lý do ngừng bán"), { key: "Enter" })).toBe(false);
     expect(ghi(goi)).toEqual([]);
-    go(f, "Lý do bán lại", "  Có hàng lại  ");
     fireEvent.submit(f); fireEvent.submit(f);
-    expect(await screen.findByText("Đã bán lại Bánh cuốn thịt.")).toBeTruthy();
-    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-items/10/resumption", body: { reason: "Có hàng lại" } }]);
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-    await waitFor(() => expect(soLanDocGia(goi)).toBe(2));
+    expect(await within(ngan).findByText("Đã ngừng bán Bánh cuốn trứng.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-items/11/discontinuation", body: { reason: "Hết mùa" } }]);
+    expect(soLanDoc(goi)).toBeGreaterThan(1);
   });
 
-  it("món đang bán không có form bán lại", async () => {
-    moTrang();
-    const ngan = await moCapNhat("Bánh cuốn trứng");
-    expect(within(ngan).queryByRole("form", { name: /^Bán lại/ })).toBeNull();
-    expect(within(ngan).getByRole("form", { name: "Ngừng bán Bánh cuốn trứng" })).toBeTruthy();
-  });
-
-  it("món đã được bán lại ở nơi khác (409 menu_item_not_discontinued): báo món đang bán và đọc lại", async () => {
-    const goi = moTrang({ ghi: () => ({ status: 409, body: { code: "menu_item_not_discontinued" } }) });
-    const f = await formBanLai("Bánh cuốn thịt");
-    go(f, "Lý do bán lại", "Có hàng lại");
-    fireEvent.click(within(f).getByRole("button", { name: "Bán lại" }));
-    await waitFor(() => expect(f.textContent ?? "").toMatch(/đang bán/i));
-    expect(f.textContent ?? "").not.toMatch(/menu_item_not_discontinued/);
-    await waitFor(() => expect(soLanDoc(goi)).toBe(2));
-  });
-
-  it("thiếu lý do ở backend (400 field=reason): lỗi gắn ô Lý do bán lại", async () => {
-    moTrang({ ghi: () => ({ status: 400, body: { code: "invalid_request", field: "reason" } }) });
-    const f = await formBanLai("Bánh cuốn thịt");
-    go(f, "Lý do bán lại", "x");
-    fireEvent.click(within(f).getByRole("button", { name: "Bán lại" }));
+  it("T-243: bán lại nêu combo chưa trở lại và vì món nào; lời từ chối nói đúng chỗ", async () => {
+    let tra: TraLoi = { status: 400, body: { code: "invalid_request", field: "reason" } };
+    const goi = moTrang({ ghi: () => tra });
+    const { ngan, f } = await moForm("Bánh cuốn thịt", "Bán lại món này", "Bán lại Bánh cuốn thịt");
+    expect(within(ngan).queryByRole("button", { name: /Ngừng bán/ })).toBeNull();
+    expect(await within(f).findByText("Không có combo nào trở lại theo.")).toBeTruthy();
+    expect(within(f).getByText("Combo 4, còn Giò")).toBeTruthy();
+    go(f, "Lý do bán lại", " Có hàng lại "); luu(f, "Bán lại");
     await waitFor(() => expect(oSai(f, "Lý do bán lại")).toBe("true"));
+    tra = { status: 409, body: { code: "menu_item_not_discontinued" } }; luu(f, "Bán lại");
+    await waitFor(() => expect(f.textContent).toMatch(/đang bán rồi/));
+    tra = { status: 200, body: { menu_item_id: 10 } }; luu(f, "Bán lại");
+    expect(await within(ngan).findByText("Đã bán lại Bánh cuốn thịt.")).toBeTruthy();
+    expect(ghi(goi).at(-1)).toEqual({ method: "POST", path: "/menu-items/10/resumption", body: { reason: "Có hàng lại" } });
+  });
+
+  it("món ngừng bán: không bày giá, không thêm thành phần; vẫn sửa được tên", async () => {
+    moTrang(); const ngan = await moCapNhat("Bánh cuốn thịt");
+    expect(trong(ngan, "Giá").getByText(/đang ngừng bán/)).toBeTruthy();
+    expect(within(ngan).queryByRole("button", { name: "Thêm thành phần" })).toBeNull();
+    expect(within(ngan).getByRole("button", { name: "Sửa tên và danh mục" })).toBeTruthy();
+  });
+
+  it("đang ghi dở mà đóng hay mở phần khác thì hỏi; Ghi tiếp giữ chữ; Thôi thì không hỏi", async () => {
+    moTrang(); const { ngan, f } = await moTen("Bánh cuốn trứng");
+    go(f, "Tên món", "Đang gõ");
+    const hoi = () => screen.findByRole("alertdialog", { name: "Bỏ phần đang ghi?" });
+    fireEvent.keyDown(f, { key: "Escape" });
+    fireEvent.click(within(await hoi()).getByRole("button", { name: "Ghi tiếp" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect((within(f).getByLabelText("Tên món") as HTMLInputElement).value).toBe("Đang gõ");
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đổi ảnh" }));
+    fireEvent.click(within(await hoi()).getByRole("button", { name: "Bỏ" }));
+    expect(await within(ngan).findByRole("form", { name: "Cập nhật ảnh Bánh cuốn trứng" })).toBeTruthy();
+    fireEvent.change(within(ngan).getByLabelText("Lý do cập nhật"), { target: { value: "x" } });
+    fireEvent.click(within(ngan).getByRole("button", { name: "Thôi" }));
+    fireEvent.click(within(ngan).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
 
 describe("T-257 — thêm thành phần", () => {
   async function moForm() {
-    await moCapNhat("Bánh cuốn trứng");
+    fireEvent.click(within(await moCapNhat("Bánh cuốn trứng")).getByRole("button", { name: "Thêm thành phần" }));
     return screen.findByRole("form", { name: "Thêm thành phần" });
   }
   it("I013: chọn thành phần từ món khác, chỉ gửi id và số lượng; bấm hai lần một lệnh, xong đọc lại", async () => {
@@ -707,7 +595,7 @@ describe("T-257 — thêm thành phần", () => {
     const f = await moForm();
     go(f, "Thành phần", "103"); go(f, "Số lượng thành phần", "2"); go(f, "Lý do thêm thành phần", "  bổ sung  ");
     fireEvent.submit(f); fireEvent.submit(f);
-    await screen.findByText("Đã thêm thành phần.");
+    await screen.findByText(/Đã thêm thành phần\./);
     expect(ghi(goi)).toHaveLength(1);
     expect(ghi(goi)[0]).toMatchObject({ method: "POST", path: "/menu-items/11/components", body: {
       menu_component_id: 103, quantity: 2, reason: "bổ sung",
@@ -722,7 +610,7 @@ describe("T-257 — thêm thành phần", () => {
     await waitFor(() => expect(tramSai(f)).toBe("true"));
     expect(oSai(f, "Lý do thêm thành phần")).toBe("true"); expect(ghi(goi)).toHaveLength(0);
     tich(f, "Canh, nước chấm"); tich(f, "Đứng quầy"); go(f, "Lý do thêm thành phần", "thêm rau"); fireEvent.submit(f);
-    await screen.findByText("Đã thêm thành phần.");
+    await screen.findByText(/Đã thêm thành phần\./);
     expect(ghi(goi)[0].body).toEqual({ quantity: 1, reason: "thêm rau", component: {
       name: "Rau", base_price_vnd: 2000, takes_filling: false, station_codes: ["quay", "canh"],
     } });

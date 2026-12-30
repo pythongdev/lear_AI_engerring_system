@@ -2,7 +2,7 @@
 // Trang chủ quán Menu & giá (P4-05) — trang thử chạm tiền, khuôn cho các màn sau: không cộng giá, không nút thêm · xoá
 // (không có cửa — kế hoạch pha 4 §7); khung xương lần đọc đầu, "Đang cập nhật…" khi đọc lại mà vẫn giữ bản cũ.
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useIsFetching } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,10 @@ type Bao = (message: string) => void;
 function KhoiMonGia({ mon, bao }: { mon: MonGia; bao: Bao }) {
   const query = useThanhPhanGia(mon);
   const options = mon.option_groups.flatMap((g) => g.options);
-  return <section aria-label={mon.item_name}><Card>
+  // Đường từ trang Sản phẩm tới đúng món: danh sách đọc xong mới có phần tử nên trình duyệt không tự cuộn.
+  const neo = `mon-${mon.menu_item_id}`;
+  const toi = useCallback((el: HTMLElement | null) => { if (el && window.location.hash === `#${neo}`) el.scrollIntoView?.(); }, [neo]);
+  return <section id={neo} ref={toi} className="scroll-mt-20" aria-label={mon.item_name}><Card>
     <CardHeader><CardTitle><h2>{mon.item_name}</h2></CardTitle></CardHeader>
     <CardContent className="space-y-4">
       <ul aria-label="Giá bán" className="space-y-2">{mon.prices.map((p, i) => <li key={i}>

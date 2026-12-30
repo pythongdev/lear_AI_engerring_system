@@ -12,7 +12,6 @@ export type Mon = components["schemas"]["MenuCategoryItem"];
 export type ThemMon = components["schemas"]["MenuItemCreate"];
 export type DoiTenMon = components["schemas"]["MenuItemRename"];
 export type ChuyenDanhMuc = components["schemas"]["AssignMenuItemCategory"];
-export type DoiGiaThanhPhan = components["schemas"]["ComponentPriceChange"];
 export type BanLai = components["schemas"]["MenuResumptionRequest"];
 export type NgungBan = components["schemas"]["MenuDiscontinuationRequest"];
 const khoa = ["menu-categories"] as const;
@@ -38,6 +37,9 @@ function useDocLaiSauGhi() {
         qc.invalidateQueries({ queryKey: ["price-quotes"] }),
         // Nhóm lựa chọn mang danh sách món dùng nó; thêm món là danh sách ấy đổi.
         qc.invalidateQueries({ queryKey: ["option-groups"] }),
+        // Combo mang nhãn món ngừng bán; mức gợi ý theo suất và nhóm của món.
+        qc.invalidateQueries({ queryKey: ["menu-combos"] }),
+        qc.invalidateQueries({ queryKey: ["menu-combo-surcharge-suggestions"] }),
       ]);
     }
   };
@@ -78,14 +80,6 @@ export function useChuyenDanhMuc(menu_item_id: number) {
   })), retry: false, onSuccess });
 }
 
-export function useDoiGiaThanhPhan(menu_component_id: number) {
-  const api = useApi();
-  const onSuccess = useDocLaiSauGhi();
-  return useMutation({ mutationFn: (body: DoiGiaThanhPhan) => call(api.PUT("/menu-components/{menu_component_id}/base-price", {
-    params: { path: { menu_component_id } }, body,
-  })), retry: false, onSuccess });
-}
-
 export function useNgungBan(menu_item_id: number) {
   const api = useApi();
   const onSuccess = useDocLaiSauGhi();
@@ -108,6 +102,7 @@ export function loiSanPham(failure: ApiFailure) {
     case "menu_item_already_in_category": return "Món đã ở danh mục này.";
     case "menu_item_not_discontinued": return "Món đang bán rồi. Đang đọc lại danh sách.";
     case "menu_item_discontinued": return "Món đã ngừng bán rồi. Đang đọc lại danh sách.";
+    case "menu_component_in_open_order": return "Còn bàn hay đơn chưa xong đang có phần này. Đợi xong rồi gắn trạm.";
     case "menu_component_not_found": return "Thành phần không còn. Đang đọc lại danh sách.";
     case "menu_item_name_conflict": return "Tên món bị trùng. Hãy chọn tên khác.";
     case "menu_component_name_conflict": return "Tên thành phần bị trùng với thành phần đã có. Hãy đặt tên khác.";
@@ -133,4 +128,41 @@ export function useThemThanhPhan(menu_item_id: number) {
   return useMutation({ mutationFn: (body: components["schemas"]["ItemComponentAdd"]) => call(api.POST("/menu-items/{menu_item_id}/components", {
     params: { path: { menu_item_id } }, body,
   })), retry: false, onSuccess });
+}
+
+export type DoiGiaThanhPhan = components["schemas"]["ComponentPriceChange"];
+export function useDoiGiaThanhPhan(menu_component_id: number) {
+  const api = useApi();
+  const onSuccess = useDocLaiSauGhi();
+  return useMutation({ mutationFn: (body: DoiGiaThanhPhan) => call(api.PUT("/menu-components/{menu_component_id}/base-price", {
+    params: { path: { menu_component_id } }, body,
+  })), retry: false, onSuccess });
+}
+export function useDoiSoLuong(menu_item_id: number) {
+  const api = useApi();
+  const onSuccess = useDocLaiSauGhi();
+  return useMutation({ mutationFn: ({ menu_component_id, ...body }: components["schemas"]["ItemComponentChange"] & { menu_component_id: number }) =>
+    call(api.PUT("/menu-items/{menu_item_id}/components/{menu_component_id}", { params: { path: { menu_item_id, menu_component_id } }, body })), retry: false, onSuccess });
+}
+export function useGanNhom(menu_item_id: number) {
+  const api = useApi();
+  const onSuccess = useDocLaiSauGhi();
+  return useMutation({ mutationFn: (body: components["schemas"]["MenuItemOptionGroupAdd"]) =>
+    call(api.POST("/menu-items/{menu_item_id}/option-groups", { params: { path: { menu_item_id } }, body })), retry: false, onSuccess });
+}
+export function useGanTram() {
+  const api = useApi();
+  const onSuccess = useDocLaiSauGhi();
+  return useMutation({ mutationFn: ({ menu_component_id, ...body }: components["schemas"]["MenuComponentStationAdd"] & { menu_component_id: number }) =>
+    call(api.POST("/menu-components/{menu_component_id}/stations", { params: { path: { menu_component_id } }, body })), retry: false, onSuccess });
+}
+/** Backend nói quán có đang trong giờ bán không; chưa đọc được thì coi như đang bán, thà nhắc thừa. */
+export function useDangGioBan() {
+  const api = useApi();
+  const q = useQuery({ queryKey: ["order-intake", "status"], retry: false, queryFn: async () => {
+    const r = await call(api.GET("/order-intake/status"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+  return !q.isPending && q.data?.reason !== "outside_selling_hours";
 }

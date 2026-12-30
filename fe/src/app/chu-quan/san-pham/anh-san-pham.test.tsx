@@ -42,6 +42,7 @@ it("T-307: ảnh của đúng món được gửi multipart cùng lý do, ảnh 
   };
   render(<ApiProvider fetch={fetch}><Page /></ApiProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Cập nhật Bánh cuốn" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Đổi ảnh" }));
   const form = await screen.findByRole("form", { name: "Cập nhật ảnh Bánh cuốn" });
   const file = new File(["ảnh"], "moi.png", { type: "image/png" });
   fireEvent.change(within(form).getByLabelText(/Ảnh mới/), { target: { files: [file] } });

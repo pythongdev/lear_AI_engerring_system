@@ -215,7 +215,14 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Đang ghi dở mà chạm nền, bấm đóng, Esc, nút lùi hay mở phần khác thì hỏi lại; *Ghi tiếp* giữ nguyên chữ; chưa ghi gì hoặc vừa lưu thì không hỏi. Đóng ngăn thì bàn phím về đúng dòng vừa mở.
 - A6 — Phần dùng chung có test riêng và chưa trang nào khác phải sửa theo. Chủ repo đổi tên một món, chạm nhầm ra ngoài, thấy máy hỏi. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-05. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-05. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1, A2, A3, A4 — `san-pham.test.tsx`, `anh-san-pham.test.tsx`. Đi thật ở 390 px: ngừng *Giò bán rời* thì ngăn kể bốn combo nghỉ theo, menu khách từ 11 còn 7 combo; bán lại thì đủ 11.
+- A5 — `giu-phan-dang-ghi.test.tsx`. Đi thật: gõ dở rồi chạm nền, *Ghi tiếp* còn nguyên chữ; bấm lùi máy hỏi lần nữa, *Bỏ* thì ngăn đóng và vẫn ở trang Sản phẩm.
+- Tên và danh mục là hai lệnh, nhiều số phần là nhiều lệnh: hỏng giữa chừng thì nói phần nào đã lưu và chỉ gửi lại phần thiếu. Lưu một lần cho cả nhóm số phần là `SMN-17` A5.
+- Ax-3 — đo ngăn ở 320, 390 (sáng, tối), 1360 px: không vi phạm.
+- A6 — chủ repo chưa bấm thử.
 
 <a id="smn-07"></a>
 ## SMN-07 — Danh mục nằm trong Sản phẩm, nhóm tên *Thực đơn*
