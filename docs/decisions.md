@@ -11324,6 +11324,8 @@ tiền, giao xong hay huỷ được. Bàn 03 mở từ 15/12 vẫn cộng 42 c�
 6. **Đóng bàn bỏ quên** đi qua chính cửa `POST /table-sessions/{id}/closing`, không có đường tiền thứ hai. Khách đã trả: tiền vào ngày đóng, hoá đơn mang ghi chú *khách trả từ ngày dd/mm*, và bảng
    đối soát nêu tên khoản ấy, vì két hôm nay không có số tiền này. Khách không ai nhớ: phần tiền thứ tư của hoá đơn, *quán mất*, buộc có lý do, không có tên người nợ, không vào danh sách thu
    nợ. Cách tính vào doanh thu và ai được ghi chờ **U-170**. (`VDB-10`)
+   *Làm rõ ở `VDB-10` (2026-12-29, chọn của Claude):* ghi chú là một ngày do backend suy từ lượt đã duyệt sớm nhất, không phải chữ người bấm gõ. Phiên có lượt của hôm nay thì không ghi chú được,
+   vì tiền của lượt ấy có trong két; quán chọn *Khách vẫn đang ngồi* rồi thu như thường. Phép trừ két giữ nguyên, bảng đối soát chỉ nêu tên khoản. *Khách vẫn đang ngồi* không cất vào database, chỉ nhớ trong lần mở trang.
 7. **Đổi bàn không phải một phép chuyển.** Quán đóng phiên cũ bằng cửa thu tiền đang có: thu phần đã ra, bỏ phần chưa ra; bàn cũ sang chờ dọn, khách quét mã bàn mới thành phiên mới. Điện thoại
    khách chép phần chưa ra vào giỏ để gửi lại *(chọn của Claude)*. (`VDB-18`)
 8. **Khách mới ở bàn chưa trống** là việc L3 riêng: `VDB-14` thiết kế và viết ADR trước mọi dòng code, vì chạm I-001, I-002, I-023 và ADR-148 điểm 5.

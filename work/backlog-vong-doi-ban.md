@@ -1,5 +1,5 @@
 <a id="top"></a>
-# Sổ mô tả — vòng đời một bàn trên trang Vận hành và trang gọi món QR (`VDB-01`…`VDB-20`)
+# Sổ mô tả — vòng đời một bàn trên trang Vận hành và trang gọi món QR (`VDB-01`…`VDB-21`)
 
 Trạng thái chỉ ở `work/backlog.md`, do Claude giữ. Mở **2026-12-28 bởi T-584**. Mỗi entry là prompt của bước ấy: phiên mới chỉ cần câu *Làm VDB-01*. **Nhận việc** để trống tới lúc nhận.
 
@@ -387,7 +387,24 @@ thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời 
 - A5 — Khách vẫn ngồi: không ghi tiền, phục vụ tiếp, thẻ vẫn nói mở từ hôm trước.
 - A6 — Đóng xong bàn sang chờ dọn. Migration lùi được, thử trên database có hoá đơn cũ. Chủ repo xử lý xong Bàn 03 rồi thấy khoản ấy có tên ở đối soát. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08. Người khác duyệt.
+
+**Nhận việc.** Claude, 2026-12-29, nhánh `vdb10`, worktree `../lean_wt/vdb10`, rebase lên `f01b60d7` ngày 2026-12-30.
+
+**Chốt trước khi viết code (2026-12-29, chọn của Claude):** ghi chú là ngày mở bàn do backend suy, không phải chữ gõ; bàn cũ có lượt gọi hôm nay thì không ghi chú được, vì tiền lượt ấy có trong két. *Khách vẫn đang ngồi* không cất vào database, mở lại trang thì nút *Xử lý phiên cũ* hiện lại. Lý do ở ADR-188 điểm 6.
+
+**Bằng chứng** (test màn ở `fe/src/app/chu-quan/van-hanh/phien-cu.test.tsx`; test BE ở `be/internal/don/vdb10_ban_bo_quen_test.go`):
+- A1 — ca *A1: chỉ bàn bỏ quên có nút*; BE từ chối bàn trong ngày: `TestI015_KhachTraTuTruocTuChoi`.
+- A2 — ca *A2* (tiền mặt, chuyển khoản, bấm lặp); từ đóng phiên tới bảng đối soát: `TestI015_KhachTraTuTruocDongPhienToiDoiSoat`; dòng ở Tổng kết: ca *VDB-10 A2* trong `tong-ket.test.tsx`.
+- A3 — ca *A3*; hai người bấm cùng lúc và ghi nợ: `TestI005_BanBoQuenHaiNguoiBamVaGhiNo`.
+- A4 — **chưa làm**, chờ U-170, chuyển thành VDB-21.
+- A5 — ca *A5*, và ca *bàn cũ có khách hôm nay* giữ lời nhắc của người duyệt VDB-08.
+- A6 — bàn sang chờ dọn: `TestI015_KhachTraTuTruocDongPhienToiDoiSoat`; ràng buộc: `db/tests/i015_bill_paid_earlier.sql`; xuôi và lùi: `verify.sh --only db`. Chủ repo xử lý Bàn 03 rồi xem Tổng kết: **chưa làm**.
+- Ax-3 — chụp và đo trang thật với API giả ở 390 px sáng và tối, 360, 1280 px: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 20 px, màu báo kèm chữ.
+
+**Người khác duyệt** (subagent `duyet`, 2026-12-30, trên `95b22254`): một lỗi chặn, tên cột phạm QD-03, đổi thành `paid_earlier_date`. Ba lỗi nhẹ đã sửa: Tổng kết nói két thiếu cả khi khoản cũ toàn chuyển khoản; ngăn khoá nút ở bước ghi nợ mà không nói vì sao; thiếu ca lượt đã huỷ và lượt chưa duyệt (`TestI015_KhachTraTuTruocBoQuaLuotKhongTinhTien`). Không thấy lỗi tiền, khoá đồng thời hay quyền.
+
+**Biết trước:** màn đếm két của FE chưa dựng, nên chủ quán đọc tên khoản ở Tổng kết. Bàn bỏ quên **chưa có đơn nào được duyệt** thì chưa cửa nào đóng được phiên; bước này không mở thêm cửa.
 
 <a id="vdb-11"></a>
 ## VDB-11 — Gọi hộ ngay trên trang Vận hành
@@ -578,3 +595,16 @@ tiên và chi tính tiên khách mới khi cửa hàng đã xác nhận rằng k
 [adr]: ../docs/decisions.md
 [khung]: ../docs/product/4-fe/01-khung-fe.md
 [api]: ../docs/product/3-be/openapi.yaml
+
+<a id="vdb-21"></a>
+## VDB-21 — Khoản quán mất của bàn bỏ quên
+
+**Vì sao.** Tách từ VDB-10 A4 ngày 2026-12-30: ngăn *Xử lý phiên cũ* chưa có lựa chọn *Không ai nhớ khách là ai*, nên bàn ấy chưa đóng được mà không bịa tên người nợ.
+
+**Chờ:** **U-170**, khoản quán mất có vào doanh thu không và ai được ghi. Chưa có lời thì không làm.
+
+**Đọc:** ADR-188 điểm 6 · entry VDB-10 · `be/internal/hoadon/` · `fe/src/app/chu-quan/_components/phien-cu.tsx` · bản mẫu, ngăn `matCu`.
+
+**Acceptance** (chép nguyên từ VDB-10 A4, viết 2026-12-28): buộc lý do, lý do toàn dấu cách bị từ chối; không vào danh sách thu nợ; sổ ngày có dòng riêng; tổng các phần bằng số phải trả. Invariant mới hoặc phần sửa của I-015 có câu đối chiếu. Ax-1, Ax-2, Ax-3, Ax-4.
+
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-10. Người khác duyệt. **Nhận việc.**

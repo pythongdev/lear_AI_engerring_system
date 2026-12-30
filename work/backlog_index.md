@@ -28,7 +28,7 @@ này trong cùng thay đổi. Lane đã xong thì file chuyển vào `work/backl
 | `TQ3-01`…`TQ3-23` | trang Quản lý hôm nay làm lại theo bản thử Tổng quan v3 (đổi đích 2026-12-24, T-551) | `work/backlog_done/backlog-quan-ly-hom-nay-v3.md` (đóng 2026-12-25) | T-531 |
 | `HNG-01`…`HNG-10` | trang Quản lý hôm nay gom còn sáu khối có Ẩn/Hiện | `work/backlog_done/backlog-quan-ly-hom-nay-gon.md` (đóng 2026-12-26) | T-571 (ADR-184) |
 | `TKY-01`…`TKY-25` | trang Tổng kết theo Ngày, Tuần, Tháng, Năm, nhìn từ sáu góc | `work/backlog_done/backlog-tong-ket-ky.md` (đóng 2026-12-29) | T-575, T-578 (ADR-186, ADR-187) |
-| `VDB-01`…`VDB-20` | vòng đời một bàn: trang Vận hành theo năm bước, hàng chờ, trang gọi món QR | `work/backlog-vong-doi-ban.md` | T-584 (ADR-188) |
+| `VDB-01`…`VDB-21` | vòng đời một bàn: trang Vận hành theo năm bước, hàng chờ, trang gọi món QR | `work/backlog-vong-doi-ban.md` | T-584 (ADR-188) |
 | `DTN-01`…`DTN-10` | bài học theo vị trí, trang Đào tạo và trang Nhân viên làm lại | `work/backlog-dao-tao.md` | T-587 (ADR-189) |
 | `SMN-01`…`SMN-19` | bốn trang soạn menu của chủ quán: Sản phẩm, Combo, Topping, Menu & giá | `work/backlog-soan-menu.md` | T-593 (ADR-190) |
 | `NV-01`…`NV-16` | trang Nhân viên | `work/backlog_done/backlog_NV.md` | T-394 |

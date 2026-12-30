@@ -606,6 +606,8 @@ khoản** khớp tin nhắn báo có, tính riêng từng nguồn — không c�
 một khoản nợ có tên và có số tiền, đúng I-005; không có đường nào đóng phiên với tổng nhỏ hơn mà
 không ghi nợ. Kịch bản âm: thu nhiều hơn tổng hoá đơn ⇒ **bị từ chối**. Kịch bản một phần: lần thu
 chỉ một phương thức vẫn hợp lệ — đây là ca thường, không phải ngoại lệ.
+Kịch bản **khách trả từ hôm trước** (thêm 2026-12-29, VDB-10, `docs/decisions.md` **ADR-188** điểm 6): bàn mở hôm trước, khách đã trả mà quên bấm ⇒ hoá đơn vào ngày đóng, đủ phần tiền như mọi hoá đơn,
+mang ngày mở bàn và không kèm nợ; bảng đối soát ngày đóng nêu tên khoản, két thiếu **đúng bằng** phần tiền mặt của nó. Bàn mở trong ngày, hay bàn cũ có lượt gọi hôm nay ⇒ **bị từ chối**.
 
 *Phát hiện ở T-038, 2026-09-01.*
 

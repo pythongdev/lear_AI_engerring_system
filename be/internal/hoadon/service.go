@@ -142,6 +142,7 @@ type NoiDung struct {
 	DiscountCustomerName                                              *string
 	Debtor                                                            *string
 	DebtNote                                                          *string
+	PaidEarlierDate                                                   *time.Time // ngày mở bàn, khi khách trả từ hôm trước (VDB-10)
 	Moc                                                               time.Time
 }
 
@@ -219,6 +220,7 @@ type DongYeuCau struct {
 	TransferVnd          *int64  `json:"transfer_vnd"`
 	DebtVnd              *int64  `json:"debt_vnd"`
 	DebtorName           *string `json:"debtor_name"`
+	PaidEarlier          bool    `json:"paid_earlier"`
 }
 
 func (s *Service) DongPhien(ctx context.Context, nguoi, id int64, yc DongYeuCau) (bill, due int64, err error) {
@@ -234,7 +236,7 @@ func (s *Service) DongPhien(ctx context.Context, nguoi, id int64, yc DongYeuCau)
 			}
 			return err
 		}
-		moc, _, err := ngayban.ChoGhi(ctx, tx)
+		moc, ngay, err := ngayban.ChoGhi(ctx, tx)
 		if err != nil {
 			return err
 		}
@@ -249,13 +251,23 @@ func (s *Service) DongPhien(ctx context.Context, nguoi, id int64, yc DongYeuCau)
 		if err != nil {
 			return err
 		}
+		// ADR-188 điểm 6: ghi chú chỉ đúng khi cả phiên là của hôm trước; ngày do máy suy, không nhận từ màn.
+		var traTu *time.Time
+		if yc.PaidEarlier {
+			if traTu, err = repo.ngayMoTuTruoc(ctx, id, ngay); err != nil {
+				return err
+			}
+			if traTu == nil {
+				return apierr.Error{Code: apierr.CodeTableSessionNotFromEarlierDay}
+			}
+		}
 		// Kiểm tất cả lời từ chối tiền trước câu ghi đầu tiên. Huỷ pending/made không đổi suất đã ra.
 		due, err = phien.TongTien(ctx, tx, id)
 		if err != nil {
 			return err
 		}
 		b := NoiDung{Phien: &id, Due: due, Discount: yc.DiscountVnd, DiscountCustomerName: yc.DiscountCustomerName,
-			Cash: *yc.CashVnd, Transfer: *yc.TransferVnd, Debt: *yc.DebtVnd, Debtor: yc.DebtorName, Moc: moc}
+			Cash: *yc.CashVnd, Transfer: *yc.TransferVnd, Debt: *yc.DebtVnd, Debtor: yc.DebtorName, PaidEarlierDate: traTu, Moc: moc}
 		if err := kiemPhanTien(b); err != nil {
 			return err
 		}
@@ -463,4 +475,18 @@ func (s *Service) DanhSachNo(ctx context.Context) ([]map[string]any, error) {
 		return err
 	})
 	return debts, err
+}
+
+// KhoanTraTuTruoc là một bàn bỏ quên đóng trong ngày mà khách đã trả từ hôm mở bàn: tiền vào sổ ngày đóng, két ngày ấy không có.
+type KhoanTraTuTruoc struct {
+	BillID   int64    `json:"bill_id"`
+	Tables   []string `json:"tables"`
+	OpenedOn string   `json:"opened_on"`
+	Cash     int64    `json:"cash_vnd"`
+	Transfer int64    `json:"transfer_vnd"`
+}
+
+// DocTraTuTruoc là chỗ đọc duy nhất của khoản ấy; bảng đối soát két và sổ một ngày cùng gọi nên không nói khác nhau.
+func DocTraTuTruoc(ctx context.Context, tx pgx.Tx, ngay string) ([]KhoanTraTuTruoc, error) {
+	return newRepository(tx).khoanTraTuTruoc(ctx, ngay)
 }

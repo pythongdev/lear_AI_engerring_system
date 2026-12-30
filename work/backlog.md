@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
-- [ ] VDB-10 **Bàn bỏ quên chưa có cách đóng mà sổ nói được vì sao két lệch** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08; một phần chờ U-170, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-10)
 - [ ] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11)
 - [ ] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12)
 - [ ] VDB-13 **Khách đặt trên web tới nơi muốn ngồi ăn thì phải gọi lại từ đầu** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau VDB-05, VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-13)
@@ -103,6 +102,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-18 **Khách xin đổi bàn thì quán chưa có cách làm trên máy** — L2 · Opus high (tiền, BE nếu cần, rồi FE), sau VDB-09, VDB-16, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-18)
 - [ ] VDB-19 **Khách phải thêm từng món yêu thích, không lưu được cả bữa** — L1 · Sonnet high (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-19)
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
+- [ ] VDB-21 **Bàn bỏ quên không ai nhớ khách thì chưa có cách đóng** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), chờ **U-170**, tách từ VDB-10 ngày 2026-12-30 · [mô tả](backlog-vong-doi-ban.md#vdb-21)
 - [ ] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
 - [ ] DTN-09 **Kho bài học trống lúc mới mở** — L1 · Sonnet medium, sau DTN-03 và lúc chủ repo rà xong 27 bài gợi ý, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-09)
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
@@ -134,6 +134,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] VDB-10 **Bàn bỏ quên chưa có cách đóng mà sổ nói được vì sao két lệch** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau VDB-08; một phần chờ U-170, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-10) · **xong 2026-12-30**, chủ repo chưa thử trên Bàn 03 (A6); lựa chọn *quán mất* tách thành VDB-21
 - [x] VDB-09 **Khách không thấy từng lượt gọi đã ra mấy cái** — L1 · Sonnet high (FE), sau VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-09) · **xong 2026-12-29**, chủ repo chưa thử trên bàn thật (A5)
 - [x] VDB-08 **Một việc của bàn có hai chỗ bấm, không biết nên làm bàn nào trước** — L2 · Opus high (FE), sau VDB-05, VDB-07, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-08); **đã làm 2026-12-29** (Claude); **duyệt đạt 2026-12-29** (Claude, subagent `duyet`), sửa một lỗi: *Làm trước* bỏ sót khách mới ngồi vào bàn bỏ quên; còn chờ chủ repo mở trang làm hết một bàn (A6)
 - [x] T-593 **Bản thử bốn trang soạn menu đã được nhận mà chưa có bước nào để dựng trang thật** — L3 (chỉ thiết kế, ADR-190) · Opus high, Claude, chủ repo yêu cầu 2026-12-29 · [chi tiết](#t-593); **xong 2026-12-29**: mở lane `SMN-01`…`SMN-19`, bốn bước đầu làm được ngay; mở U-178; ADR-190 chưa có người duyệt độc lập

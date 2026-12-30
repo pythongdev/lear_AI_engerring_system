@@ -200,6 +200,7 @@ const (
 	CodeTableSessionNoteAlreadyHidden    Code = "table_session_note_already_hidden"
 	CodeOrderTransitionNotAllowed        Code = "order_transition_not_allowed"
 	CodeTableSessionTransitionNotAllowed Code = "table_session_transition_not_allowed"
+	CodeTableSessionNotFromEarlierDay    Code = "table_session_not_from_earlier_day"
 	CodePaymentPartsMismatch             Code = "payment_parts_mismatch"
 	CodeDebtorNameMismatch               Code = "debtor_name_mismatch"
 
@@ -415,6 +416,7 @@ var statusOf = map[Code]int{
 	CodeTableSessionNoteAlreadyHidden:    409,
 	CodeOrderTransitionNotAllowed:        409,
 	CodeTableSessionTransitionNotAllowed: 409,
+	CodeTableSessionNotFromEarlierDay:    409,
 	CodePaymentPartsMismatch:             422,
 	CodeDebtorNameMismatch:               422,
 
@@ -683,6 +685,7 @@ var constraintCodes = map[string]Code{
 	"wrong_make_note_cancelled_order_fkey":  CodeWrongMakeNoteNotAllowed,
 	"bill_discount_not_negative_check":      CodeInvalidRequest,
 	"bill_discount_customer_name_check":     CodeInvalidRequest,
+	"bill_paid_earlier_check":               CodeInvalidRequest,
 	"bill_parts_equal_due_check":            CodePaymentPartsMismatch,
 	"bill_debtor_iff_debt_check":            CodeDebtorNameMismatch,
 	"qr_code_dining_table_fkey":             CodeDiningTableNotFound,

@@ -70,7 +70,9 @@ export function useThuTien(laChu: boolean, donCua: (p: Phien) => DonCho[] | unde
     duyet={() => { void duyetHet(hoi, donCua(hoi) ?? []).finally(() => setHoi(null)); }}
     tinhLuon={() => { void boRoiTinh(hoi, donCua(hoi) ?? []).finally(() => setHoi(null)); }} />
     : thu && <NganThuTien phien={thu} donMoi={donCua(thu)?.length} laChu={laChu} dong={() => setThu(null)} xong={(c) => { setThu(null); setBao(c); void docLai(); }} />;
-  return { dangGhi, bao, tinhTien, daDon, moThu, ngan };
+  /** Việc của ngăn khác (Xử lý phiên cũ) xong: cùng chỗ báo, cùng cách đọc lại. */
+  const xongNgoai = (cau: string) => { setBao(cau); void docLai(); };
+  return { dangGhi, bao, tinhTien, daDon, moThu, ngan, docLai, xongNgoai };
 }
 
 function NganHoiTinhTien({ phien, don, dangGhi, dong, duyet, tinhLuon }: { phien: Phien; don: DonCho[] | undefined; dangGhi: boolean; dong: () => void; duyet: () => void; tinhLuon: () => void }) {

@@ -120,8 +120,8 @@ func TestQC14_SummaryQuyenHinhSoGiayVaNhacKiemTra(t *testing.T) {
 		if e := json.Unmarshal(w.Body.Bytes(), &top); e != nil {
 			t.Fatal(e)
 		}
-		if len(top) != 6 {
-			t.Fatalf("cần sáu mục: %s", w.Body.String())
+		if len(top) != 7 {
+			t.Fatalf("cần bảy mục: %s", w.Body.String())
 		}
 		var rev map[string]json.RawMessage
 		if e := json.Unmarshal(top["revenue"], &rev); e != nil {

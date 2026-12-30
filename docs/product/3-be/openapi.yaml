@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.170.0
+  version: 0.171.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -7865,6 +7865,9 @@ paths:
         Đơn completed/cancelled giữ nguyên; đơn chưa xong có việc served hoặc suất đã ra thành completed,
         còn lại cancelled, gồm QR chờ duyệt. Hoá đơn chỉ thu suất đã ra hết, bỏ đơn đã huỷ trước đó.
         Phủ mọi bàn ghép; phần đã làm nhưng chưa bưng không thu và không thể lùi mẻ của phần discarded.
+        ADR-188 điểm 6: paid_earlier là true khi khách đã trả từ hôm mở bàn mà quên bấm. Tiền vào ngày đóng, hoá đơn giữ ngày mở bàn
+        do backend suy. Phiên không phải từ hôm trước, hoặc có lượt chưa huỷ của ngày đang đóng, trả table_session_not_from_earlier_day (409);
+        còn nợ hoặc không có tiền mặt, chuyển khoản thì trả invalid_request field paid_earlier (400).
       tags:
         - hoadon
       parameters:
@@ -13685,7 +13688,7 @@ components:
     SaleDaySummary:
       type: object
       additionalProperties: false
-      required: [revenue, best_sellers, supply_reminders, staff, order_count, last_week]
+      required: [revenue, best_sellers, supply_reminders, staff, order_count, last_week, paid_earlier_bills]
       properties:
         revenue:
           $ref: '#/components/schemas/SummaryRevenue'
@@ -13703,6 +13706,11 @@ components:
           description: Số hoá đơn của ngày; một phiên bàn là một hoá đơn.
         last_week:
           $ref: '#/components/schemas/SummaryLastWeek'
+        paid_earlier_bills:
+          type: array
+          description: Phần của revenue mà khách đã trả từ hôm trước; rỗng khi không có.
+          items:
+            $ref: '#/components/schemas/PaidEarlierBill'
 
     SummaryLastWeek:
       type: object
@@ -18352,6 +18360,28 @@ components:
           maxLength: 100
           type: string
           pattern: '\S'
+        paid_earlier:
+          type: boolean
+          description: Vắng là false. Khách đã trả từ hôm mở bàn, hôm nay mới bấm; chỉ cho phiên của hôm trước, không kèm nợ.
+    PaidEarlierBill:
+      type: object
+      description: Bàn bỏ quên đóng trong ngày này mà khách đã trả từ hôm mở bàn. Tiền có trong sổ ngày này, không có trong két ngày này.
+      required: [bill_id, tables, opened_on, cash_vnd, transfer_vnd]
+      additionalProperties: false
+      properties:
+        bill_id:
+          type: integer
+          format: int64
+        tables:
+          type: array
+          items:
+            type: string
+        opened_on:
+          $ref: '#/components/schemas/SaleDate'
+        cash_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
+        transfer_vnd:
+          $ref: '#/components/schemas/MoneyVnd'
     BillCreated:
       type: object
       required: [bill_id, table_session_id, due_vnd]
@@ -18672,7 +18702,7 @@ components:
             $ref: '#/components/schemas/Debt'
     CashReconciliation:
       type: object
-      required: [sale_date, counted_vnd, opening_float_vnd, expected_vnd, gap_vnd, paper_entries_declared, paper_entries_pending, status, reconciliations]
+      required: [sale_date, counted_vnd, opening_float_vnd, expected_vnd, gap_vnd, paper_entries_declared, paper_entries_pending, status, reconciliations, paid_earlier_bills]
       additionalProperties: false
       properties:
         status:
@@ -18684,6 +18714,11 @@ components:
           description: Chuỗi dấu từ gốc tới mới nhất, gồm lý do và người mở lại của từng dấu.
           items:
             $ref: '#/components/schemas/ReconciliationStamp'
+        paid_earlier_bills:
+          type: array
+          description: Khoản khách trả từ hôm trước ghi vào ngày này; expected_vnd có tính tiền mặt của chúng nên két thiếu đúng phần ấy. gap_vnd không trừ sẵn.
+          items:
+            $ref: '#/components/schemas/PaidEarlierBill'
         sale_date:
           $ref: '#/components/schemas/SaleDate'
         counted_vnd:
@@ -19058,6 +19093,7 @@ components:
         - sales_order_not_found
         - order_callback_not_found
         - table_session_not_found
+        - table_session_not_from_earlier_day
         - table_session_feedback_closed
         - table_session_rating_not_found
         - table_session_note_not_found
@@ -19299,6 +19335,7 @@ components:
         sales_order_not_found: 404
         order_callback_not_found: 404
         table_session_not_found: 404
+        table_session_not_from_earlier_day: 409
         table_session_feedback_closed: 409
         table_session_rating_not_found: 404
         table_session_note_not_found: 404
@@ -20216,6 +20253,7 @@ x-constraint-errors:
   bill_paper_position_key: paper_position_already_entered
   bill_discount_not_negative_check: invalid_request
   bill_discount_customer_name_check: invalid_request
+  bill_paid_earlier_check: invalid_request
   bill_parts_equal_due_check: payment_parts_mismatch
   bill_person_fkey: internal
   bill_pkey: internal

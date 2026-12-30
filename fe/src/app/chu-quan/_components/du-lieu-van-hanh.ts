@@ -80,6 +80,7 @@ export function loiThuTien(f: ApiFailure) {
     case "debtor_name_mismatch": return "Có nợ thì phải ghi tên người nợ; không nợ thì để trống tên.";
     case "owner_only": return "Chỉ chủ quán được giảm giá.";
     case "table_session_transition_not_allowed": return "Bàn đã đổi trạng thái (có thể đã thu tiền hoặc khách gọi thêm). Hãy đọc lại tình hình bàn.";
+    case "table_session_not_from_earlier_day": return "Bàn này không còn là bàn của hôm trước, hoặc hôm nay đã có khách gọi thêm. Hãy thu tiền như bàn thường.";
     case "table_session_not_found": return "Không còn phiên bàn này. Hãy đọc lại tình hình bàn.";
     case "dining_table_not_needing_cleaning": return "Bàn này không còn chờ dọn.";
     case "dining_table_not_found": return "Không tìm thấy bàn này. Hãy đọc lại.";

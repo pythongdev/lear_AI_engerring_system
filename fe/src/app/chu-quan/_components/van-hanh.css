@@ -292,6 +292,13 @@
 .trang-van-hanh .vh-nhac-cu small { font-size:14px; }
 .trang-van-hanh .vh-hoi-nut { display:grid; gap:8px; }
 .trang-van-hanh .vh-hoi-nut button { min-height:44px; height:auto; white-space:normal; }
+/* VDB-10: các lựa chọn của ngăn Xử lý phiên cũ, theo .lua của bản mẫu. */
+.trang-van-hanh .vh-lua { display:grid; gap:8px; }
+.trang-van-hanh .vh-lua button { min-height:56px; padding:8px 12px; border:1px solid var(--vh-line); border-radius:12px; background:var(--vh-card); color:var(--vh-text); text-align:left; }
+.trang-van-hanh .vh-lua button:disabled { opacity:.55; }
+.trang-van-hanh .vh-lua b, .trang-van-hanh .vh-lua small { display:block; }
+.trang-van-hanh .vh-lua b { font-size:16px; }
+.trang-van-hanh .vh-lua small { font-size:14px; color:var(--vh-muted); }
 .trang-van-hanh .vh-het-ban { display:grid; gap:8px; padding:12px; border:1px solid var(--vh-accent); border-radius:12px; background:var(--vh-warning-bg); }
 .trang-van-hanh .vh-het-ban p { margin:0; }
 .trang-van-hanh .vh-het-ban > div { display:flex; flex-wrap:wrap; gap:8px; }

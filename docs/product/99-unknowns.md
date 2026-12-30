@@ -185,7 +185,7 @@ trong sáu câu đụng luật quán đã chốt nên không được suy ra.
   T-584. Lời đã có: đóng bàn, ghi là quán mất khoản ấy, kèm lý do, `master_plan/shop-facts.md` §6.25.) Doanh thu ngày đang cộng mọi hoá đơn, kể cả phần nợ
   (§6.14), nên khoản này phải đứng riêng. Hướng: không vào doanh thu vì quán không bao giờ nhận, sổ ngày có một dòng *quán mất*; chỉ chủ quán ghi được, như
   giảm giá cả đơn (ADR-098) (Claude đề xuất cả hai); hay vẫn vào doanh thu như nợ rồi trừ ra ở dòng mất, và người đứng quầy cũng ghi được. Ai trả lời: chủ
-  quán. Chặn gì: riêng lựa chọn *Không ai nhớ khách là ai* của `VDB-10`; hai lựa chọn kia làm được ngay.
+  quán. Chặn gì: riêng lựa chọn *Không ai nhớ khách là ai*, nay là `VDB-21` (tách từ `VDB-10` 2026-12-30); các lựa chọn kia đã dựng.
 **Ngày 2026-12-29, T-589 mở U-175, U-176, U-177 — đóng cùng ngày (T-590)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md`
 §8.9 *Lượt mười*. Ba câu dời xuống [Đã có lời giải](#da-co-loi-giai).
 **Ngày 2026-12-28, T-581 mở U-165, U-168, U-169 — đóng cùng ngày (T-584)** khi chủ repo nhận đề xuất trong hội thoại. Lời đã vào `master_plan/shop-facts.md`

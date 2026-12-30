@@ -46,7 +46,7 @@ function tuan(p: Partial<NhinChung> = {}, ky: Partial<NhinChung["period"]> = {})
 }
 const soNgay: K["SaleDaySummary"] = { revenue: { table_session_vnd: 1, standalone_vnd: 0, refunds_vnd: 0, total_vnd: 1, reconciliation_status: null, paper_entries_pending: 0 },
   best_sellers: { items: [], combos: [] }, supply_reminders: { read_at: "2026-10-16T01:40:00Z", items: [] }, staff: [],
-  order_count: 1, last_week: { sale_date: "2026-10-08", total_vnd: 0, order_count: 0, revenue_percent: null } };
+  order_count: 1, last_week: { sale_date: "2026-10-08", total_vnd: 0, order_count: 0, revenue_percent: null }, paid_earlier_bills: [] };
 
 type Tra = { status: number; body: unknown };
 /** Trả danh sách đường đã gọi, kèm tham số; `lai()` vẽ lại sau khi đổi URL. */

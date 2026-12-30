@@ -27,6 +27,7 @@ import { dinhDangSo as so, dinhDangTien as tien } from "./khoi-doanh-thu-ky";
 import { DongSo, gioPhut, leTrong, NhanKhoi } from "./khoi-ngay";
 import { chuaTickCong, LoiLaiNgay, NhanLoiLai } from "./loi-lai-ngay";
 import { soBan, tenBanHien } from "./nhan-ban";
+import { ngayThang } from "./gio-cho";
 import { GioCoKhach } from "./nhip-ngay";
 import { TienNguyenLieu } from "./tien-nguyen-lieu";
 
@@ -90,6 +91,10 @@ function TienBanCoSo({ ngay, d }: { ngay: string; d: SoNgay }) {
         <p className="text-sm text-muted-foreground">{so(d.order_count)} đơn. {ss.cau}</p></div>
       <dl className="grid grid-cols-3 divide-x rounded-lg border text-center"><O ten="Tại bàn" vnd={r.table_session_vnd} /><O ten="Mang đi" vnd={r.standalone_vnd} /><O ten="Hoàn lại" vnd={r.refunds_vnd} /></dl>
       {r.paper_entries_pending > 0 && <p className="text-sm">{r.paper_entries_pending} mục sổ giấy còn chờ nhập, nên tiền bán còn thiếu.</p>}
+      {d.paid_earlier_bills.length > 0 && <div className="rounded-lg border p-3 text-sm"><h4 className="font-semibold">Khách trả từ hôm trước, ngày này mới ghi</h4>
+        <ul aria-label="Khách trả từ hôm trước" className="divide-y">{d.paid_earlier_bills.map((b) => <DongSo key={b.bill_id} ten={tenBanHien(b.tables.map(soBan).join(" + "))} phu={`Khách trả từ ngày ${ngayThang(`${b.opened_on}T00:00:00+07:00`)}`}
+          so={<>{b.cash_vnd > 0 && <span className="block"><b>{tien(b.cash_vnd)}</b> tiền mặt</span>}{b.transfer_vnd > 0 && <span className="block"><b>{tien(b.transfer_vnd)}</b> chuyển khoản</span>}</>} />)}</ul>
+        <p className="text-muted-foreground">Tiền bán đã gồm các khoản này.{d.paid_earlier_bills.some((b) => b.cash_vnd > 0) && " Két của ngày này không có phần tiền mặt ấy, nên lúc đếm sẽ thiếu đúng số đó."}{d.paid_earlier_bills.some((b) => b.transfer_vnd > 0) && " Tin báo có của phần chuyển khoản nằm ở ngày khách trả."}</p></div>}
     </div>
     <MonDaBan d={d} />
     <GioCoKhach />

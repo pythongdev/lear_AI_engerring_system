@@ -10,6 +10,7 @@ import (
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/authz"
+	"banhcuon/be/internal/hoadon"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/platform/postgres"
 	"banhcuon/be/internal/vongdoi"
@@ -80,6 +81,8 @@ type SoKet struct {
 	Opening              int64   `json:"opening_float_vnd"`
 	Expected             int64   `json:"expected_vnd"`
 	Gap                  int64   `json:"gap_vnd"`
+	// Khoản khách trả từ hôm trước: giải thích phần két thiếu, không đổi phép trừ (VDB-10).
+	PaidEarlierBills []hoadon.KhoanTraTuTruoc `json:"paid_earlier_bills"`
 }
 
 type Service struct{ pool *pgxpool.Pool }
@@ -125,6 +128,9 @@ func docSo(ctx context.Context, tx pgx.Tx, ngay string) (SoKet, error) {
 	}
 	if err == nil {
 		s.PaperEntriesDeclared, s.PaperEntriesPending, err = newRepository(tx).soGiay(ctx, ngay)
+	}
+	if err == nil {
+		s.PaidEarlierBills, err = hoadon.DocTraTuTruoc(ctx, tx, ngay)
 	}
 	s.Gap = s.Counted - s.Opening - s.Expected
 	return s, err

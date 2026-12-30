@@ -2,6 +2,7 @@
 package tongket
 
 import (
+	"banhcuon/be/internal/hoadon"
 	"banhcuon/be/internal/ket"
 	"banhcuon/be/internal/nguyenlieu"
 	"context"
@@ -47,6 +48,8 @@ type Summary struct {
 	Staff           []Staff                `json:"staff"`
 	OrderCount      int64                  `json:"order_count"`
 	LastWeek        TuanTruoc              `json:"last_week"`
+	// Tiền trong revenue mà khách đã trả từ hôm trước (VDB-10).
+	PaidEarlierBills []hoadon.KhoanTraTuTruoc `json:"paid_earlier_bills"`
 }
 
 // TuanTruoc là cùng thứ ấy của tuần trước. RevenuePercent null khi hôm ấy không có tiền bán; ngày đang xem còn bán thì màn không được
@@ -69,7 +72,10 @@ func (s *Service) Doc(ctx context.Context, nguoi int64, ngay string) (out Summar
 		if out, e = repo.doc(ctx, ngay); e != nil {
 			return e
 		}
-		out.OrderCount, out.LastWeek, e = repo.docTuanTruoc(ctx, ngay)
+		if out.OrderCount, out.LastWeek, e = repo.docTuanTruoc(ctx, ngay); e != nil {
+			return e
+		}
+		out.PaidEarlierBills, e = hoadon.DocTraTuTruoc(ctx, tx, ngay)
 		return e
 	})
 	if err != nil {

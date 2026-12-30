@@ -7,10 +7,11 @@ import { luotConThieu, type Luot } from "./dem-ra";
 
 export type MucViec = { chu: string; phu: string; lam: () => void };
 /** VDB-08 A2: việc ít gặp của một bàn, chỉ kê việc đã có cửa ghi. `bepLaChinh`: nút chính của thẻ đang là báo bếp xong hay bắt đầu phục vụ. */
-export function viecKhac(m: Muc, bepLaChinh: boolean, lam: { chonSo: () => void; baoBep: () => void; gap: (r: Luot) => void; tinhTien: () => void }): MucViec[] {
+export function viecKhac(m: Muc, bepLaChinh: boolean, lam: { chonSo: () => void; baoBep: () => void; gap: (r: Luot) => void; tinhTien: () => void; /** Bàn bỏ quên mà khách vẫn ngồi: mở lại ngăn Xử lý phiên cũ (VDB-10). */ phienCu?: () => void }): MucViec[] {
   const p = m.phien;
-  if (!p || (m.tt !== "sap" && m.tt !== "ra")) return [];
-  return [
+  const cu = lam.phienCu ? [{ chu: "Xử lý phiên cũ", phu: "Khách đã về từ hôm trước", lam: lam.phienCu }] : [];
+  if (!p || (m.tt !== "sap" && m.tt !== "ra")) return cu;
+  return [...cu,
     { chu: "Chọn số đem ra", phu: "Chỉ bưng một phần, cho cả bàn hay một lượt", lam: lam.chonSo },
     ...(bepLaChinh ? [] : [{ chu: "Báo bếp xong", phu: "Ghi phần bếp vừa làm xong của bàn này", lam: lam.baoBep }]),
     ...(m.cu ? [] : luotConThieu(p).map((r) => r.urgent_since ? { chu: `Bỏ gấp lượt ${r.round_no}`, phu: "Trả lượt này về đúng chỗ trong hàng chờ", lam: () => lam.gap(r) }

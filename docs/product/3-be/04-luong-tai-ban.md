@@ -142,6 +142,10 @@ Sau đó gọi lại `TongTien`, thêm `bill`, rồi `ChuyenPhien(closed)`: sử
 cắt giữa chừng lùi cả việc, đơn, vết, hoá đơn và bàn. Tiền chưa thu vẫn ghi thành nợ,
 không chặn đóng khi phần tiền và tên người nợ hợp lệ.
 
+**Bàn bỏ quên, khách đã trả** (VDB-10, 2026-12-29, Claude, ADR-188 điểm 6): cùng cửa, thêm `paid_earlier`. Sau khi khoá phiên và đơn, cửa lấy ngày của lượt
+đã duyệt sớm nhất làm ngày mở bàn, cất vào `bill.paid_earlier_date`; màn không gửi ngày. Có một lượt chưa huỷ nào của ngày đang đóng thì trả
+`table_session_not_from_earlier_day`, vì tiền của lượt ấy nằm trong két hôm nay và ghi chú sẽ giải thích sai số lệch.
+
 | Tên từ chối | Mã công khai | Status |
 |---|---|---|
 | `bill_parts_equal_due_check` | `payment_parts_mismatch` | 422 |

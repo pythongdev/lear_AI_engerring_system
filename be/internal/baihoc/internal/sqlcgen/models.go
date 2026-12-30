@@ -121,6 +121,7 @@ type Bill struct {
 	DebtNote             pgtype.Text
 	DiscountVnd          int64
 	DiscountCustomerName pgtype.Text
+	PaidEarlierDate      pgtype.Date
 }
 
 type CashCount struct {

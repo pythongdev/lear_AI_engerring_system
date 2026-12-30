@@ -60,7 +60,7 @@ function tongKet(p: Partial<SaleDaySummary> = {}): SaleDaySummary {
       { person_id: 1, display_name: "Hoa", worked: true, counter_orders: 2, deliveries: 0, cancellations: 0, refunds: 0 },
       { person_id: 2, display_name: "Lan", worked: false, counter_orders: 40, deliveries: 6, cancellations: 3, refunds: 1 },
     ],
-    order_count: 38, last_week: { sale_date: "2026-10-12", total_vnd: 1300000, order_count: 35, revenue_percent: 11 },
+    order_count: 38, last_week: { sale_date: "2026-10-12", total_vnd: 1300000, order_count: 35, revenue_percent: 11 }, paid_earlier_bills: [],
     ...p,
   };
 }
@@ -243,6 +243,18 @@ describe("TKY-04 A2: so cùng thứ tuần trước", () => {
     const chu = await chuKhoi("Tiền bán và món");
     expect(chu).toContain("Còn đang bán. Thứ Hai tuần trước cả ngày bán 1.300.000 đ.");
     expect(chu).not.toContain("11%");
+  });
+  it("VDB-10 A2: khoản khách trả từ hôm trước có tên bàn, ngày, cách trả; ngày không có thì không có khối", async () => {
+    moTrang({ tongKet: hetGio({ paid_earlier_bills: [{ bill_id: 9, tables: ["3"], opened_on: "2026-10-05", cash_vnd: 111000, transfer_vnd: 0 }] }) });
+    const ds = within(await screen.findByRole("list", { name: "Khách trả từ hôm trước", hidden: true })).getAllByRole("listitem", { hidden: true });
+    expect(ds).toHaveLength(1);
+    expect(ds[0].textContent).toBe("Bàn 03Khách trả từ ngày 05/10111.000 đ tiền mặt");
+    expect(screen.getByText(/lúc đếm sẽ thiếu đúng số đó/)).toBeTruthy();
+    cleanup(); moTrang({ tongKet: hetGio({ paid_earlier_bills: [{ bill_id: 9, tables: ["3"], opened_on: "2026-10-05", cash_vnd: 0, transfer_vnd: 111000 }] }) });
+    expect(await screen.findByText(/Tin báo có của phần chuyển khoản nằm ở ngày khách trả/)).toBeTruthy();
+    expect(screen.queryByText(/lúc đếm sẽ thiếu/)).toBeNull();
+    cleanup(); moTrang({ tongKet: hetGio() }); await chuKhoi("Tiền bán và món");
+    expect(screen.queryByRole("list", { name: "Khách trả từ hôm trước", hidden: true })).toBeNull();
   });
   it("hôm ấy quán nghỉ: nói không bán, không tính phần trăm, không đọc lãi của ngày ấy", async () => {
     const goi = moTrang({ tongKet: hetGio({ last_week: { sale_date: "2026-10-12", total_vnd: 0, order_count: 0, revenue_percent: null } }) });

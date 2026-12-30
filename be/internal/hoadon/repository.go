@@ -35,7 +35,7 @@ func (r repository) khoaKhoanTraTruoc(ctx context.Context, don *int64) (int64, e
 func (r repository) themHoaDon(ctx context.Context, b NoiDung) (int64, error) {
 	return r.q.ThemHoaDon(ctx, sqlcgen.ThemHoaDonParams{TableSessionID: so(b.Phien), SalesOrderID: so(b.Don), DueVnd: b.Due,
 		CashVnd: b.Cash, TransferVnd: b.Transfer, PrepaidCashVnd: b.PrepaidCash, PrepaidTransferVnd: b.PrepaidTransfer,
-		DiscountVnd: b.Discount, DiscountCustomerName: chu(b.DiscountCustomerName), DebtVnd: b.Debt, DebtorName: chu(b.Debtor), BookedAt: moc(b.Moc), DebtNote: chu(b.DebtNote), PaperLedgerID: so(b.PaperLedgerID), PaperEntryCount: so32(b.PaperEntryCount), PaperPosition: so32(b.PaperPosition)})
+		DiscountVnd: b.Discount, DiscountCustomerName: chu(b.DiscountCustomerName), DebtVnd: b.Debt, DebtorName: chu(b.Debtor), BookedAt: moc(b.Moc), DebtNote: chu(b.DebtNote), PaperLedgerID: so(b.PaperLedgerID), PaperEntryCount: so32(b.PaperEntryCount), PaperPosition: so32(b.PaperPosition), PaidEarlierDate: ngayCo(b.PaidEarlierDate)})
 }
 
 func (r repository) themHoan(ctx context.Context, bill, prepayment *int64, amount int64, method string, source *string, reason string, m time.Time) (int64, error) {
@@ -194,4 +194,32 @@ func (r repository) banNhapBu(ctx context.Context, id int64) (bool, error) {
 
 func (r repository) khoaViecCuaPhien(ctx context.Context, id int64) ([]sqlcgen.KhoaViecCuaPhienRow, error) {
 	return r.q.KhoaViecCuaPhien(ctx, pgtype.Int8{Int64: id, Valid: true})
+}
+
+func ngayCo(v *time.Time) pgtype.Date {
+	if v == nil {
+		return pgtype.Date{}
+	}
+	return pgtype.Date{Time: *v, Valid: true}
+}
+
+// ngayMoTuTruoc trả nil khi phiên không phải từ hôm trước, có lượt của ngày đang đóng, hay chưa có lượt nào được duyệt.
+func (r repository) ngayMoTuTruoc(ctx context.Context, id int64, ngay string) (*time.Time, error) {
+	row, err := r.q.NgayMoPhien(ctx, sqlcgen.NgayMoPhienParams{TableSessionID: so(&id), Column2: ngay})
+	if err != nil || !row.TuTruoc || !row.MoNgay.Valid {
+		return nil, err
+	}
+	return &row.MoNgay.Time, nil
+}
+
+func (r repository) khoanTraTuTruoc(ctx context.Context, ngay string) ([]KhoanTraTuTruoc, error) {
+	rows, err := r.q.KhoanTraTuTruoc(ctx, ngay)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]KhoanTraTuTruoc, 0, len(rows))
+	for _, x := range rows {
+		out = append(out, KhoanTraTuTruoc{BillID: x.ID, Tables: x.Tables, OpenedOn: x.PaidEarlierDate.Time.Format("2006-01-02"), Cash: x.CashVnd, Transfer: x.TransferVnd})
+	}
+	return out, nil
 }

@@ -207,6 +207,12 @@ sau khi Claude tích hợp.
 
 [↑ đầu file](#top)
 
+## Khách trả từ hôm trước (VDB-10, ADR-188 điểm 6)
+
+`hoadon/dong` nhận `paid_earlier`; điều kiện và lời từ chối ở [04-luong-tai-ban.md](04-luong-tai-ban.md) §4. `hoadon.DocTraTuTruoc` là chỗ đọc duy nhất: bảng đối soát két và
+tổng kết một ngày cùng trả `paid_earlier_bills` (bàn, ngày mở, tiền mặt, chuyển khoản). `expected_vnd` và `gap_vnd` không đổi cách tính: két ngày ấy thiếu đúng tổng
+`cash_vnd` của danh sách, và ngày lệch vẫn phải có giải thích khi ký. Phần chuyển khoản thì tin báo có nằm ở ngày mở bàn. Bộ đối chiếu `I-021/1` vẫn kêu ngày ấy, đúng như với mọi ngày lệch (ADR-079 điểm 4).
+
 ## Giảm giá cả đơn (T-175, ADR-098)
 
 Ba cửa `hoadon/dong`, `hoadon/trao_tai_quay`, `hoadon/giao_xong` nhận `discount_vnd` (mặc định 0) và `discount_customer_name`. Người đã qua quyền cửa phải có `is_owner` để giảm dương, nếu không trả `owner_only`. Có giảm bắt tên khách không trắng; không giảm chỉ nhận tên vắng hoặc null, sai trả `invalid_request` ở `discount_customer_name`. Giảm âm hoặc vượt tổng dòng trả `invalid_request` ở `discount_vnd`. Không trần khác tổng đơn và không bắt lý do. Tổng các phần trả, nợ và giảm bằng `due_vnd`; doanh thu là `due_vnd − discount_vnd`. Không có cửa sửa giảm sau khi ghi, sai đi cửa hoàn. Đường đọc nợ giữ nguyên.

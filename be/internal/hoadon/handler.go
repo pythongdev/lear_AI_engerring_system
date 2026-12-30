@@ -73,6 +73,11 @@ func (h handler) dong(c *gin.Context) {
 		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "debtor_name"})
 		return
 	}
+	// Khách đã trả thì không còn nợ, và phải có tiền để ghi (bill_paid_earlier_check).
+	if yc.PaidEarlier && (*yc.DebtVnd > 0 || (*yc.CashVnd == 0 && *yc.TransferVnd == 0)) {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "paid_earlier"})
+		return
+	}
 	bill, due, err := h.svc.DongPhien(c.Request.Context(), nguoi(c), id, yc)
 	if err != nil {
 		apierr.WriteError(c.Writer, err)
