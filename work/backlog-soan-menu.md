@@ -289,7 +289,15 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A4 — Chạm cả dòng để mở; *thành phần combo* đổi thành *món trong combo*; tiền viết *26.000đ* như mọi trang khác. Ba dạng xem, tìm chỉ chỗ như `SMN-05`.
 - A5 — Chủ repo ngừng bán Giò, mở Combo thấy các combo có giò ở ô *Khách không thấy*, bán lại thì chúng về *Đang bán*. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-04, SMN-06. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-04, SMN-06. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `combo.test.tsx`: mỗi combo ở đúng một ô, ô *Đang bán* bằng danh sách combo của `GET /menu`. Đi thật: ngừng Giò thì ô đếm 7 và 4, menu khách trả 7 combo; bán lại thì 11 và 0, menu khách 11.
+- A2 — cả danh sách một `GET /menu` và một `POST /price-quotes`; test soát đúng thân gửi.
+- A3 — `/price-quotes` trả lỗi thì dòng chỉ còn giá đặt, trang nói chưa đọc được giá theo nhân.
+- A4 — chạm dòng mở ngăn xem; *Món trong combo*; tiền viết *26.000đ*. Bảng ngang và dạng danh sách riêng cho điện thoại bỏ, thay bằng ba dạng.
+- Ax-3 — đo ba dạng và ngăn xem ở bốn khung: không vi phạm. Hộp *Sửa combo* còn chữ 11, 12 px, là phần của `SMN-10`.
+- A5 — chủ repo chưa bấm thử.
 
 <a id="smn-10"></a>
 ## SMN-10 — Hộp *Sửa combo* báo trước và gọn lại

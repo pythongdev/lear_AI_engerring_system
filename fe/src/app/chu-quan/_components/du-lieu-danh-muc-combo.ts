@@ -6,7 +6,7 @@ import { useApi } from "@/lib/api/provider";
 import type { components } from "@/lib/api/schema";
 
 export type KieuMenu = components["schemas"];
-export const tienMenu = (so: number) => new Intl.NumberFormat("vi-VN").format(so) + " đ";
+export const tienMenu = (so: number) => new Intl.NumberFormat("vi-VN").format(so) + "đ";
 
 // Cùng khoá với useSanPham; chỉ vô hiệu hoá, dữ liệu luôn được đọc lại từ backend.
 function useGhiMenu<B, R>(gui: (body: B) => Promise<ApiResult<R>>, khoa: "menu-categories" | "menu-combos") {

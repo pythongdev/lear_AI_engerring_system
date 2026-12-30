@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Plus, Search } from "lucide-react";
 import { useState } from "react";
+import { cn } from "cn";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,18 +11,20 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import "./combo.css";
 import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { useSanPham, type Mon } from "./du-lieu-san-pham";
 import { useCombo, useCapNhatCombo, useGoiYMuc, useAnCombo, useDatPhuThuCombo, tienMenu, type KieuMenu } from "./du-lieu-danh-muc-combo";
 import { useTopping, type NhomTopping } from "./du-lieu-topping";
 import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
 import { FormLapCombo } from "./form-lap-combo";
 import { FormAnhCombo } from "./form-anh-combo";
-import { AnhSanPham } from "./anh-san-pham";
-import { leChu, voTrang } from "./khung-trang";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { DongDanhSachDiDong, useDuoiSm } from "@/components/shared/dong-danh-sach-di-dong";
+import { leChu, vienRo } from "./khung-trang";
+import { BiaTrang } from "./bia-trang";
+import { DanhSachCombo, NganXemCombo, oCua, type Combo, type OCombo } from "./danh-sach-combo";
+import { useGiaCombo } from "./gia-theo-nhan";
+import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
+import { boDau } from "@/lib/bo-dau";
 
-type Combo = KieuMenu["MenuCombo"];
 type Bao = (message: string) => void;
 const lapSchema = z.object({ name: chuMenu, price_vnd: soMenu,
   items: z.array(z.object({ menu_item_id: soMenu, quantity: soMenu })).min(1, "Cần ít nhất một món."),
@@ -101,21 +105,8 @@ function FormDatPhuThu({ c, nhom, dong, bao }: { c: Combo; nhom: NhomTopping[]; 
     <OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
-function ThanhPhanGon({ c }: { c: Combo }) {
-  return <ul className="cb-components cb-components-gon">{c.items.map((mon) => <li key={mon.menu_item_id}>
-    <span className="cb-qty">{mon.quantity} ×</span> {mon.item_name}
-    {mon.discontinued && <span className="cb-badge cb-hidden">Ngừng bán</span>}
-    {mon.surcharges.length > 0 && <small>· {mon.surcharges.length} phụ thu</small>}
-  </li>)}</ul>;
-}
-function ThanhPhan({ c, chuaDat }: { c: Combo; chuaDat: (monId: number) => boolean }) {
-  return <ul className="cb-components">{c.items.map((mon) => <li key={mon.menu_item_id}>
-    <span>{mon.item_name} × {mon.quantity}</span>
-    {mon.discontinued && <small>Ngừng bán</small>}
-    {mon.surcharges.map((s) => <small key={s.menu_option_id}>{s.option_group_name} · {s.option_name}: {tienMenu(s.surcharge_vnd)}</small>)}
-    {mon.surcharges.length === 0 && chuaDat(mon.menu_item_id) && <small>Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null && " Đặt ở Sửa combo, ngoài giờ bán."}</small>}
-  </li>)}</ul>;
-}
+const TEN_O: Record<OCombo, string> = { ban: "Đang bán", "khong-thay": "Khách không thấy", an: "Đã ẩn" };
+const CAC_O = ["ban", "khong-thay", "an"] as const;
 export function TrangCombo() {
   const query = useCombo();
   const sanPham = useSanPham();
@@ -124,68 +115,55 @@ export function TrangCombo() {
   // Bán lẻ thì có cộng tiền mà combo chưa đặt mức nào cho món ấy.
   const chuaDat = (monId: number) => !!goiY.data?.items.find((x) => x.menu_item_id === monId)?.surcharges.some((o) => o.surcharge_vnd > 0);
   const [thongBao, bao] = useState<string | null>(null);
-  const [loc, setLoc] = useState("all");
+  const [loc, setLoc] = useState<OCombo>("ban");
   const [tim, setTim] = useState("");
+  const [dang, setDang] = useState<DangXem>("the");
+  const gia = useGiaCombo();
   const [chon, setChon] = useState<number | null>(null);
   const [sua, setSua] = useState<"lap" | "cap-nhat" | "an" | null>(null);
   const data = query.data;
   const combos = data?.combos ?? [];
-  const hien = combos.filter((c) => (loc === "all" || (c.hidden_at !== null) === (loc === "hidden")) && c.name.toLocaleLowerCase("vi").includes(tim.trim().toLocaleLowerCase("vi")));
+  const dem = (o: OCombo) => combos.filter((x) => oCua(x) === o).length;
+  const dangTim = boDau(tim) !== "";
+  const khop = combos.filter((x) => boDau(x.name).includes(boDau(tim)));
+  const hien = khop.filter((x) => oCua(x) === loc);
   const c = combos.find((item) => item.menu_combo_id === chon);
   const mon = sanPham.data && [...sanPham.data.categories.flatMap((c) => c.items), ...sanPham.data.uncategorized_items].filter((m) => !m.discontinued);
   const dong = () => setSua(null);
-  const duoiSm = useDuoiSm();
-  // Phần thân của một combo dùng chung cho dòng bảng và dòng danh sách điện thoại (T-421), không chép đôi JSX.
-  const phan = (item: Combo) => ({
-    ten: <div className="cb-product"><AnhSanPham ten={item.name} imageUrl={item.image_url} anhVersion={query.dataUpdatedAt} combo className="cb-photo" /><span>{item.name}</span></div>,
-    trangThai: item.hidden_at ? <span className="cb-badge cb-hidden">Đã ẩn</span> : "Hiển thị",
-    gia: <span className="cb-price">{tienMenu(item.price_vnd)}</span>,
-    nut: <div className="cb-actions"><Button variant="outline" aria-label={`Chi tiết ${item.name}`} onClick={() => { setChon(item.menu_combo_id); dong(); }}>Chi tiết</Button>{item.hidden_at === null && <Button variant="outline" aria-label={`Sửa ${item.name}`} disabled={!mon} onClick={() => { setChon(item.menu_combo_id); setSua("cap-nhat"); }}>Sửa</Button>}</div>,
-  });
-  return <div className={`combo-shell ${voTrang}`}>
-    <header className={`cb-header ${leChu}`}><h1>Combo {data && <span className="cb-badge">{combos.length} combo</span>}</h1>
-      <div className="cb-actions"><Button variant="outline" disabled={query.isFetching || sanPham.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); void goiY.refetch(); }}>Đọc lại danh sách</Button><Button disabled={!mon} onClick={() => { void goiY.refetch(); setChon(null); setSua("lap"); }}>＋ Lập combo</Button></div>
-    </header>
+  const docLai = () => { void query.refetch(); void sanPham.refetch(); void topping.refetch(); void goiY.refetch(); gia.docLai(); };
+  return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
+    <BiaTrang anh="/images/san-pham/bia-combo.webp" ten="Combo" phu={data && `${dem("ban")} combo khách đang thấy`}
+      nut={<Button className="min-h-11 bg-brand px-4 text-base text-brand-foreground hover:bg-brand/90" disabled={!mon} onClick={() => { void goiY.refetch(); setChon(null); setSua("lap"); }}><Plus aria-hidden="true" />Lập combo</Button>} />
+    <Button variant="outline" className="min-h-11 max-sm:mx-3" disabled={query.isFetching || sanPham.isFetching} onClick={docLai}>Đọc lại danh sách</Button>
     {query.isPending && <p role="status" className={leChu}>{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"}</p>}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách combo.
       {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
       {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}
     </AlertDescription></Alert>}
-    {thongBao && <p className={`cb-feedback ${leChu}`} role="status">{thongBao}</p>}
+    {thongBao && <p className={cn("font-medium text-success", leChu)} role="status">{thongBao}</p>}
     {data && <>
       {query.isFetching && <p role="status" className={leChu}>Đang đọc lại danh sách combo…</p>}
-      <section className="cb-panel" aria-label="Danh sách combo">
-        <div className="cb-toolbar"><div className="cb-tabs" aria-label="Lọc combo">{[["all", "Tất cả"], ["visible", "Hiển thị"], ["hidden", "Đã ẩn"]].map(([id, ten]) => <button key={id} aria-pressed={loc === id} onClick={() => setLoc(id)}>{ten}</button>)}</div><input type="search" aria-label="Tìm tên combo" placeholder="Tìm tên combo…" value={tim} onChange={(e) => setTim(e.target.value)} /></div>
-        {hien.length === 0 ? <p className="cb-empty">{combos.length === 0 ? "Chưa có combo." : "Không có combo phù hợp."}</p> :
-          duoiSm ? <ul className="cb-mobile-list" aria-label="Danh sách combo">{hien.map((item) => { const p = phan(item);
-            return <DongDanhSachDiDong key={item.menu_combo_id} tieuDe={p.ten} so={p.gia} phu={<>{p.trangThai}<ThanhPhanGon c={item} /></>} hanhDong={p.nut} />; })}</ul> :
-          <div className="cb-table-scroll" role="region" aria-label="Bảng combo" tabIndex={0}>
-            <Table><TableHeader><TableRow><TableHead scope="col">Combo</TableHead><TableHead scope="col">Trạng thái</TableHead><TableHead scope="col">Giá</TableHead><TableHead scope="col">Thành phần</TableHead><TableHead scope="col">Thao tác</TableHead></TableRow></TableHeader>
-              <TableBody>{hien.map((item) => { const p = phan(item); return <TableRow key={item.menu_combo_id}>
-                <TableCell>{p.ten}</TableCell>
-                <TableCell>{p.trangThai}</TableCell>
-                <TableCell>{p.gia}</TableCell>
-                <TableCell><ThanhPhanGon c={item} /></TableCell>
-                <TableCell>{p.nut}</TableCell>
-              </TableRow>; })}</TableBody>
-            </Table>
-          </div>}
+      <section className={cn("space-y-4", leChu)} aria-label="Combo của quán">
+        <div className="grid gap-2 lg:flex lg:items-center">
+          <div role="group" aria-label="Lọc combo" className="flex flex-wrap gap-2 lg:mr-auto">{CAC_O.map((o) => <Button key={o} variant={o === loc ? "default" : "outline"} aria-pressed={o === loc} className="min-h-11"
+            onClick={() => setLoc(o)}>{TEN_O[o]} <span className="tabular-nums">{dem(o)}</span></Button>)}</div>
+          <div className="relative lg:w-64"><Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" aria-label="Tìm tên combo" placeholder="Tìm tên combo" value={tim} onChange={(e) => setTim(e.target.value)} className="h-11 bg-background pl-10 text-base md:text-base" /></div>
+          <ChuyenDangXem nhan="Dạng xem combo" dangChon={dang} chon={setDang} className="[&_button]:text-foreground lg:w-80" />
+        </div>
+        {gia.loi && <p role="alert">Chưa đọc được giá theo nhân, trang đang hiện giá đặt của từng combo.</p>}
+        {hien.length > 0 ? <DanhSachCombo combos={hien} dang={dang} mo={(id) => { dong(); setChon(id); }} gia={gia} anhVersion={query.dataUpdatedAt} />
+          : <p className="text-muted-foreground">{combos.length === 0 ? "Chưa có combo." : dangTim ? `Không có combo nào tên “${tim.trim()}” ở ô ${TEN_O[loc]}.` : `Không có combo nào ở ô ${TEN_O[loc]}.`}</p>}
+        {dangTim && CAC_O.filter((o) => o !== loc).map((o) => { const khac = khop.filter((x) => oCua(x) === o); return khac.length > 0 && <div key={o} role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
+          <p className="min-w-0 flex-1 basis-56">{khac.map((x) => x.name).join(", ")} ở ô {TEN_O[o]}.</p>
+          <Button variant="outline" className="min-h-11" onClick={() => setLoc(o)}>Sang ô {TEN_O[o]}</Button></div>; })}
       </section>
     </>}
     {sanPham.isPending && <p role="status" className={leChu}>{sanPham.fetchStatus === "paused" ? "Đang chờ kết nối để đọc món." : "Đang đọc danh sách món…"}</p>}
     {sanPham.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách món.
       {sanPham.data && ` Đang hiện bản đọc trước, lúc ${new Date(sanPham.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`}
     </AlertDescription></Alert>}
-    <Dialog open={!!c && sua === null} onOpenChange={(open) => { if (!open) setChon(null); }}>
-      <DialogContent className="cb-dialog cb-drawer" aria-describedby={undefined}>
-        {c && <><DialogTitle>Chi tiết {c.name}</DialogTitle>
-          <AnhSanPham key={c.menu_combo_id} ten={c.name} imageUrl={c.image_url} anhVersion={query.dataUpdatedAt} combo className="cb-drawer-photo" />
-          <div className="cb-drawer-summary"><span className={`cb-badge${c.hidden_at ? " cb-hidden" : ""}`}>{c.hidden_at ? "Đã ẩn" : "Hiển thị"}</span><strong className="cb-price">{tienMenu(c.price_vnd)}</strong></div>
-          <section className="cb-drawer-section"><h2>Thành phần combo</h2><ThanhPhan c={c} chuaDat={chuaDat} /></section>
-          {c.hidden_at === null && <section className="cb-drawer-section"><h2>Thao tác</h2><div className="cb-actions"><Button disabled={!mon} onClick={() => setSua("cap-nhat")}>Sửa combo</Button><Button variant="outline" aria-label={`Ẩn ${c.name}`} onClick={() => setSua("an")}>Ẩn combo</Button></div></section>}
-        </>}
-      </DialogContent>
-    </Dialog>
+    {c && sua === null && <NganXemCombo key={c.menu_combo_id} c={c} gia={gia} anhVersion={query.dataUpdatedAt} chuaDat={chuaDat} suaDuoc={!!mon} sua={() => setSua("cap-nhat")} an={() => setSua("an")} dong={() => setChon(null)} />}
     {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={{ data: goiY.data, luc: goiY.dataUpdatedAt, loi: goiY.isError, docLai: () => void goiY.refetch() }} />}
     <Dialog open={sua !== null && sua !== "lap"} onOpenChange={(open) => { if (!open) dong(); }}><DialogContent className="cb-dialog" showCloseButton={false}>
       <div className="cb-row"><DialogTitle>{sua === "cap-nhat" ? "Sửa combo" : "Ẩn combo"}</DialogTitle><button aria-label="Đóng hộp thoại" onClick={dong}>×</button></div>
