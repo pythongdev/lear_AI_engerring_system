@@ -245,7 +245,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] DTN-03 **Trang Đào tạo không cho biết quán cần dạy gì** — L1 · Sonnet high (FE), sau DTN-01, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-03); **xong 2026-12-30**: chủ repo cho đóng; video thật thử ở `DTN-10` A4
 - [x] DTN-04 **Chủ quán chưa thấy hôm nay nên kèm ai, ai thay được ai** — L1 · Sonnet high (FE), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-04); **xong 2026-12-29**
 - [x] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
-- [ ] DTN-06 **Hồ sơ không nói người này còn phải học gì** — L1 · Opus high (FE), sau DTN-04, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-06); đã nhập 2026-12-30, chờ chủ repo mở thử (A5)
+- [x] DTN-06 **Hồ sơ không nói người này còn phải học gì** — L1 · Opus high (FE), sau DTN-04, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-06); **xong 2026-12-30**: chủ repo cho đóng; hồ sơ thật xem lại ở `DTN-10`
 - [x] DTN-05 **Người làm chưa tự xem được bài học của mình** — L2 · Opus high (FE, quyền xem), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-05); **xong 2026-12-30**
 - [x] DTN-07 **Trang Nhân viên chỉ có dòng chữ** — L1 · Sonnet high (FE), sau DTN-06, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-07); **xong 2026-12-30**
 - [x] DTN-02 **Ghi nhận đào tạo không biết thuộc bài nào** — L2 · Opus high (DB + BE + hợp đồng), sau DTN-01, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-02); **xong 2026-12-29**

@@ -224,7 +224,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 
 - A1 → `nhan-vien-viec.test.tsx` ca *bốn thẻ chứa đủ chín mục, mỗi mục một chỗ*; `nhan-vien-nhin-gon.test.tsx` ca sang ngăn Tài khoản. Các test cũ của từng mục vẫn chạy, chỉ thêm một cú chạm thẻ.
 - A2 → nhóm *Thẻ Đào tạo (A2)*. A3 → nhóm *Nhắc tick, thêm vị trí, đánh dấu nhanh (A3)*. A4 → nhóm *Nhật ký (A4)*.
-- A5 → **chờ chủ repo mở hồ sơ thật.**
+- A5 → chủ repo cho đóng việc, 2026-12-30. Chưa có lời nào về việc đã mở hồ sơ một người đang làm; DTN-10 xem lại phần ấy.
 - Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, bốn thẻ và ba ngăn: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 20 px. Ax-4 → dòng *hồ sơ bốn thẻ*.
 
 <a id="dtn-07"></a>
