@@ -63,7 +63,8 @@ function NoiDungNhanVien() {
     </AlertDescription></Alert>}
     <ViecCanXuLy hoSo={hoSo} taiKhoan={taiKhoan} viec={viec} moTaiKhoan={() => datMoTaiKhoan(true)} moViec={(p) => moHoSo(duongHoSo(p), "viec")} />
     <NguoiLamNhanVien {...duLieu} chon={id} duongHoSo={duongHoSo} mo={(url) => moHoSo(url)} tieuDe={tieuDe} />
-    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => moHoSo(duongHoSo())} mucDau={mucDau} focusThay={veTieuDe} />}
+    {nguoi && <HoSoNhanVien key={nguoi.person_id} nguoi={nguoi} taiKhoan={taiKhoan} homNay={homNay} congHomNay={cong.isError ? undefined : cong.data?.attendance_days} dong={() => moHoSo(duongHoSo())} mucDau={mucDau} focusThay={veTieuDe}
+      moTaiKhoan={() => { moHoSo(duongHoSo()); datMoTaiKhoan(true); }} />}
     {ma !== null && hoSo.isSuccess && !nguoi && <p className={leChu}>Không tìm thấy người này trong danh sách.</p>}
     <TaiKhoanNhanVien query={taiKhoan} mo={moTaiKhoan} datMo={datMoTaiKhoan} focusThay={veTieuDe} />
   </div>;

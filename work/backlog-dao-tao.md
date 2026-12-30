@@ -208,7 +208,24 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A4 — Thẻ *Làm việc* có nhật ký gộp đào tạo, đánh giá, ghi chú, việc đã xong theo ngày, lọc được theo loại.
 - A5 — Chủ repo mở hồ sơ một người đang làm, thấy ngay còn thiếu bài nào và nên dạy bài nào tiếp. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Opus high (FE, nhiều trạng thái), sau DTN-04. **Nhận việc.**
+**Phiên.** L1 · Opus high (FE, nhiều trạng thái), sau DTN-04. **Nhận việc:** Claude Opus medium, 2026-12-30, worktree DTN.
+
+**Bằng chứng** (`fe/src/app/chu-quan/nhan-vien/nhan-vien-ho-so.test.tsx`, trừ chỗ ghi khác):
+
+| Mục đang chạy | Nay ở thẻ | Nút bên trong, giữ nguyên |
+|---|---|---|
+| Làm được việc gì | Đào tạo | tick và bỏ tick trạm |
+| Đào tạo, nay tên *Sổ ghi nhận đào tạo* | Đào tạo | lời ghi cũ, link sang trang Đào tạo |
+| Việc được giao · Đánh giá · Ghi chú · Số máy đếm | Làm việc | thêm, sửa, ẩn đánh giá và ghi chú; ba kỳ đếm |
+| Chấm công | Công, tiền | tick, huỷ, giờ về, đổi tháng |
+| Tiền công | Công, tiền | mức giờ, thưởng lễ Tết, tạm ứng, sổ tiền công |
+| Thông tin | Thông tin | sửa ngày bắt đầu |
+| Google, duyệt, khoá: xưa nay ở ngăn Tài khoản | nút *Mở Tài khoản đăng nhập* ở Thông tin | duyệt, khoá, mở lại, gỡ Google |
+
+- A1 → `nhan-vien-viec.test.tsx` ca *bốn thẻ chứa đủ chín mục, mỗi mục một chỗ*; `nhan-vien-nhin-gon.test.tsx` ca sang ngăn Tài khoản. Các test cũ của từng mục vẫn chạy, chỉ thêm một cú chạm thẻ.
+- A2 → nhóm *Thẻ Đào tạo (A2)*. A3 → nhóm *Nhắc tick, thêm vị trí, đánh dấu nhanh (A3)*. A4 → nhóm *Nhật ký (A4)*.
+- A5 → **chờ chủ repo mở hồ sơ thật.**
+- Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối, bốn thẻ và ba ngăn: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 · 16 · 20 px. Ax-4 → dòng *hồ sơ bốn thẻ*.
 
 <a id="dtn-07"></a>
 ## DTN-07 — Trang chính Nhân viên có hình và tiến độ

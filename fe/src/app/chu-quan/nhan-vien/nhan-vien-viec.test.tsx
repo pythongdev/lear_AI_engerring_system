@@ -95,10 +95,14 @@ describe("NV-12 — việc được giao", () => {
     fail = false; fireEvent.click(screen.getByRole("button", { name: "Đọc lại nhân viên" }));
     expect(await screen.findAllByText("1 việc quá hạn")).toHaveLength(2);
   });
-  it("NV2-04: ngăn hồ sơ có chín mục theo thứ tự v2; tóm tắt Việc được giao đếm đang giao và quá hạn", async () => {
+  it("NV2-04: DTN-06 A1: bốn thẻ chứa đủ chín mục, mỗi mục một chỗ; tóm tắt Việc được giao đếm đang giao và quá hạn", async () => {
     nav.query = "nguoi=3"; mo(true);
-    const muc = await screen.findByRole("list", { name: "Mục hồ sơ Hoa" });
-    expect([...muc.querySelectorAll("[data-muc]")].map((b) => b.getAttribute("data-muc"))).toEqual(["cong", "danhgia", "viec", "daotao", "tien", "dem", "tram", "ghichu", "thongtin"]);
+    const the = within(await screen.findByRole("group", { name: "Phần của hồ sơ" }));
+    const mucCua = (ten: string) => { fireEvent.click(the.getByRole("button", { name: ten })); return [...screen.getByRole("list", { name: "Mục hồ sơ Hoa" }).querySelectorAll("[data-muc]")].map((b) => b.getAttribute("data-muc")); };
+    expect(the.getByRole("button", { name: "Đào tạo" }).getAttribute("aria-pressed")).toBe("true");
+    expect(mucCua("Đào tạo")).toEqual(["tram", "daotao"]); expect(mucCua("Công, tiền")).toEqual(["cong", "tien"]); expect(mucCua("Thông tin")).toEqual(["thongtin"]);
+    expect(mucCua("Làm việc")).toEqual(["viec", "danhgia", "ghichu", "dem"]);
+    const muc = screen.getByRole("list", { name: "Mục hồ sơ Hoa" });
     expect(await within(muc).findByText("3 đang giao · 1 quá hạn")).toBeTruthy();
     fireEvent.click(within(muc).getByRole("button", { name: /^Việc được giao/ }));
     expect(await screen.findByRole("heading", { name: "Việc được giao", level: 3 })).toBeTruthy();

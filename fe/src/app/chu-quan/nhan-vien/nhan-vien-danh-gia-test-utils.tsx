@@ -15,6 +15,8 @@ export function duLieuNhanVienRong() {
     "/staff-profiles": { staff_profiles: [] } satisfies K["StaffProfiles"],
     "/attendance-days": { attendance_days: [] } satisfies K["AttendanceDays"],
     "/training-records": { training_records: [] } satisfies K["TrainingRecords"],
+    "/training-lessons": { training_lessons: [] } satisfies K["TrainingLessons"],
+    "/training-progress": { people: [] } satisfies K["TrainingProgressList"],
     "/accounts": { accounts: [] } satisfies K["Accounts"],
     "/people": { people: [] } satisfies K["People"],
     "/assigned-tasks": { assigned_tasks: [] } satisfies K["AssignedTasks"],

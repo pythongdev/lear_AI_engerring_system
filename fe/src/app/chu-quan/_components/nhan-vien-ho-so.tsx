@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Banknote, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, FileText, GraduationCap, Info, Repeat, SquareCheck, Star, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BoChonLocCham } from "@/components/shared/bo-chon-loc-cham";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { components } from "@/lib/api/schema";
 import { useGhiNhan } from "./du-lieu-dao-tao";
@@ -11,6 +12,7 @@ import { useViec } from "./du-lieu-giao-viec";
 import { useTongKetKy } from "./du-lieu-tong-ket-ky";
 import { tenVai, type useTaiKhoan } from "./du-lieu-nhan-vien";
 import { chuSoCong, useChamCongThang } from "./nhan-vien-cham-cong-du-lieu";
+import { TheDaoTao } from "./nhan-vien-bai-hoc";
 import { ChamCongThang } from "./nhan-vien-cham-cong";
 import { DanhGiaChuQuan, DanhGiaGanNhat } from "./nhan-vien-danh-gia";
 import { useDanhGia } from "./nhan-vien-danh-gia-du-lieu";
@@ -19,6 +21,7 @@ import { GhiChuChuQuan } from "./nhan-vien-ghi-chu";
 import { useGhiChuNhanVien } from "./nhan-vien-ghi-chu-du-lieu";
 import { canDaoTao, daLamBaoLau, gioVietNam, ngayHien, vungCham, type HoSo } from "./nhan-vien-hien-thi";
 import { SuaNgayBatDau } from "./nhan-vien-ngay-bat-dau";
+import { NhatKyNhanVien } from "./nhan-vien-nhat-ky";
 import { NutOCong } from "./nhan-vien-o-cong";
 import { SoMayDem } from "./nhan-vien-so-dem";
 import { TienCong } from "./nhan-vien-tien-cong";
@@ -31,6 +34,12 @@ export type Muc = "cong" | "danhgia" | "viec" | "daotao" | "tien" | "dem" | "tra
 const bieuTuong: Record<Muc, LucideIcon> = {
   cong: CalendarDays, danhgia: Star, viec: SquareCheck, daotao: GraduationCap, tien: Banknote, dem: ChartColumn, tram: Repeat, ghichu: FileText, thongtin: Info,
 };
+// DTN-06 (ADR-189 điểm 6): bốn thẻ chia chín mục; mục nào cũng ở đúng một thẻ.
+type The = "hoc" | "lam" | "tien" | "tt";
+const CAC_THE: { ma: The; ten: string; muc: Muc[] }[] = [
+  { ma: "hoc", ten: "Đào tạo", muc: ["tram", "daotao"] }, { ma: "lam", ten: "Làm việc", muc: ["viec", "danhgia", "ghichu", "dem"] },
+  { ma: "tien", ten: "Công, tiền", muc: ["cong", "tien"] }, { ma: "tt", ten: "Thông tin", muc: ["thongtin"] },
+];
 type Q = { isError: boolean; data?: unknown };
 const tom = (q: Q, f: () => ReactNode) => q.isError ? "Chưa đọc được" : q.data === undefined ? "Đang đọc…" : f();
 
@@ -67,15 +76,18 @@ function TomTatGhiChu({ nguoi }: { nguoi: number }) {
   return <>{tom(q, () => q.data!.staff_notes.length ? `${q.data!.staff_notes.length} ghi chú` : "Chưa có ghi chú")}</>;
 }
 
-// NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là chín mục có một dòng
+// NV2-04 (ADR-172 điểm 1–2): hồ sơ là ngăn cao mở theo `?nguoi=`; đầu ngăn là ô công hôm nay, dưới là bốn thẻ, mỗi mục một dòng
 // tóm tắt; chạm mục thì nội dung mục (khối cũ, không đổi chữ hay đường đọc) trượt vào trong cùng ngăn. Esc hay nút quay lại
 // về danh mục và trả focus về dòng mục; Esc lần nữa đóng ngăn. Mục đang mở không lên URL.
-export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau = null, focusThay }: {
+export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau = null, focusThay, moTaiKhoan }: {
   nguoi: HoSo; taiKhoan: ReturnType<typeof useTaiKhoan>; homNay: string; congHomNay: OCong[] | undefined; dong: () => void;
   /** Mục mở sẵn khi vào từ *Cần xử lý* (NV2-08); không lên URL. */
   mucDau?: Muc | null; focusThay?: () => HTMLElement | null;
+  /** Đóng hồ sơ rồi mở ngăn *Tài khoản đăng nhập*: duyệt, khoá, mở lại, gỡ Google. */
+  moTaiKhoan: () => void;
 }) {
   const [muc, setMuc] = useState<Muc | null>(mucDau);
+  const [the, setThe] = useState<The>(CAC_THE.find((t) => mucDau && t.muc.includes(mucDau))?.ma ?? "hoc");
   const vuaDong = useRef<Muc | null>(null);
   const chiTiet = useRef<HTMLDivElement>(null);
   const [thongBao, bao] = useState("");
@@ -96,7 +108,7 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
     { ma: "cong", ten: "Chấm công", tom: <TomTatCong nguoi={id} thang={thang} />, noiDung: <ChamCongThang nguoi={nguoi} /> },
     { ma: "danhgia", ten: "Đánh giá của chủ quán", tom: <TomTatDanhGia nguoi={id} />, noiDung: <DanhGiaChuQuan worker_person_id={id} /> },
     { ma: "viec", ten: "Việc được giao", tom: <TomTatViec nguoi={id} />, noiDung: <ViecDuocGiao nguoi={id} /> },
-    { ma: "daotao", ten: "Đào tạo", tom: <TomTatDaoTao nguoi={id} />, noiDung: <DaoTaoNguoi nguoi={id} /> },
+    { ma: "daotao", ten: "Sổ ghi nhận đào tạo", tom: <TomTatDaoTao nguoi={id} />, noiDung: <DaoTaoNguoi nguoi={id} /> },
     { ma: "tien", ten: "Tiền công", tom: "Nhịp trả, mức mỗi giờ, sổ tiền công, thưởng", noiDung: <TienCong nguoi={id} ten={nguoi.display_name} /> },
     { ma: "dem", ten: "Số máy đếm", tom: <TomTatDem nguoi={id} />, noiDung: <SoMayDem worker_person_id={id} /> },
     { ma: "tram", ten: "Làm được việc gì", tom: <TomTatTram nguoi={id} />, noiDung: <TramNhanVien nguoi={nguoi} /> },
@@ -121,8 +133,10 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
           {cuaNguoi && <NutOCong nguoi={nguoi} o={o} huy={cuaNguoi.filter((c) => c.cancelled_at !== null)} ngay={homNay} homNay={homNay} bao={bao} chu={o ? "Huỷ ô công" : "Tick"}
             nhan={o ? `Huỷ ô công hôm nay ${nguoi.display_name}` : `Tick có đi làm ${nguoi.display_name} hôm nay`} />}
         </div>
+        <BoChonLocCham nhan="Phần của hồ sơ" cacMuc={CAC_THE} dangChon={the} chon={(t) => setThe(t as The)} className="grid grid-cols-2 gap-2 sm:grid-cols-4" />
+        {the === "hoc" && <TheDaoTao nguoi={nguoi} />}
         <ul aria-label={`Mục hồ sơ ${nguoi.display_name}`} className="divide-y rounded-lg border">
-          {cacMuc.map((m) => { const Icon = bieuTuong[m.ma]; return <li key={m.ma}><button type="button" data-muc={m.ma} onClick={() => setMuc(m.ma)}
+          {CAC_THE.find((t) => t.ma === the)!.muc.map((ma) => cacMuc.find((m) => m.ma === ma)!).map((m) => { const Icon = bieuTuong[m.ma]; return <li key={m.ma}><button type="button" data-muc={m.ma} onClick={() => setMuc(m.ma)}
             className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon className="size-5" /></span>
             <span className="min-w-0 flex-1"><span className="block font-medium">{m.ten}</span>
@@ -130,6 +144,8 @@ export function HoSoNhanVien({ nguoi, taiKhoan, homNay, congHomNay, dong, mucDau
             <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           </button></li>; })}
         </ul>
+        {the === "tt" && <Button type="button" variant="outline" className="min-h-11 w-full whitespace-normal" onClick={moTaiKhoan}>Mở Tài khoản đăng nhập</Button>}
+        {the === "lam" && <NhatKyNhanVien nguoi={id} />}
       </div>}
     </div>
   </NganDay>;

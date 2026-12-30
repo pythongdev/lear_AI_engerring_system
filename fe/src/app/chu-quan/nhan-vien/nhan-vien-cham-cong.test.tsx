@@ -56,8 +56,8 @@ function mo(opts: { rows?: Cong[]; ghi?: (g: Goi) => Reply | Promise<Reply>; doc
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { "content-type": "application/json" } });
   }}><Page /></ApiProvider>;
   const view = render(ui());
-  // NV2-04: lịch tháng nằm trong mục *Chấm công* của ngăn hồ sơ; mở mục ấy sau mỗi lần dựng hồ sơ.
-  const moMuc = () => { void screen.findByRole("button", { name: /^Chấm công/ }, { timeout: 3000 }).then((b) => { daMo = true; fireEvent.click(b); }).catch(() => undefined); };
+  // NV2-04: lịch tháng nằm trong mục *Chấm công*, thẻ *Công, tiền* của ngăn hồ sơ; mở mục ấy sau mỗi lần dựng hồ sơ.
+  const moMuc = () => { void screen.findByRole("button", { name: "Công, tiền" }, { timeout: 3000 }).then((b) => { daMo = true; fireEvent.click(b); fireEvent.click(screen.getByRole("button", { name: /^Chấm công/ })); }).catch(() => undefined); };
   moMuc();
   // Mục còn mở khi chỉ đổi tháng; đổi người thì ngăn dựng lại ở danh mục nên phải mở lại (moLai). Chờ một nút không bao giờ
   // hiện sẽ lọt sang ca sau và bấm nhầm trang của ca ấy.

@@ -287,8 +287,8 @@ describe("NV-09 — chọn hồ sơ", () => {
     const ngan = await screen.findByRole("dialog", { name: "Hoa" });
     expect(within(ngan).getByText(/Người tráng bánh · đã làm 2 năm 2 tháng/)).toBeTruthy();
     expect(within(ngan).getByText("Có đi làm · đến 00:15")).toBeTruthy();
-    const thongTin = within(ngan).getByRole("button", { name: /^Thông tin/ });
-    fireEvent.click(thongTin);
+    fireEvent.click(within(ngan).getByRole("button", { name: "Thông tin" }));
+    fireEvent.click(within(within(ngan).getByRole("list", { name: "Mục hồ sơ Hoa" })).getByRole("button", { name: /^Thông tin/ }));
     const info = within(screen.getByRole("region", { name: "Thông tin nhân viên" }));
     expect(info.getByText("Đang làm")).toBeTruthy();
     expect(info.getByText("2 năm 2 tháng")).toBeTruthy();
@@ -305,6 +305,7 @@ describe("NV-09 — chọn hồ sơ", () => {
   it.each([false, true])("NV2-05: dòng mục hồ sơ là nút chỉ chứa chữ, không lồng nút Đọc lại (việc lỗi=%s)", async (loiViec) => {
     dieuHuong.query = "nguoi=3";
     moTrang(loiViec ? { "/assigned-tasks": () => ({ status: 500, body: { code: "internal_error" } }) } : {});
+    fireEvent.click(await screen.findByRole("button", { name: "Làm việc" }));
     const muc = await screen.findByRole("button", { name: /^Việc được giao/ });
     expect(document.querySelector("button button")).toBeNull();
     await waitFor(() => expect(muc.textContent).toBe(`Việc được giao${loiViec ? "Chưa đọc được" : "Không có việc đang giao"}`));

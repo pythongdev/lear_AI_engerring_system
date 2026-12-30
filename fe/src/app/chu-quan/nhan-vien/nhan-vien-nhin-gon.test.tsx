@@ -81,6 +81,7 @@ describe("NV2-05 — lịch chấm công mọi bề rộng", () => {
     dienThoai(dt);
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: "Công, tiền" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Chấm công/ }));
     const lich = await screen.findByRole("group", { name: "Lịch chấm công tháng 12/2026" });
     expect(lich.className).toContain("grid-cols-7");
@@ -125,9 +126,16 @@ describe("NV-15 — việc trước số, thẻ sát mép, vùng chạm", () => 
     expect(screen.getByRole("heading", { level: 2, name: "Tài khoản đăng nhập" }).className).toContain("max-sm:px-3");
   });
 
+  it("DTN-06 A1: từ thẻ Thông tin sang được ngăn Tài khoản, hồ sơ đóng", async () => {
+    dieuHuong.query = "nguoi=3"; moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: "Thông tin" })); fireEvent.click(screen.getByRole("button", { name: "Mở Tài khoản đăng nhập" }));
+    expect(dieuHuong.replace).toHaveBeenCalledWith("/chu-quan/nhan-vien"); expect(await screen.findByRole("region", { name: "Chờ duyệt" })).toBeTruthy();
+  });
+
   it("hộp thoại của hồ sơ (ngoài vỏ trang) tự đặt vùng chạm 44 px", async () => {
     dieuHuong.query = "nguoi=3";
     moTrang();
+    fireEvent.click(await screen.findByRole("button", { name: "Làm việc" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ }));
     // Ngăn hồ sơ cũng nằm ngoài vỏ trang: nút kỳ và Đọc lại của mục từng chỉ cao 32 px (đo 2026-12-23).
     expect(screen.getByRole("dialog", { name: "Hoa" }).className).toContain("[&_button]:min-h-11");

@@ -171,6 +171,7 @@ describe("NV2-04 — tóm tắt Đánh giá trong ngăn hồ sơ (thay cột Đ�
       };
       return data[g.path] ? ok(data[g.path]) : tuChoi("internal_error", 500);
     });
+    fireEvent.click(await screen.findByRole("button", { name: "Làm việc" }));
     const muc = await screen.findByRole("button", { name: /^Đánh giá của chủ quán/ });
     await waitFor(() => expect(muc.textContent).toContain(chu));
     expect(daDoc(calls, "/staff-reviews").some((g) => !g.query.has("period_code"))).toBe(true);
