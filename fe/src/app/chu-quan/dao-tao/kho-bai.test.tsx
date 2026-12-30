@@ -137,6 +137,13 @@ describe("Kho bài học — chủ quán sửa (A3)", () => {
     go(f, "Lý do", "Trùng bài"); fireEvent.submit(f); await screen.findAllByText("Đã ẩn bài.");
     expect(ghi(g2)[1]).toEqual({ method: "POST", path: "/training-lessons/2/hiding", body: { reason: "Trùng bài" } });
   });
+  it("ẩn xong thì đóng hết ngăn, nói đã ẩn, không báo như bài bị mất", async () => {
+    let ds = BA; const g = mo({ ds: () => ds, ghi: () => { ds = BA.filter((b) => b.training_lesson_id !== 1); return { status: 200, body: BA[0] }; } });
+    await moBai(/Rửa tay/); bam("Ẩn bài"); const f = await screen.findByRole("form", { name: "Ẩn bài" }); go(f, "Lý do", "Trùng bài"); fireEvent.submit(f);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("Đã ẩn bài.").getAttribute("role")).toBe("status"); expect(screen.queryByText(/Không tìm thấy bài này/)).toBeNull();
+    expect(nav.search).toBe(""); expect(screen.queryByText("Rửa tay")).toBeNull(); expect(ghi(g)).toHaveLength(1);
+  });
 });
 
 it("quầy đọc cùng danh sách, không có nút thêm, sửa, ẩn hay đổi video (A4)", async () => {

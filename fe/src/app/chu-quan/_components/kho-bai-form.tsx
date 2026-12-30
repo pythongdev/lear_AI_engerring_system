@@ -84,12 +84,13 @@ export function NganVideo({ bai, go, dong, bao }: Kieu & { bai: Bai; go: boolean
   </NganDay>;
 }
 const motLyDo = z.object({ reason: z.string().trim().min(1, "Ghi lý do để sau này xem lại.") });
-export function NganAnBai({ bai, dong, bao }: Kieu & { bai: Bai }) {
+/** xong: ẩn được thì đóng luôn ngăn của bài, vì bài không còn để xem. */
+export function NganAnBai({ bai, dong, xong, bao, focusThay }: Kieu & { bai: Bai; xong: () => void; focusThay?: () => HTMLElement | null }) {
   const [goc] = useState(bai);
   const an = useAnBai(goc.training_lesson_id);
   const form = useForm<{ reason: string }>({ resolver: zodResolver(motLyDo), defaultValues: { reason: "" } });
-  return <NganDay open onOpenChange={(m) => { if (!m) dong(); }} tieuDe="Ẩn bài này?" moTa={goc.name}>
-    <FormMenu form={form} ten="Ẩn bài" nut="Ẩn bài" cacO={["reason"]} {...loi} dong={dong} gui={(b) => an.mutateAsync(b)} daLuu={() => { bao("Đã ẩn bài."); dong(); }}>
+  return <NganDay open onOpenChange={(m) => { if (!m) dong(); }} tieuDe="Ẩn bài này?" moTa={goc.name} focusThay={focusThay}>
+    <FormMenu form={form} ten="Ẩn bài" nut="Ẩn bài" cacO={["reason"]} {...loi} dong={dong} gui={(b) => an.mutateAsync(b)} daLuu={() => { bao("Đã ẩn bài."); xong(); }}>
       <p>Bài biến khỏi danh sách và lộ trình của mọi người. Ghi nhận cũ vẫn giữ.</p><O form={form} o="reason" nhan="Lý do" />
     </FormMenu>
   </NganDay>;

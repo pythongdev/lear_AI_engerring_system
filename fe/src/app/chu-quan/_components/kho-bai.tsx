@@ -15,7 +15,7 @@ import { Vong } from "./nguoi-hoc";
 import { NganAnBai, NganSuaBai, NganThemBai, NganVideo } from "./kho-bai-form";
 
 const luc = (ms: number) => new Date(ms).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-type Mo = "xem" | "sua" | "video" | "go" | "an";
+type Mo = "xem" | "sua" | "video" | "go";
 
 /** Đầu trang: ảnh, số bài, nút Thêm bài của chủ quán. */
 export function DauTrangDaoTao({ chiDoc, them }: { chiDoc: boolean; them: () => void }) {
@@ -89,16 +89,17 @@ export function NganBai({ chiDoc, ma, dong, ghi, tin, bao, focusThay }: {
   const kho = useKhoBai().data?.training_lessons;
   const tienDo = useTienDo();
   const [mo, setMo] = useState<Mo>("xem");
+  const [an, setAn] = useState<Bai | null>(null); // giữ bản lúc bấm ẩn: ẩn xong bài rời danh sách trước khi ngăn kịp đóng
   const bai = kho?.find((b) => b.training_lesson_id === ma);
   const lui = () => setMo("xem");
   if (!kho) return null;
+  if (an) return <NganAnBai bai={an} dong={() => setAn(null)} xong={dong} bao={bao} focusThay={focusThay} />;
   if (!bai) return <p role="alert" className="px-3 sm:px-0">Không tìm thấy bài này, có thể bài đã ẩn.</p>;
   const hoc = tienDo.data && nguoiHocBai(tienDo.data.people, ma);
   if (mo === "sua") return <NganSuaBai bai={bai} dong={lui} bao={bao} />;
   if (mo === "video" || mo === "go") return <NganVideo bai={bai} go={mo === "go"} dong={lui} bao={bao} />;
-  if (mo === "an") return <NganAnBai bai={bai} dong={lui} bao={bao} />;
   return <NganDay open onOpenChange={(m) => { if (!m) dong(); }} tieuDe={bai.name} moTa={tenPhan(bai.section)} className="sm:max-w-xl" nhanChan="Sửa bài học" focusThay={focusThay}
-    chan={!chiDoc && <><Button variant="outline" onClick={() => setMo("an")}>Ẩn bài</Button><Button variant="outline" onClick={() => setMo("sua")}>Sửa bài</Button></>}>
+    chan={!chiDoc && <><Button variant="outline" onClick={() => setAn(bai)}>Ẩn bài</Button><Button variant="outline" onClick={() => setMo("sua")}>Sửa bài</Button></>}>
     {tin && <p role="status">{tin}</p>}
     <VideoBai key={bai.youtube_code} bai={bai} />
     {!chiDoc && <div className="flex flex-wrap gap-2"><Button className="min-h-11" variant={bai.youtube_code ? "outline" : "default"} onClick={() => setMo("video")}>{bai.youtube_code ? "Đổi video" : "Dán link YouTube"}</Button>

@@ -101,7 +101,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-19 **Khách phải thêm từng món yêu thích, không lưu được cả bữa** — L1 · Sonnet high (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-19)
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
 - [ ] VDB-21 **Bàn bỏ quên không ai nhớ khách thì chưa có cách đóng** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), chờ **U-170**, tách từ VDB-10 ngày 2026-12-30 · [mô tả](backlog-vong-doi-ban.md#vdb-21)
-- [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [ ] SMN-18 **Gõ sai tên lựa chọn phải ẩn rồi thêm lại; hết thịt không ẩn được *Thịt*** — L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-08; một phần chờ U-178, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-18)
 - [ ] SMN-19 **Bốn trang soạn menu chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước SMN, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-19)
 
@@ -113,6 +112,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [x] T-594 **Chủ repo muốn tự đóng vai khách, quầy, chủ quán để bấm thử mà chưa có kịch bản nào viết sẵn** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-594); **xong 2026-12-30**: 40 kịch bản, 51 hình, ở `docs/product/test-senerio/`
 - [x] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12) · **xong 2026-12-30**, chủ repo chưa thử trên máy thật (A5)
 - [x] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11) · **xong 2026-12-30**, chủ repo chưa thử trên bàn thật (A3)

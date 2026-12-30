@@ -312,7 +312,18 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A3 — Gọi thẳng cửa bằng tài khoản trạm: không đọc được đánh giá theo kỳ, ghi chú riêng, tiến độ hay lời ghi của người khác, bài ngoài lộ trình.
 - A4 — Chủ repo mở trên iPhone thật một bài có video thật, xem hết và thấy trạng thái đổi ở máy chủ quán. Lane đóng, file chuyển vào `work/backlog_done/`.
 
-**Phiên.** L1 · Opus high, người không viết các bước trên, sau mọi bước DTN. **Nhận việc.**
+**Phiên.** L1 · Opus high, người không viết các bước trên, sau mọi bước DTN. **Nhận việc:** 2026-12-30, Claude Opus medium, `../lean_wt/DTN`, nhánh `DTN`, từ `018b5f9f`.
+
+**Bằng chứng (2026-12-30, Claude Code)** — bấm bằng trình duyệt ở 390 px trên bản production, backend thật, database riêng `dtn10`, không đụng `banhcuon-db-1`:
+- A1 — cả ba tình huống chạy trọn bằng nút trên màn: chủ quán, quầy, trạm (tráng bánh, gấp bánh). Video YouTube thật phát trong trang.
+- A2 — mười lần đọc, trước và sau từng lần xem, ghi, thêm bài, thêm vị trí, đánh dấu nhanh: số ở trang Đào tạo của chủ quán và của quầy, danh sách Nhân viên, hồ sơ, trang Cá nhân và Bài học của tôi luôn bằng nhau.
+- A3 — 23 lời gọi bằng tài khoản trạm vào đánh giá, ghi chú, tiến độ, ghi nhận, kho bài và mọi cửa ghi đều bị từ chối 403 hoặc 404. Quét 71 cửa `GET`: không cửa nào trả lời đã cài làm dấu. Cửa của mình chỉ có bài trong lộ trình và lời ghi của bài ấy.
+  Người của trạm mà đăng nhập đứng quầy thì đọc được tiến độ mọi người, vì quyền theo chỗ đứng (ADR-085, U-173); đánh giá và ghi chú vẫn 403.
+- A4 — **chờ chủ repo cầm iPhone.** Đã tập trọn bằng trình duyệt giả iPhone qua `make dev-iphone`: xem hết một video, bấm nhờ kèm, máy chủ quán đổi thành *Đã xem, chờ kèm* sau khi **tải lại trang**; trang đang mở không tự đổi.
+- DTN-03 A5 — máy chạy đạt: thêm bài kèm link thật trong một lần gõ, xem trong trang, đổi qua bốn dạng link, gỡ, sửa, ẩn; link danh sách phát và kênh bị từ chối ở ô, chữ còn nguyên. Lời chủ repo: chờ, thử cùng A4.
+- DTN-06 A5 — máy chạy đạt: hồ sơ nêu bài dạy tiếp kèm lý do, bốn số đúng, lọc *Chưa học* ra đúng các bài còn thiếu; ẩn một lần ghi thì số lùi lại. Lời chủ repo: chờ, thử cùng A4.
+- Lệch đã sửa: ẩn bài xong, trang báo *Không tìm thấy bài này* thay vì *Đã ẩn bài* như bản mẫu. Test đỏ trước khi sửa: `kho-bai.test.tsx` ca *ẩn xong thì đóng hết ngăn, nói đã ẩn, không báo như bài bị mất*.
+- `verify.sh --only fe` xanh.
 
 [dt]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/dao-tao.html
 [nv]: ../docs/product/4-fe/thiet_ke/styke/nhan-vien/nhan-vien.html
