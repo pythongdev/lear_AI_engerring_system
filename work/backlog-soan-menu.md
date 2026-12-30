@@ -343,7 +343,17 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Trên máy tính combo đứng cột bên phải. Số lời gọi tính thử không tăng theo số món nhân số lựa chọn; ghi con số trước và sau vào entry.
 - A6 — Chủ repo mở trang, đọc hết giá của quán mà cuộn không quá hai màn. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-06, SMN-08, SMN-10. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-06, SMN-08, SMN-10. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `menu-gia.test.tsx`; đi thật: mọi số món lẻ trên bảng bằng số của `GET /menu`, combo bằng số của `POST /price-quotes`; *Đầy đủ trứng chín* 26.000, 30.000, 34.000đ như shop-facts §4.3.
+- A2 — test với nhân *Tôm* giá khác (món lẻ và combo) và với một nhóm thứ ba có cộng tiền: mọi giá của backend đều có mặt trên bảng.
+- A3 — chạm món lẻ mở ngăn đổi giá gốc, món nhiều thành phần thì chọn trước; chạm combo mở *Sửa combo*.
+- A4 — test soát mã nguồn: ngừng bán, đổi số phần chỉ còn ở ngăn món, đổi phụ thu chỉ còn ở Topping.
+- A5 — lời gọi tính thử khi mở trang: trước là một lần mỗi món (6), nay một lần cho cả trang, đếm trên trình duyệt. Từ 1024 px combo đứng cột bên phải.
+- A6 — đo ở khung 390×844: 1.806 px với 11 combo của máy thử, mỗi dòng khoảng 57 px, nên với bảy combo thật khoảng 1.580 px, dưới hai màn. Chủ repo chưa đọc thử.
+- Ax-3 — đo trang và ngăn ở bốn khung: không vi phạm.
+- `hop-thoai-sua-co-ly-do.tsx` không còn trang nào dùng; xoá file là việc của chủ repo.
 
 <a id="smn-12"></a>
 ## SMN-12 — Chủ quán tự xếp thứ tự menu

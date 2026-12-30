@@ -24,7 +24,7 @@ Trong lượt rà chỉ đọc, ghi chỗ lệch để lead xử lý rồi tiế
 
 Khuôn để đối chiếu, không phải owner thay thế:
 - `fe/src/app/chu-quan/_components/du-lieu-menu-gia.ts` — đường gọi, khoá, dịch lỗi và đọc lại.
-- `fe/src/app/chu-quan/_components/menu-gia.tsx` và `fe/src/app/chu-quan/_components/hop-thoai-sua-co-ly-do.tsx` — trạng thái màn và form.
+- `fe/src/app/chu-quan/_components/menu-gia.tsx` và `fe/src/app/chu-quan/_components/ngan-doi-gia.tsx` — trạng thái màn và form.
 - `fe/src/app/chu-quan/menu-gia/menu-gia.test.tsx` — test hợp đồng, gửi trùng, focus và đọc lại.
 - `fe/src/app/globals.css` (`:root`, `.dark`, `@theme`) và `fe/src/lib/giao-dien.ts` (`khoiTaoGiaoDien`, `doiGiaoDien`) — token và cơ chế sáng/tối đang có; không chép bảng giá trị sang skill.
 
