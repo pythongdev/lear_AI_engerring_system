@@ -193,9 +193,11 @@ func (h handler) doiGia(c *gin.Context) {
 	out, e := h.svc.DoiGia(c.Request.Context(), nguoi(c), id, gia, p.Reason)
 	tra(c, 200, out, e)
 }
-func (h handler) an(c *gin.Context)      { h.doiAn(c, h.svc.An) }
-func (h handler) hienLai(c *gin.Context) { h.doiAn(c, h.svc.HienLai) }
-func (h handler) doiAn(c *gin.Context, lam func(context.Context, int64, int64, string) (MenuCombo, error)) {
+func (h handler) an(c *gin.Context)      { h.doiAn(c, true, h.svc.An) }
+func (h handler) hienLai(c *gin.Context) { h.doiAn(c, false, h.svc.HienLai) }
+
+// Hiện lại lần đầu không cần lý do, mà lần nào thì chỉ biết sau khi khoá dòng: để cửa xét.
+func (h handler) doiAn(c *gin.Context, canLyDo bool, lam func(context.Context, int64, int64, string) (MenuCombo, error)) {
 	id, ok := ma(c, "menu_combo_id")
 	if !ok {
 		return
@@ -207,7 +209,7 @@ func (h handler) doiAn(c *gin.Context, lam func(context.Context, int64, int64, s
 		return
 	}
 	p.Reason = strings.TrimSpace(p.Reason)
-	if p.Reason == "" {
+	if canLyDo && p.Reason == "" {
 		sai(c, "reason")
 		return
 	}

@@ -18,8 +18,8 @@ import { useGiaCombo } from "./gia-theo-nhan";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { boDau } from "@/lib/bo-dau";
 
-const TEN_O: Record<OCombo, string> = { ban: "Đang bán", "khong-thay": "Khách không thấy", an: "Đã ẩn" };
-const CAC_O = ["ban", "khong-thay", "an"] as const;
+const TEN_O: Record<OCombo, string> = { ban: "Đang bán", "chua-ban": "Chưa bán", "khong-thay": "Khách không thấy", an: "Đã ẩn" };
+const CAC_O = ["ban", "chua-ban", "khong-thay", "an"] as const;
 export function TrangCombo() {
   const query = useCombo();
   const sanPham = useSanPham();
@@ -77,8 +77,8 @@ export function TrangCombo() {
     {sanPham.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách món.
       {sanPham.data && ` Đang hiện bản đọc trước, lúc ${new Date(sanPham.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`}
     </AlertDescription></Alert>}
-    {c && sua === null && <NganXemCombo key={c.menu_combo_id} c={c} gia={gia} anhVersion={query.dataUpdatedAt} chuaDat={chuaDat} suaDuoc={!!mon} sua={() => { bao(null); void goiY.refetch(); setSua("cap-nhat"); }} an={() => setSua("an")} hien={() => { bao(null); void goiY.refetch(); setSua("hien"); }} dong={() => setChon(null)} />}
-    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={bao} dong={dong} goiY={mucMoi} />}
+    {c && sua === null && <NganXemCombo key={c.menu_combo_id} c={c} gia={gia} anhVersion={query.dataUpdatedAt} chuaDat={chuaDat} suaDuoc={!!mon} sua={() => { bao(null); void goiY.refetch(); setSua("cap-nhat"); }} an={() => setSua("an")} hien={() => { bao(null); void goiY.refetch(); setSua("hien"); }} daBan={() => { const o = oCua({ ...c, hidden_at: null }); setLoc(o); setChon(null); bao(o === "ban" ? `Khách đã thấy ${c.name} trên menu.` : `${c.name} đã bán, nhưng khách chưa thấy vì có món đang ngừng bán.`); }} dong={() => setChon(null)} />}
+    {sua === "lap" && mon && <FormLapCombo mon={mon} bao={(chu) => { bao(chu); setLoc("chua-ban"); }} dong={dong} goiY={mucMoi} />}
     {(sua === "cap-nhat" || sua === "vua-hien") && c && mon && <NganSuaCombo key={c.menu_combo_id} c={c} mon={mon} nhom={topping.data?.option_groups} loiNhom={topping.isError} goiY={mucMoi} anhVersion={query.dataUpdatedAt} vuaHien={sua === "vua-hien"} dong={dong} />}
     {sua === "hien" && c && <NganHienCombo key={c.menu_combo_id} c={c} dong={dong} xong={() => { setLoc(oCua({ ...c, hidden_at: null })); setSua("vua-hien"); }} />}
     {sua === "an" && c && <NganAnCombo key={c.menu_combo_id} c={c} dong={dong} bao={bao} />}

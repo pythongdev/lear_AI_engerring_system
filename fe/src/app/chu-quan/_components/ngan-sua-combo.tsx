@@ -90,7 +90,9 @@ function PhanPhuThu({ c, nhom, nguon, khoa, daLuu, luuXong, ghi }: { c: Combo; n
 
 export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, vuaHien = false, dong }: { c: Combo; mon: Mon[]; nhom?: NhomTopping[]; loiNhom: boolean; goiY: NguonMuc; anhVersion: number; vuaHien?: boolean; dong: () => void }) {
   const giu = useGiuPhanDangGhi();
-  const gioBan = useKhoaGioBan();
+  // Combo chưa bán thì khách chưa thấy, nên giờ bán không khoá gì.
+  const soan = c.hidden_at !== null && c.first_sold_at === null, khoaGio = useKhoaGioBan();
+  const gioBan = soan ? false : khoaGio;
   const [daLuu, setDaLuu] = useState<string[]>([]);
   const roi = () => giu.thu(dong);
   useNutLuiDong(true, roi);

@@ -641,9 +641,6 @@ func (h handler) banLai(c *gin.Context) {
 	if !docJSON(c, &yc) {
 		return
 	}
-	if !coLyDo(c, yc.Reason) {
-		return
-	}
 	out, err := h.svc.BanLai(c.Request.Context(), nguoi(c), id, yc.Reason)
 	traVe(c, err, out)
 }

@@ -20,7 +20,7 @@ func (s *Service) CapNhatAnh(ctx context.Context, actor, id int64, reason string
 	var moi string
 	err = authz.Run(ctx, s.pool, actor, CapNhatAnh, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if err := r.khoa(ctx, id); err != nil {
+		if _, err := r.khoa(ctx, id); err != nil {
 			return err
 		}
 		var err error

@@ -37,12 +37,12 @@ function danhMuc(id: number, name: string, items: MenuCategory["items"]): MenuCa
 const mau: MenuCategoryList = {
   categories: [
     danhMuc(2, "Bánh cuốn", [
-      { menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, components: [] },
-      { menu_item_id: 10, item_name: "Bánh cuốn thịt", discontinued: true, components: [] },
+      { menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] },
+      { menu_item_id: 10, item_name: "Bánh cuốn thịt", discontinued: true, first_sold_at: "2026-09-01T00:00:00Z", components: [] },
     ]),
     danhMuc(1, "Đồ uống", []),
   ],
-  uncategorized_items: [{ menu_item_id: 20, item_name: "Chả quế", discontinued: false, components: [] }],
+  uncategorized_items: [{ menu_item_id: 20, item_name: "Chả quế", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] }],
 };
 
 type TraLoi = { status: number; body?: unknown };
@@ -140,7 +140,7 @@ describe("đổi tên và ẩn danh mục", () => {
 });
 
 describe("SMN-13 — hiện lại danh mục đã ẩn", () => {
-  const cu = { ...danhMuc(9, "Mùa đông", [{ menu_item_id: 30, item_name: "Cháo", discontinued: false, components: [] }]), hidden_at: "2026-10-25T01:00:00Z" };
+  const cu = { ...danhMuc(9, "Mùa đông", [{ menu_item_id: 30, item_name: "Cháo", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] }]), hidden_at: "2026-10-25T01:00:00Z" };
   const doc = () => ({ status: 200, body: { ...mau, categories: [...mau.categories, cu] } });
   async function moHien(tra: () => TraLoi) {
     const goi = moTrang({ doc, ghi: tra });

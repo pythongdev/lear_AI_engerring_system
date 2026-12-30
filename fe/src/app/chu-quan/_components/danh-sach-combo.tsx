@@ -8,23 +8,26 @@ import type { DangXem } from "@/components/shared/chuyen-dang-xem";
 import { useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
 import { AnhSanPham } from "./anh-san-pham";
+import { NutBatDauBan } from "./bat-dau-ban";
+import { loiMenu, useHienCombo } from "./du-lieu-danh-muc-combo";
 import type { KieuMenu } from "./du-lieu-danh-muc-combo";
 import { tienGia } from "./du-lieu-menu-gia";
 import type { useGiaCombo } from "./gia-theo-nhan";
 import { vienRo } from "./khung-trang";
 
 export type Combo = KieuMenu["MenuCombo"];
-export type OCombo = "ban" | "khong-thay" | "an";
+export type OCombo = "ban" | "chua-ban" | "khong-thay" | "an";
 type Gia = ReturnType<typeof useGiaCombo>;
 
 /** Một combo ở đúng một ô. GET /menu bỏ combo đã ẩn và combo có món ngừng bán, nên ô Đang bán là đúng danh sách khách thấy. */
-export const oCua = (c: Combo): OCombo => c.hidden_at !== null ? "an" : c.items.some((m) => m.discontinued) ? "khong-thay" : "ban";
+export const oCua = (c: Combo): OCombo => c.hidden_at !== null ? (c.first_sold_at === null ? "chua-ban" : "an") : c.items.some((m) => m.discontinued) ? "khong-thay" : "ban";
 const thuong = (ten: string) => ten.charAt(0).toLocaleLowerCase("vi-VN") + ten.slice(1);
 const monTrong = (c: Combo) => c.items.map((m) => `${m.quantity} ${thuong(m.item_name)}`).join(", ");
 
 function TrangThai({ c }: { c: Combo }) {
   const o = oCua(c);
   if (o === "ban") return null;
+  if (o === "chua-ban") return <p className="text-sm font-medium">Chưa bán, khách chưa thấy</p>;
   if (o === "an") return <p className="text-sm font-medium">Đã ẩn</p>;
   return <p className="text-sm font-medium text-destructive">Khách không thấy, vì {c.items.filter((m) => m.discontinued).map((m) => m.item_name).join(", ")} đang ngừng bán</p>;
 }
@@ -54,8 +57,9 @@ export function DanhSachCombo({ combos, dang, mo, gia, anhVersion }: { combos: C
   </li>)}</ul>;
 }
 
-export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hien, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (monId: number) => boolean; suaDuoc: boolean; sua: () => void; an: () => void; hien: () => void; dong: () => void }) {
+export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hien, daBan, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (monId: number) => boolean; suaDuoc: boolean; sua: () => void; an: () => void; hien: () => void; daBan: () => void; dong: () => void }) {
   useNutLuiDong(true, dong);
+  const lenBan = useHienCombo(c.menu_combo_id);
   return <NganDay open onOpenChange={(v) => { if (!v) dong(); }} tieuDe={c.name} className={vienRo}><div className="space-y-4 text-base">
     <AnhSanPham ten={c.name} imageUrl={c.image_url} anhVersion={anhVersion} combo className="aspect-video w-full" chuAnh="text-sm" />
     <div><GiaCombo c={c} gia={gia} /><TrangThai c={c} /></div>
@@ -63,9 +67,11 @@ export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hi
       <ul className="divide-y rounded-xl border">{c.items.map((m) => <li key={m.menu_item_id} className="space-y-1 p-3">
         <p>{m.quantity} {thuong(m.item_name)}{m.discontinued && <span className="text-sm font-medium text-destructive"> đang ngừng bán</span>}</p>
         {m.surcharges.length > 0 && <ul className="text-sm text-muted-foreground tabular-nums">{m.surcharges.map((s) => <li key={s.menu_option_id}>{s.option_group_name}, {s.option_name}: {s.surcharge_vnd > 0 && "+"}{tienGia(s.surcharge_vnd)} mỗi suất</li>)}</ul>}
-        {m.surcharges.length === 0 && chuaDat(m.menu_item_id) && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null && " Đặt ở Sửa combo, ngoài giờ bán."}</p>}
+        {m.surcharges.length === 0 && chuaDat(m.menu_item_id) && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null ? " Đặt ở Sửa combo, ngoài giờ bán." : c.first_sold_at === null && " Đặt ở Sửa combo."}</p>}
       </li>)}</ul></section>
-    {c.hidden_at !== null ? <Button className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={hien}>Hiện lại combo</Button> : <div className="grid grid-cols-[1fr_2fr] gap-2"><Button variant="outline" className="min-h-11 text-base text-destructive" aria-label={`Ẩn ${c.name}`} onClick={an}>Ẩn combo</Button>
+    {c.hidden_at !== null && c.first_sold_at === null ? <div className="space-y-2"><Button variant="outline" className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={sua}>Sửa combo</Button>
+      <NutBatDauBan dangGui={lenBan.isPending} gui={() => lenBan.mutateAsync({})} loi={loiMenu} xong={daBan} /></div>
+      : c.hidden_at !== null ? <Button className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={hien}>Hiện lại combo</Button> : <div className="grid grid-cols-[1fr_2fr] gap-2"><Button variant="outline" className="min-h-11 text-base text-destructive" aria-label={`Ẩn ${c.name}`} onClick={an}>Ẩn combo</Button>
       <Button className="min-h-11 text-base" disabled={!suaDuoc} onClick={sua}>Sửa combo</Button></div>}
   </div></NganDay>;
 }

@@ -1,4 +1,5 @@
 -- Combo đang bán cho GET /menu: chưa ẩn và mọi món còn bán; món theo thứ tự lập, mức theo lựa chọn (ADR-117 điểm 5).
+-- $1 = true: combo chưa bán lần nào, để chủ quán soát (GET /menu-drafts).
 -- name: DocComboDangBan :one
 SELECT COALESCE(jsonb_agg(jsonb_build_object('menu_combo_id', c.id, 'image_url', CASE WHEN c.image_code IS NOT NULL THEN '/menu-combos/' || c.id || '/image' ELSE NULL END, 'name', c.name, 'price_vnd', c.price_vnd,
  'items', (SELECT jsonb_agg(jsonb_build_object('menu_item_id', m.id, 'item_name', m.name, 'quantity', x.quantity,
@@ -8,6 +9,6 @@ SELECT COALESCE(jsonb_agg(jsonb_build_object('menu_combo_id', c.id, 'image_url',
   FROM menu_combo_item x JOIN menu_item m ON m.id = x.menu_item_id WHERE x.menu_combo_id = c.id AND x.retired_at IS NULL))
  ORDER BY c.name, c.id), '[]'::jsonb)::jsonb AS combos
 FROM menu_combo c
-WHERE c.hidden_at IS NULL
+WHERE CASE WHEN $1::boolean THEN c.first_sold_at IS NULL ELSE c.hidden_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM menu_combo_item x JOIN menu_item m ON m.id = x.menu_item_id
-                  WHERE x.menu_combo_id = c.id AND x.retired_at IS NULL AND m.discontinued_at IS NOT NULL AND m.discontinued_at <= now());
+                  WHERE x.menu_combo_id = c.id AND x.retired_at IS NULL AND m.discontinued_at IS NOT NULL AND m.discontinued_at <= now()) END;

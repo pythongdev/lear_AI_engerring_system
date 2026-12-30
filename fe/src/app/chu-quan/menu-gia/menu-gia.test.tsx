@@ -29,10 +29,10 @@ const menuMau: Menu = { categories: [], items: [
 ], combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, items: [suat(1, "Bánh cuốn", 4, [nhan, luong], [[3, 1000], [5, 1000], [9, 1000]]), suat(2, "Giò", 1, [])] }] };
 const tp = (id: number, component_name: string, quantity: number, base_price_vnd: number, takes_filling = true) => ({ menu_component_id: id, component_name, quantity, takes_filling, base_price_vnd, station_codes: ["gap_banh"] });
 const danhMucMau = { categories: [{ menu_category_id: 1, name: "Món lẻ", hidden_at: null, items: [
-  { menu_item_id: 1, item_name: "Bánh cuốn", discontinued: false, image_url: null, components: [tp(101, "Bánh cuốn", 1, 3000)] },
-  { menu_item_id: 2, item_name: "Giò", discontinued: false, image_url: null, components: [tp(103, "Giò", 1, 8000, false), tp(104, "Hành phi", 1, 1000, false)] },
-  { menu_item_id: 4, item_name: "Canh", discontinued: false, image_url: null, components: [tp(105, "Canh", 1, 0, false)] }] }], uncategorized_items: [] };
-const comboMau = { combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, price_set_at: "2026-11-02T01:00:00Z", hidden_at: null, items: [
+  { menu_item_id: 1, item_name: "Bánh cuốn", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", image_url: null, components: [tp(101, "Bánh cuốn", 1, 3000)] },
+  { menu_item_id: 2, item_name: "Giò", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", image_url: null, components: [tp(103, "Giò", 1, 8000, false), tp(104, "Hành phi", 1, 1000, false)] },
+  { menu_item_id: 4, item_name: "Canh", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", image_url: null, components: [tp(105, "Canh", 1, 0, false)] }] }], uncategorized_items: [] };
+const comboMau = { combos: [{ menu_combo_id: 7, name: "Suất giò", price_vnd: 21000, image_url: null, price_set_at: "2026-11-02T01:00:00Z", first_sold_at: "2026-09-01T00:00:00Z", hidden_at: null, items: [
   { menu_item_id: 1, item_name: "Bánh cuốn", quantity: 4, discontinued: false, surcharges: [] }, { menu_item_id: 2, item_name: "Giò", quantity: 1, discontinued: false, surcharges: [] }] }] };
 const nhomMau = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item_ids: [1], prerequisite_option_ids: [], options: [
   { menu_option_id: 1, name: "Chay", surcharge_vnd: 0, is_default: false, hidden_at: null }, { menu_option_id: 3, name: "Thịt", surcharge_vnd: 1000, is_default: true, hidden_at: null },
@@ -40,12 +40,13 @@ const nhomMau = { option_groups: [{ option_group_id: 1, name: "Nhân", menu_item
 type TraLoi = { status: number; body?: unknown };
 // Số cố ý không suy được từ nhau: màn phải bày đúng số này.
 const GIA_COMBO = [25100, 21200, 29300, 33400, 37500];
-function moTrang(x: { menu?: Menu; gia?: TraLoi; ghi?: (g: GoiDen) => TraLoi; doc?: (g: GoiDen) => TraLoi | undefined } = {}) {
+const khongCo: Menu = { categories: [], items: [], combos: [] };
+function moTrang(x: { menu?: Menu; chuaBan?: Menu; gia?: TraLoi; ghi?: (g: GoiDen) => TraLoi; doc?: (g: GoiDen) => TraLoi | undefined } = {}) {
   return voiBackend(<Page />, (g) => {
     const rieng = x.doc?.(g); if (rieng) return rieng;
     if (g.path === "/price-quotes") return x.gia ?? { status: 200, body: { total_vnd: 0, lines: (g.body as { lines: unknown[] }).lines.map((_, i) => ({ line_total_vnd: GIA_COMBO[i] })) } };
     if (g.method !== "GET") return x.ghi ? x.ghi(g) : { status: 599, body: { code: "x" } };
-    const body = { "/menu": x.menu ?? menuMau, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] },
+    const body = { "/menu": x.menu ?? menuMau, "/menu-drafts": x.chuaBan ?? khongCo, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] },
       "/order-intake/status": { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } }[g.path];
     return body ? { status: 200, body } : { status: 599, body: { code: "x" } };
   });
@@ -62,6 +63,14 @@ describe("Menu & giá — bảng", () => {
     expect(dong(await bang("Món lẻ"))).toEqual([["Tên", "Chay", "Thịt", "Nhiều nhân"], ["Bánh cuốn", "3.000", "4.000", "5.000"], ["Giò", "9.000 một giá"], ["Canh", "không tính tiền"]]);
     await waitFor(async () => expect(dong(await bang("Combo"))).toEqual([["Tên", "Chay", "Thịt", "Nhiều nhân"], ["Suất giò", "21.200", "25.100", "29.300"]]));
     expect(goi.filter((g) => g.path === "/price-quotes")).toHaveLength(1);
+  });
+  it("món chưa bán đứng bảng riêng, giá từ GET /menu-drafts, chạm là đổi được giá gốc trước khi bán (SMN-14)", async () => {
+    moTrang({ menu: { ...menuMau, items: menuMau.items.slice(1) }, chuaBan: { ...khongCo, items: [menuMau.items[0]] } });
+    const t = await screen.findByRole("table", { name: "Món chưa bán" });
+    expect(dong(t).slice(1)).toEqual([["Bánh cuốn", "3.000", "4.000", "5.000"]]);
+    expect((await bang("Món lẻ")).textContent).not.toContain("Bánh cuốn");
+    fireEvent.click(within(t).getByRole("button", { name: "Bánh cuốn" }));
+    expect(within(await screen.findByRole("dialog")).getByRole("form", { name: "Đổi giá gốc Bánh cuốn" })).toBeTruthy();
   });
   it("nhân có giá riêng thêm một dòng ở cả món lẻ và combo, nhân cùng giá thì gom (A2)", async () => {
     const tom = { ...menuMau, items: [{ ...menuMau.items[0], option_groups: [nhanTom, luong], prices: [...baGia, gia([6, 8], 6000), gia([6, 9], 7500)] }],

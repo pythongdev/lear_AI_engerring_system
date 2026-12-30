@@ -401,6 +401,7 @@ type MenuCombo struct {
 	HiddenAt         pgtype.Timestamptz
 	HiddenByPersonID pgtype.Int8
 	ImageCode        pgtype.Text
+	FirstSoldAt      pgtype.Timestamptz
 }
 
 type MenuComboItem struct {
@@ -442,6 +443,7 @@ type MenuItem struct {
 	DiscontinuedAt pgtype.Timestamptz
 	CreatedAt      pgtype.Timestamptz
 	ImageCode      pgtype.Text
+	FirstSoldAt    pgtype.Timestamptz
 }
 
 type MenuItemCategory struct {

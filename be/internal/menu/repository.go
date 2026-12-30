@@ -67,7 +67,7 @@ func (r repository) khoaMonThanhPhan(ctx context.Context, monID, tpID int64) err
 	return err
 }
 
-func (r repository) khoaMonNgungBan(ctx context.Context, id int64) (bool, error) {
+func (r repository) khoaMonNgungBan(ctx context.Context, id int64) (sqlcgen.KhoaMonNgungBanRow, error) {
 	return r.q.KhoaMonNgungBan(ctx, id)
 }
 
@@ -250,6 +250,6 @@ func xoaMocNgungBan(ctx context.Context, tx pgx.Tx, id int64) (int64, error) {
 	return sqlcgen.New(tx).BanLai(ctx, id)
 }
 
-func (r repository) khoaMonBanLai(ctx context.Context, id int64) (bool, error) {
+func (r repository) khoaMonBanLai(ctx context.Context, id int64) (sqlcgen.KhoaMonBanLaiRow, error) {
 	return r.q.KhoaMonBanLai(ctx, id)
 }

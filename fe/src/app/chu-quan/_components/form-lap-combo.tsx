@@ -63,7 +63,7 @@ export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
       const r = await luu.mutateAsync({ name: name.trim(), price_vnd: Number(gia),
         items: suat.map((s) => ({ menu_item_id: s.id, quantity: s.sl })),
         surcharges: gom.map(({ s, o, key }) => ({ menu_item_id: s.id, menu_option_id: o.menu_option_id, surcharge_vnd: Number(giaTri(key, o)) })) });
-      if (r.ok) { bao(`Đã lập combo ${r.data.name}${gom.some(({ key, o }) => Number(giaTri(key, o)) > 0) ? ", kèm phụ thu" : ", không cộng phụ thu"}. Khách gọi được ngay.`); dong(); return; }
+      if (r.ok) { bao(`Đã lập combo ${r.data.name}${gom.some(({ key, o }) => Number(giaTri(key, o)) > 0) ? ", kèm phụ thu" : ", không cộng phụ thu"}. Khách chưa thấy; soát xong thì mở combo ở ô Chưa bán và bấm Bắt đầu bán.`); dong(); return; }
       const message = loiMenu(r.failure);
       const [cho, so] = (oLoiMenu(r.failure) ?? "").split(".");
       const s = suat[Number(so)], g = gom[Number(so)];
@@ -112,7 +112,7 @@ export function FormLapCombo({ mon, goiY: nguon, bao, dong }: {
                 aria-label={`${o.option_name} cho ${s.ten} (đồng)`} onChange={(e) => setMuc({ ...muc, [key]: e.target.value.trim() })} {...moTa(key)} /></div>
             {chuLoi(key)}</div>; })}
         </fieldset>)}
-        <p className="text-sm text-muted-foreground">Lưu xong là khách gọi được combo ngay. Sau đó muốn đổi giá hay phụ thu thì phải chờ ngoài giờ bán.</p>
+        <p className="text-sm text-muted-foreground">Lưu xong khách chưa thấy combo, bạn soát lại rồi bấm Bắt đầu bán. Bán rồi thì đổi giá hay phụ thu phải chờ ngoài giờ bán.</p>
       </>}
       {thongBao && <Alert role="alert"><AlertDescription>{thongBao}</AlertDescription></Alert>}
     </form>

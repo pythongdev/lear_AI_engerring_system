@@ -799,3 +799,28 @@ BEGIN
   PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
   PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
 END $$;
+
+-- SMN-14 (ADR-190 điểm 8): combo chưa bán lần nào được soạn giá và phụ thu ngay giữa giờ bán; I-032/6 và I-034/6 không được kêu.
+DO $$
+DECLARE chu bigint := pg_temp.bc_nguoi('Chủ quán'); c bigint; x bigint; s bigint; luc timestamptz := pg_temp.bc_luc('08:00');
+        old_actor text := current_setting('shop.actor_person_id', true);
+        old_reason text := current_setting('shop.revision_reason', true);
+BEGIN
+  PERFORM set_config('shop.actor_person_id', chu::text, true);
+  PERFORM set_config('shop.revision_reason', 'ngày mẫu soạn combo', true);
+  INSERT INTO menu_combo (name, price_vnd, created_at, hidden_at, hidden_by_person_id)
+    VALUES ('Mẫu combo đang soạn', 260000, pg_temp.bc_luc('07:00'), pg_temp.bc_luc('07:00'), chu) RETURNING id INTO c;
+  INSERT INTO menu_combo_item (menu_combo_id, menu_item_id, quantity, created_at)
+    SELECT c, min(g.menu_item_id), 1, pg_temp.bc_luc('07:00') FROM menu_item_option_group g RETURNING id INTO x;
+  INSERT INTO menu_combo_item_option_surcharge (menu_combo_item_id, menu_option_id, surcharge_vnd, created_at)
+    SELECT x, min(o.id), 1000, pg_temp.bc_luc('07:00') FROM menu_option o JOIN menu_item_option_group g ON g.option_group_id = o.option_group_id
+      JOIN menu_combo_item i ON i.menu_item_id = g.menu_item_id WHERE i.id = x RETURNING id INTO s;
+  UPDATE menu_combo SET price_vnd = 26000 WHERE id = c;
+  UPDATE menu_combo_item_option_surcharge SET surcharge_vnd = 1500 WHERE id = s;
+  UPDATE record_revision SET revised_at = luc, created_at = luc WHERE reason = 'ngày mẫu soạn combo';
+  PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
+  PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
+END $$;
+-- Ràng buộc hoãn của combo xét ngay ở đây, để lỗi cài phía sau còn ALTER TABLE được.
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;

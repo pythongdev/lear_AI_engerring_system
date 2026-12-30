@@ -25,10 +25,11 @@ func TestI034_LapComboKemMucGiuaGioBan(t *testing.T) {
 	if m := mucDoc(t, r.body, a.mon); len(m) != 1 || m[a.thit] != 1000 {
 		t.Fatalf("mức món đầu trả về sai: %v", m)
 	}
+	k.batDauBan(t, r)
 	if m := mucDoc(t, k.doc(t, "")[r.so(t, "menu_combo_id")], b.mon); len(m) != 2 || m[b.thit] != 1500 {
 		t.Fatalf("mức món sau đọc lại sai: %v", m)
 	}
-	// Mức đặt lúc lập là nội dung ban đầu, không phải lần sửa; sửa sau đó vẫn khoá trong giờ bán.
+	// Mức đặt lúc lập là nội dung ban đầu, không phải lần sửa; đã bán rồi thì sửa khoá trong giờ bán.
 	tuChoi(t, k.datMuc(t, r.so(t, "menu_combo_id"), k.chu, thanMuc("test", muc{a.mon, a.thit, 2000})), 409, "menu_combo_surcharge_in_sales_hours", "")
 }
 

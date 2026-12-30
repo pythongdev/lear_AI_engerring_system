@@ -43,6 +43,7 @@ type MenuCombo struct {
 	CreatedAt    time.Time  `json:"created_at"`
 	PriceSetAt   time.Time  `json:"price_set_at"`
 	HiddenAt     *time.Time `json:"hidden_at"`
+	FirstSoldAt  *time.Time `json:"first_sold_at"`
 	HiddenBy     *int64     `json:"hidden_by_person_id"`
 	HiddenByName *string    `json:"hidden_by_name"`
 	Items        []Mon      `json:"items"`
@@ -93,6 +94,9 @@ func (s *Service) Them(ctx context.Context, nguoi int64, ten string, gia int64, 
 				return e
 			}
 		}
+		if e := r.kiemTen(ctx, ten, 0); e != nil {
+			return e
+		}
 		id, e := r.them(ctx, ten, gia)
 		if e != nil {
 			return e
@@ -115,7 +119,8 @@ func (s *Service) Them(ctx context.Context, nguoi int64, ten string, gia int64, 
 func (s *Service) DoiGia(ctx context.Context, nguoi, id, gia int64, reason string) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, DoiGia, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoa(ctx, id); e != nil {
+		chuaBan, e := r.khoa(ctx, id)
+		if e != nil {
 			return e
 		}
 		moc, e := ngayban.DongHo(ctx, tx)
@@ -126,7 +131,7 @@ func (s *Service) DoiGia(ctx context.Context, nguoi, id, gia int64, reason strin
 		if e != nil {
 			return e
 		}
-		if !ngoai {
+		if !ngoai && !chuaBan {
 			return apierr.Error{Code: apierr.CodeMenuComboPriceInSalesHours}
 		}
 		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.doiGia(ctx, id, gia) }); e != nil {
@@ -142,7 +147,8 @@ func (s *Service) DoiGia(ctx context.Context, nguoi, id, gia int64, reason strin
 func (s *Service) CapNhat(ctx context.Context, nguoi, id int64, ten string, gia int64, items []ThanhPhan, reason string) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, DoiGia, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoa(ctx, id); e != nil {
+		chuaBan, e := r.khoa(ctx, id)
+		if e != nil {
 			return e
 		}
 		moc, e := ngayban.DongHo(ctx, tx)
@@ -153,7 +159,7 @@ func (s *Service) CapNhat(ctx context.Context, nguoi, id int64, ten string, gia 
 		if e != nil {
 			return e
 		}
-		if !ngoai {
+		if !ngoai && !chuaBan {
 			return apierr.Error{Code: apierr.CodeMenuComboUpdateInSalesHours}
 		}
 		for i, item := range items {
@@ -175,6 +181,9 @@ func (s *Service) CapNhat(ctx context.Context, nguoi, id int64, ten string, gia 
 		}
 		if e = vongdoi.CoVet(ctx, tx, reason, func() error {
 			if cu.Name != ten {
+				if e := r.kiemTen(ctx, ten, id); e != nil {
+					return e
+				}
 				if e := r.capNhatTen(ctx, id, ten); e != nil {
 					return e
 				}
@@ -222,7 +231,7 @@ func (s *Service) HienLai(ctx context.Context, nguoi, id int64, reason string) (
 func (s *Service) doiAn(ctx context.Context, nguoi, id int64, reason string, an bool) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, An, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		dangAn, e := r.khoaDoc(ctx, id)
+		dangAn, chuaBan, e := r.khoaDoc(ctx, id)
 		switch {
 		case e != nil:
 			return e
@@ -230,6 +239,10 @@ func (s *Service) doiAn(ctx context.Context, nguoi, id int64, reason string, an 
 			return apierr.Error{Code: apierr.CodeMenuComboHidden}
 		case !an && !dangAn:
 			return apierr.Error{Code: apierr.CodeMenuComboNotHidden}
+		case reason == "" && !chuaBan:
+			return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "reason"}
+		case reason == "":
+			reason = "Bắt đầu bán" // lần hiện đầu tiên không hỏi lý do, cửa tự khai cho vết (ADR-190 điểm 8)
 		}
 		if e := vongdoi.CoVet(ctx, tx, reason, func() error { return r.datAn(ctx, id, an) }); e != nil {
 			return e
@@ -257,7 +270,8 @@ type MucDat struct {
 func (s *Service) DatMuc(ctx context.Context, nguoi, id int64, reason string, cac []MucDat) (out MenuCombo, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, DatMuc, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := r.khoa(ctx, id); e != nil {
+		chuaBan, e := r.khoa(ctx, id)
+		if e != nil {
 			return e
 		}
 		moc, e := ngayban.DongHo(ctx, tx)
@@ -268,7 +282,7 @@ func (s *Service) DatMuc(ctx context.Context, nguoi, id int64, reason string, ca
 		if e != nil {
 			return e
 		}
-		if !ngoai {
+		if !ngoai && !chuaBan {
 			return apierr.Error{Code: apierr.CodeMenuComboSurchargeInSalesHours}
 		}
 		if e := vongdoi.CoVet(ctx, tx, reason, func() error {

@@ -47,7 +47,7 @@ export function AnhSanPham({ ten, combo = false, className = "", anhMenu, imageU
       {src === anhMacDinh && tep === "banh-cuon-minh-hoa.jpg" && <span className={`absolute bottom-1 right-1 rounded bg-overlay px-1.5 py-0.5 text-overlay-foreground ${chuAnh}`}>Ảnh minh hoạ</span>}
     </> : <span role="img" aria-label={`Chưa có ảnh ${ten}`} className="flex flex-col items-center gap-1 p-1 text-center">
       <ImageIcon aria-hidden="true" className="size-5 opacity-60" />
-      <span className={`leading-tight ${chuAnh}`}>Chưa có ảnh</span>
+      <span className={`leading-tight text-foreground ${chuAnh}`}>Chưa có ảnh</span>
     </span>}
   </span>;
 }

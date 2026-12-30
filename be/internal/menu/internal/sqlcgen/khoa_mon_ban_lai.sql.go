@@ -10,13 +10,18 @@ import (
 )
 
 const khoaMonBanLai = `-- name: KhoaMonBanLai :one
-SELECT (discontinued_at IS NOT NULL)::boolean AS da_ngung FROM menu_item WHERE id = $1 FOR UPDATE
+SELECT (discontinued_at IS NOT NULL)::boolean AS da_ngung, (first_sold_at IS NULL)::boolean AS chua_ban FROM menu_item WHERE id = $1 FOR UPDATE
 `
 
+type KhoaMonBanLaiRow struct {
+	DaNgung bool
+	ChuaBan bool
+}
+
 // Khoá dòng món và đọc đã có mốc ngừng bán chưa; ép ::boolean để sqlc sinh bool, không interface{}.
-func (q *Queries) KhoaMonBanLai(ctx context.Context, id int64) (bool, error) {
+func (q *Queries) KhoaMonBanLai(ctx context.Context, id int64) (KhoaMonBanLaiRow, error) {
 	row := q.db.QueryRow(ctx, khoaMonBanLai, id)
-	var da_ngung bool
-	err := row.Scan(&da_ngung)
-	return da_ngung, err
+	var i KhoaMonBanLaiRow
+	err := row.Scan(&i.DaNgung, &i.ChuaBan)
+	return i, err
 }

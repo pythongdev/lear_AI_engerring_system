@@ -438,7 +438,19 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Món *chưa bán* chưa chọn được vào combo, giống món đang ngừng hôm nay; ô chọn món không bày nó, và gọi thẳng cửa thì bị từ chối.
 - A6 — Chủ repo thêm món, mở menu khách chưa thấy, bấm *Bắt đầu bán* rồi thấy. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-01, SMN-04, SMN-13. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-01, SMN-04, SMN-13. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `TestI032_MonMoiChuaBanRoiMoiBan`, `TestI032_ComboMoiChuaBanRoiMoiBan`: menu khách không có, gọi đơn và báo giá bị từ chối. `TestI032_DocMonChuaBanChiChuQuan`: `GET /menu-drafts` tính bằng chính hàm giá, chỉ chủ quán vào được. Quầy, gọi hộ và yêu thích đọc cùng mốc ngừng, mốc ẩn nên bị chặn sẵn.
+- A2 — một chạm, không hỏi lý do, vết ghi *Bắt đầu bán*; bấm lần hai bị từ chối, vẫn một vết; combo bắt đầu bán được trong giờ bán. Những lần bán lại, hiện lại sau vẫn bắt buộc lý do.
+- A3 — ô *Chưa bán* có số đếm riêng ở Sản phẩm và Combo; Tổng kết bỏ hẳn thứ chưa bán; `db/tests/i032_never_sold.sql`: đã bán thì không quay về được, kể cả sửa tay.
+- A4 — trên bản chép dữ liệu thử, trạng thái của mọi món và combo trước và sau migration giống hệt nhau; migration không để vết. Lùi bị từ chối khi còn thứ chưa bán.
+- A5 — `TestI032_ComboChuaBanTenVaMon`: gọi thẳng cửa bị từ chối `menu_item_discontinued`; ô chọn món không bày món chưa bán.
+- A6 — đi thật ở 390 px: thêm món thì menu khách chưa có, bấm *Bắt đầu bán* thì có; combo cũng vậy. Chủ repo chưa bấm thử.
+- Ax-3 — đo hai trang và hai ngăn ở 320, 390 (sáng, tối), 1360 px: không vi phạm, sau khi làm đậm chữ *Chưa có ảnh*.
+- Đối chiếu thêm `I-032/9` (chưa bán mà đã lên đơn), lỗi cài `i032_11` kêu đúng câu ấy; `i032_10` cho tên combo trùng.
+- Duyệt (`duyet`, 2026-12-30): soạn giá combo giữa giờ bán làm `I-032/6`, `I-034/6` kêu oan mãi. Đã sửa hai câu, ngày mẫu có thêm một combo đang soạn; với câu cũ ngày mẫu kêu, với câu mới im, hai lỗi cài vẫn kêu. Sửa thêm: trigger bỏ qua lệnh ghi thẳng cột mốc, nút *Đọc lại giá*, tài liệu.
+- Còn lại: chưa có cách bỏ hẳn một món soạn dở, nó ở lại ô *Chưa bán*.
 
 <a id="smn-15"></a>
 ## SMN-15 — Lời nhắc *combo cần xem lại giá* ở lại tới khi xử lý

@@ -90,6 +90,7 @@ func TestI010_MonNhanNhanPhaiCoNhom(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer pool.Close()
+	k.batDauBan(t, n.chu, mon)
 	q, err := gia.Tinh(k.ctx, pool, []gia.DongYeuCau{{MenuItemID: mon, Quantity: 1, OptionIDs: []int64{n.thit, n.nhieu}}})
 	if err != nil || q.TotalVnd != 2*(3000+1000+1000) {
 		t.Fatalf("giá món dùng lại bánh, nhân thịt nhiều: %v %v", q.TotalVnd, err)

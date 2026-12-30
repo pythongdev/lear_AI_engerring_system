@@ -23,6 +23,15 @@ export function useMenuGia() {
     return r.data;
   } });
 }
+/** Món, combo chưa bán lần nào, cùng hình và cùng hàm giá với menu khách (SMN-14). Khoá nằm dưới "menu" nên ghi xong là đọc lại theo. */
+export function useMenuChuaBan() {
+  const api = useApi();
+  return useQuery({ queryKey: [...khoaMenuGia[0], "chua-ban"], retry: false, queryFn: async () => {
+    const r = await call(api.GET("/menu-drafts"));
+    if (!r.ok) throw r.failure;
+    return r.data;
+  } });
+}
 export function useNhomGia() {
   const api = useApi();
   return useQuery({ queryKey: khoaMenuGia[2], retry: false, queryFn: async () => {

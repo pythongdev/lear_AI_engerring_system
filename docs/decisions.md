@@ -11417,6 +11417,8 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
 8. ***Chưa bán* không phải trạng thái thứ ba.** Món mới sinh ra đã ngừng bán, combo mới sinh ra đã ẩn, cộng một cột ghi lúc bán lần đầu, còn trống nghĩa là chưa bán bao giờ. Mọi chỗ đang chặn món ngừng, combo ẩn chạy đúng mà không
    phải sửa. *Bắt đầu bán* đi qua cửa bán lại, hiện lại; không hỏi lý do: cửa tự khai lý do cho vết khi mốc bán lần đầu còn trống, các lần sau
    vẫn bắt buộc `reason`. Sửa **ADR-126** điểm 1 *(sau duyệt, 2026-12-30)*. (`SMN-14`)
+   **Thêm khi thi công (Claude suy ra, 2026-12-30, `SMN-14`):** combo chưa bán lần nào sửa được dù đang ẩn và đang giờ bán, vì chưa khách nào thấy; món chưa bán cũng thêm được thành phần. Tên combo trùng cái đang hiện bị từ chối
+   ngay lúc lập, không đợi tới lúc bấm bán. Giá để soát đi từ chính hàm giá, ở cửa đọc riêng `GET /menu-drafts` chỉ chủ quán vào được; trang Menu & giá bày món chưa bán ở bảng riêng. Chưa có cách bỏ hẳn một món soạn dở.
 9. **Combo cần xem lại giá là phép suy**, không cất cờ: so giá gốc và phụ thu món lẻ hôm nay với lúc chủ quán quyết giá combo ấy lần cuối, đọc qua vết. Về lại như cũ thì hết nhắc. Combo vừa hiện lại cũng vào danh sách. *Giữ giá cũ* và
    *Hoàn tác* là hai dòng của một sổ chỉ thêm, dòng sau cùng thắng. Lần đổi giá trước khi cửa này chạy thì không nhắc. Đổi số
    lượng, thêm hay gỡ thành phần của món lẻ cũng làm giá món đổi mà phép so này không thấy; `SMN-15` phải so cả suất *(sau duyệt, 2026-12-30)*. (`SMN-15`)

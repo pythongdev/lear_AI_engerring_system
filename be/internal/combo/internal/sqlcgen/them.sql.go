@@ -10,7 +10,7 @@ import (
 )
 
 const them = `-- name: Them :one
-INSERT INTO menu_combo (name, price_vnd) VALUES ($1, $2) RETURNING id
+INSERT INTO menu_combo (name, price_vnd, hidden_at, hidden_by_person_id) VALUES ($1, $2, now(), actor_person_id()) RETURNING id
 `
 
 type ThemParams struct {
@@ -18,6 +18,7 @@ type ThemParams struct {
 	PriceVnd int64
 }
 
+// Combo mới sinh ra đã ẩn: chủ quán soát rồi mới Bắt đầu bán (ADR-190 điểm 8).
 func (q *Queries) Them(ctx context.Context, arg ThemParams) (int64, error) {
 	row := q.db.QueryRow(ctx, them, arg.Name, arg.PriceVnd)
 	var id int64

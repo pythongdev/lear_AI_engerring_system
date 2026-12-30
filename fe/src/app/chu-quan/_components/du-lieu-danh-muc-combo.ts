@@ -135,7 +135,7 @@ export function useDatPhuThuCombo(menu_combo_id: number) {
 }
 export function useHienCombo(menu_combo_id: number) {
   const api = useApi();
-  return useGhiMenu((body: KieuMenu["HideMenuCombo"]) => call(api.POST("/menu-combos/{menu_combo_id}/unhiding", {
+  return useGhiMenu((body: KieuMenu["MenuStartOrResume"]) => call(api.POST("/menu-combos/{menu_combo_id}/unhiding", {
     params: { path: { menu_combo_id } }, body,
   })), "menu-combos");
 }

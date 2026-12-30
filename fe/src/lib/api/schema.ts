@@ -1275,7 +1275,7 @@ export interface paths {
         put?: never;
         /**
          * Lập combo với một giá riêng.
-         * @description Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Trùng tên với combo đang hiện trả 409 menu_combo_name_taken. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. surcharges không bắt buộc, kiểm hình sau items và báo lỗi như PUT /menu-combos/{menu_combo_id}/surcharges (field=surcharges[i]…); các mức ghi cùng giao dịch, một mức sai thì combo không được tạo. Vắng hay rỗng thì mọi lựa chọn cộng 0đ (SMN-04, ADR-190 điểm 5). Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
+         * @description Lớp chu_quan. Kiểm hình trước quyền và database theo thứ tự name, price_vnd, items, rồi từng phần tử. name cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=name. price_vnd thiếu, không nguyên (kể cả 1500.5), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. items thiếu hoặc rỗng trả field=items. Từng phần tử kiểm menu_item_id dương, quantity nguyên dương, rồi món không trùng phần tử trước; lỗi mang field=items[i].menu_item_id hoặc items[i].quantity. Sau quyền, đọc từng món theo thứ tự; không có trả 404 menu_item_not_found, ngừng bán trả 409 menu_item_discontinued, cùng field=items[i].menu_item_id. Chèn combo và mọi thành phần trong cùng giao dịch; trigger hoãn kiểm lúc COMMIT. surcharges không bắt buộc, kiểm hình sau items và báo lỗi như PUT /menu-combos/{menu_combo_id}/surcharges (field=surcharges[i]…); các mức ghi cùng giao dịch, một mức sai thì combo không được tạo. Trùng tên combo đang hiện trả 409 menu_combo_name_taken. Combo mới sinh ra đã ẩn và first_sold_at null, tức chưa bán, khách chưa thấy tới khi gọi unhiding (SMN-14, ADR-190 điểm 8). Vắng hay rỗng thì mọi lựa chọn cộng 0đ (SMN-04, ADR-190 điểm 5). Giá riêng do chủ quán đặt, không cộng giá món. Lập không bị khoá theo giờ bán. Người lập và mốc do database cấp.
          */
         post: operations["createMenuCombo"];
         delete?: never;
@@ -1314,7 +1314,7 @@ export interface paths {
         get?: never;
         /**
          * Cập nhật tên, giá và thành phần của một combo.
-         * @description Lớp chu_quan. Kiểm hình trước quyền theo thứ tự menu_combo_id, name, price_vnd, items, từng phần tử như lập combo, rồi reason. Sau quyền, khoá combo; không có trả menu_combo_not_found, đã ẩn trả menu_combo_hidden. Toàn bộ cập nhật chỉ nhận ngoài giờ bán; trong giờ trả menu_combo_update_in_sales_hours. Món trong danh sách không tồn tại trả menu_item_not_found, ngừng bán trả menu_item_discontinued cùng field=items[i].menu_item_id. Trùng tên với combo khác đang hiện trả 409 menu_combo_name_taken. Tên, giá, số suất, món thêm và món rút ghi một giao dịch với lý do; chỉ ghi trường đổi. Món rút được đánh dấu retired_at, không xoá cứng; món thêm lại có dòng mới, phụ thu cũ không tự áp lại. Giá riêng không cộng giá món.
+         * @description Lớp chu_quan. Kiểm hình trước quyền theo thứ tự menu_combo_id, name, price_vnd, items, từng phần tử như lập combo, rồi reason. Sau quyền, khoá combo; không có trả menu_combo_not_found, đã ẩn trả menu_combo_hidden, trùng tên combo đang hiện trả menu_combo_name_taken. Combo chưa bán lần nào (first_sold_at null) thì sửa được dù đang ẩn, và không xét giờ bán. Toàn bộ cập nhật chỉ nhận ngoài giờ bán; trong giờ trả menu_combo_update_in_sales_hours. Món trong danh sách không tồn tại trả menu_item_not_found, ngừng bán trả menu_item_discontinued cùng field=items[i].menu_item_id. Tên, giá, số suất, món thêm và món rút ghi một giao dịch với lý do; chỉ ghi trường đổi. Món rút được đánh dấu retired_at, không xoá cứng; món thêm lại có dòng mới, phụ thu cũ không tự áp lại. Giá riêng không cộng giá món.
          */
         put: operations["updateMenuCombo"];
         post?: never;
@@ -1358,7 +1358,7 @@ export interface paths {
         get?: never;
         /**
          * Đổi giá combo ngoài giờ bán, có lý do.
-         * @description Lớp chu_quan. Kiểm hình trước quyền và database; path id sai hoặc không dương trả 400 field=menu_combo_id. price_vnd thiếu, không nguyên (kể cả số lẻ), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. Sau đó reason cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=reason. Trong giao dịch, khoá combo; không có trả 404 menu_combo_not_found; đã ẩn trả 409 menu_combo_hidden. Lấy ngayban.DongHo rồi xét giờ bán bằng múi giờ phiên kết nối, hai đầu đều trong giờ; trong giờ trả 409 menu_combo_price_in_sales_hours. Đổi giá ngoài giờ có vết và lý do.
+         * @description Lớp chu_quan. Kiểm hình trước quyền và database; path id sai hoặc không dương trả 400 field=menu_combo_id. price_vnd thiếu, không nguyên (kể cả số lẻ), hoặc không dương trả 400 field=price_vnd; sai kiểu JSON như chuỗi trả invalid_request không cần field. Sau đó reason cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=reason. Trong giao dịch, khoá combo; không có trả 404 menu_combo_not_found; đã ẩn trả 409 menu_combo_hidden. Combo chưa bán lần nào (first_sold_at null) thì sửa được dù đang ẩn, và không xét giờ bán. Lấy ngayban.DongHo rồi xét giờ bán bằng múi giờ phiên kết nối, hai đầu đều trong giờ; trong giờ trả 409 menu_combo_price_in_sales_hours. Đổi giá ngoài giờ có vết và lý do.
          */
         put: operations["updateMenuComboPrice"];
         post?: never;
@@ -1378,7 +1378,7 @@ export interface paths {
         get?: never;
         /**
          * Đặt mức phụ thu theo món của combo, ngoài giờ bán, có lý do.
-         * @description Lớp chu_quan (I-034, ADR-117 điểm 6). Kiểm hình trước quyền và database theo thứ tự — path id sai hoặc không dương trả 400 field=menu_combo_id; reason cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=reason; surcharges thiếu hoặc rỗng trả 400 field=surcharges; rồi từng phần tử — menu_item_id ≤ 0 trả field=surcharges[i].menu_item_id, menu_option_id ≤ 0 trả field=surcharges[i].menu_option_id, surcharge_vnd thiếu, null, không nguyên hoặc âm trả field=surcharges[i].surcharge_vnd, cặp món · lựa chọn đã có ở phần tử trước trả field=surcharges[i].menu_option_id; sai kiểu JSON như chuỗi trả invalid_request không cần field. Trong giao dịch, khoá combo; không có trả 404 menu_combo_not_found; đã ẩn trả 409 menu_combo_hidden; trong giờ bán (hai đầu tính là trong giờ) trả 409 menu_combo_surcharge_in_sales_hours. Rồi từng phần tử theo thứ tự — món không thuộc combo trả 404 menu_combo_item_not_found field=surcharges[i].menu_item_id; lựa chọn không có trả 404 menu_option_not_found field=surcharges[i].menu_option_id; lựa chọn không thuộc nhóm nào mà món mang trả 422 option_combination_invalid field=surcharges[i].menu_option_id. Cặp chưa có thì thêm, đã có thì đổi có vết và lý do, mức giữ nguyên thì không ghi. Cặp không nhắc tới đứng nguyên; không có đường xoá — bỏ mức là đặt 0. Cặp chưa đặt mức thì hàm giá cộng 0đ (U-096).
+         * @description Lớp chu_quan (I-034, ADR-117 điểm 6). Kiểm hình trước quyền và database theo thứ tự — path id sai hoặc không dương trả 400 field=menu_combo_id; reason cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=reason; surcharges thiếu hoặc rỗng trả 400 field=surcharges; rồi từng phần tử — menu_item_id ≤ 0 trả field=surcharges[i].menu_item_id, menu_option_id ≤ 0 trả field=surcharges[i].menu_option_id, surcharge_vnd thiếu, null, không nguyên hoặc âm trả field=surcharges[i].surcharge_vnd, cặp món · lựa chọn đã có ở phần tử trước trả field=surcharges[i].menu_option_id; sai kiểu JSON như chuỗi trả invalid_request không cần field. Trong giao dịch, khoá combo; không có trả 404 menu_combo_not_found; đã ẩn trả 409 menu_combo_hidden; combo chưa bán lần nào (first_sold_at null) thì sửa được dù đang ẩn, và không xét giờ bán; trong giờ bán (hai đầu tính là trong giờ) trả 409 menu_combo_surcharge_in_sales_hours. Rồi từng phần tử theo thứ tự — món không thuộc combo trả 404 menu_combo_item_not_found field=surcharges[i].menu_item_id; lựa chọn không có trả 404 menu_option_not_found field=surcharges[i].menu_option_id; lựa chọn không thuộc nhóm nào mà món mang trả 422 option_combination_invalid field=surcharges[i].menu_option_id. Cặp chưa có thì thêm, đã có thì đổi có vết và lý do, mức giữ nguyên thì không ghi. Cặp không nhắc tới đứng nguyên; không có đường xoá — bỏ mức là đặt 0. Cặp chưa đặt mức thì hàm giá cộng 0đ (U-096).
          */
         put: operations["setMenuComboSurcharges"];
         post?: never;
@@ -1418,8 +1418,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Hiện lại combo đã ẩn, có lý do.
-         * @description Lớp chu_quan. Kiểm hình trước quyền và database; path id sai hoặc không dương trả 400 field=menu_combo_id. reason cắt khoảng trắng, thiếu hoặc rỗng trả 400 field=reason. Khoá dòng; không có trả 404 menu_combo_not_found, đang hiện trả 409 menu_combo_not_hidden, đang có cái khác cùng tên còn hiện trả 409 menu_combo_name_taken. Xoá mốc ẩn trên chính dòng cũ, có vết. Không khoá theo giờ bán. Cùng mã, món, giá, phụ thu và ảnh như trước lúc ẩn; giá không đổi. Còn món đang ngừng bán thì GET /menu vẫn chưa bày combo.
+         * Hiện lại combo đã ẩn, có lý do; lần đầu là Bắt đầu bán, không cần lý do.
+         * @description Lớp chu_quan. Kiểm hình trước quyền và database; path id sai hoặc không dương trả 400 field=menu_combo_id. Khoá dòng; không có trả 404 menu_combo_not_found, đang hiện trả 409 menu_combo_not_hidden. reason cắt khoảng trắng; combo chưa bán lần nào (first_sold_at null) thì không cần, cửa tự ghi Bắt đầu bán vào vết; combo đã từng bán mà thiếu hoặc rỗng trả 400 field=reason. Đang có cái khác cùng tên còn hiện trả 409 menu_combo_name_taken. Xoá mốc ẩn trên chính dòng cũ, có vết. Không khoá theo giờ bán. Cùng mã, món, giá, phụ thu và ảnh như trước lúc ẩn; giá không đổi. Còn món đang ngừng bán thì GET /menu vẫn chưa bày combo.
          */
         post: operations["unhideMenuCombo"];
         delete?: never;
@@ -3575,6 +3575,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/menu-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Món và combo chưa bán lần nào, cùng hình với GET /menu, để chủ quán soát giá
+         * @description Lớp chu_quan. Giá mọi tổ hợp do đúng hàm giá của GET /menu tính. Món chưa bán xếp như ở GET /menu; categories chỉ gồm danh mục có món chưa bán (SMN-14, ADR-190 điểm 8).
+         */
+        get: operations["getMenuDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/price-quotes": {
         parameters: {
             query?: never;
@@ -3601,7 +3621,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tạo món đủ thành phần, trạm và nhóm lựa chọn trong cùng giao dịch */
+        /**
+         * Tạo món đủ thành phần, trạm và nhóm lựa chọn trong cùng giao dịch; món mới chưa bán
+         * @description Món mới sinh ra đã ngừng và first_sold_at null, tức chưa bán; khách chưa thấy tới khi gọi resumption (SMN-14, ADR-190 điểm 8).
+         */
         post: operations["createMenuItem"];
         delete?: never;
         options?: never;
@@ -3852,7 +3875,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Bán lại món đã ngừng, giữ nguyên món và lịch sử */
+        /**
+         * Bán lại món đã ngừng, giữ nguyên món và lịch sử; lần đầu là Bắt đầu bán
+         * @description Lớp chu_quan. Khoá dòng; không có trả menu_item_not_found, đang bán trả menu_item_not_discontinued. Món chưa bán lần nào (first_sold_at null) thì không cần reason, cửa tự ghi Bắt đầu bán vào vết; món đã từng bán mà reason thiếu hoặc rỗng trả invalid_request field=reason (SMN-14, ADR-190 điểm 8).
+         */
         post: operations["resumeMenuItem"];
         delete?: never;
         options?: never;
@@ -8766,6 +8792,8 @@ export interface components {
             created_at: components["schemas"]["Instant"];
             /** @description Lúc đặt giá đang có; chưa đổi giá lần nào thì là lúc lập. */
             price_set_at: components["schemas"]["Instant"];
+            /** @description Lúc bán lần đầu; null là chưa bán bao giờ. Đã có thì không đổi nữa. */
+            first_sold_at: components["schemas"]["Instant"] | null;
             hidden_at: components["schemas"]["Instant"] | null;
             /** Format: int64 */
             hidden_by_person_id: number | null;
@@ -8807,6 +8835,10 @@ export interface components {
             price_vnd: number;
             reason: string;
         };
+        MenuStartOrResume: {
+            /** @description Bắt buộc khi bán lại hay hiện lại; bỏ trống được ở lần bán đầu tiên. */
+            reason?: string;
+        };
         HideMenuCombo: {
             reason: string;
         };
@@ -8822,6 +8854,8 @@ export interface components {
             item_name: string;
             /** @description Đường đọc ảnh đã tải lên của món; null khi chưa có ảnh, FE dùng ảnh sẵn. */
             image_url?: string | null;
+            /** @description Lúc bán lần đầu; null là chưa bán bao giờ. Đã có thì không đổi nữa. */
+            first_sold_at: components["schemas"]["Instant"] | null;
             /** @description discontinued_at IS NOT NULL; món ngừng bán vẫn có mặt và xếp được. */
             discontinued: boolean;
         };
@@ -11227,12 +11261,6 @@ export interface components {
             /** Format: int64 */
             menu_item_id: number;
             discontinued_at: components["schemas"]["Instant"];
-        };
-        MenuResumptionRequest: {
-            /** @description Sau khi bỏ khoảng trắng đầu cuối phải còn nội dung. */
-            reason: string;
-        } & {
-            [key: string]: unknown;
         };
         MenuResumption: {
             /** Format: int64 */
@@ -14014,7 +14042,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["HideMenuCombo"];
+                "application/json": components["schemas"]["MenuStartOrResume"];
             };
         };
         responses: {
@@ -18140,6 +18168,35 @@ export interface operations {
             };
         };
     };
+    getMenuDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Menu"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     quotePrices: {
         parameters: {
             query?: never;
@@ -19269,7 +19326,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MenuResumptionRequest"];
+                "application/json": components["schemas"]["MenuStartOrResume"];
             };
         };
         responses: {

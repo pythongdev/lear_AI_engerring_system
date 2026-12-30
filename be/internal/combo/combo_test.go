@@ -364,7 +364,15 @@ func (k khung) lap(t *testing.T, ten string, gia int64, cac ...phan) int64 {
 	t.Helper()
 	r := k.goi(t, "POST", "/menu-combos", k.chu, thanBody(ten, gia, cac...))
 	canDat(t, r, http.StatusCreated)
-	return r.so(t, "menu_combo_id")
+	return k.batDauBan(t, r)
+}
+
+// batDauBan đưa combo vừa lập lên menu: từ SMN-14 combo mới sinh ra chưa bán.
+func (k khung) batDauBan(t *testing.T, r traVe) int64 {
+	t.Helper()
+	id := r.so(t, "menu_combo_id")
+	canDat(t, k.goi(t, "POST", fmt.Sprintf("/menu-combos/%d/unhiding", id), k.chu, map[string]any{}), http.StatusOK)
+	return id
 }
 
 func (k khung) doiGia(t *testing.T, id int64, nguoi int64, body any) traVe {
@@ -433,7 +441,7 @@ func TestI032_ComboMotGiaRiengDocLaiDuoc(t *testing.T) {
 	id := r.so(t, "menu_combo_id")
 	if r.body["name"] != "test-combo gia đình · "+t.Name() || r.so(t, "price_vnd") != 87000 ||
 		r.body["person_id"] != float64(k.chu) || r.body["person_name"] != "test-chủ quán · "+t.Name() ||
-		r.body["hidden_at"] != nil || r.body["hidden_by_person_id"] != nil || r.body["hidden_by_name"] != nil {
+		r.body["first_sold_at"] != nil || r.body["hidden_at"] == nil || r.body["hidden_by_person_id"] != float64(k.chu) {
 		t.Fatalf("combo mới đọc sai: %v", r.body)
 	}
 	if s, _ := r.body["created_at"].(string); s == "" {
@@ -461,6 +469,7 @@ func TestI032_ComboMotGiaRiengDocLaiDuoc(t *testing.T) {
 		}
 	}
 	kiemMon(r.body)
+	k.batDauBan(t, r)
 	c, co := k.doc(t, "")[id]
 	if !co || c["price_vnd"] != float64(87000) {
 		t.Fatalf("combo vừa lập không đọc lại được: %v", c)

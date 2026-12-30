@@ -9,7 +9,7 @@ import type { DangXem } from "@/components/shared/chuyen-dang-xem";
 import { AnhSanPham } from "./anh-san-pham";
 import type { useCombo } from "./du-lieu-danh-muc-combo";
 import { tienGia, type useMenuGia } from "./du-lieu-menu-gia";
-import type { Mon } from "./du-lieu-san-pham";
+import { trangThaiMon, type Mon } from "./du-lieu-san-pham";
 
 export type NguonPhu = { gia: ReturnType<typeof useMenuGia>; combo: ReturnType<typeof useCombo>; anhVersion: number };
 
@@ -50,7 +50,7 @@ function DongMon({ mon, dang, moMon, nguon }: { mon: Mon; dang: DangXem; moMon: 
       <button type="button" onClick={() => moMon(mon)} className="text-left font-semibold outline-none after:absolute after:inset-0 after:content-['']">
         <span className="sr-only">Cập nhật</span>{" "}{mon.item_name}
       </button>
-      <p>{mon.discontinued ? <span className="text-sm font-medium text-destructive">Ngừng bán</span> : <GiaMacDinh mon={mon} gia={nguon.gia} />}</p>
+      <p>{trangThaiMon(mon) === "chua-ban" ? <span className="text-sm font-medium">Chưa bán, khách chưa thấy</span> : mon.discontinued ? <span className="text-sm font-medium text-destructive">Ngừng bán</span> : <GiaMacDinh mon={mon} gia={nguon.gia} />}</p>
       <p className={cn("text-sm text-muted-foreground", dang === "gon" && "w-full")}>{soCombo(mon, nguon.combo)}</p>
     </div>
     {dang !== "the" && <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}

@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }));
 afterEach(() => { cleanup(); docHong = false; });
 
-const mon = (id: number, item_name: string) => ({ menu_item_id: id, item_name, components: [], discontinued: false });
+const mon = (id: number, item_name: string) => ({ menu_item_id: id, item_name, components: [], discontinued: false, first_sold_at: "2026-09-01T00:00:00Z" });
 const nhom = (id: number, name: string, items: DS["categories"][number]["items"]): DS["categories"][number] => ({ menu_category_id: id, name, person_id: 1,
   person_name: "Chủ", created_at: "2026-10-16T01:00:00Z", hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, items });
 

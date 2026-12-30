@@ -8,14 +8,16 @@ import (
 	"net/http"
 
 	"banhcuon/be/internal/apierr"
+	"banhcuon/be/internal/middleware"
 	"github.com/gin-gonic/gin"
 )
 
-// Routes đăng ký hai đường đọc không cần danh tính; mỗi yêu cầu đọc trong một giao dịch.
+// Routes đăng ký hai đường đọc không cần danh tính và một đường chỉ chủ quán; mỗi yêu cầu đọc trong một giao dịch.
 func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.POST("/price-quotes", h.tinhThu)
 	r.GET("/menu", h.docMenu)
+	r.GET("/menu-drafts", h.docChuaBan)
 }
 
 type handler struct{ svc *Service }
@@ -45,6 +47,16 @@ func (h handler) tinhThu(c *gin.Context) {
 
 func (h handler) docMenu(c *gin.Context) {
 	out, err := h.svc.DocMenu(c.Request.Context())
+	if err != nil {
+		writeErr(c.Writer, err)
+		return
+	}
+	writeJSON(c.Writer, out)
+}
+
+func (h handler) docChuaBan(c *gin.Context) {
+	nguoi, _ := middleware.Nguoi(c)
+	out, err := h.svc.DocChuaBan(c.Request.Context(), nguoi)
 	if err != nil {
 		writeErr(c.Writer, err)
 		return

@@ -18,6 +18,9 @@ func TestI004_MonMoiThemXuongBepVaChuaRaThiChuaTinhTien(t *testing.T) {
 	canDat(t, r, http.StatusCreated)
 	mon := r.so(t, "menu_item_id")
 	c.donMonTest(t, mon, c.chu)
+	goi := map[string]any{"menu_item_id": mon, "quantity": 1, "option_ids": []int64{}, "is_takeaway": false}
+	canMa(t, c.datHo(t, c.quay, c.banMoi(t, "bàn chưa bán"), dauLanGui(t), goi), http.StatusConflict, "menu_item_discontinued", "lines[0].menu_item_id")
+	canDat(t, c.post(t, fmt.Sprintf("/menu-items/%d/resumption", mon), c.chu, map[string]any{}), http.StatusOK)
 	r = c.datHo(t, c.quay, c.banMoi(t, "bàn"), dauLanGui(t), map[string]any{"menu_item_id": mon, "quantity": 1, "option_ids": []int64{}, "is_takeaway": false})
 	canDat(t, r, http.StatusCreated)
 	don, phien := r.so(t, "sales_order_id"), r.so(t, "table_session_id")

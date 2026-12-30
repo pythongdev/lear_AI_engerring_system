@@ -12,8 +12,12 @@ export type Mon = components["schemas"]["MenuCategoryItem"];
 export type ThemMon = components["schemas"]["MenuItemCreate"];
 export type DoiTenMon = components["schemas"]["MenuItemRename"];
 export type ChuyenDanhMuc = components["schemas"]["AssignMenuItemCategory"];
-export type BanLai = components["schemas"]["MenuResumptionRequest"];
+export type BanLai = components["schemas"]["MenuStartOrResume"];
 export type NgungBan = components["schemas"]["MenuDiscontinuationRequest"];
+/** Một món ở đúng một trạng thái. *Chưa bán* là ngừng bán từ đầu, chưa có lúc bán lần nào (ADR-190 điểm 8). */
+export type TrangThaiMon = "ban" | "chua-ban" | "ngung";
+export const TEN_TRANG_THAI: Record<TrangThaiMon, string> = { ban: "Đang bán", "chua-ban": "Chưa bán", ngung: "Ngừng bán" };
+export const trangThaiMon = (m: Pick<Mon, "discontinued" | "first_sold_at">): TrangThaiMon => !m.discontinued ? "ban" : m.first_sold_at === null ? "chua-ban" : "ngung";
 const khoa = ["menu-categories"] as const;
 
 /** `moiTrong` (ms): khối phụ mở sau dùng lại bản vừa đọc, quá hạn ấy mới đọc lại lúc mở. */

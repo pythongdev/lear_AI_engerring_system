@@ -28,7 +28,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function combo(id: number, name: string, price_vnd: number, items: MenuCombo["items"]): MenuCombo {
   return {
-    image_url: null, menu_combo_id: id, name, price_vnd, person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z", price_set_at: "2026-11-02T01:00:00Z",
+    image_url: null, menu_combo_id: id, name, price_vnd, person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z", price_set_at: "2026-11-02T01:00:00Z", first_sold_at: "2026-09-01T00:00:00Z",
     hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, items,
   };
 }
@@ -52,12 +52,12 @@ const mauMon: MenuCategoryList = {
   categories: [{
     menu_category_id: 2, name: "Bánh cuốn", person_id: 1, person_name: "Chủ", created_at: "2026-10-16T01:00:00Z",
     hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, items: [
-      { menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, components: [] },
-      { menu_item_id: 10, item_name: "Bánh cuốn thịt", discontinued: true, components: [] },
-      { menu_item_id: 12, item_name: "Bánh cuốn chay", discontinued: false, components: [] },
+      { menu_item_id: 11, item_name: "Bánh cuốn trứng", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] },
+      { menu_item_id: 10, item_name: "Bánh cuốn thịt", discontinued: true, first_sold_at: "2026-09-01T00:00:00Z", components: [] },
+      { menu_item_id: 12, item_name: "Bánh cuốn chay", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] },
     ],
   }],
-  uncategorized_items: [{ menu_item_id: 20, item_name: "Chả quế", discontinued: false, components: [] }],
+  uncategorized_items: [{ menu_item_id: 20, item_name: "Chả quế", discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] }],
 };
 
 // SMN-04: Bánh cuốn trứng có hai phần nhận nhân nên mức gợi ý 2.000đ là số backend đã nhân; Chả quế không mang nhóm nào.
@@ -209,7 +209,7 @@ describe("trang combo — lập ba bước (SMN-04)", () => {
     go(g, "Thịt cho Bánh cuốn trứng (đồng)", "1500");
     const luu = nutNgan("Lưu combo");
     fireEvent.click(luu); fireEvent.click(luu);
-    expect(await screen.findByText("Đã lập combo Combo Nhỏ, kèm phụ thu. Khách gọi được ngay.")).toBeTruthy();
+    expect(await screen.findByText("Đã lập combo Combo Nhỏ, kèm phụ thu. Khách chưa thấy; soát xong thì mở combo ở ô Chưa bán và bấm Bắt đầu bán.")).toBeTruthy();
     expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-combos", body: { name: "Combo Nhỏ", price_vnd: 35000,
       items: [{ menu_item_id: 11, quantity: 2 }, { menu_item_id: 20, quantity: 1 }],
       surcharges: [{ menu_item_id: 11, menu_option_id: 1, surcharge_vnd: 0 }, { menu_item_id: 11, menu_option_id: 3, surcharge_vnd: 1500 }] } }]);
@@ -543,6 +543,35 @@ describe("trang combo — lọc và chi tiết", () => {
     expect(ten()).toEqual(["Xem Combo Cũ"]);
     fireEvent.click(screen.getByRole("button", { name: "Xem Combo Cũ" }));
     expect(within(await screen.findByRole("dialog")).queryByRole("button", { name: /Sửa combo|Ẩn/ })).toBeNull();
+  });
+});
+
+describe("SMN-14 — combo chưa bán", () => {
+  const nhap = { ...mauCombo.combos[1], menu_combo_id: 8, name: "Combo Mới", hidden_at: "2026-10-25T01:00:00Z", first_sold_at: null };
+  async function moNhap(ghiTra: () => TraLoi) {
+    let ban = false;
+    const goi = moTrang({ doc: () => ({ status: 200, body: { combos: [ban ? { ...nhap, hidden_at: null, first_sold_at: "2026-10-26T01:00:00Z" } : nhap] } }), ghi: () => { const r = ghiTra(); ban = r.status === 200; return r; } });
+    expect(await screen.findByRole("button", { name: "Đã ẩn 0" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Chưa bán 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem Combo Mới" }));
+    return { goi, d: await screen.findByRole("dialog") };
+  }
+  it("Bắt đầu bán một chạm, không hỏi lý do, bấm hai lần gửi một; sang ô Đang bán", async () => {
+    const { goi, d } = await moNhap(() => ({ status: 200, body: { ...nhap, hidden_at: null } }));
+    const nut = within(d).getByRole("button", { name: "Bắt đầu bán" });
+    fireEvent.click(nut); fireEvent.click(nut);
+    expect(await screen.findByText("Khách đã thấy Combo Mới trên menu.")).toBeTruthy();
+    expect(ghi(goi)).toEqual([{ method: "POST", path: "/menu-combos/8/unhiding", body: {} }]);
+    expect(screen.getByRole("button", { name: "Đang bán 1" }).getAttribute("aria-pressed")).toBe("true");
+  });
+  it("trùng tên thì ở lại ngăn và nói rõ; sửa được trước khi bán", async () => {
+    const { d } = await moNhap(() => ({ status: 409, body: { code: "menu_combo_name_taken", message: "x" } }));
+    fireEvent.click(within(d).getByRole("button", { name: "Bắt đầu bán" }));
+    expect((await within(d).findByRole("alert")).textContent).toContain("cùng tên");
+    fireEvent.click(within(d).getByRole("button", { name: "Sửa combo" }));
+    const sua = await screen.findByRole("dialog", { name: "Sửa Combo Mới" });
+    expect(sua.textContent).not.toMatch(/giờ bán/);
+    expect((within(sua).getByRole("button", { name: "Lưu tên, giá và món" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

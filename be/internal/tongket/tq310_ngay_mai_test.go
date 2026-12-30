@@ -22,7 +22,7 @@ BEGIN
  INSERT INTO menu_component(name,base_price_vnd,takes_filling) VALUES('tq310 trứng',1,true) RETURNING id INTO trung;
  INSERT INTO menu_item(name) VALUES('tq310 bánh lẻ') RETURNING id INTO a;
  INSERT INTO menu_item(name) VALUES('tq310 trứng bánh') RETURNING id INTO b;
- INSERT INTO menu_item(name,discontinued_at) VALUES('tq310 ngừng bán',now()) RETURNING id INTO c;
+ INSERT INTO menu_item(name,first_sold_at,discontinued_at) VALUES('tq310 ngừng bán',now(),now()) RETURNING id INTO c;
  INSERT INTO menu_item(name) VALUES('tq310 chưa ai gọi') RETURNING id INTO d;
  INSERT INTO menu_item_component(menu_item_id,menu_component_id,quantity) VALUES(a,banh,1),(b,trung,1),(b,banh,4),(c,banh,2),(d,banh,1);
  INSERT INTO menu_combo(name,price_vnd) VALUES('tq310 combo',100) RETURNING id INTO cb;

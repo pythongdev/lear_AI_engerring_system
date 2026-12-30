@@ -16,6 +16,8 @@ func TestI034_ComboMoiLapTinhMucNgay(t *testing.T) {
 		"surcharges": []any{map[string]any{"menu_item_id": k.mon, "menu_option_id": k.chon[0], "surcharge_vnd": mucComboThu}}})
 	canDat(t, r, http.StatusCreated)
 	k.id = r.so(t, "menu_combo_id")
+	canMa(t, c.goiQR(t, c.maQR, dauLanGui(t), k.dong(true)), http.StatusConflict, "menu_combo_hidden", "lines[0].menu_combo_id")
+	canDat(t, c.post(t, fmt.Sprintf("/menu-combos/%d/unhiding", k.id), c.chu, map[string]any{}), http.StatusOK)
 	t.Cleanup(func() {
 		c.post(t, fmt.Sprintf("/menu-combos/%d/hiding", k.id), c.chu, map[string]any{"reason": "test xong"})
 	})

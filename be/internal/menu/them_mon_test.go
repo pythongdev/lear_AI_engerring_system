@@ -103,6 +103,7 @@ func TestI032_ThemMonQuyenNguyenTuVaGia(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer pool.Close()
+	k.batDauBan(t, chu, id)
 	router := gin.New()
 	gia.Routes(router, gia.NewService(pool))
 	w := httptest.NewRecorder()

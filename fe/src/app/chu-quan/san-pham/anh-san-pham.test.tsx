@@ -31,7 +31,7 @@ it("T-307: ảnh của đúng món được gửi multipart cùng lý do, ảnh 
     if (path === "/menu-categories") return Response.json({ categories: [{
       menu_category_id: 1, name: "Món", person_id: 1, person_name: "Chủ", created_at: "2026-11-06T00:00:00Z",
       hidden_at: null, hidden_by_person_id: null, hidden_by_name: null,
-      items: [{ menu_item_id: 11, item_name: "Bánh cuốn", image_url: hasImage ? "/menu-items/11/image" : null, discontinued: false, components: [] }],
+      items: [{ menu_item_id: 11, item_name: "Bánh cuốn", image_url: hasImage ? "/menu-items/11/image" : null, discontinued: false, first_sold_at: "2026-09-01T00:00:00Z", components: [] }],
     }], uncategorized_items: [] });
     if (path === "/menu") return Response.json({ categories: [], items: [], combos: [] });
     if (path === "/menu-items/11/image" && req.method === "PUT") {

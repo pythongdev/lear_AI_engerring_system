@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
 import { AnhSanPham } from "./anh-san-pham";
+import { NutBatDauBan } from "./bat-dau-ban";
 import { tenCacTram } from "./chon-tram";
 import type { NguonPhu } from "./danh-sach-san-pham";
-import { tienGia, useNhomGia } from "./du-lieu-menu-gia";
-import type { DanhSachMon, Mon } from "./du-lieu-san-pham";
+import { tienGia, useMenuChuaBan, useMenuGia, useNhomGia } from "./du-lieu-menu-gia";
+import { loiSanPham, TEN_TRANG_THAI, trangThaiMon, useBanLai, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
 import { FormAnhSanPham } from "./form-anh-san-pham";
 import { FormKhachChon, FormSoPhan, FormTram } from "./form-bep-lam";
 import { comboTheoMon, FormBanNgung } from "./form-ngung-ban";
@@ -23,12 +24,21 @@ type Phan = "ten" | "bep" | "chon" | "anh" | "ban";
 /** `con` là biểu mẫu nào của phần Bếp làm: số lượng, thêm thành phần, hay mã thành phần cần gắn trạm. */
 type DangMo = { phan: Phan; con?: "them" | number } | null;
 
+/** Giá món chưa bán, để soát trước khi bán: số của chính hàm giá khách sẽ gặp. */
+export function GiaChuaBan({ monId }: { monId: number }) {
+  return <BangGiaMon monId={monId} gia={useMenuChuaBan()} />;
+}
 function GiaBan({ mon, gia }: { mon: Mon; gia: NguonPhu["gia"] }) {
+  if (trangThaiMon(mon) === "chua-ban") return <GiaChuaBan monId={mon.menu_item_id} />;
   if (mon.discontinued) return <p>Món đang ngừng bán nên không có trên bảng giá.</p>;
-  if (gia.isError) return <p role="alert">Chưa đọc được giá.</p>;
+  return <BangGiaMon monId={mon.menu_item_id} gia={gia} />;
+}
+function BangGiaMon({ monId, gia }: { monId: number; gia: ReturnType<typeof useMenuGia> }) {
+  if (gia.isError) return <div className="flex flex-wrap items-center gap-3"><p role="alert">Chưa đọc được giá.</p><Button variant="outline" className="min-h-11" disabled={gia.isFetching} onClick={() => void gia.refetch()}>Đọc lại giá</Button></div>;
   if (gia.isPending) return <p role="status">Đang đọc giá…</p>;
-  const m = gia.data.items.find((i) => i.menu_item_id === mon.menu_item_id);
-  if (!m?.prices.length) return <p>Chưa có giá.</p>;
+  const m = gia.data.items.find((i) => i.menu_item_id === monId);
+  // Món vừa thêm mà bản đọc mới chưa về thì chưa được nói là không có giá.
+  if (!m?.prices.length) return gia.isFetching ? <p role="status">Đang đọc giá…</p> : <p>Chưa có giá.</p>;
   const ten = new Map(m.option_groups.flatMap((g) => g.options.map((o) => [o.menu_option_id, o.option_name] as const)));
   return <ul aria-label="Giá bán" className="divide-y rounded-xl border">{m.prices.map((p) => <li key={p.option_ids.join("-")} className="flex justify-between gap-3 px-3 py-2">
     <span>{p.option_ids.map((id) => ten.get(id)).join(" · ") || "Một giá"}</span><span className="font-semibold tabular-nums">{p.unit_price_vnd === 0 ? "Không tính tiền" : tienGia(p.unit_price_vnd)}</span></li>)}</ul>;
@@ -59,15 +69,18 @@ export function NganMon({ mon, danhMuc, categories, thanhPhan, nguon, dong, daLu
     {phan && daLuu?.phan === phan && <p role="status" className="font-medium text-success">Đã lưu. {daLuu.chu}</p>}
   </section>;
   const viec = mon.discontinued ? "Bán lại" : "Ngừng bán";
+  const tt = trangThaiMon(mon), soan = tt === "chua-ban";
+  const lenBan = useBanLai(mon.menu_item_id);
   const tpTram = mo?.phan === "bep" && typeof mo.con === "number" ? mon.components.find((c) => c.menu_component_id === mo.con) : undefined;
 
   return <><NganDay open onOpenChange={(v) => { if (!v) roi(); }} tieuDe={mon.item_name} focusThay={focusThay}
     className={cn(vienRo, "sm:inset-y-0 sm:right-0 sm:left-auto sm:h-dvh sm:max-h-dvh sm:w-[460px] sm:max-w-[460px] sm:translate-x-0 sm:translate-y-0 sm:rounded-none sm:rounded-l-2xl")}
-    nhanChan={viec} chan={mo === null ? <Button variant="outline" className={cn("col-span-2 text-base", !mon.discontinued && "text-destructive")} onClick={() => moPhan({ phan: "ban" })}>{viec} món này</Button> : undefined}>
+    nhanChan={soan ? "Bắt đầu bán" : viec} chan={mo !== null ? undefined : soan ? <NutBatDauBan className="col-span-2" dangGui={lenBan.isPending} gui={() => lenBan.mutateAsync({})} loi={loiSanPham} xong={() => xong("ban")(`Khách đã thấy ${mon.item_name} trên menu.`)} />
+      : <Button variant="outline" className={cn("col-span-2 text-base", !mon.discontinued && "text-destructive")} onClick={() => moPhan({ phan: "ban" })}>{viec} món này</Button>}>
     <div {...giu.vung} className="text-base">
       {mo?.phan === "ban" ? <FormBanNgung mon={mon} combos={nguon.combo.data?.combos} xong={xong("ban")} thoi={thoi} /> : <>
         <div className="relative"><AnhSanPham ten={mon.item_name} imageUrl={mon.image_url} anhVersion={nguon.anhVersion} chuAnh="text-sm" className="h-40 w-full" />
-          <span className="absolute bottom-2 left-2 rounded-lg bg-overlay px-2 py-1 text-sm font-medium text-overlay-foreground">{mon.discontinued ? "Ngừng bán" : "Đang bán"}</span></div>
+          <span className="absolute bottom-2 left-2 rounded-lg bg-overlay px-2 py-1 text-sm font-medium text-overlay-foreground">{TEN_TRANG_THAI[tt]}</span></div>
         {daLuu?.phan === "ban" && <p role="status" className="pt-3 font-medium text-success">{daLuu.chu}</p>}
         {muc("Tên và danh mục", nutSua("ten", "tên và danh mục"), mo?.phan === "ten"
           ? <FormTenDanhMuc mon={mon} categories={categories} danhMucId={danhMuc?.menu_category_id} xong={xong("ten")} thoi={thoi} />
@@ -80,17 +93,17 @@ export function NganMon({ mon, danhMuc, categories, thanhPhan, nguon, dong, daLu
               <p>{c.quantity} × {c.component_name}<span className="block text-sm text-muted-foreground">
                 {[tenCacTram(c.station_codes) || "Chưa có trạm nào, bếp không thấy việc", c.takes_filling && "nhận nhân"].filter(Boolean).join(", ")}</span></p>
               {c.station_codes.length === 0 && <Button variant="outline" className="min-h-11" aria-label={`Gắn trạm ${c.component_name}`} onClick={() => moPhan({ phan: "bep", con: c.menu_component_id })}>Gắn trạm</Button>}</li>)}</ul>
-            {!mon.discontinued && <Button variant="outline" className="min-h-11" onClick={() => moPhan({ phan: "bep", con: "them" })}>Thêm thành phần</Button>}</>, "bep")}
+            {tt !== "ngung" && <Button variant="outline" className="min-h-11" onClick={() => moPhan({ phan: "bep", con: "them" })}>Thêm thành phần</Button>}</>, "bep")}
         {muc("Khách chọn", !!nhom.data?.option_groups.some((g) => !g.menu_item_ids.includes(mon.menu_item_id)) && nutSua("chon", "khách chọn"), mo?.phan === "chon"
           ? <FormKhachChon mon={mon} xong={xong("chon")} thoi={thoi} />
           : nhom.isError ? <p role="alert">Chưa đọc được nhóm lựa chọn.</p> : nhom.isPending ? <p role="status">Đang đọc nhóm lựa chọn…</p>
           : <p>{cuaMon.map((g) => g.name).join(" · ") || "Khách không phải chọn gì."}</p>, "chon")}
-        {muc("Giá", !mon.discontinued && <Button asChild variant="outline" className="min-h-11"><Link href={trangGia} onClick={(e) => { e.preventDefault(); giu.thu(() => router.push(trangGia)); }}>Đổi ở Menu &amp; giá</Link></Button>, <GiaBan mon={mon} gia={nguon.gia} />)}
+        {muc("Giá", tt !== "ngung" && <Button asChild variant="outline" className="min-h-11"><Link href={trangGia} onClick={(e) => { e.preventDefault(); giu.thu(() => router.push(trangGia)); }}>Đổi ở Menu &amp; giá</Link></Button>, <GiaBan mon={mon} gia={nguon.gia} />)}
         {muc(cacCombo?.length ? `Trong ${cacCombo.length} combo` : "Trong combo", null, nguon.combo.isError ? <p role="alert">Chưa đọc được combo.</p> : !cacCombo ? <p role="status">Đang đọc combo…</p>
           : cacCombo.length === 0 ? <p>Chưa có trong combo nào.</p> : <ul className="flex flex-wrap gap-2">{cacCombo.map((c) => <li key={c.id} className="rounded-lg bg-muted px-3 py-1.5">{c.ten}</li>)}</ul>)}
         {muc("Ảnh", nutSua("anh", "ảnh", "Đổi"), mo?.phan === "anh"
-          ? <FormAnhSanPham monId={mon.menu_item_id} ten={mon.item_name} thoi={thoi} daLuu={() => { daLuuAnh(); xong("anh")("Khách thấy ảnh mới."); }} />
-          : <p className="text-sm text-muted-foreground">Khách đang thấy ảnh ở trên.</p>, "anh")}
+          ? <FormAnhSanPham monId={mon.menu_item_id} ten={mon.item_name} thoi={thoi} daLuu={() => { daLuuAnh(); xong("anh")(soan ? "" : "Khách thấy ảnh mới."); }} />
+          : <p className="text-sm text-muted-foreground">{soan ? "Khách sẽ thấy ảnh ở trên khi món bắt đầu bán." : "Khách đang thấy ảnh ở trên."}</p>, "anh")}
       </>}
     </div>
   </NganDay>{giu.hoi}</>;

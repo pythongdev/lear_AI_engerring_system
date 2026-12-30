@@ -15,7 +15,7 @@ import (
 const monKyFixture = `
 SET CONSTRAINTS ALL DEFERRED;
 CREATE FUNCTION pg_temp.t_mon(ten text, them text DEFAULT '1993-01-01', ngung text DEFAULT NULL) RETURNS bigint LANGUAGE sql AS $$
- INSERT INTO menu_item(name,created_at,discontinued_at) VALUES('tky05 '||ten,them::timestamptz,ngung::timestamptz) RETURNING id $$;
+ INSERT INTO menu_item(name,created_at,first_sold_at,discontinued_at) VALUES('tky05 '||ten,them::timestamptz,them::timestamptz,ngung::timestamptz) RETURNING id $$;
 CREATE FUNCTION pg_temp.t_goi(o bigint, ten text, q integer) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE m bigint; l bigint; cha bigint;
 BEGIN

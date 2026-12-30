@@ -63,7 +63,7 @@ export function NganXepThuTu({ data, dong, bao }: { data: DanhSachMon; dong: () 
           {nut(`nhóm ${c.name}`, i, nhom.length, (j) => setXep(doiCho(nhom, i, j)), "nhóm thứ")}</div>
         {c.items.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có món.</p>
           : <ul aria-label={`Món trong ${c.name}`} className="mt-1 divide-y">{c.items.map((m, k) => <li key={m.menu_item_id} className="flex items-center gap-2 py-1 pl-3">
-            <span className={cn("min-w-0 flex-1 wrap-anywhere", m.discontinued && "text-muted-foreground")}>{m.item_name}{m.discontinued && <span className="block text-sm">đang ngừng bán</span>}</span>
+            <span className={cn("min-w-0 flex-1 wrap-anywhere", m.discontinued && "text-muted-foreground")}>{m.item_name}{m.discontinued && <span className="block text-sm">{m.first_sold_at === null ? "chưa bán" : "đang ngừng bán"}</span>}</span>
             {nut(m.item_name, k, c.items.length, (j) => setXep(nhom.map((x) => x === c ? { ...x, items: doiCho(x.items, k, j) } : x)), "món thứ")}</li>)}</ul>}
       </li>)}</ul>
       {data.uncategorized_items.length > 0 && <p className="text-muted-foreground">{data.uncategorized_items.length} món chưa xếp danh mục đứng sau các nhóm này.</p>}

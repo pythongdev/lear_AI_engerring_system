@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { boDau } from "@/lib/bo-dau";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useSanPham, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
+import { TEN_TRANG_THAI as TEN_LOC, trangThaiMon, useSanPham, type DanhSachMon, type Mon, type TrangThaiMon as Loc } from "./du-lieu-san-pham";
 import { useCombo, useDanhMucAn } from "./du-lieu-danh-muc-combo";
 import { useMenuGia } from "./du-lieu-menu-gia";
 import { NhomMon } from "./danh-sach-san-pham";
@@ -20,9 +20,8 @@ import { NganXepThuTu } from "./ngan-xep-thu-tu";
 import { FormThemMon } from "./form-them-mon";
 import { leChu, vienRo } from "./khung-trang";
 
-type Loc = "ban" | "ngung";
-const TEN_LOC: Record<Loc, string> = { ban: "Đang bán", ngung: "Ngừng bán" };
-const thuoc = (m: Mon, loc: Loc) => m.discontinued === (loc === "ngung");
+const CAC_LOC = ["ban", "chua-ban", "ngung"] as const;
+const thuoc = (m: Mon, loc: Loc) => trangThaiMon(m) === loc;
 
 export function TrangSanPham() {
   const query = useSanPham();
@@ -56,13 +55,12 @@ export function TrangSanPham() {
     ...data.categories.map((c) => ({ id: String(c.menu_category_id), ten: c.name, c, items: hien(c.items), trong: c.items.length === 0 })),
     { id: "chua-xep", ten: "Chưa xếp danh mục", c: undefined, items: hien(data.uncategorized_items), trong: false },
   ].filter((n) => n.items.length > 0 || (n.trong && loc === "ban" && !dangTim)) : [];
-  const khac: Loc = loc === "ban" ? "ngung" : "ban";
-  const oKhac = dangTim ? tatCa.filter((m) => thuoc(m, khac) && khop(m)) : [];
+  const oKhac = dangTim ? CAC_LOC.filter((l) => l !== loc).map((l) => ({ l, mon: tatCa.filter((m) => thuoc(m, l) && khop(m)) })).filter((x) => x.mon.length > 0) : [];
   const coMon = nhom.some((n) => n.items.length > 0);
   const nguon = { gia, combo, anhVersion };
   return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
     <BiaTrang anh="/images/san-pham/bia-san-pham.webp" ten="Sản phẩm" phu={data && `${dem("ban")} món đang bán`}
-      nut={!!data?.categories.length && <FormThemMon categories={data.categories} mons={tatCa}
+      nut={!!data?.categories.length && <FormThemMon categories={data.categories} mons={tatCa} daThem={() => setLoc("chua-ban")}
         daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBao(`Đã cập nhật ảnh ${ten}.`); }} />} />
     <div className={cn("space-y-4", leChu)}>
       <div className="flex flex-wrap gap-2">
@@ -79,7 +77,7 @@ export function TrangSanPham() {
       {data && <>
         <div className="grid gap-2 lg:flex lg:items-center">
           <div role="group" aria-label="Lọc món" className="flex flex-wrap gap-2 lg:mr-auto">
-            {(["ban", "ngung"] as const).map((l) => <Button key={l} variant={l === loc ? "default" : "outline"} aria-pressed={l === loc} className="min-h-11"
+            {CAC_LOC.map((l) => <Button key={l} variant={l === loc ? "default" : "outline"} aria-pressed={l === loc} className="min-h-11"
               onClick={() => setLoc(l)}>{TEN_LOC[l]} <span className="tabular-nums">{dem(l)}</span></Button>)}
           </div>
           <div className="relative lg:w-64"><Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -89,11 +87,11 @@ export function TrangSanPham() {
         {query.isFetching && <p role="status">Đang đọc lại danh sách…</p>}
         {nhom.map((n) => <NhomMon key={n.id} ten={n.ten} items={n.items} dang={dang} moMon={setChon} nguon={nguon} moViec={n.c && (() => setSuaDm(n.c))} />)}
         {!coMon && (dangTim ? <p>Không có món nào tên “{tim.trim()}” ở ô {TEN_LOC[loc]}.</p>
-          : loc === "ngung" && <p className="text-muted-foreground">Không có món nào đang ngừng bán.</p>)}
-        {oKhac.length > 0 && <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
-          <p className="min-w-0 flex-1 basis-56">{oKhac.map((m) => m.item_name).join(", ")} ở ô {TEN_LOC[khac]}.</p>
-          <Button variant="outline" className="min-h-11" onClick={() => setLoc(khac)}>Sang ô {TEN_LOC[khac]}</Button>
-        </div>}
+          : loc !== "ban" && <p className="text-muted-foreground">{loc === "ngung" ? "Không có món nào đang ngừng bán." : "Không có món nào chờ bán. Món mới thêm nằm ở đây tới khi bạn bấm Bắt đầu bán."}</p>)}
+        {oKhac.map(({ l, mon: ds }) => <div key={l} role="status" className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
+          <p className="min-w-0 flex-1 basis-56">{ds.map((m) => m.item_name).join(", ")} ở ô {TEN_LOC[l]}.</p>
+          <Button variant="outline" className="min-h-11" onClick={() => setLoc(l)}>Sang ô {TEN_LOC[l]}</Button>
+        </div>)}
         {data.categories.length === 0 && <p>Chưa có danh mục. Hãy thêm danh mục trước khi thêm món.</p>}
         <div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11" onClick={() => setThemDm(true)}><Plus aria-hidden="true" />Thêm danh mục</Button>
           {(data.categories.length > 1 || data.categories.some((c) => c.items.length > 1)) &&

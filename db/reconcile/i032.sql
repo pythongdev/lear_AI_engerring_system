@@ -1,4 +1,4 @@
--- I-032 — tám tập có dữ liệu ở 03-bao-ve-invariant.md §5; ADR-108.
+-- I-032 — các tập có dữ liệu ở 03-bao-ve-invariant.md §5; ADR-108.
 -- Vết sửa dùng I-018, đơn cũ dùng I-009; các vế chưa có tập ghi ở file lát và file 09.
 
 -- @@ I-032/1 — tên đứng hơn một lần trong danh mục còn dùng, hoặc trong combo còn hiện (SMN-13)
@@ -26,11 +26,13 @@ WHERE i.id IS NULL OR x.quantity IS NULL OR x.quantity <= 0
 SELECT id AS combo FROM menu_combo WHERE price_vnd IS NULL OR price_vnd <= 0
 
 -- @@ I-032/6 — lần đổi giá combo có lúc trong giờ bán
--- Cùng tham số giờ và múi giờ từ owner như I-011, không đặt giờ riêng.
+-- Cùng tham số giờ và múi giờ từ owner như I-011, không đặt giờ riêng. Combo chưa bán lần nào thì soạn lúc nào cũng được (SMN-14); vết
+-- có trước cột first_sold_at không mang khoá ấy nên vẫn bị xét.
 SELECT r.id AS vet, r.target_row AS combo, r.revised_at
 FROM record_revision r
 WHERE r.target_table_code = 'menu_combo'
   AND r.before_image -> 'price_vnd' IS DISTINCT FROM r.after_image -> 'price_vnd'
+  AND NOT (r.before_image ? 'first_sold_at' AND r.before_image ->> 'first_sold_at' IS NULL)
   AND r.revised_at IS NOT NULL
   AND (r.revised_at AT TIME ZONE :mui_gio)::time BETWEEN :gio_mo AND :gio_dong
 
@@ -56,3 +58,8 @@ WITH thao_tac AS (
     WHERE target_table_code IN ('menu_category', 'menu_combo')
 )
 SELECT x.* FROM thao_tac x JOIN person p ON p.id = x.person_id WHERE NOT p.is_owner
+
+-- @@ I-032/9 — món hay combo ghi là chưa bán lần nào mà đã nằm trên đơn (SMN-14)
+SELECT DISTINCT 'menu_item' AS loai, m.id FROM order_line l JOIN menu_item m ON m.id = l.menu_item_id WHERE m.first_sold_at IS NULL
+UNION ALL
+SELECT DISTINCT 'menu_combo', c.id FROM order_line l JOIN menu_combo c ON c.id = l.menu_combo_id WHERE c.first_sold_at IS NULL

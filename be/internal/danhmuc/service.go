@@ -44,6 +44,7 @@ type Mon struct {
 	Name         string      `json:"item_name"`
 	ImageURL     *string     `json:"image_url"`
 	Discontinued bool        `json:"discontinued"`
+	FirstSoldAt  *time.Time  `json:"first_sold_at"`
 }
 type DanhMuc struct {
 	ID           int64      `json:"menu_category_id"`

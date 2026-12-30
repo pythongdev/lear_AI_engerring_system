@@ -31,8 +31,8 @@ func (r repository) docNhom(ctx context.Context, id int64) ([]byte, error) {
 	return r.q.DocNhom(ctx, id)
 }
 
-func (r repository) docMonDangBan(ctx context.Context) ([]monMenu, error) {
-	rows, err := r.q.DocMonDangBan(ctx)
+func (r repository) docMonDangBan(ctx context.Context, chuaBan bool) ([]monMenu, error) {
+	rows, err := r.q.DocMonDangBan(ctx, chuaBan)
 	if err != nil {
 		return nil, err
 	}
@@ -81,8 +81,8 @@ func (r repository) docCombo(ctx context.Context, id int64, moc *time.Time) (com
 	return c, err
 }
 
-func (r repository) docComboDangBan(ctx context.Context) ([]comboMenu, error) {
-	raw, err := r.q.DocComboDangBan(ctx)
+func (r repository) docComboDangBan(ctx context.Context, chuaBan bool) ([]comboMenu, error) {
+	raw, err := r.q.DocComboDangBan(ctx, chuaBan)
 	if err != nil {
 		return nil, err
 	}

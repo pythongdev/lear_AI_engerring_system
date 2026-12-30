@@ -120,7 +120,7 @@ func (s *Service) NgungBan(ctx context.Context, nguoi, id int64, lyDo string) (M
 			return err
 		}
 		// Đã có mốc thì không ghi đè, kể cả lần thứ hai bắt đầu trước lần thứ nhất hoàn tất.
-		if daNgung {
+		if daNgung.DaNgung {
 			return apierr.Error{Code: apierr.CodeMenuItemDiscontinued}
 		}
 		if err := repo.khaiLyDo(ctx, strings.TrimSpace(lyDo)); err != nil {
@@ -411,7 +411,8 @@ func (s *Service) ThemThanhPhanMon(ctx context.Context, nguoi, mon int64, p GanT
 		if e = khongThay(e, apierr.CodeMenuItemNotFound); e != nil {
 			return e
 		}
-		if ngung {
+		// Món chưa bán lần nào thì còn đang soạn, sửa được; chỉ món đã từng bán rồi ngừng mới khoá.
+		if ngung.DaNgung && !ngung.ChuaBan {
 			return apierr.Error{Code: apierr.CodeMenuItemDiscontinued}
 		}
 		var id int64
@@ -457,19 +458,24 @@ type MonBanLai struct {
 	MenuItemID int64 `json:"menu_item_id"`
 }
 
+// BanLai xoá mốc ngừng. Lần đầu tiên là *Bắt đầu bán*: không hỏi lý do, cửa tự khai cho vết (ADR-190 điểm 8); các lần sau bắt buộc
+// có lý do. Chỉ biết là lần nào sau khi khoá dòng, nên lý do được xét ở đây chứ không ở handler.
 func (s *Service) BanLai(ctx context.Context, nguoi, id int64, lyDo string) (out MonBanLai, err error) {
 	lyDo = strings.TrimSpace(lyDo)
-	if lyDo == "" {
-		return out, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "reason"}
-	}
 	err = authz.Run(ctx, s.pool, nguoi, BanLai, func(tx pgx.Tx) error {
 		repo := newRepository(tx)
 		daNgung, e := repo.khoaMonBanLai(ctx, id)
 		if e := khongThay(e, apierr.CodeMenuItemNotFound); e != nil {
 			return e
 		}
-		if !daNgung {
+		if !daNgung.DaNgung {
 			return apierr.Error{Code: apierr.CodeMenuItemNotDiscontinued}
+		}
+		if lyDo == "" {
+			if !daNgung.ChuaBan {
+				return saiO("reason")
+			}
+			lyDo = "Bắt đầu bán"
 		}
 		if e := repo.khaiLyDo(ctx, lyDo); e != nil {
 			return e

@@ -55,13 +55,16 @@ WHERE c.unit_price_vnd <> (
    OR c.unit_price_vnd <> (SELECT coalesce(sum(x.surcharge_vnd), 0) FROM order_line_option x WHERE x.order_line_id = c.id)
 
 -- @@ I-034/6 — lần đổi mức phụ thu trong combo có lúc trong giờ bán
--- Cùng tham số giờ và múi giờ từ owner như I-011 · I-032/6, không đặt giờ riêng.
+-- Cùng tham số giờ và múi giờ từ owner như I-011 · I-032/6, không đặt giờ riêng. Combo chưa bán lần nào thì soạn lúc nào cũng được (SMN-14).
 SELECT r.id AS vet, r.target_row AS muc, r.revised_at
 FROM record_revision r
 WHERE r.target_table_code = 'menu_combo_item_option_surcharge'
   AND r.before_image -> 'surcharge_vnd' IS DISTINCT FROM r.after_image -> 'surcharge_vnd'
   AND r.revised_at IS NOT NULL
   AND (r.revised_at AT TIME ZONE :mui_gio)::time BETWEEN :gio_mo AND :gio_dong
+  AND NOT EXISTS (SELECT 1 FROM menu_combo_item_option_surcharge s JOIN menu_combo_item x ON x.id = s.menu_combo_item_id
+    JOIN menu_combo c ON c.id = x.menu_combo_id
+    WHERE s.id = r.target_row AND (c.first_sold_at IS NULL OR (c.first_sold_at > r.revised_at AND c.first_sold_at > c.created_at)))
 
 -- @@ I-034/7 — dòng combo mà giá khác giá combo có hiệu lực tại mốc khoá của nó
 SELECT l.id AS dong_combo, l.priced_at AS moc_khoa, l.unit_price_vnd AS gia_da_khoa,

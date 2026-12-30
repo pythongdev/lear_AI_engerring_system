@@ -1593,6 +1593,8 @@ Mệnh đề của danh mục món và combo do chủ quán tự quản lý (`ma
   ấy. *(Thêm 2026-12-30, Claude Code, `SMN-12`.)*
 - **Hiện lại là trên chính cái cũ** (lời đóng `U-177`, 2026-12-29; **ADR-190** điểm 7): cùng mã, món, giá, phụ thu, thứ tự; có lý do và
   vết. Hai combo đang hiện không trùng tên, như danh mục. *(Thêm 2026-12-30, Claude Code, `SMN-13`.)*
+- **Món và combo mới chưa bán cho tới khi chủ quán bấm *Bắt đầu bán*** (**ADR-190** điểm 8): chưa bán lần nào thì món đang ngừng, combo
+  đang ẩn, khách và quầy không gọi được; đã bán rồi thì ngừng hay ẩn cũng không quay về *chưa bán*. *(Thêm 2026-12-30, Claude Code, `SMN-14`.)*
 
 *Topping* trong lời `U-082` là tuỳ chọn phụ thu sẵn có của §4.4 · §4.6 — không phải một thứ mới; mệnh
 đề này không thêm gì cho nó (`I-010` giữ tổ hợp tuỳ chọn).
@@ -1728,7 +1730,7 @@ Mệnh đề của việc bán combo chủ quán lập (`master_plan/shop-facts.
   Không cộng giá gốc các món (`I-032`), không đếm *+1.000 mỗi phần nhận nhân* của §4.4.
 - **Mỗi suất trong combo chọn nhân riêng**, theo đúng luật tổ hợp của món ấy (`I-010` áp **từng suất**); số suất của
   mỗi món trên đơn đúng bằng số phần của món ấy trong combo nhân số combo khách gọi.
-- **Mức phụ thu trong combo do chủ quán đặt**, chỉ đổi **ngoài giờ bán**, có lý do và có vết (`I-018`); đơn đã tạo không
+- **Mức phụ thu trong combo do chủ quán đặt**, chỉ đổi **ngoài giờ bán** (combo chưa bán lần nào thì lúc nào cũng được, `SMN-14`), có lý do và có vết (`I-018`); đơn đã tạo không
   đổi khi mức đổi (`I-009`).
 - **Giá do khách gửi không bao giờ được dùng** cho combo, ở cả năm kênh (`I-013`).
 - **Một combo trên đơn luôn đủ suất**: không có combo thiếu món, không có suất của combo đứng ngoài combo của nó.

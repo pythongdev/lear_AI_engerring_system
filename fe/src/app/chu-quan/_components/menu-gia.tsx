@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { KhoiTrangThaiDoc } from "@/components/shared/khoi-trang-thai-doc";
 import { BiaTrang } from "./bia-trang";
 import { useCombo, useGoiYMuc } from "./du-lieu-danh-muc-combo";
-import { khoaMenuGia, tienGia, useMenuGia, useNhomGia } from "./du-lieu-menu-gia";
+import { khoaMenuGia, tienGia, useMenuChuaBan, useMenuGia, useNhomGia, type MonGia } from "./du-lieu-menu-gia";
 import { useSanPham } from "./du-lieu-san-pham";
 import { baMuc, dongGiaMon, useGiaCombo, type TenMuc } from "./gia-theo-nhan";
 import { leChu, vienRo } from "./khung-trang";
@@ -43,15 +43,15 @@ function BangGia({ ten, phu, cot, muc }: { ten: string; phu: ReactNode; cot: Cot
 }
 
 export function TrangMenuGia() {
-  const menu = useMenuGia(), nhom = useNhomGia(), sanPham = useSanPham(), combo = useCombo(), goiY = useGoiYMuc(), giaCombo = useGiaCombo();
+  const menu = useMenuGia(), nhom = useNhomGia(), sanPham = useSanPham(), combo = useCombo(), goiY = useGoiYMuc(), giaCombo = useGiaCombo(), chuaBan = useMenuChuaBan();
   const dangDoc = useIsFetching({ predicate: (q) => khoaMenuGia.some((k) => q.queryKey[0] === k[0]) }) > 0;
   const [thongBao, bao] = useState<string | null>(null);
   const [mo, setMo] = useState<{ loai: "mon" | "combo"; id: number } | null>(null);
   const mons = sanPham.data ? [...sanPham.data.categories.flatMap((c) => c.items), ...sanPham.data.uncategorized_items] : undefined;
-  const items = menu.data?.items ?? [], combos = menu.data?.combos ?? [];
-  const mau = [...items, ...combos.flatMap((c) => c.items)].map((m) => baMuc(m.option_groups)).filter((m) => m.chay || m.nhieu);
+  const items = menu.data?.items ?? [], soan = chuaBan.data?.items ?? [], combos = menu.data?.combos ?? [];
+  const mau = [...items, ...soan, ...combos.flatMap((c) => c.items)].map((m) => baMuc(m.option_groups)).filter((m) => m.chay || m.nhieu);
   const cot = (["chay", "macDinh", "nhieu"] as const).flatMap((ma) => { const ten = mau.map((m) => m[ma]?.ten).find(Boolean); return ten ? [{ ma, ten }] : ma === "macDinh" ? [{ ma, ten: "Giá" }] : []; });
-  const mucMon: MucBang[] = items.map((m) => {
+  const mucMon = (ds: MonGia[]): MucBang[] => ds.map((m) => {
     const dong = dongGiaMon(m), g = dong[0].gia, motGia = g.chay === undefined && g.nhieu === undefined;
     const chu = !motGia || cot.length === 1 ? undefined : g.macDinh === undefined ? "chưa có giá" : g.macDinh === 0 ? "không tính tiền" : <><b className="tabular-nums">{so(g.macDinh)}</b> một giá</>;
     return { id: `mon-${m.menu_item_id}`, ten: m.item_name, dong, chu, mo: () => { bao(null); setMo({ loai: "mon", id: m.menu_item_id }); } };
@@ -64,10 +64,10 @@ export function TrangMenuGia() {
   });
   const cong = (nhom.data?.option_groups ?? []).flatMap((g) => g.options.filter((o) => o.hidden_at === null && o.surcharge_vnd > 0));
   const mucCong = [...new Set(cong.map((o) => o.surcharge_vnd))].map((v) => ({ v, ten: cong.filter((o) => o.surcharge_vnd === v).map((o) => o.name).join(", ") }));
-  const monMo = mo?.loai === "mon" ? items.find((m) => m.menu_item_id === mo.id) : undefined;
+  const monMo = mo?.loai === "mon" ? [...items, ...soan].find((m) => m.menu_item_id === mo.id) : undefined;
   const comboMo = mo?.loai === "combo" ? combo.data?.combos.find((c) => c.menu_combo_id === mo.id) : undefined;
   const dong = () => setMo(null);
-  const docLai = () => { for (const q of [menu, nhom, sanPham, combo, goiY]) void q.refetch(); giaCombo.docLai(); };
+  const docLai = () => { for (const q of [menu, chuaBan, nhom, sanPham, combo, goiY]) void q.refetch(); giaCombo.docLai(); };
   return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
     <BiaTrang anh="/images/san-pham/bia-menu-gia.webp" ten="Menu &amp; giá" phu="Đúng những gì khách phải trả, tính bằng đồng" />
     <div className={cn("flex flex-wrap items-center gap-2", leChu)}><Button asChild variant="outline" className="min-h-11"><a href="/dat-mon" target="_blank" rel="noopener">Xem như khách<span className="sr-only"> (mở thẻ mới)</span></a></Button>
@@ -78,7 +78,9 @@ export function TrangMenuGia() {
     <KhoiTrangThaiDoc dangCapNhat={!!menu.data && dangDoc} chuCapNhat="Đang cập nhật…" />
     {thongBao && <p role="status" className={cn("font-medium text-success", leChu)}>{thongBao}</p>}
     {menu.data && <div className="grid items-start gap-x-6 gap-y-4 lg:grid-cols-2">
-      <div className="min-w-0 space-y-4">{items.length === 0 ? <p className={leChu}>Chưa có món đang bán.</p> : <BangGia ten="Món lẻ" phu="chạm vào món để đổi giá gốc" cot={cot} muc={mucMon} />}
+      <div className="min-w-0 space-y-4">{items.length === 0 ? <p className={leChu}>Chưa có món đang bán.</p> : <BangGia ten="Món lẻ" phu="chạm vào món để đổi giá gốc" cot={cot} muc={mucMon(items)} />}
+        {soan.length > 0 && <BangGia ten="Món chưa bán" phu="khách chưa thấy, bắt đầu bán ở Sản phẩm" cot={cot} muc={mucMon(soan)} />}
+        {chuaBan.isError && <p role="alert" className={leChu}>Chưa đọc được món chưa bán.</p>}
         <section aria-label="Phụ thu món lẻ" className={cn("space-y-2", leChu)}><div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Phụ thu món lẻ</h2><p className="text-sm text-muted-foreground">mỗi phần nhận nhân</p></div>
           <Button asChild variant="outline" className="min-h-11"><Link href="/chu-quan/topping">Sửa ở Topping</Link></Button></div>
           {nhom.isError ? <p role="alert">Chưa đọc được nhóm lựa chọn.</p> : <ul>{mucCong.map((m) => <li key={m.v} className="flex justify-between gap-3 py-1"><span>{m.ten}</span><span className="tabular-nums">+{tienGia(m.v)}</span></li>)}</ul>}</section></div>

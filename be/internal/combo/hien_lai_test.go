@@ -20,7 +20,7 @@ func TestI032_HienLaiComboGiuNguyenMoiThu(t *testing.T) {
 	k.datGio(t, k.mo+time.Hour) // giữa giờ bán vẫn hiện lại được, như lập combo mới
 	r := k.goi(t, "POST", "/menu-combos", k.chu, voiMuc(thanBody("test-combo · "+t.Name(), 26000, phan{a.mon, 2}), muc{a.mon, a.thit, 1000}))
 	canDat(t, r, http.StatusCreated)
-	id := r.so(t, "menu_combo_id")
+	id := k.batDauBan(t, r)
 	truoc := k.doc(t, "")[id]
 	tuChoi(t, k.datAn(t, id, "unhiding"), http.StatusConflict, "menu_combo_not_hidden", "")
 	canDat(t, k.datAn(t, id, "hiding"), http.StatusOK)
@@ -39,6 +39,7 @@ func TestI032_HienLaiComboGiuNguyenMoiThu(t *testing.T) {
 	duong := fmt.Sprintf("/menu-combos/%d/unhiding", id)
 	tuChoi(t, k.goi(t, "POST", duong, thuong, map[string]any{"reason": "x"}), http.StatusForbidden, "owner_only", "")
 	tuChoi(t, k.goi(t, "POST", duong, 0, map[string]any{"reason": "x"}), http.StatusUnauthorized, "unauthenticated", "")
+	canDat(t, k.datAn(t, id, "hiding"), http.StatusOK)
 	tuChoi(t, k.goi(t, "POST", duong, k.chu, map[string]any{"reason": " "}), http.StatusBadRequest, "invalid_request", "reason")
 }
 

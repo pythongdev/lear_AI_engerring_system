@@ -12,12 +12,17 @@ import (
 )
 
 const khoa = `-- name: Khoa :one
-SELECT hidden_at FROM menu_combo WHERE id = $1 FOR UPDATE
+SELECT hidden_at, (first_sold_at IS NULL)::boolean AS chua_ban FROM menu_combo WHERE id = $1 FOR UPDATE
 `
 
-func (q *Queries) Khoa(ctx context.Context, id int64) (pgtype.Timestamptz, error) {
+type KhoaRow struct {
+	HiddenAt pgtype.Timestamptz
+	ChuaBan  bool
+}
+
+func (q *Queries) Khoa(ctx context.Context, id int64) (KhoaRow, error) {
 	row := q.db.QueryRow(ctx, khoa, id)
-	var hidden_at pgtype.Timestamptz
-	err := row.Scan(&hidden_at)
-	return hidden_at, err
+	var i KhoaRow
+	err := row.Scan(&i.HiddenAt, &i.ChuaBan)
+	return i, err
 }

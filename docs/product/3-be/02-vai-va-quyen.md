@@ -222,7 +222,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `nguoi/khep_quay` | `theo_cua_goi` | ADR-085 *Sửa đổi 2026-10-10*; ADR-087 điểm 3 — chủ duy nhất của ô `counter_duty.ended_at`, chạy trong giao dịch đã kiểm quyền của cửa gọi |
 | `qr/doi_ma` | `chu_quan` | `shop-facts.md` §6 quy tắc 2 — **U-062** đã đóng: chỉ chủ quán đổi mã, đổi khi quán bị hack |
 | `don/tao_luot_goi` | `quay_hoac_khach` | `shop-facts.md` §2 — Staff POS; §1 câu 5 và `I-023` — khách QR; `02-kenh-ban.md` bảng kênh — khách web và người nhập hotline; ADR-087; ADR-088 |
-| `menu/them_mon` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán tự thêm món; cũng là cửa gắn thêm trạm, nhóm lựa chọn cho thứ đã có (`SMN-01`, ADR-190 điểm 2) |
+| `menu/them_mon` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán tự thêm món; cũng là cửa gắn thêm trạm, nhóm lựa chọn cho thứ đã có (`SMN-01`, ADR-190 điểm 2); món mới sinh ra chưa bán (`SMN-14`) |
 | `menu/doi_ten` | `chu_quan` | Phiếu P3A-07; `shop-facts.md` §8.9, chủ quán sửa thông tin món |
 | `menu/cap_nhat_anh` | `chu_quan` | Chủ repo giao T-307 ngày 2026-11-20; chủ quán cập nhật ảnh sản phẩm món lẻ |
 | `menu/doi_gia_thanh_phan` | `chu_quan` | `architecture.md` §6.1 · `I-012` (chủ quán đổi giá) |
@@ -231,7 +231,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `menu/an_lua_chon` | `chu_quan` | chủ quán quản lý topping — ẩn và bật lại, một cửa hai đường gọi (`master_plan/shop-facts.md` §8.9, 2026-10-19, T-210) · `I-012` |
 | `menu/sua_thanh_phan` | `chu_quan` | `architecture.md` §6.1 · `I-011` · `I-012` |
 | `menu/ngung_ban` | `chu_quan` | `architecture.md` §6.1 · `03-lat-cat.md` §3.3.4 |
-| `menu/ban_lai` | `chu_quan` | ADR-126 *Sửa đổi 2026-11-04* |
+| `menu/ban_lai` | `chu_quan` | ADR-126 *Sửa đổi 2026-11-04*; cũng là *Bắt đầu bán* của món chưa bán lần nào, cửa tự khai lý do (`SMN-14`, ADR-190 điểm 8) |
 | `menu/moc_ngung_ban` | `theo_cua_goi` | ADR-126 *Sửa đổi 2026-11-04* |
 | `don/duyet` | `quay_hoac_chu_quan` | `05-vong-doi.md` §5.2; T-308 — quầy hoặc chủ quán duyệt đơn chờ xác nhận |
 | `don/needed_at` | `quay_hoac_chu_quan` | ADR-158 điểm 4 và *Sửa đổi 2026-12-11* — quầy hoặc chủ quán đổi giờ hẹn đơn chưa có việc trạm |
@@ -315,7 +315,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `combo/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; từ `SMN-04` ghi luôn mức phụ thu của combo trong cùng giao dịch, `I-034` |
 | `combo/doi_gia` | `chu_quan` | `I-032` — chủ quán tự quản lý combo (lời đóng `U-082`); giá riêng theo `U-092`; T-315 ghép T-309, dùng cùng cửa ghi này để cập nhật tên, giá và thành phần trong một giao dịch, giữ lịch sử dòng rút đi; chỉ ngoài giờ bán theo ADR-142 (menu_combo_update_in_sales_hours); cửa /price giữ mã cũ |
 | `combo/cap_nhat_anh` | `chu_quan` | Chủ repo chọn tải ảnh combo từ máy 2026-11-10, T-315, ADR-142 điểm 3; combo ẩn bị từ chối, ảnh không khoá giờ bán; lý do và vết theo `I-018` |
-| `combo/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; ẩn và hiện lại là một cửa hai đường gọi (ADR-190 điểm 7, `SMN-13`) |
+| `combo/an` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); giá riêng: lời đóng `U-092`; không đổi giá giữa buổi: lời T-188; ADR-116; phiếu P3A-06; ẩn và hiện lại là một cửa hai đường gọi (ADR-190 điểm 7, `SMN-13`); *Bắt đầu bán* của combo cũng đi đường hiện lại (`SMN-14`) |
 | `combo/dat_muc` | `chu_quan` | `I-034` — phụ thu trong combo chủ quán đặt theo từng món (lượt bảy, `master_plan/shop-facts.md` §8.9); khoá như giá combo, chỉ ngoài giờ bán (lượt tám, đóng `U-096`); ADR-117 điểm 6; T-194 |
 | `danhmuc/them` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |
 | `danhmuc/doi_ten` | `chu_quan` | `I-032` — chủ quán tự quản lý menu (lời đóng `U-082`, 2026-10-14); ADR-105 điểm 1; ADR-115; phiếu P3A-05 |

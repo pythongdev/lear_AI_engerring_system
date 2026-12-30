@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { NganDay } from "@/components/shared/ngan-day";
 import type { components } from "@/lib/api/schema";
 import { ChonTram, tenCacTram, type MaTram } from "./chon-tram";
-import { tienGia, useMenuGia, useNhomGia } from "./du-lieu-menu-gia";
-import { loiSanPham, oBiTuChoi, useThemMon, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
+import { tienGia, useNhomGia } from "./du-lieu-menu-gia";
+import { NutBatDauBan } from "./bat-dau-ban";
+import { GiaChuaBan } from "./ngan-mon";
+import { loiSanPham, oBiTuChoi, useBanLai, useThemMon, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
 import { FormAnhSanPham } from "./form-anh-san-pham";
 import { vienRo } from "./khung-trang";
 import { ThanhBuoc } from "./thanh-buoc";
@@ -32,19 +34,19 @@ function nhomKhongHien(cac: Nhom[], chon: number[]) {
     k.options.some((o) => !o.hidden_at && g.prerequisite_option_ids.includes(o.menu_option_id))));
 }
 
-export function FormThemMon({ categories, mons, daLuuAnh }: {
-  categories: DanhSachMon["categories"]; mons: Mon[]; daLuuAnh: (ten: string) => void;
+export function FormThemMon({ categories, mons, daThem, daLuuAnh }: {
+  categories: DanhSachMon["categories"]; mons: Mon[]; daThem: () => void; daLuuAnh: (ten: string) => void;
 }) {
   const [mo, setMo] = useState(false);
   const [lan, setLan] = useState(0);
   return <>
     <Button className="min-h-11 bg-brand px-4 text-base text-brand-foreground hover:bg-brand/90" onClick={() => { setLan((n) => n + 1); setMo(true); }}>Thêm món</Button>
-    {mo && <Ngan key={lan} categories={categories} mons={mons} daLuuAnh={daLuuAnh} dong={() => setMo(false)} themNua={() => setLan((n) => n + 1)} />}
+    {mo && <Ngan key={lan} categories={categories} mons={mons} daThem={daThem} daLuuAnh={daLuuAnh} dong={() => setMo(false)} themNua={() => setLan((n) => n + 1)} />}
   </>;
 }
 
-function Ngan({ categories, mons, daLuuAnh, dong, themNua }: {
-  categories: DanhSachMon["categories"]; mons: Mon[]; daLuuAnh: (ten: string) => void; dong: () => void; themNua: () => void;
+function Ngan({ categories, mons, daThem, daLuuAnh, dong, themNua }: {
+  categories: DanhSachMon["categories"]; mons: Mon[]; daThem: () => void; daLuuAnh: (ten: string) => void; dong: () => void; themNua: () => void;
 }) {
   const id = useId();
   const luu = useThemMon();
@@ -120,7 +122,7 @@ function Ngan({ categories, mons, daLuuAnh, dong, themNua }: {
       const r = await luu.mutateAsync({ name: name.trim(), menu_category_id: Number(dm), option_group_ids: chonNhom,
         components: phan.map((p) => p.id !== null ? { menu_component_id: p.id, quantity: p.sl }
           : { name: p.ten, base_price_vnd: p.gia, quantity: p.sl, takes_filling: p.nhan, station_codes: p.tram }) });
-      if (r.ok) { setXong({ id: r.data.menu_item_id, ten: r.data.name }); return; }
+      if (r.ok) { daThem(); setXong({ id: r.data.menu_item_id, ten: r.data.name }); return; }
       const message = loiSanPham(r.failure), o = oBiTuChoi(r.failure);
       const ma = r.failure.kind === "rejected" ? r.failure.code : "";
       if (o === "name") { setLoi({ name: message }); setBuoc(0); }
@@ -177,7 +179,7 @@ function Ngan({ categories, mons, daLuuAnh, dong, themNua }: {
         <section className="space-y-2"><h3 className="font-semibold">Bếp sẽ thấy việc ở</h3>
           <ul className="space-y-2">{phan.map((p) => <li key={p.ten}>{p.sl} × {p.ten}<span className="block text-sm text-muted-foreground">{tenCacTram(p.tram)}</span></li>)}</ul>
         </section>
-        <p className="text-sm text-muted-foreground">Lưu xong là khách thấy món này ngay, và máy hiện giá từng lựa chọn để bạn soát.</p>
+        <p className="text-sm text-muted-foreground">Lưu xong khách chưa thấy món này. Máy hiện giá từng lựa chọn để bạn soát, rồi bạn bấm Bắt đầu bán.</p>
       </>}
       {thongBao && <Alert role="alert"><AlertDescription>{thongBao}</AlertDescription></Alert>}
     </form>}
@@ -222,18 +224,13 @@ function BuocBep({ id, phan, setPhan, kieu, setKieu, moi, setMoi, conLai, loi, t
 }
 
 function DaLuu({ mon, daLuuAnh }: { mon: { id: number; ten: string }; daLuuAnh: (ten: string) => void }) {
-  const menu = useMenuGia();
+  const lenBan = useBanLai(mon.id);
+  const [daBan, setDaBan] = useState(false);
   const [anh, setAnh] = useState<"chua" | "mo" | "xong">("chua");
-  const m = menu.data?.items.find((x) => x.menu_item_id === mon.id);
-  const ten = new Map(m?.option_groups.flatMap((g) => g.options.map((o) => [o.menu_option_id, o.option_name] as const)));
   return <div className="space-y-4 text-base">
-    <p role="status">Đã thêm món {mon.ten}. Khách đã thấy món này trên menu.</p>
-    <section className="space-y-2"><h3 className="font-semibold">Khách sẽ trả</h3>
-      {m ? <ul aria-label={`Giá ${mon.ten}`} className="divide-y">{m.prices.map((p) => <li key={p.option_ids.join("-")} className="flex justify-between gap-3 py-2">
-        <span>{p.option_ids.map((o) => ten.get(o)).filter(Boolean).join(" · ") || "Một giá"}</span><b className="tabular-nums">{tienGia(p.unit_price_vnd)}</b></li>)}</ul>
-        : menu.isFetching ? <p role="status">Đang đọc giá…</p>
-        : <p>Món đã lưu nhưng chưa đọc được giá. <Button variant="outline" className="min-h-11" onClick={() => void menu.refetch()}>Đọc lại giá</Button></p>}
-    </section>
+    <p role="status">{daBan ? `Khách đã thấy ${mon.ten} trên menu.` : `Đã thêm món ${mon.ten}. Khách chưa thấy, món đang nằm ở ô Chưa bán.`}</p>
+    {!daBan && <section className="space-y-2"><h3 className="font-semibold">Khách sẽ trả</h3><GiaChuaBan monId={mon.id} />
+      <NutBatDauBan dangGui={lenBan.isPending} gui={() => lenBan.mutateAsync({})} loi={loiSanPham} xong={() => setDaBan(true)} /></section>}
     {anh === "chua" && <Button variant="outline" className="min-h-11" onClick={() => setAnh("mo")}>Thêm ảnh</Button>}
     {anh === "mo" && <div className="[&_button]:min-h-11 [&_input]:min-h-11 [&_input]:w-full [&_input:not([type=file])]:rounded-md [&_input:not([type=file])]:border [&_input:not([type=file])]:border-input [&_input:not([type=file])]:px-3">
       <FormAnhSanPham monId={mon.id} ten={mon.ten} daLuu={() => { setAnh("xong"); daLuuAnh(mon.ten); }} /></div>}

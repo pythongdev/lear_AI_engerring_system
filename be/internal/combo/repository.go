@@ -51,20 +51,30 @@ func (r repository) kiemMon(ctx context.Context, id int64, i int) error {
 }
 
 // khoaDoc khoá dòng rồi nói đang ẩn hay không; khoa từ chối luôn khi đang ẩn.
-func (r repository) khoaDoc(ctx context.Context, id int64) (dangAn bool, err error) {
-	hidden, e := r.q.Khoa(ctx, id)
+func (r repository) khoaDoc(ctx context.Context, id int64) (dangAn, chuaBan bool, err error) {
+	row, e := r.q.Khoa(ctx, id)
 	if errors.Is(e, pgx.ErrNoRows) {
-		return false, apierr.Error{Code: apierr.CodeMenuComboNotFound}
+		return false, false, apierr.Error{Code: apierr.CodeMenuComboNotFound}
 	}
 	if e != nil {
-		return false, e
+		return false, false, e
 	}
-	return hidden.Valid, nil
+	return row.HiddenAt.Valid, row.ChuaBan, nil
 }
-func (r repository) khoa(ctx context.Context, id int64) error {
-	dangAn, e := r.khoaDoc(ctx, id)
-	if e == nil && dangAn {
-		return apierr.Error{Code: apierr.CodeMenuComboHidden}
+
+// khoa cho cửa sửa: combo đã ẩn thì từ chối, trừ combo chưa bán lần nào vì nó đang được soạn. Khách chưa thấy nó nên cửa gọi
+// cũng không xét giờ bán.
+func (r repository) khoa(ctx context.Context, id int64) (chuaBan bool, err error) {
+	dangAn, chuaBan, e := r.khoaDoc(ctx, id)
+	if e == nil && dangAn && !chuaBan {
+		return false, apierr.Error{Code: apierr.CodeMenuComboHidden}
+	}
+	return chuaBan, e
+}
+func (r repository) kiemTen(ctx context.Context, ten string, id int64) error {
+	trung, e := r.q.TrungTen(ctx, sqlcgen.TrungTenParams{Name: ten, Column2: id})
+	if e == nil && trung {
+		return apierr.Error{Code: apierr.CodeMenuComboNameTaken}
 	}
 	return e
 }
