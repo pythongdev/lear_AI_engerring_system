@@ -18,6 +18,9 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.GET("/menu-combos", h.doc)
 	r.POST("/menu-combos", h.them)
 	r.GET("/menu-combos/surcharge-suggestions", h.goiYMuc)
+	r.GET("/menu-combos/price-reviews", h.xemGia)
+	r.POST("/menu-combos/:menu_combo_id/price-keeping", h.giuGia)
+	r.POST("/menu-combos/:menu_combo_id/price-keeping/:menu_combo_price_decision_id/undoing", h.hoanTacGiuGia)
 	r.PUT("/menu-combos/:menu_combo_id", h.capNhat)
 	r.PUT("/menu-combos/:menu_combo_id/image", h.capNhatAnh)
 	r.GET("/menu-combos/:menu_combo_id/image", h.docAnh)
@@ -358,4 +361,39 @@ func (h handler) docAnh(c *gin.Context) {
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Header("Content-Type", mime)
 	http.ServeContent(c.Writer, c.Request, stat.Name(), stat.ModTime(), f)
+}
+
+func (h handler) xemGia(c *gin.Context) {
+	out, e := h.svc.XemGia(c.Request.Context(), nguoi(c))
+	tra(c, 200, out, e)
+}
+func (h handler) giuGia(c *gin.Context) {
+	id, ok := ma(c, "menu_combo_id")
+	if !ok {
+		return
+	}
+	var p struct {
+		ReviewCode string `json:"review_code"`
+	}
+	if !apierr.ReadJSON(c.Writer, c.Request, &p) {
+		return
+	}
+	if p.ReviewCode == "" {
+		sai(c, "review_code")
+		return
+	}
+	out, e := h.svc.GiuGiaCu(c.Request.Context(), nguoi(c), id, p.ReviewCode)
+	tra(c, 201, out, e)
+}
+func (h handler) hoanTacGiuGia(c *gin.Context) {
+	id, ok := ma(c, "menu_combo_id")
+	if !ok {
+		return
+	}
+	lan, ok := ma(c, "menu_combo_price_decision_id")
+	if !ok {
+		return
+	}
+	out, e := h.svc.HoanTacGiuGia(c.Request.Context(), nguoi(c), id, lan)
+	tra(c, 201, out, e)
 }

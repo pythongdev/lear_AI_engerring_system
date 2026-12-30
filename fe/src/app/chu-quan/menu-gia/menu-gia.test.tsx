@@ -1,7 +1,7 @@
 // Test trang Menu & giá (P4-05, viết lại ở SMN-11 vì trang thành một bảng). Giữ từ P4-05: mọi số tiền là số backend trả, màn không cộng, không
 // nhân (ADR-086, ADR-102 điểm 3); đổi giá bắt lý do; ghi xong đọc lại, không ghi tay cache; lời từ chối gắn đúng ô; bấm hai lần gửi một lệnh.
 // Thêm: bảng đủ món lẻ và combo, cột gom theo giá thật, nhân có giá riêng thành một dòng; ngừng bán, đổi số lượng, đổi phụ thu không còn ở đây.
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { voiBackend, type GoiDen } from "@/components/tai-khoan/test-utils";
@@ -46,7 +46,7 @@ function moTrang(x: { menu?: Menu; chuaBan?: Menu; gia?: TraLoi; ghi?: (g: GoiDe
     const rieng = x.doc?.(g); if (rieng) return rieng;
     if (g.path === "/price-quotes") return x.gia ?? { status: 200, body: { total_vnd: 0, lines: (g.body as { lines: unknown[] }).lines.map((_, i) => ({ line_total_vnd: GIA_COMBO[i] })) } };
     if (g.method !== "GET") return x.ghi ? x.ghi(g) : { status: 599, body: { code: "x" } };
-    const body = { "/menu": x.menu ?? menuMau, "/menu-drafts": x.chuaBan ?? khongCo, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] },
+    const body = { "/menu": x.menu ?? menuMau, "/menu-drafts": x.chuaBan ?? khongCo, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] }, "/menu-combos/price-reviews": { reviews: [] },
       "/order-intake/status": { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } }[g.path];
     return body ? { status: 200, body } : { status: 599, body: { code: "x" } };
   });
@@ -178,5 +178,112 @@ describe("Menu & giá — đổi giá", () => {
     moTrang();
     expect(await screen.findByRole("dialog", { name: "Đổi giá gốc, Giò" })).toBeTruthy();
     expect(window.location.hash).toBe("");
+  });
+});
+
+describe("Combo cần xem lại giá (SMN-15)", () => {
+  type LyDo = components["schemas"]["MenuComboPriceReviewReason"];
+  const lyDo = (x: Partial<LyDo> & Pick<LyDo, "kind">): LyDo => ({ name: null, item_name: null, from_vnd: null, to_vnd: null, from_quantity: null, to_quantity: null, changed_at: "2026-12-30T02:00:00Z", ...x });
+  const nhac = (menu_combo_id: number, name: string, reasons: LyDo[], review_code = `dau-${menu_combo_id}`) => ({ menu_combo_id, name, price_vnd: 21000, review_code, reasons });
+  const giaGoc = lyDo({ kind: "component_price", name: "Giò", from_vnd: 8000, to_vnd: 9000 });
+  /** Backend giả giữ danh sách như sổ thật: giữ giá thì combo rời danh sách, hoàn tác thì về lại. */
+  function moNhac(dau: ReturnType<typeof nhac>[], x: { gioBan?: boolean; ghi?: (g: GoiDen) => TraLoi | undefined } = {}) {
+    let giu: number[] = [];
+    const goi = moTrang({ doc: (g) => g.path === "/menu-combos/price-reviews" ? { status: 200, body: { reviews: dau.filter((c) => !giu.includes(c.menu_combo_id)) } }
+      : g.path === "/order-intake/status" && x.gioBan ? { status: 200, body: { accepting_orders: true, reason: null, read_at: "2026-12-30T02:00:00Z", delivery_deferred: false } } : undefined,
+      ghi: (g) => { const rieng = x.ghi?.(g); if (rieng) return rieng; const id = Number(g.path.split("/")[2]);
+        giu = g.path.endsWith("/undoing") ? giu.filter((y) => y !== id) : [...giu, id]; return { status: 201, body: { menu_combo_price_decision_id: 55 } }; } });
+    return goi;
+  }
+  const khoi = () => screen.findByRole("region", { name: "Combo cần xem lại giá" });
+  const nut = (k: HTMLElement, name: string) => within(k).getByRole<HTMLButtonElement>("button", { name });
+  afterEach(() => vi.useRealTimers());
+
+  it("nói vì sao, từ bao nhiêu thành bao nhiêu; ba combo đầu, còn lại bấm xem đủ (A1)", async () => {
+    moNhac([nhac(7, "Suất giò", [lyDo({ kind: "unhidden" }), giaGoc, lyDo({ kind: "option_surcharge", name: "Thịt", from_vnd: 1500, to_vnd: 1000 })]),
+      nhac(8, "Suất trứng", [lyDo({ kind: "component_quantity", name: "Hành phi", item_name: "Giò", from_quantity: 0, to_quantity: 2 })]),
+      nhac(9, "Đầy đủ", [lyDo({ kind: "component_quantity", name: "Bánh", item_name: "Bánh cuốn", from_quantity: 1, to_quantity: 3 })]), nhac(10, "Suất bốn", [giaGoc])]);
+    const k = await khoi();
+    expect(within(k).getByRole("heading").textContent).toBe("4 combo cần xem lại giá");
+    for (const chu of ["Vừa hiện lại, giá có thể đã cũ", "Giá gốc Giò từ 8.000đ lên 9.000đ", "Phụ thu món lẻ của Thịt từ 1.500đ xuống 1.000đ", "Giò có thêm 2 Hành phi", "Bánh cuốn: Bánh từ 1 thành 3 phần"]) expect(within(k).getByText(chu)).toBeTruthy();
+    expect(within(k).queryByText(/Suất bốn/)).toBeNull();
+    fireEvent.click(nut(k, "Xem đủ 4 combo"));
+    expect(within(k).getByText(/Suất bốn/)).toBeTruthy();
+  });
+  it("không có gì để nhắc thì không có khối; đọc hỏng thì nói (A5)", async () => {
+    moNhac([]); await bang("Combo");
+    expect(screen.queryByRole("region", { name: "Combo cần xem lại giá" })).toBeNull();
+    cleanup();
+    moTrang({ doc: (g) => g.path === "/menu-combos/price-reviews" ? { status: 500, body: { code: "internal_error" } } : undefined });
+    expect(await screen.findByText("Chưa đọc được danh sách combo cần xem lại giá.")).toBeTruthy();
+  });
+  it("Giữ giá cũ gửi đúng dấu, bấm hai lần gửi một; hoàn tác được trong tám giây, về lại danh sách (A3, A4)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const goi = moNhac([nhac(7, "Suất giò", [giaGoc])]);
+    const k = await khoi(), giu = nut(k, "Giữ giá cũ Suất giò");
+    fireEvent.click(giu); fireEvent.click(giu);
+    expect(await within(k).findByText("Suất giò giữ giá 21.000đ.")).toBeTruthy();
+    expect(ghiDi(goi).map((g) => [g.method, g.path, g.body])).toEqual([["POST", "/menu-combos/7/price-keeping", { review_code: "dau-7" }]]);
+    expect(within(k).queryByRole("button", { name: "Giữ giá cũ Suất giò" })).toBeNull();
+    fireEvent.click(nut(k, "Hoàn tác giữ giá Suất giò"));
+    await waitFor(() => expect(nut(k, "Giữ giá cũ Suất giò")).toBeTruthy());
+    expect(ghiDi(goi).at(-1)?.path).toBe("/menu-combos/7/price-keeping/55/undoing");
+    expect(within(k).queryByText(/giữ giá 21.000đ/)).toBeNull();
+    // Giữ lại lần nữa rồi để quá tám giây: nút hoàn tác hết, khối biến mất.
+    fireEvent.click(nut(k, "Giữ giá cũ Suất giò"));
+    await within(k).findByText("Suất giò giữ giá 21.000đ.");
+    vi.advanceTimersByTime(7000);
+    expect(nut(k, "Hoàn tác giữ giá Suất giò")).toBeTruthy();
+    vi.advanceTimersByTime(2000);
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Combo cần xem lại giá" })).toBeNull());
+  });
+  it("người khác vừa quyết: nói chưa ghi gì, đọc lại danh sách; mất mạng thì nói chưa rõ kết quả (A4)", async () => {
+    let lan = 0;
+    const goi = moNhac([nhac(7, "Suất giò", [giaGoc])], { ghi: () => ++lan === 1 ? { status: 409, body: { code: "menu_combo_price_review_stale" } } : { status: 500, body: { la: 1 } } });
+    const k = await khoi();
+    fireEvent.click(nut(k, "Giữ giá cũ Suất giò"));
+    expect((await within(k).findByRole("alert")).textContent).toContain("chưa ghi gì");
+    await waitFor(() => expect(goi.filter((g) => g.path === "/menu-combos/price-reviews")).toHaveLength(2));
+    fireEvent.click(nut(k, "Giữ giá cũ Suất giò"));
+    await waitFor(() => expect(within(k).getByRole("alert").textContent).toContain("Chưa xác nhận được kết quả"));
+    expect(within(k).queryByRole("button", { name: /Hoàn tác/ })).toBeNull();
+  });
+  it("hoàn tác gặp mất mạng thì còn nút để bấm lại, quá tám giây kể từ lần bấm mới hết (A4)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let hong = true;
+    const goi = moNhac([nhac(7, "Suất giò", [giaGoc])], { ghi: (g) => g.path.endsWith("/undoing") && hong ? { status: 500, body: { la: 1 } } : undefined });
+    const k = await khoi();
+    fireEvent.click(nut(k, "Giữ giá cũ Suất giò"));
+    await within(k).findByText("Suất giò giữ giá 21.000đ.");
+    vi.advanceTimersByTime(6000);
+    fireEvent.click(nut(k, "Hoàn tác giữ giá Suất giò"));
+    expect((await within(k).findByRole("alert")).textContent).toContain("Chưa xác nhận được kết quả");
+    vi.advanceTimersByTime(6000);
+    hong = false; fireEvent.click(nut(k, "Hoàn tác giữ giá Suất giò"));
+    await waitFor(() => expect(nut(k, "Giữ giá cũ Suất giò")).toBeTruthy());
+    expect(ghiDi(goi).filter((g) => g.path.endsWith("/undoing"))).toHaveLength(2);
+  });
+  it("hoàn tác treo quá tám giây rồi mới mất mạng: nút vẫn còn (A4)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let treo = false;
+    moNhac([nhac(7, "Suất giò", [giaGoc])], { ghi: (g) => { if (!g.path.endsWith("/undoing")) return undefined; vi.advanceTimersByTime(9000); treo = true; return { status: 500, body: { la: 1 } }; } });
+    const k = await khoi();
+    fireEvent.click(nut(k, "Giữ giá cũ Suất giò"));
+    await within(k).findByText("Suất giò giữ giá 21.000đ.");
+    fireEvent.click(nut(k, "Hoàn tác giữ giá Suất giò"));
+    while (!treo) await act(async () => { await Promise.resolve(); }); // chờ bằng findBy thì chính nó hết giờ theo đồng hồ giả
+    expect((await within(k).findByRole("alert")).textContent).toContain("Chưa xác nhận được kết quả");
+    expect(nut(k, "Hoàn tác giữ giá Suất giò")).toBeTruthy();
+  });
+  it("Sửa giá mở ngăn Sửa combo; giữa giờ bán thì khoá và nói giờ, giữ giá cũ vẫn bấm được (A3)", async () => {
+    moNhac([nhac(7, "Suất giò", [giaGoc])]);
+    await waitFor(async () => expect(nut(await khoi(), "Sửa giá Suất giò").disabled).toBe(false));
+    fireEvent.click(nut(await khoi(), "Sửa giá Suất giò"));
+    expect((await screen.findByRole("dialog")).textContent).toContain("Sửa Suất giò");
+    cleanup();
+    moNhac([nhac(7, "Suất giò", [giaGoc])], { gioBan: true });
+    const k = await khoi();
+    await waitFor(() => expect(nut(k, "Sửa sau 11:00 Suất giò").disabled).toBe(true));
+    expect(nut(k, "Giữ giá cũ Suất giò").disabled).toBe(false);
   });
 });

@@ -330,6 +330,7 @@ sql:
       - internal/combo/sql/doi_gia
       - internal/combo/sql/an
       - internal/combo/sql/dat_muc
+      - internal/combo/sql/giu_gia
     gen:
       go:
         package: sqlcgen

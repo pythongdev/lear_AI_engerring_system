@@ -63,3 +63,8 @@ SELECT x.* FROM thao_tac x JOIN person p ON p.id = x.person_id WHERE NOT p.is_ow
 SELECT DISTINCT 'menu_item' AS loai, m.id FROM order_line l JOIN menu_item m ON m.id = l.menu_item_id WHERE m.first_sold_at IS NULL
 UNION ALL
 SELECT DISTINCT 'menu_combo', c.id FROM order_line l JOIN menu_combo c ON c.id = l.menu_combo_id WHERE c.first_sold_at IS NULL
+
+-- @@ I-032/10 — sổ quyết giá combo có dòng không do chủ quán ghi, hoặc hoàn tác một dòng vốn đã là hoàn tác (SMN-15)
+SELECT d.id AS dong FROM menu_combo_price_decision d JOIN person p ON p.id = d.person_id
+LEFT JOIN menu_combo_price_decision g ON g.id = d.undone_menu_combo_price_decision_id
+WHERE NOT p.is_owner OR g.undone_menu_combo_price_decision_id IS NOT NULL

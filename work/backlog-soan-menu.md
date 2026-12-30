@@ -472,7 +472,16 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A6 — Chủ repo đổi giá trứng chín trong giờ bán, hôm sau mở lại vẫn thấy dòng nhắc. Ax-1, Ax-2, Ax-3.
 - A7 — Đổi số lượng, thêm hay gỡ thành phần của món lẻ thì combo có món ấy cũng vào danh sách nhắc (thêm 2026-12-30 theo lời duyệt ADR-190).
 
-**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-11, SMN-13. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), sau SMN-11, SMN-13. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1, A2, A3, A7 — `TestI032_ComboCanXemGiaTheoVet`: giá gốc, phụ thu, số phần, thành phần thêm vào, vừa hiện lại, mỗi thứ nói từ bao nhiêu thành bao nhiêu; đổi về như cũ thì tự ra; đổi giá combo và đặt lại phụ thu xoá đúng phần của mình.
+- A3, A4 — `TestI032_GiuGiaCuVaHoanTac`: giữ giá được giữa giờ bán, ghi người bấm; hai người cùng bấm chỉ một lần được ghi; hoàn tác đưa về đúng danh sách trước; giá combo không đổi. Test FE đo nút *Hoàn tác* tám giây.
+- A5 — `TestI032_XemGiaKhongNhacChuyenCu`: không nhắc chuyện trước mốc migration; combo ẩn hay chưa bán không có mặt.
+- A6, Ax-3 — đi thật trên dữ liệu thử: đổi Giò 9.000 thành 10.000đ thì sáu combo vào danh sách, giữ giá, hoàn tác đều đúng; hai trang ở 320, 390 (tối), 1360 px không vi phạm. Chủ repo chưa bấm thử.
+- Đối chiếu `I-032/10` với lỗi cài `i032_12`; `db/tests/i032_combo_price_decision.sql`: sổ chỉ thêm, một lần giữ giá chỉ hoàn tác một lần. Lùi migration bị từ chối khi sổ đã có dòng.
+- Còn lại: gỡ hẳn thành phần khỏi món lẻ chưa có cửa (SMN-17), nên lý do *gỡ thành phần* của A7 phải nối ở việc ấy (A8 của SMN-17).
+- Duyệt (subagent `duyet`, 2026-12-30): nhập được sau khi sửa. Đã sửa: Gin chỉ ở `handler.go`; hoàn tác gặp mất mạng thì còn nút; món mới xếp vào combo chỉ so từ lúc vào (`TestI032_XemGiaChiThuDangCo`); giữ giá đợi cả lần gắn thành phần đang ghi dở (`TestI032_GiuGiaDoiLanDoiDangGhi`).
 
 <a id="smn-16"></a>
 ## SMN-16 — Đọc lại các lần đổi giá
@@ -511,6 +520,7 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A3 — Gỡ thành phần cuối cùng bị từ chối, nói nên ngừng bán. Gỡ nhóm *Nhân* khỏi món còn phần nhận nhân bị từ chối.
 - A4 — Gắn lại thứ vừa gỡ được. Combo có món ấy không vỡ: mức phụ thu của nhóm đã gỡ không còn tính, trang Combo nói ra điều đó.
 - A7 — Gỡ trạm gắn nhầm khỏi một thành phần, có lý do: lượt gọi sau không sinh việc ở trạm ấy, việc đã sinh giữ nguyên; trạm cuối cùng thì không gỡ được (thêm 2026-12-30 theo lời duyệt ADR-190).
+- A8 — Gỡ thành phần khỏi món lẻ thì combo có món ấy vào danh sách cần xem lại giá, nói gỡ thứ gì; gắn lại như cũ thì tự ra (nối từ A7 của SMN-15, thêm 2026-12-30 theo lời duyệt).
 - A5 — *Bếp làm* đổi số lượng, thêm và gỡ trong **một** lần lưu với một lý do: hỏng một vế thì không vế nào ghi.
 - A6 — Giá của mọi món, mọi combo đang có không đổi đồng nào sau migration: so toàn bộ bảng giá trước và sau. Chủ repo gắn nhầm rồi gỡ, thấy giá về như cũ. Ax-1, Ax-2, Ax-3.
 

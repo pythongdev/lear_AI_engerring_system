@@ -149,3 +149,9 @@ func (s *Service) docMaAnh(ctx context.Context, id int64) (*string, error) {
 	}
 	return &code.String, nil
 }
+func (r repository) giuGia(ctx context.Context, id, hoanTac int64) (int64, error) {
+	return r.q.GiuGia(ctx, sqlcgen.GiuGiaParams{MenuComboID: id, Column2: hoanTac})
+}
+func (r repository) timGiuGia(ctx context.Context, id, lan int64) (sqlcgen.TimGiuGiaRow, error) {
+	return r.q.TimGiuGia(ctx, sqlcgen.TimGiuGiaParams{Column1: id, Column2: lan})
+}

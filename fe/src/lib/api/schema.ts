@@ -1304,6 +1304,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/menu-combos/price-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đọc combo đang hiện cần chủ quán xem lại giá, kèm lý do.
+         * @description Lớp chu_quan. Phép suy từ vết, không cất cờ. So giá gốc, số phần của thành phần hôm nay với lúc quyết giá sau cùng (đổi giá, giữ giá cũ, hay bắt đầu bán); so phụ thu món lẻ của lựa chọn combo đang có mức với lúc quyết phụ thu sau cùng (đặt mức, giữ giá cũ, hay bắt đầu bán); combo hiện lại sau lần quyết giá sau cùng cũng vào danh sách. Đổi rồi đổi về như cũ thì tự ra. Combo ẩn hoặc chưa bán lần nào không có mặt. Lần đổi trước ngày cửa này chạy không nhắc. Máy không tự đổi giá combo (SMN-15, ADR-190 điểm 9).
+         */
+        get: operations["listMenuComboPriceReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-combos/{menu_combo_id}/price-keeping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Giữ giá cũ của combo, xoá mọi lý do đang nhắc.
+         * @description Lớp chu_quan. Kiểm hình trước quyền; path id sai trả 400 field=menu_combo_id, thiếu review_code trả 400 field=review_code. Không có trả 404 menu_combo_not_found, đang ẩn trả 409 menu_combo_hidden. review_code phải khớp danh sách lý do lúc này; người khác vừa sửa giá, vừa giữ giá, hay giá gốc vừa đổi thêm trả 409 menu_combo_price_review_stale. Không khoá theo giờ bán, không đổi giá nào; sổ ghi ai bấm, lúc nào.
+         */
+        post: operations["keepMenuComboPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/menu-combos/{menu_combo_id}/price-keeping/{menu_combo_price_decision_id}/undoing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hoàn tác một lần giữ giá cũ, combo về lại danh sách nhắc.
+         * @description Lớp chu_quan. Thêm một dòng trỏ vào lần giữ giá, không sửa dòng cũ. Không có lần ấy ở combo này trả 404 menu_combo_price_decision_not_found. Lần ấy đã hoàn tác, hoặc đã có lần giữ giá sau nó, trả 409 menu_combo_price_decision_superseded.
+         */
+        post: operations["undoKeepMenuComboPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/menu-combos/{menu_combo_id}": {
         parameters: {
             query?: never;
@@ -8766,6 +8826,48 @@ export interface components {
             /** @description Theo nhóm rồi lựa chọn; mức cho một suất của món. */
             surcharges: components["schemas"]["MenuComboSurcharge"][];
         };
+        MenuComboPriceReviewList: {
+            reviews: components["schemas"]["MenuComboPriceReview"][];
+        };
+        MenuComboPriceReview: {
+            /** Format: int64 */
+            menu_combo_id: number;
+            name: string;
+            /**
+             * Format: int64
+             * @description Giá chủ quán đang đặt; máy không đổi.
+             */
+            price_vnd: number;
+            /** @description Dấu của danh sách lý do này, gửi lại khi giữ giá cũ. */
+            review_code: string;
+            reasons: components["schemas"]["MenuComboPriceReviewReason"][];
+        };
+        MenuComboPriceReviewReason: {
+            /**
+             * @description unhidden là vừa hiện lại; component_price là giá gốc của thành phần đổi; component_quantity là số phần trong món lẻ đổi, thêm thì from_quantity bằng 0; option_surcharge là phụ thu món lẻ của lựa chọn đổi.
+             * @enum {string}
+             */
+            kind: "unhidden" | "component_price" | "component_quantity" | "option_surcharge";
+            /** @description Tên thành phần hay lựa chọn; null khi unhidden. */
+            name: string | null;
+            /** @description Tên món lẻ, chỉ có ở component_quantity. */
+            item_name: string | null;
+            /** Format: int64 */
+            from_vnd: number | null;
+            /** Format: int64 */
+            to_vnd: number | null;
+            from_quantity: number | null;
+            to_quantity: number | null;
+            /** Format: date-time */
+            changed_at: string;
+        };
+        KeepMenuComboPrice: {
+            review_code: string;
+        };
+        MenuComboPriceDecision: {
+            /** Format: int64 */
+            menu_combo_price_decision_id: number;
+        };
         SetMenuComboSurcharges: {
             reason: string;
             surcharges: components["schemas"]["SetMenuComboSurcharge"][];
@@ -10931,7 +11033,7 @@ export interface components {
          * @description Mã lỗi công khai. FE quyết hiện gì theo mã, không theo status, không theo chữ. Mã của một luật do lát dựng cửa của luật ấy thêm (01-hop-dong-api.md §3).
          * @enum {string}
          */
-        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_not_hidden" | "menu_combo_name_taken" | "menu_category_not_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_order_stale" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "training_lesson_not_found" | "training_lesson_hidden" | "training_lesson_changed" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "holiday_bonus_not_found" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "account_pending" | "account_no_login_way" | "password_not_set" | "google_identity_taken" | "google_last_login_way" | "google_not_linked" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_in_open_order" | "menu_component_station_conflict" | "menu_item_option_group_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "improvement_trial_not_found" | "supplier_not_found" | "supplier_name_taken" | "supplier_debt_overpaid" | "supplier_has_debt" | "supplier_payment_not_found" | "recurring_task_not_found" | "recurring_task_completion_not_found" | "recurring_task_name_taken" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "hourly_rate_exists" | "hourly_rate_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "table_session_not_from_earlier_day" | "order_line_not_found" | "order_line_not_editable" | "order_line_quantity_changed" | "order_line_has_served_portions" | "order_line_all_served" | "combo_portions_not_divisible" | "table_session_feedback_closed" | "table_session_rating_not_found" | "table_session_note_not_found" | "table_session_rating_already_hidden" | "table_session_note_already_hidden" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "sale_day_closed_uncounted" | "cash_day_counted" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
+        ErrorCode: "favourite_line_not_found" | "favourite_set_not_found" | "favourite_limit_reached" | "delivery_address_limit_reached" | "delivery_address_not_found" | "leave_date_in_past" | "leave_notice_day_taken" | "leave_day_attendance_ticked" | "leave_notice_not_found" | "leave_notice_cancel_closed" | "arrival_notice_not_found" | "arrival_notice_replaced" | "identifier_invalid" | "contact_required" | "phone_taken" | "google_login_disabled" | "google_token_invalid" | "login_failed" | "menu_combo_not_found" | "menu_combo_hidden" | "menu_combo_not_hidden" | "menu_combo_price_review_stale" | "menu_combo_price_decision_not_found" | "menu_combo_price_decision_superseded" | "menu_combo_name_taken" | "menu_category_not_hidden" | "menu_combo_image_missing" | "menu_combo_update_in_sales_hours" | "menu_combo_price_in_sales_hours" | "menu_combo_item_not_found" | "menu_combo_surcharge_in_sales_hours" | "combo_portions_mismatch" | "menu_category_not_found" | "menu_category_hidden" | "menu_category_name_taken" | "menu_item_already_in_category" | "menu_order_stale" | "menu_item_image_missing" | "expense_category_not_found" | "expense_not_found" | "expense_item_in_use" | "expense_category_in_use" | "expense_item_name_taken" | "expense_item_not_found" | "expense_item_not_stopped" | "expense_item_move_not_allowed" | "supply_item_already_linked" | "supply_item_stopped" | "supply_item_unit_already_set" | "supply_day_entry_already_recorded" | "supply_item_name_taken" | "supply_day_entry_not_found" | "assigned_task_guide_not_found" | "assigned_task_guide_hidden" | "assigned_task_guide_not_text" | "assigned_task_guide_file_missing" | "file_too_large" | "attendance_day_already_ticked" | "attendance_day_on_leave" | "attendance_day_not_live" | "attendance_day_not_found" | "training_record_not_found" | "training_record_hidden" | "training_lesson_not_found" | "training_lesson_hidden" | "training_lesson_changed" | "staff_review_period_taken" | "staff_review_not_found" | "staff_review_hidden" | "staff_note_not_found" | "staff_note_hidden" | "holiday_bonus_not_found" | "assigned_task_not_found" | "person_not_found" | "assigned_task_hidden" | "assigned_task_already_done" | "assigned_task_not_done" | "supply_item_not_found" | "expense_category_name_taken" | "username_taken" | "email_taken" | "password_too_short" | "invalid_credentials" | "login_temporarily_blocked" | "verification_invalid" | "no_pending_email" | "verification_rate_limited" | "reset_token_invalid" | "account_not_pending" | "account_not_active" | "account_not_locked" | "account_person_is_owner" | "account_pending" | "account_no_login_way" | "password_not_set" | "google_identity_taken" | "google_last_login_way" | "google_not_linked" | "cross_origin_write" | "order_intake_already_paused" | "order_intake_not_paused" | "shop_already_blind" | "shop_not_blind" | "intake_state_changed" | "internal_error" | "invalid_request" | "unauthenticated" | "not_on_counter_duty" | "counter_duty_changed" | "owner_only" | "qr_code_not_current" | "dining_table_not_found" | "qr_code_issue_conflict" | "menu_item_name_conflict" | "menu_item_component_conflict" | "menu_component_in_open_order" | "menu_component_station_conflict" | "menu_item_option_group_conflict" | "menu_component_name_conflict" | "menu_item_not_found" | "menu_option_not_found" | "option_group_not_found" | "menu_option_name_taken" | "menu_option_hidden" | "menu_option_not_hidden" | "menu_option_is_default" | "menu_component_not_found" | "menu_item_component_not_found" | "menu_item_discontinued" | "menu_item_not_discontinued" | "option_combination_invalid" | "message_recipient_invalid" | "station_message_not_found" | "quick_reminder_not_found" | "quick_note_not_found" | "improvement_trial_not_found" | "supplier_not_found" | "supplier_name_taken" | "supplier_debt_overpaid" | "supplier_has_debt" | "supplier_payment_not_found" | "recurring_task_not_found" | "recurring_task_completion_not_found" | "recurring_task_name_taken" | "quick_note_done" | "quick_note_recording_exists" | "quick_note_recording_missing" | "pay_rhythm_not_set" | "wage_entry_exists" | "wage_entry_not_found" | "hourly_rate_exists" | "hourly_rate_not_found" | "submission_code_conflict" | "dining_table_needs_cleaning" | "dining_table_not_needing_cleaning" | "sales_order_not_found" | "order_callback_not_found" | "table_session_not_found" | "table_session_not_from_earlier_day" | "order_line_not_found" | "order_line_not_editable" | "order_line_quantity_changed" | "order_line_has_served_portions" | "order_line_all_served" | "combo_portions_not_divisible" | "table_session_feedback_closed" | "table_session_rating_not_found" | "table_session_note_not_found" | "table_session_rating_already_hidden" | "table_session_note_already_hidden" | "order_transition_not_allowed" | "table_session_transition_not_allowed" | "payment_parts_mismatch" | "debtor_name_mismatch" | "order_intake_paused" | "outside_selling_hours" | "shop_not_seeing_orders" | "delivery_jobs_not_made" | "debt_note_required" | "order_handover_mismatch" | "order_jobs_not_served" | "prepayment_balance_exceeded" | "bill_not_found" | "prepayment_not_found" | "bill_has_no_debt" | "debt_already_settled" | "debt_overpaid" | "order_not_prepayable" | "prepayment_already_received" | "opening_float_already_declared" | "cash_count_already_recorded" | "sale_day_reconciled" | "cash_day_incomplete" | "sale_day_not_reconciled" | "sale_day_already_reconciled" | "sale_day_closed_uncounted" | "cash_day_counted" | "paper_ledger_missing" | "paper_position_already_entered" | "paper_ledger_already_declared" | "paper_entries_pending" | "gap_explanation_required" | "station_job_not_found" | "station_job_transition_not_allowed" | "production_batch_not_found" | "production_batch_already_rolled_back" | "production_batch_has_discarded_jobs" | "production_batch_has_served_units" | "station_job_has_wrong_make_note" | "transfer_source_not_available" | "transfer_target_not_waiting" | "wrong_make_note_not_allowed" | "wrong_make_note_not_found" | "wrong_make_note_already_cancelled" | "served_quantity_exceeds_made";
         /** @description Hình lỗi chung của mọi lời từ chối (01-hop-dong-api.md §3). */
         Error: {
             code: components["schemas"]["ErrorCode"];
@@ -13808,6 +13910,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuComboSurchargeSuggestions"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMenuComboPriceReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuComboPriceReviewList"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    keepMenuComboPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                menu_combo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepMenuComboPrice"];
+            };
+        };
+        responses: {
+            /** @description Thành công. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuComboPriceDecision"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    undoKeepMenuComboPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                menu_combo_id: number;
+                menu_combo_price_decision_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuComboPriceDecision"];
                 };
             };
             /** @description Lời từ chối theo ErrorCode và x-http-status. */
@@ -22048,6 +22246,7 @@ export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeep
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];
 export const stationCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StationCode"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban"];
+export const menuComboPriceReviewReasonKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MenuComboPriceReviewReason"]["kind"]> = ["unhidden", "component_price", "component_quantity", "option_surcharge"];
 export const assignedTaskGuideKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AssignedTaskGuide"]["kind"]> = ["text", "image", "video"];
 export const trainingLessonStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingLessonStatus"]> = ["passed", "needs_coaching", "viewed", "not_started"];
 export const trainingLastRecordRatingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingLastRecord"]["rating"]> = ["pass", "not_yet"];
@@ -22100,7 +22299,7 @@ export const refundRequestSource_method_codeValues: ReadonlyArray<FlattenedDeepR
 export const prepaymentReturnRequestMethod_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PrepaymentReturnRequest"]["method_code"]> = ["cash", "transfer"];
 export const paperEntryRequestKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["kind"]> = ["table", "takeaway"];
 export const paperEntryRequestHandover_codeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaperEntryRequest"]["handover_code"]> = ["shop_pickup", "door_delivery"];
-export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_not_hidden", "menu_combo_name_taken", "menu_category_not_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_order_stale", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "training_lesson_not_found", "training_lesson_hidden", "training_lesson_changed", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "holiday_bonus_not_found", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "account_pending", "account_no_login_way", "password_not_set", "google_identity_taken", "google_last_login_way", "google_not_linked", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_in_open_order", "menu_component_station_conflict", "menu_item_option_group_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "improvement_trial_not_found", "supplier_not_found", "supplier_name_taken", "supplier_debt_overpaid", "supplier_has_debt", "supplier_payment_not_found", "recurring_task_not_found", "recurring_task_completion_not_found", "recurring_task_name_taken", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "hourly_rate_exists", "hourly_rate_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_not_from_earlier_day", "order_line_not_found", "order_line_not_editable", "order_line_quantity_changed", "order_line_has_served_portions", "order_line_all_served", "combo_portions_not_divisible", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "sale_day_closed_uncounted", "cash_day_counted", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
+export const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ErrorCode"]> = ["favourite_line_not_found", "favourite_set_not_found", "favourite_limit_reached", "delivery_address_limit_reached", "delivery_address_not_found", "leave_date_in_past", "leave_notice_day_taken", "leave_day_attendance_ticked", "leave_notice_not_found", "leave_notice_cancel_closed", "arrival_notice_not_found", "arrival_notice_replaced", "identifier_invalid", "contact_required", "phone_taken", "google_login_disabled", "google_token_invalid", "login_failed", "menu_combo_not_found", "menu_combo_hidden", "menu_combo_not_hidden", "menu_combo_price_review_stale", "menu_combo_price_decision_not_found", "menu_combo_price_decision_superseded", "menu_combo_name_taken", "menu_category_not_hidden", "menu_combo_image_missing", "menu_combo_update_in_sales_hours", "menu_combo_price_in_sales_hours", "menu_combo_item_not_found", "menu_combo_surcharge_in_sales_hours", "combo_portions_mismatch", "menu_category_not_found", "menu_category_hidden", "menu_category_name_taken", "menu_item_already_in_category", "menu_order_stale", "menu_item_image_missing", "expense_category_not_found", "expense_not_found", "expense_item_in_use", "expense_category_in_use", "expense_item_name_taken", "expense_item_not_found", "expense_item_not_stopped", "expense_item_move_not_allowed", "supply_item_already_linked", "supply_item_stopped", "supply_item_unit_already_set", "supply_day_entry_already_recorded", "supply_item_name_taken", "supply_day_entry_not_found", "assigned_task_guide_not_found", "assigned_task_guide_hidden", "assigned_task_guide_not_text", "assigned_task_guide_file_missing", "file_too_large", "attendance_day_already_ticked", "attendance_day_on_leave", "attendance_day_not_live", "attendance_day_not_found", "training_record_not_found", "training_record_hidden", "training_lesson_not_found", "training_lesson_hidden", "training_lesson_changed", "staff_review_period_taken", "staff_review_not_found", "staff_review_hidden", "staff_note_not_found", "staff_note_hidden", "holiday_bonus_not_found", "assigned_task_not_found", "person_not_found", "assigned_task_hidden", "assigned_task_already_done", "assigned_task_not_done", "supply_item_not_found", "expense_category_name_taken", "username_taken", "email_taken", "password_too_short", "invalid_credentials", "login_temporarily_blocked", "verification_invalid", "no_pending_email", "verification_rate_limited", "reset_token_invalid", "account_not_pending", "account_not_active", "account_not_locked", "account_person_is_owner", "account_pending", "account_no_login_way", "password_not_set", "google_identity_taken", "google_last_login_way", "google_not_linked", "cross_origin_write", "order_intake_already_paused", "order_intake_not_paused", "shop_already_blind", "shop_not_blind", "intake_state_changed", "internal_error", "invalid_request", "unauthenticated", "not_on_counter_duty", "counter_duty_changed", "owner_only", "qr_code_not_current", "dining_table_not_found", "qr_code_issue_conflict", "menu_item_name_conflict", "menu_item_component_conflict", "menu_component_in_open_order", "menu_component_station_conflict", "menu_item_option_group_conflict", "menu_component_name_conflict", "menu_item_not_found", "menu_option_not_found", "option_group_not_found", "menu_option_name_taken", "menu_option_hidden", "menu_option_not_hidden", "menu_option_is_default", "menu_component_not_found", "menu_item_component_not_found", "menu_item_discontinued", "menu_item_not_discontinued", "option_combination_invalid", "message_recipient_invalid", "station_message_not_found", "quick_reminder_not_found", "quick_note_not_found", "improvement_trial_not_found", "supplier_not_found", "supplier_name_taken", "supplier_debt_overpaid", "supplier_has_debt", "supplier_payment_not_found", "recurring_task_not_found", "recurring_task_completion_not_found", "recurring_task_name_taken", "quick_note_done", "quick_note_recording_exists", "quick_note_recording_missing", "pay_rhythm_not_set", "wage_entry_exists", "wage_entry_not_found", "hourly_rate_exists", "hourly_rate_not_found", "submission_code_conflict", "dining_table_needs_cleaning", "dining_table_not_needing_cleaning", "sales_order_not_found", "order_callback_not_found", "table_session_not_found", "table_session_not_from_earlier_day", "order_line_not_found", "order_line_not_editable", "order_line_quantity_changed", "order_line_has_served_portions", "order_line_all_served", "combo_portions_not_divisible", "table_session_feedback_closed", "table_session_rating_not_found", "table_session_note_not_found", "table_session_rating_already_hidden", "table_session_note_already_hidden", "order_transition_not_allowed", "table_session_transition_not_allowed", "payment_parts_mismatch", "debtor_name_mismatch", "order_intake_paused", "outside_selling_hours", "shop_not_seeing_orders", "delivery_jobs_not_made", "debt_note_required", "order_handover_mismatch", "order_jobs_not_served", "prepayment_balance_exceeded", "bill_not_found", "prepayment_not_found", "bill_has_no_debt", "debt_already_settled", "debt_overpaid", "order_not_prepayable", "prepayment_already_received", "opening_float_already_declared", "cash_count_already_recorded", "sale_day_reconciled", "cash_day_incomplete", "sale_day_not_reconciled", "sale_day_already_reconciled", "sale_day_closed_uncounted", "cash_day_counted", "paper_ledger_missing", "paper_position_already_entered", "paper_ledger_already_declared", "paper_entries_pending", "gap_explanation_required", "station_job_not_found", "station_job_transition_not_allowed", "production_batch_not_found", "production_batch_already_rolled_back", "production_batch_has_discarded_jobs", "production_batch_has_served_units", "station_job_has_wrong_make_note", "transfer_source_not_available", "transfer_target_not_waiting", "wrong_make_note_not_allowed", "wrong_make_note_not_found", "wrong_make_note_already_cancelled", "served_quantity_exceeds_made"];
 export const favouriteSetInputKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetInput"]["kind"]> = ["rieng", "da_luu"];
 export const favouriteSetImageKeyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSetImageKey"]> = ["suat-trung", "suat-gio", "suat-day-du", "day-du-trung-chin", "dia-banh-cuon", "banh-cuon-canh", "gio", "banh-trung", "mam-combo"];
 export const favouriteSetKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FavouriteSet"]["kind"]> = ["rieng", "da_luu"];

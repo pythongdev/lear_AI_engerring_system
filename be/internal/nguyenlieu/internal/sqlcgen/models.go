@@ -393,15 +393,16 @@ type MenuCategory struct {
 }
 
 type MenuCombo struct {
-	ID               int64
-	Name             string
-	PriceVnd         int64
-	PersonID         int64
-	CreatedAt        pgtype.Timestamptz
-	HiddenAt         pgtype.Timestamptz
-	HiddenByPersonID pgtype.Int8
-	ImageCode        pgtype.Text
-	FirstSoldAt      pgtype.Timestamptz
+	ID                   int64
+	Name                 string
+	PriceVnd             int64
+	PersonID             int64
+	CreatedAt            pgtype.Timestamptz
+	HiddenAt             pgtype.Timestamptz
+	HiddenByPersonID     pgtype.Int8
+	ImageCode            pgtype.Text
+	FirstSoldAt          pgtype.Timestamptz
+	PriceReviewStartedAt pgtype.Timestamptz
 }
 
 type MenuComboItem struct {
@@ -420,6 +421,14 @@ type MenuComboItemOptionSurcharge struct {
 	SurchargeVnd    int64
 	PersonID        int64
 	CreatedAt       pgtype.Timestamptz
+}
+
+type MenuComboPriceDecision struct {
+	ID                             int64
+	MenuComboID                    int64
+	UndoneMenuComboPriceDecisionID pgtype.Int8
+	PersonID                       int64
+	CreatedAt                      pgtype.Timestamptz
 }
 
 type MenuComponent struct {

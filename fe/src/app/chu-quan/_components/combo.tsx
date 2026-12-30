@@ -15,6 +15,7 @@ import { BiaTrang } from "./bia-trang";
 import { DanhSachCombo, NganXemCombo, oCua, type OCombo } from "./danh-sach-combo";
 import { NganAnCombo, NganHienCombo, NganSuaCombo } from "./ngan-sua-combo";
 import { useGiaCombo } from "./gia-theo-nhan";
+import { KhoiXemGia } from "./khoi-xem-gia";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
 import { boDau } from "@/lib/bo-dau";
 
@@ -57,6 +58,7 @@ export function TrangCombo() {
     {thongBao && <p className={cn("font-medium text-success", leChu)} role="status">{thongBao}</p>}
     {data && <>
       {query.isFetching && <p role="status" className={leChu}>Đang đọc lại danh sách combo…</p>}
+      <KhoiXemGia suaDuoc={!!mon} sua={(id) => { bao(null); void goiY.refetch(); setChon(id); setSua("cap-nhat"); }} />
       <section className={cn("space-y-4", leChu)} aria-label="Combo của quán">
         <div className="grid gap-2 lg:flex lg:items-center">
           <div role="group" aria-label="Lọc combo" className="flex flex-wrap gap-2 lg:mr-auto">{CAC_O.map((o) => <Button key={o} variant={o === loc ? "default" : "outline"} aria-pressed={o === loc} className="min-h-11"

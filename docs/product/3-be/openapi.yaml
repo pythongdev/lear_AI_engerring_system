@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.180.0
+  version: 0.181.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -2517,6 +2517,92 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MenuComboSurchargeSuggestions'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-combos/price-reviews:
+    get:
+      operationId: listMenuComboPriceReviews
+      tags: [combo]
+      summary: Đọc combo đang hiện cần chủ quán xem lại giá, kèm lý do.
+      description: Lớp chu_quan. Phép suy từ vết, không cất cờ. So giá gốc, số phần của thành phần hôm nay với lúc quyết giá sau cùng (đổi giá, giữ giá cũ, hay bắt đầu bán); so phụ thu món lẻ của lựa chọn combo đang có mức với lúc quyết phụ thu sau cùng (đặt mức, giữ giá cũ, hay bắt đầu bán); combo hiện lại sau lần quyết giá sau cùng cũng vào danh sách. Đổi rồi đổi về như cũ thì tự ra. Combo ẩn hoặc chưa bán lần nào không có mặt. Lần đổi trước ngày cửa này chạy không nhắc. Máy không tự đổi giá combo (SMN-15, ADR-190 điểm 9).
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComboPriceReviewList'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-combos/{menu_combo_id}/price-keeping:
+    post:
+      operationId: keepMenuComboPrice
+      tags: [combo]
+      summary: Giữ giá cũ của combo, xoá mọi lý do đang nhắc.
+      description: Lớp chu_quan. Kiểm hình trước quyền; path id sai trả 400 field=menu_combo_id, thiếu review_code trả 400 field=review_code. Không có trả 404 menu_combo_not_found, đang ẩn trả 409 menu_combo_hidden. review_code phải khớp danh sách lý do lúc này; người khác vừa sửa giá, vừa giữ giá, hay giá gốc vừa đổi thêm trả 409 menu_combo_price_review_stale. Không khoá theo giờ bán, không đổi giá nào; sổ ghi ai bấm, lúc nào.
+      parameters:
+        - name: menu_combo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeepMenuComboPrice'
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComboPriceDecision'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-combos/{menu_combo_id}/price-keeping/{menu_combo_price_decision_id}/undoing:
+    post:
+      operationId: undoKeepMenuComboPrice
+      tags: [combo]
+      summary: Hoàn tác một lần giữ giá cũ, combo về lại danh sách nhắc.
+      description: Lớp chu_quan. Thêm một dòng trỏ vào lần giữ giá, không sửa dòng cũ. Không có lần ấy ở combo này trả 404 menu_combo_price_decision_not_found. Lần ấy đã hoàn tác, hoặc đã có lần giữ giá sau nó, trả 409 menu_combo_price_decision_superseded.
+      parameters:
+        - name: menu_combo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: menu_combo_price_decision_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '201':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuComboPriceDecision'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -15500,6 +15586,77 @@ components:
           description: Theo nhóm rồi lựa chọn; mức cho một suất của món.
           items:
             $ref: '#/components/schemas/MenuComboSurcharge'
+    MenuComboPriceReviewList:
+      type: object
+      required: [reviews]
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuComboPriceReview'
+    MenuComboPriceReview:
+      type: object
+      required: [menu_combo_id, name, price_vnd, review_code, reasons]
+      properties:
+        menu_combo_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        price_vnd:
+          type: integer
+          format: int64
+          description: Giá chủ quán đang đặt; máy không đổi.
+        review_code:
+          type: string
+          description: Dấu của danh sách lý do này, gửi lại khi giữ giá cũ.
+        reasons:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/MenuComboPriceReviewReason'
+    MenuComboPriceReviewReason:
+      type: object
+      required: [kind, name, item_name, from_vnd, to_vnd, from_quantity, to_quantity, changed_at]
+      properties:
+        kind:
+          type: string
+          enum: [unhidden, component_price, component_quantity, option_surcharge]
+          description: unhidden là vừa hiện lại; component_price là giá gốc của thành phần đổi; component_quantity là số phần trong món lẻ đổi, thêm thì from_quantity bằng 0; option_surcharge là phụ thu món lẻ của lựa chọn đổi.
+        name:
+          type: [string, 'null']
+          description: Tên thành phần hay lựa chọn; null khi unhidden.
+        item_name:
+          type: [string, 'null']
+          description: Tên món lẻ, chỉ có ở component_quantity.
+        from_vnd:
+          type: [integer, 'null']
+          format: int64
+        to_vnd:
+          type: [integer, 'null']
+          format: int64
+        from_quantity:
+          type: [integer, 'null']
+        to_quantity:
+          type: [integer, 'null']
+        changed_at:
+          type: string
+          format: date-time
+    KeepMenuComboPrice:
+      type: object
+      required: [review_code]
+      properties:
+        review_code:
+          type: string
+          minLength: 1
+          maxLength: 64
+    MenuComboPriceDecision:
+      type: object
+      required: [menu_combo_price_decision_id]
+      properties:
+        menu_combo_price_decision_id:
+          type: integer
+          format: int64
     SetMenuComboSurcharges:
       type: object
       required: [reason, surcharges]
@@ -19681,6 +19838,9 @@ components:
         - menu_combo_not_found
         - menu_combo_hidden
         - menu_combo_not_hidden
+        - menu_combo_price_review_stale
+        - menu_combo_price_decision_not_found
+        - menu_combo_price_decision_superseded
         - menu_combo_name_taken
         - menu_category_not_hidden
         - menu_combo_image_missing
@@ -19894,6 +20054,9 @@ components:
         menu_combo_not_found: 404
         menu_combo_hidden: 409
         menu_combo_not_hidden: 409
+        menu_combo_price_review_stale: 409
+        menu_combo_price_decision_not_found: 404
+        menu_combo_price_decision_superseded: 409
         menu_combo_name_taken: 409
         menu_category_not_hidden: 409
         menu_combo_image_missing: 404
@@ -21445,6 +21608,13 @@ x-constraint-errors:
   # CHECK hình/người do handler, authz và database cấp; khoá món chặn xếp trùng. Khoá chính là nội bộ.
   menu_category_active_name_key: menu_category_name_taken
   menu_combo_active_name_key: menu_combo_name_taken
+  menu_combo_price_decision_id_combo_key: internal
+  menu_combo_price_decision_menu_combo_fkey: internal
+  menu_combo_price_decision_person_fkey: internal
+  menu_combo_price_decision_pkey: internal
+  menu_combo_price_decision_undoes_earlier_check: internal
+  menu_combo_price_decision_undoes_fkey: internal
+  menu_combo_price_decision_undone_once_key: menu_combo_price_decision_superseded
   menu_combo_never_sold_is_hidden_check: internal
   menu_item_never_sold_is_discontinued_check: internal
   menu_category_hidden_after_created_check: internal

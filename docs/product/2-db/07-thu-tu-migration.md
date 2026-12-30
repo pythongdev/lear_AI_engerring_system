@@ -118,6 +118,7 @@ ngược từ dưới lên, **từng bước một**.
 | 90 | `20261230120000_bot_mon` | `VDB-12` | `order_line_cut` giữ từng lần bớt suất, chỉ thêm; `order_line_cut_guard()` chặn bớt quá số còn lại và bớt vào suất của combo; view `order_line_remaining` là phần còn lại; việc trạm thêm trạng thái `returned`; vai ứng dụng được sửa đúng cột `order_line.is_takeaway` (I-002, I-004, I-020, ADR-191). Lùi khoá bảng, từ chối khi còn lần bớt hay việc `returned`; không còn mới gỡ | 2 · 5 · 23 |
 | 91 | `20261230130000_combo_trung_ten` | `SMN-13` | Khoá `menu_combo_active_name_key`: hai combo đang hiện không trùng tên (I-032, ADR-190 điểm 7); đang có tên trùng thì dừng và nêu tên. Lùi gỡ khoá, không cần chặn | 2 · 8 |
 | 92 | `20261230140000_chua_ban` | `SMN-14` | Cột `first_sold_at` ở `menu_item`, `menu_combo`, hai ràng buộc và hai trigger giữ mốc: chưa bán lần nào thì đang ngừng, đang ẩn (I-032, ADR-190 điểm 8); thứ có sẵn nhận mốc bằng lúc tạo. Lùi bỏ cột; còn thứ chưa bán lần nào thì từ chối | 2 · 8 |
+| 93 | `20261230150000_xem_gia_combo` | `SMN-15` | Bảng chỉ thêm `menu_combo_price_decision` và cột `menu_combo.price_review_started_at` (I-032, ADR-190 điểm 9); combo có sẵn nhận mốc lúc chạy migration. Lùi bỏ cả hai; sổ đã có dòng thì từ chối | 2 · 8 |
 
 **Bước 8 gắn trigger vết lên mọi bảng của các bước 1…8** đang có lúc nó chạy. Một bước sau
 thêm bảng mới thì chính bước ấy gắn trigger cho bảng của nó — phép kiểm `QD-52`

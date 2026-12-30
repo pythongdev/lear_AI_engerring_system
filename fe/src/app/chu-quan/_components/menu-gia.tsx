@@ -13,6 +13,7 @@ import { khoaMenuGia, tienGia, useMenuChuaBan, useMenuGia, useNhomGia, type MonG
 import { useSanPham } from "./du-lieu-san-pham";
 import { baMuc, dongGiaMon, useGiaCombo, type TenMuc } from "./gia-theo-nhan";
 import { leChu, vienRo } from "./khung-trang";
+import { KhoiXemGia } from "./khoi-xem-gia";
 import { NganDoiGia } from "./ngan-doi-gia";
 import { NganSuaCombo } from "./ngan-sua-combo";
 
@@ -56,9 +57,10 @@ export function TrangMenuGia() {
     const chu = !motGia || cot.length === 1 ? undefined : g.macDinh === undefined ? "chưa có giá" : g.macDinh === 0 ? "không tính tiền" : <><b className="tabular-nums">{so(g.macDinh)}</b> một giá</>;
     return { id: `mon-${m.menu_item_id}`, ten: m.item_name, dong, chu, mo: () => { bao(null); setMo({ loai: "mon", id: m.menu_item_id }); } };
   });
+  const suaCombo = (id: number) => { bao(null); void goiY.refetch(); setMo({ loai: "combo", id }); };
   const mucCombo: MucBang[] = combos.map((c) => {
     const g = giaCombo.theoCombo.get(c.menu_combo_id);
-    return { id: `combo-${c.menu_combo_id}`, ten: c.name, mo: () => { bao(null); void goiY.refetch(); setMo({ loai: "combo", id: c.menu_combo_id }); },
+    return { id: `combo-${c.menu_combo_id}`, ten: c.name, mo: () => suaCombo(c.menu_combo_id),
       dong: g ? [{ ten: "", gia: { chay: g.chay?.gia, macDinh: g.macDinh?.gia, nhieu: g.nhieu?.gia } }, ...g.rieng.map((r) => ({ ten: r.ten, gia: { macDinh: r.macDinh, nhieu: r.nhieu } }))] : [{ ten: "", gia: {} }],
       chu: g ? undefined : `${so(c.price_vnd)} giá đặt` };
   });
@@ -77,6 +79,7 @@ export function TrangMenuGia() {
       loi={menu.isError ? <>Chưa đọc được menu.{menu.data ? ` Đang hiện bản đọc trước, lúc ${new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử đọc lại."}</> : undefined} />
     <KhoiTrangThaiDoc dangCapNhat={!!menu.data && dangDoc} chuCapNhat="Đang cập nhật…" />
     {thongBao && <p role="status" className={cn("font-medium text-success", leChu)}>{thongBao}</p>}
+    <KhoiXemGia sua={suaCombo} suaDuoc={!!mons && !!combo.data} />
     {menu.data && <div className="grid items-start gap-x-6 gap-y-4 lg:grid-cols-2">
       <div className="min-w-0 space-y-4">{items.length === 0 ? <p className={leChu}>Chưa có món đang bán.</p> : <BangGia ten="Món lẻ" phu="chạm vào món để đổi giá gốc" cot={cot} muc={mucMon(items)} />}
         {soan.length > 0 && <BangGia ten="Món chưa bán" phu="khách chưa thấy, bắt đầu bán ở Sản phẩm" cot={cot} muc={mucMon(soan)} />}

@@ -11422,6 +11422,8 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
 9. **Combo cần xem lại giá là phép suy**, không cất cờ: so giá gốc và phụ thu món lẻ hôm nay với lúc chủ quán quyết giá combo ấy lần cuối, đọc qua vết. Về lại như cũ thì hết nhắc. Combo vừa hiện lại cũng vào danh sách. *Giữ giá cũ* và
    *Hoàn tác* là hai dòng của một sổ chỉ thêm, dòng sau cùng thắng. Lần đổi giá trước khi cửa này chạy thì không nhắc. Đổi số
    lượng, thêm hay gỡ thành phần của món lẻ cũng làm giá món đổi mà phép so này không thấy; `SMN-15` phải so cả suất *(sau duyệt, 2026-12-30)*. (`SMN-15`)
+   **Thêm khi thi công (Claude suy ra, 2026-12-30, `SMN-15`):** *Hoàn tác* trỏ vào đúng lần giữ giá, chỉ lần sau cùng còn hiệu lực, và so lại với lần quyết trước đó. *Giữ giá cũ* gửi kèm dấu của danh sách lý do đang thấy; danh sách
+   đã khác thì từ chối, nên hai người cùng bấm không ra hai kết quả trái nhau. Bấm *Bắt đầu bán* cũng là một lần quyết giá. Tám giây là của màn hình; máy chủ không đếm giờ.
 10. **Lịch sử giá đọc thẳng `record_revision`**, một cửa đọc cho giá gốc, phụ thu và giá combo, chỉ chủ quán. (`SMN-16`)
 11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. Trạm gắn nhầm vào thành phần
     cũng rút bằng mốc: trạm thừa sinh việc không ai làm, và món đã bưng không được tính tiền tới khi có người bấm xong việc ấy *(sau duyệt, 2026-12-30)*. (`SMN-17`)
