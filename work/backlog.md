@@ -109,10 +109,16 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
+- [ ] T-597 **Làm một đơn web hay đơn gọi điện phải đi qua ba trang** — L2 · Opus high (FE), sau T-595, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-597)
+- [ ] T-599 **Trang Hôm nay bảo đếm két mà không trang nào đếm được** — L2 · Opus high (tiền, FE), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-599)
+- [ ] T-598 **Khách bỏ về khi chưa món nào ra thì bàn không đóng được** — L2 · Opus high (tiền), sau VDB-12, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-598)
+- [ ] T-601 **Quản lý hôm nay báo trùng, báo đỏ cả thứ chưa nhập kho, và đếm cuối buổi ba kiểu** — L1 · Sonnet high (FE; đổi hợp đồng thì lên L2), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-601)
+- [ ] T-600 **Khách online không chấm sao, không báo được món hỏng** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), chờ **U-180**, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-600)
 
 <a id="in-progress"></a>
 ## In Progress
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
+- [x] T-596 **Kết quả đi thử chưa có báo cáo, và bảy chỗ cần cải thiện chưa có việc nào giữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-596); **xong 2026-12-30**
 - [x] T-595 **Mười một lỗi thấy khi đi thử làm khách, quầy và chủ quán đọc sai hoặc không hiểu máy nói gì** — L2 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-595); **xong 2026-12-30**, duyệt ba lượt
 - [x] T-594 **Chủ repo muốn tự đóng vai khách, quầy, chủ quán để bấm thử mà chưa có kịch bản nào viết sẵn** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-594); **xong 2026-12-30**: 40 kịch bản, 51 hình, ở `docs/product/test-senerio/`
 - [x] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12) · **xong 2026-12-30**, chủ repo chưa thử trên máy thật (A5)
@@ -339,6 +345,94 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-596"></a>
+### T-596 — Báo cáo đi thử và năm việc mới
+
+**Vì sao.** Chủ repo 2026-12-30: *"ghi hết vào sổ việc. docs/product/test-senerio hãy làm file báo cáo ở trong đây nữa"*.
+
+**Acceptance** (viết 2026-12-30, trước khi viết):
+- B1 — `docs/product/test-senerio/bao-cao-2026-12-30.md` nói chỗ đã sai, chỗ còn thiếu, chỗ nên đổi thiết kế; người không biết code đọc được.
+- B2 — Bốn chỗ thiếu và ba đề xuất thiết kế đều có việc trong sổ, đã đối chiếu code; điều quán chưa nói thì thành câu hỏi, không tự đặt luật.
+- B3 — `./scripts/gate.sh` xanh.
+
+**Bằng chứng.** B1: file ấy. B2: `T-597` tới `T-601`, `U-180`; đề xuất *thẻ đơn web* gộp vào `T-597`, *chỗ đếm két* vào `T-599`. B3: ở lời commit.
+
+<a id="t-597"></a>
+### T-597 — Đơn web và đơn gọi điện làm trọn trên trang Vận hành
+
+**Vì sao.** Đi thử 2026-12-30 (`docs/product/test-senerio/bao-cao-2026-12-30.md` §2, §3): bếp làm xong một đơn web phải ghi ở `/quay/san-xuat`, địa chỉ và ghi chú chỉ xem được ở `/quay`, đơn gọi điện nhập ở
+`/quay/dien-thoai`. Việc của một bàn đã gom về thẻ bàn (VDB-08, ADR-188 điểm 2); đơn không bàn thì chưa.
+
+**Đọc.** `docs/product/4-fe/01-khung-fe.md` §2 dòng `/chu-quan/van-hanh`, `/quay`, `/quay/san-xuat`, `/quay/dien-thoai`; `docs/product/3-be/02-vai-va-quyen.md` cho từng cửa ghi; `master_plan/shop-facts.md` §5, §6;
+`fe/src/app/chu-quan/_components/trao-don.tsx`, `don-gap.tsx`, `viec-tiep-theo.tsx`, `fe/src/app/quay/san-xuat/`. Làm sau `T-595` vì cùng file; `VDB-13` cũng sửa thẻ đơn web, hỏi ai đang giữ trước khi bắt đầu.
+
+**Không đụng.** Ba trang `/quay` đang có vẫn dùng được. Không cửa ghi mới nếu cửa cũ đủ.
+
+**Acceptance** (viết 2026-12-30):
+- A1 — Thẻ đơn không bàn hiện địa chỉ giao, số điện thoại, ghi chú của khách và giờ hẹn; ô nào trống thì không hiện.
+- A2 — Báo bếp làm xong phần của một đơn không bàn ngay ở thẻ ấy, chỉ tính vào đúng đơn ấy. Có test cho ca bàn khác chờ cùng món.
+- A3 — Từ trang Vận hành mở được chỗ nhập đơn gọi điện, dùng lại bộ soạn đơn đang có, ghi xong thì thấy đơn.
+- A4 — Một đơn web giao tận nơi đi từ chờ duyệt tới thu tiền mà không rời `/chu-quan/van-hanh`: chạy thật ở 390 px, có ảnh sáng và tối.
+- A5 — Người không viết đã duyệt diff (L2).
+
+<a id="t-598"></a>
+### T-598 — Khách bỏ về khi chưa món nào ra
+
+**Vì sao.** Đi thử 2026-12-30, trước `VDB-12`: đơn đã duyệt mà chưa món nào ra thì không đóng được bàn. ADR-191 điểm 7 (`VDB-12`) cho đơn bớt hết suất sang *đã huỷ*, nên có thể đã gỡ được; chưa ai thử.
+
+**Làm.** Đi thử trước trên code đã có `VDB-12`: duyệt một lượt, bớt hết các suất, rồi tìm cách đưa bàn về trống. Đi được thì chỉ thêm test, kịch bản và câu chỉ đường ở thẻ bàn. Không đi được thì tìm chỗ chặn, viết lại Acceptance rồi mới sửa.
+
+**Đọc.** ADR-191, ADR-125, ADR-188 ở `docs/decisions.md`; `master_plan/shop-facts.md` §6; `fe/src/app/chu-quan/_components/bot-mon.tsx`, `buoc-ban.ts`; `be/internal/phien/`.
+
+**Không đụng.** Luật *chỉ thu phần đã ra*. Khoản quán mất vì bàn bỏ quên là `VDB-21`, chờ `U-170`.
+
+**Acceptance** (viết 2026-12-30):
+- A1 — Bàn đã duyệt mà chưa món nào ra đưa được về trống trên `/chu-quan/van-hanh`, không sinh hoá đơn hay khoản thu nào. Test với PostgreSQL thật.
+- A2 — Món bếp đã làm dở vẫn theo ADR-191 điểm 3, 4, không mất vết.
+- A3 — Người đứng quầy thấy phải bấm gì, không cần được chỉ. Có kịch bản mới trong `docs/product/test-senerio/03-dung-quay.md`.
+- A4 — Người không viết đã duyệt diff (L2).
+
+<a id="t-599"></a>
+### T-599 — Đếm két và đối soát ngày trên trang Tổng kết
+
+**Vì sao.** Đi thử 2026-12-30: trang Hôm nay có bước *Đếm két và đối soát ngày*, dẫn sang `/chu-quan/tong-ket`, ở đó không có nút. Backend đã có cửa (`/cash-counts`, `/sale-days/{sale_date}/cash-count`, `…/uncounted-closing`, `…/reconciliation`,
+`…/cash-reconciliation`); soát `fe/src` cùng ngày thì chưa màn nào gọi cửa nào trong số ấy.
+
+**Đọc.** Luật đã có, không hỏi lại: `master_plan/shop-facts.md`, các câu trả lời đóng `U-159`, `U-160` (người đứng quầy hoặc chủ quán đếm, chỉ chủ quán bấm đối soát xong, ngày cũ quên đếm thì đóng với ghi chú *không đếm két*) và §8 về sửa số đếm nhầm;
+ADR-187; ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; năm cửa trên ở `docs/product/3-be/openapi.yaml`.
+
+**Acceptance** (viết 2026-12-30):
+- A1 — Từ bước ở trang Hôm nay tới đúng chỗ đếm két của ngày ấy. Chủ quán ghi số đếm, thấy số máy tính, phần lệch, rồi đối soát xong; mọi số tiền là số backend trả.
+- A2 — Ngày cũ chưa đối soát hiện thành danh sách; ngày quên đếm đóng được với ghi chú.
+- A3 — Người đứng quầy có chỗ đếm két ở khung của mình mà không cần vào Tổng kết, nếu ma trận cho; không thấy nút đối soát xong.
+- A4 — Bấm hai lần chỉ một lời gọi; mất phản hồi thì nói chưa rõ kết quả. Sửa số đã đối soát đúng người, có vết.
+- A5 — Chạy thật ở 390 px sáng và tối; người không viết đã duyệt diff (L2).
+
+<a id="t-600"></a>
+### T-600 — Khách online chấm sao và báo món hỏng
+
+**Vì sao.** Đi thử 2026-12-30: chấm sao chỉ dành cho phiên bàn (`POST /table-session-ratings`), khách online gặp món hỏng chỉ có cách gọi hotline.
+
+**Chờ `U-180`** (`docs/product/99-unknowns.md`): khách online được làm gì, tới bao lâu, ai xử lý. Chưa có lời chủ quán thì chưa làm. Có lời rồi thì ghi vào `master_plan/shop-facts.md` và viết Acceptance trước khi sửa code.
+
+**Đọc khi làm.** ADR-173 (chấm sao tại bàn), `fe/src/app/khach/don/`, `be/internal/nhanxet/`.
+
+<a id="t-601"></a>
+### T-601 — Quản lý hôm nay báo gọn và đúng
+
+**Vì sao.** Đi thử 2026-12-30, hình `docs/product/test-senerio/hinh/chu-1.webp`. Ba chỗ:
+1. Khối *Nguyên liệu* nói hai lần cùng ba tên rồi *và 26 thứ khác*: một dòng là thứ phải mua, một dòng là *Nên kiểm tra* (`sau-khoi.tsx`).
+2. Thứ chưa nhập lần nào vẫn đỏ và ghi *hết theo sổ* (`nguyen-lieu-ngay.tsx`), còn trang Khoản chi ghi *Chưa nhập* (`khoan-chi.tsx`).
+3. Cuối buổi có ba con số: *2/7 việc xong*, *2/4 bước*, *còn 5 việc*. ADR-184 cố ý không đếm hai bước cuối, có câu nói ở cuối danh sách, nhưng đầu khối không cho thấy.
+
+**Đọc.** ADR-184, ADR-152; `docs/product/4-fe/01-khung-fe.md` §2 dòng `/chu-quan/hom-nay`; hai lược đồ kho ở `docs/product/3-be/openapi.yaml` (`check_reminder` đang cố ý gồm cả thứ chưa nhập). Đổi điều ADR-184 đã chốt thì ghi phần *Sửa đổi* vào ADR ấy.
+
+**Acceptance** (viết 2026-12-30):
+- A1 — Hai danh sách trùng nhau thì đầu khối chỉ nói một lần; khác nhau thì vẫn đủ hai câu, không giấu thứ nào.
+- A2 — Thứ chưa nhập lần nào ghi *Chưa nhập*, không đỏ, đếm riêng với thứ hết thật; thứ hết thật vẫn đỏ. Hai trang dùng cùng một phép xét.
+- A3 — Dải năm số, đầu khối và danh sách cuối buổi cho người đọc cùng một con số còn lại, và thấy bước nào máy không đếm được.
+- A4 — Test cho ba điểm trên; ảnh 390 px sáng và tối trên dữ liệu có cả ba loại nguyên liệu.
 
 <a id="t-595"></a>
 ### T-595 — Sửa mười một lỗi đã thấy khi đi thử

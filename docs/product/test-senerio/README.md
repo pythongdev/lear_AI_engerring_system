@@ -13,6 +13,8 @@ làm đúng hay sai. Không cần biết code: mỗi bước nói bấm gì và 
 Phía quán chỉ dùng các trang dưới `/chu-quan/`. Chỗ nào buộc phải ra ngoài thì kịch bản nói rõ. Thư mục này không đặt ra luật
 nào: giá và luật của quán đọc ở `master_plan/shop-facts.md`. Các bước đã đi thử ngày 2026-12-30 trên commit `04ca2522`.
 
+Kết quả lần đi thử ấy, chỗ sai, chỗ thiếu và chỗ nên đổi thiết kế: [bao-cao-2026-12-30.md](bao-cao-2026-12-30.md).
+
 ## 1. Bật máy
 
 Mở Docker Desktop, rồi chạy ở thư mục gốc của repo. Lần đầu:
@@ -120,17 +122,17 @@ Tính tới 2026-12-30, khi chỉ dùng các trang dưới `/chu-quan/`. Gặp n
 
 | Chuyện ngoài đời | Máy hôm nay | Việc đang giữ |
 |---|---|---|
-| Bếp làm xong một đơn web | Phải ghi ở `/quay/san-xuat` | Chưa có |
-| Xem địa chỉ giao, ghi chú của khách | Phải mở `/quay` | Chưa có |
-| Nhập đơn khách gọi điện | Phải mở `/quay/dien-thoai` | Chưa có |
+| Bếp làm xong một đơn web | Phải ghi ở `/quay/san-xuat` | [T-597](../../../work/backlog.md#t-597) |
+| Xem địa chỉ giao, ghi chú của khách | Phải mở `/quay` | [T-597](../../../work/backlog.md#t-597) |
+| Nhập đơn khách gọi điện | Phải mở `/quay/dien-thoai` | [T-597](../../../work/backlog.md#t-597) |
 | Khách bỏ một món đã duyệt | Không có nút | [VDB-12](../../../work/backlog-vong-doi-ban.md#vdb-12), bớt món sau khi gọi |
 | Khách đặt web tới ngồi ăn | Huỷ đơn, gọi hộ lại | [VDB-13](../../../work/backlog-vong-doi-ban.md#vdb-13), đưa đơn web vào bàn |
 | Hai bàn ngồi chung | Không có nút | [VDB-17](../../../work/backlog-vong-doi-ban.md#vdb-17), ghép bàn |
 | Khách đổi bàn | Không có nút | [VDB-18](../../../work/backlog-vong-doi-ban.md#vdb-18), đổi bàn |
-| Khách bỏ về khi đã duyệt mà chưa món nào ra | Không đóng được bàn | Chưa có |
+| Khách bỏ về khi đã duyệt mà chưa món nào ra | Không đóng được bàn | [T-598](../../../work/backlog.md#t-598) |
 | Hoàn tiền, khách trả nợ cũ, trả trước | Không có màn | [P4-08](../../../work/backlog_FE.md#p4-08), màn tiền của quầy |
-| Đếm két, đối soát ngày | Trang Hôm nay chỉ sang Tổng kết, ở đó không có nút | Chưa có |
-| Khách online chấm sao, báo món hỏng | Chỉ còn cách gọi hotline | Chưa có |
+| Đếm két, đối soát ngày | Trang Hôm nay chỉ sang Tổng kết, ở đó không có nút | [T-599](../../../work/backlog.md#t-599) |
+| Khách online chấm sao, báo món hỏng | Chỉ còn cách gọi hotline | [T-600](../../../work/backlog.md#t-600) |
 | Hiện lại combo đã ẩn | Không có nút | [SMN-13](../../../work/backlog-soan-menu.md#smn-13), hiện lại combo và danh mục |
 
 ## 6. Lỗi đã thấy khi đi thử

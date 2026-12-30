@@ -185,7 +185,7 @@ Các bước `P4-03`…`P4-12` **thêm** dòng vào bảng này cùng file của
 ## Kịch bản bấm thử
 
 [test-senerio/README.md](test-senerio/README.md) — bốn mươi kịch bản có hình để một người lần lượt đóng vai khách tại quán, khách online,
-đứng quầy và chủ quán (T-594, 2026-12-30). Thư mục ấy **không sở hữu sự thật nào**: luật và giá đọc ở owner của nó.
+đứng quầy và chủ quán (T-594, 2026-12-30), kèm [báo cáo lần đi thử đầu](test-senerio/bao-cao-2026-12-30.md) (T-596). Thư mục ấy **không sở hữu sự thật nào**: luật và giá đọc ở owner của nó.
 
 ## Luật ghi
 

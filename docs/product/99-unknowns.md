@@ -218,6 +218,9 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
   Ba cách có thể: giữ nguyên giá combo, tính phần còn lại theo giá món lẻ, hoặc trừ một mức chủ quán đặt. Đang làm tạm (ADR-191 điểm 8): chỉ bớt được cả suất combo; dòng nhiều combo mà một món có hơn một kiểu chọn
   (kể cả chọn *Hỗn hợp*, vì máy không giữ combo nào mang kiểu nào) thì bớt cả dòng rồi gọi lại phần khách vẫn lấy. Ai trả lời: chủ quán. Chặn gì: riêng nút bớt một phần của combo.
 <a id="u-178"></a>
+- **U-180** — Khách đặt **online** có được **chấm sao** và **báo món hỏng, giao sai** ngay trên trang đơn của mình không; được tới bao lâu sau khi nhận hàng; ai xem và quán xử lý ra sao? (Mở 2026-12-30, Claude, T-596.)
+  Hôm nay chỉ khách ngồi tại bàn chấm sao được, khách online phải gọi hotline. Ai trả lời: chủ quán. Đang chặn: `T-600`.
+
 - **U-178** — Chủ quán có được **đổi lựa chọn mặc định** của một nhóm không, ví dụ hết thịt thì nhóm *Nhân* mặc định thành *Chay*, và đổi thì có hiệu lực ngay giữa giờ bán không? (Mở 2026-12-29, Claude, T-593.)
   Mặc định hôm nay chốt ở `master_plan/shop-facts.md` §4.6; nó quyết giá hiện sẵn trên menu khách, và lựa chọn đang là mặc định thì không ẩn được. Claude đề xuất: cho đổi, có lý do, áp dụng từ lượt gọi sau như phụ thu
   (§6.17), và máy nói trước giá mặc định của món nào đổi theo. Ai trả lời: chủ repo hoặc chủ quán. Chặn gì: riêng phần đổi mặc định của `SMN-18`; phần đổi tên lựa chọn làm được ngay.
