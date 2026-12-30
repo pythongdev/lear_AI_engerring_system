@@ -769,6 +769,74 @@ else
 fi
 time_block dev-fixture "$block_started"
 
+# --- 4c. bài học gợi ý (DTN-09) -------------------------------------------------
+block_started=$SECONDS
+# Cùng cách với 4b: một giao dịch rồi rollback, chỉ bỏ BEGIN/COMMIT ngoài cùng của file nạp.
+lesson_body="$(sed '/^BEGIN;$/d; /^COMMIT;$/d' db/seed/bai-hoc-goi-y.sql)"
+if out="$({
+  echo 'BEGIN;'
+  printf '%s\nRESET ROLE;\n' "$lesson_body"
+  cat <<'SQL'
+DO $check$
+DECLARE n bigint; phan text;
+BEGIN
+  SELECT count(*) INTO n FROM training_lesson;
+  IF n <> 27 THEN RAISE EXCEPTION 'bài học gợi ý: cần 27 bài, có %', n; END IF;
+  SELECT string_agg(section_code || '=' || c, ' ' ORDER BY section_code COLLATE "C") INTO phan
+  FROM (SELECT section_code, count(*) AS c FROM training_lesson GROUP BY section_code) x;
+  IF phan <> 'canh=3 chung=5 di_giao=1 don_ban=2 gap_banh=4 quay=6 trang_banh=6' THEN
+    RAISE EXCEPTION 'bài học gợi ý: lệch số bài mỗi phần: %', phan;
+  END IF;
+  IF EXISTS (SELECT 1 FROM training_lesson WHERE youtube_code IS NOT NULL) THEN
+    RAISE EXCEPTION 'bài học gợi ý: có bài mang video mẫu';
+  END IF;
+  IF EXISTS (SELECT 1 FROM training_lesson b JOIN person p ON p.id = b.person_id WHERE NOT p.is_owner) THEN
+    RAISE EXCEPTION 'bài học gợi ý: người viết không phải chủ quán';
+  END IF;
+  -- Repo công khai: ba chỗ công thức phải còn để trống cho chủ quán điền.
+  SELECT count(*) INTO n FROM training_lesson WHERE steps ~ '\(Bạn điền (tỉ lệ|công thức) vào đây\.\)';
+  IF n <> 3 THEN RAISE EXCEPTION 'bài học gợi ý: cần 3 bài để trống công thức, có %', n; END IF;
+END $check$;
+-- Chủ quán sửa một bài, ẩn một bài, rồi chạy lại.
+SELECT set_config('shop.revision_reason', 'db-check: sửa và ẩn bài gợi ý', true);
+UPDATE training_lesson SET name = 'Tên chủ quán đã sửa', steps = 'Bước chủ quán đã sửa'
+WHERE submission_code = 'd7090000-0000-4000-8000-000000000012';
+UPDATE training_lesson SET hidden_at = now(), hidden_by_person_id = person_id
+WHERE submission_code = 'd7090000-0000-4000-8000-000000000005';
+CREATE TEMP TABLE lesson_before ON COMMIT DROP AS SELECT * FROM training_lesson;
+SQL
+  printf '%s\nRESET ROLE;\n' "$lesson_body"
+  cat <<'SQL'
+DO $check$
+BEGIN
+  IF (SELECT count(*) FROM lesson_before WHERE version = 2) <> 2 THEN
+    RAISE EXCEPTION 'bài học gợi ý: phép thử không sửa được đúng hai bài';
+  END IF;
+  IF EXISTS ((TABLE training_lesson EXCEPT TABLE lesson_before)
+             UNION ALL (TABLE lesson_before EXCEPT TABLE training_lesson)) THEN
+    RAISE EXCEPTION 'bài học gợi ý: lượt hai sinh thêm bài, đè bài đã sửa hoặc dựng lại bài đã ẩn';
+  END IF;
+END $check$;
+ROLLBACK;
+SQL
+} | psql_f -f - 2>&1)" && grep -q 'nạp 27 bài, bỏ qua 0 bài' <<<"$out" && grep -q 'nạp 0 bài, bỏ qua 27 bài' <<<"$out"; then
+  echo "PASS bài học gợi ý — 27 bài, chưa có video; lượt hai giữ nguyên bài đã sửa và bài đã ẩn"
+else
+  fail "bài học gợi ý (db/seed/bai-hoc-goi-y.sql)"; printf '%s\n' "$out" | sed 's/^/     /'
+fi
+# Chưa có chủ quán: dừng và nói rõ, không nạp bài nào.
+if out="$({
+  printf '%s\n' 'BEGIN;' "SELECT set_config('shop.actor_person_id', (SELECT min(id)::text FROM person), true), set_config('shop.revision_reason', 'db-check', true);" \
+    'UPDATE person SET is_owner = false WHERE is_owner;' "$lesson_body" 'ROLLBACK;'
+} | psql_f -f - 2>&1)"; then
+  fail "bài học gợi ý — chưa có chủ quán mà vẫn nạp"
+elif grep -q 'bai-hoc-goi-y: chưa có chủ quán' <<<"$out"; then
+  echo "PASS bài học gợi ý — chưa có chủ quán thì dừng và nói rõ"
+else
+  fail "bài học gợi ý — chưa có chủ quán mà báo lỗi khác"; printf '%s\n' "$out" | sed 's/^/     /'
+fi
+time_block lesson-seed "$block_started"
+
 # --- 5. khoá chặn của đường lùi biết kêu (P2-09) ------------------------------
 block_started=$SECONDS
 # Database có dữ liệu mồi: bước rỗng được lùi (luật 2), bước đầu có dữ liệu phải

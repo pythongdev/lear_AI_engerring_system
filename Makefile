@@ -54,7 +54,7 @@ if ! kill -0 "$$be_pid" 2>/dev/null; then wait "$$be_pid"; else wait "$$fe_pid";
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help setup up migrate seed seed-thu seed-ban-thu tai-khoan-dev ma-qr-so-ban psql shell status stop stop-dev dev-stop reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
+.PHONY: help setup up migrate seed seed-thu seed-ban-thu tai-khoan-dev ma-qr-so-ban bai-hoc-goi-y psql shell status stop stop-dev dev-stop reset swagger swagger-stop check-tz dev dev-iphone dev-iphone-serve be fe check-go check-fe dev-files
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -124,6 +124,10 @@ tai-khoan-dev: check-tz check-go ## Tạo tài khoản thử máy dev — tài k
 ma-qr-so-ban: check-tz ## Chỉ máy dev: mã QR của mỗi bàn thành số bàn — mở /ban/<số bàn>
 	docker compose exec -T -e PGTZ=$(SHOP_TZ) db \
 	  psql -X -q -v ON_ERROR_STOP=1 -U shop_owner -d banhcuon < db/seed/ma-qr-so-ban.sql
+
+bai-hoc-goi-y: check-tz ## Nạp 27 bài học gợi ý vào trang Đào tạo — bài đã nạp thì bỏ qua, không đè bài đã sửa hay đã ẩn
+	@docker compose exec -T -e PGTZ=$(SHOP_TZ) db \
+	  psql -X -q -v ON_ERROR_STOP=1 -U shop_owner -d banhcuon < db/seed/bai-hoc-goi-y.sql
 
 psql: check-tz ## Vào psql bên trong container (\q để thoát)
 	$(PSQL)
