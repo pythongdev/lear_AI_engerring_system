@@ -334,21 +334,8 @@ func (s *Service) DocNhom(ctx context.Context, nguoi int64) (out []NhomLuaChon, 
 func (s *Service) ThemLuaChon(ctx context.Context, nguoi, nhom int64, ten string, phuThu int64, moNhom []int64) (out LuaChonMoi, err error) {
 	err = authz.Run(ctx, s.pool, nguoi, ThemLuaChon, func(tx pgx.Tx) error {
 		r := newRepository(tx)
-		if e := khongThay(r.khoaNhom(ctx, nhom), apierr.CodeOptionGroupNotFound); e != nil {
+		if e := r.khoaNhomMo(ctx, nhom, moNhom); e != nil {
 			return e
-		}
-		da := map[int64]bool{}
-		for _, g := range moNhom {
-			if g == nhom || da[g] {
-				return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "enables_option_group_ids"}
-			}
-			da[g] = true
-			if e := r.khoaNhom(ctx, g); e != nil {
-				if errors.Is(e, pgx.ErrNoRows) {
-					return apierr.Error{Code: apierr.CodeInvalidRequest, Field: "enables_option_group_ids"}
-				}
-				return e
-			}
 		}
 		row, e := r.themLuaChon(ctx, nhom, ten, phuThu)
 		if e != nil {

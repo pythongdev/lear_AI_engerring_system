@@ -105,7 +105,12 @@ hàm `record_revision_capture_added_line` ở migration mới nhất sửa nó �
 - A4 — Trên trang, nhóm *Nhân* chỉ còn một câu *có được chọn lượng nhân không*, chọn sẵn *Có*; hai nhóm kia không có ô nào để tích.
 - A5 — Một câu chỉ đọc chạy trên máy dev cho biết đã có nhóm nào lỡ bị khoá kiểu này chưa; có thì ghi vào entry và hỏi chủ repo, không tự sửa dữ liệu. Ax-1, Ax-2.
 
-**Phiên.** L2 · Opus high (tiền, BE rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, BE rồi FE), làm được ngay. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-29, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-29, Claude Code):
+- A1, A2, A3 — `be/internal/menu/smn02_test.go`: chạy trên code cũ thì đỏ (cửa trả 201), trên code mới thì xanh. Có ca kèm một nhóm hợp lệ, bốn người cùng bấm, và hai người thêm chéo nhóm nhau năm lượt không khoá chết nhau (cửa khoá các nhóm theo thứ tự mã).
+- A4 — `topping.tsx` chỉ hỏi về nhóm vốn hiện theo lựa chọn của nhóm đang thêm, nên nhóm *Nhân* có một câu, chọn sẵn *Có*, hai nhóm kia không có ô nào; hai test ở `topping.test.tsx`.
+- A5 — câu chỉ đọc trên database dev: nhóm *Nhân* và *Rau* không có điều kiện nào, *Lượng nhân* có ba điều kiện đều là lựa chọn của *Nhân*. Chưa nhóm nào bị khoá nhầm, không phải sửa dữ liệu.
 
 <a id="smn-03"></a>
 ## SMN-03 — Đổi giá món thì nói rõ combo nào vẫn giá cũ

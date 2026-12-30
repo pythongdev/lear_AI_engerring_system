@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.172.0
+  version: 0.173.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6617,7 +6617,10 @@ paths:
       tags:
         - menu
       summary: Thêm lựa chọn vào nhóm có sẵn; enables_option_group_ids là các nhóm lựa chọn này mở (luật 3 §4.6, T-210)
-      description: Lựa chọn mới không là mặc định. Phụ thu là mức cho MỗI phần nhận nhân, như lựa chọn cũ.
+      description: >-
+        Lựa chọn mới không là mặc định. Phụ thu là mức cho mỗi phần nhận nhân, như lựa chọn cũ. enables_option_group_ids chỉ nhận
+        nhóm vốn đã có điều kiện hiện, như Lượng nhân; nhóm đang luôn hiện, như Nhân, thì trả invalid_request ở trường ấy và không ghi gì,
+        vì thêm điều kiện là mọi món mất phần chọn ấy (ADR-190 điểm 3, SMN-02).
       parameters:
         - name: option_group_id
           in: path

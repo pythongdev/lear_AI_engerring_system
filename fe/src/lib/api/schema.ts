@@ -3585,7 +3585,7 @@ export interface paths {
         put?: never;
         /**
          * Thêm lựa chọn vào nhóm có sẵn; enables_option_group_ids là các nhóm lựa chọn này mở (luật 3 §4.6, T-210)
-         * @description Lựa chọn mới không là mặc định. Phụ thu là mức cho MỗI phần nhận nhân, như lựa chọn cũ.
+         * @description Lựa chọn mới không là mặc định. Phụ thu là mức cho mỗi phần nhận nhân, như lựa chọn cũ. enables_option_group_ids chỉ nhận nhóm vốn đã có điều kiện hiện, như Lượng nhân; nhóm đang luôn hiện, như Nhân, thì trả invalid_request ở trường ấy và không ghi gì, vì thêm điều kiện là mọi món mất phần chọn ấy (ADR-190 điểm 3, SMN-02).
          */
         post: operations["addMenuOption"];
         delete?: never;

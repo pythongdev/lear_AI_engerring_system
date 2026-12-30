@@ -58,12 +58,29 @@ describe("trang topping", () => {
     const f = within(n).getByRole("form", { name: "Thêm lựa chọn vào Nhân" });
     fireEvent.change(within(f).getByLabelText("Tên lựa chọn"), { target: { value: " Thịt + chả " } });
     fireEvent.change(within(f).getByLabelText("Phụ thu mỗi phần nhận nhân (đồng)"), { target: { value: "2000" } });
-    fireEvent.click(within(f).getByLabelText("Lượng nhân"));
+    // SMN-02 A4: đúng một câu hỏi, chọn sẵn Có, không sửa gì là gửi nhóm Lượng nhân.
+    const cau = within(f).getByRole("group", { name: "Khách chọn nhân này thì có được chọn lượng nhân không?" });
+    expect((within(cau).getByLabelText("Có") as HTMLInputElement).checked).toBe(true);
+    expect(within(f).queryAllByRole("checkbox")).toHaveLength(0);
     fireEvent.submit(f);
     await screen.findByText("Đã thêm Thịt + chả vào Nhân.");
     expect(cacGhi(goi)).toEqual([{ method: "POST", path: "/option-groups/1/options",
       body: { name: "Thịt + chả", surcharge_vnd: 2000, enables_option_group_ids: [2] } }]);
     await waitFor(() => expect(soLanDoc(goi)).toBe(2));
+  });
+
+  it("chọn Không thì không mở nhóm nào; nhóm Lượng nhân không có gì để tích (SMN-02)", async () => {
+    const goi = moTrang(() => ({ status: 201, body: { menu_option_id: 9, option_group_id: 1, name: "Chay nấm", surcharge_vnd: 0 } }));
+    const luong = within(await nhom("Lượng nhân")).getByRole("form", { name: "Thêm lựa chọn vào Lượng nhân" });
+    expect(within(luong).queryAllByRole("radio")).toHaveLength(0);
+    expect(within(luong).queryAllByRole("checkbox")).toHaveLength(0);
+    const f = within(await nhom("Nhân")).getByRole("form", { name: "Thêm lựa chọn vào Nhân" });
+    fireEvent.change(within(f).getByLabelText("Tên lựa chọn"), { target: { value: "Chay nấm" } });
+    fireEvent.change(within(f).getByLabelText("Phụ thu mỗi phần nhận nhân (đồng)"), { target: { value: "0" } });
+    fireEvent.click(within(f).getByLabelText("Không"));
+    fireEvent.submit(f);
+    await screen.findByText("Đã thêm Chay nấm vào Nhân.");
+    expect(cacGhi(goi)[0].body).toEqual({ name: "Chay nấm", surcharge_vnd: 0, enables_option_group_ids: [] });
   });
 
   it("trùng tên: lời gắn ô Tên lựa chọn", async () => {

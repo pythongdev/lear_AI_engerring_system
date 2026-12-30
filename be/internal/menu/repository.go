@@ -140,6 +140,36 @@ func (r repository) themDieuKien(ctx context.Context, nhom, luaChon int64) error
 	return r.q.ThemDieuKien(ctx, sqlcgen.ThemDieuKienParams{OptionGroupID: nhom, MenuOptionID: luaChon})
 }
 
+// khoaNhomMo khoá nhóm nhận lựa chọn mới và các nhóm nó mở, theo thứ tự mã để hai lần thêm chéo nhau không khoá chết nhau.
+// Nhóm chưa có điều kiện nào là nhóm luôn hiện: thêm điều kiện vào đó thì mọi món mất phần chọn ấy, nên từ chối (ADR-190 điểm 3).
+func (r repository) khoaNhomMo(ctx context.Context, nhom int64, moNhom []int64) error {
+	xep := append([]int64{nhom}, moNhom...)
+	slices.Sort(xep)
+	if len(slices.Compact(slices.Clone(xep))) != len(xep) {
+		return saiO("enables_option_group_ids")
+	}
+	for _, g := range xep {
+		err := r.khoaNhom(ctx, g)
+		switch {
+		case errors.Is(err, pgx.ErrNoRows) && g != nhom:
+			return saiO("enables_option_group_ids")
+		case err != nil:
+			return khongThay(err, apierr.CodeOptionGroupNotFound)
+		}
+	}
+	if len(moNhom) == 0 {
+		return nil
+	}
+	luonHien, err := r.q.NhomLuonHien(ctx, moNhom)
+	if err != nil {
+		return err
+	}
+	if luonHien {
+		return saiO("enables_option_group_ids")
+	}
+	return nil
+}
+
 func (r repository) datAnLuaChon(ctx context.Context, id int64, an bool) error {
 	_, err := r.q.DatAnLuaChon(ctx, sqlcgen.DatAnLuaChonParams{ID: id, Column2: an})
 	return err

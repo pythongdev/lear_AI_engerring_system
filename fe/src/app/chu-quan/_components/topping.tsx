@@ -1,7 +1,9 @@
 "use client";
 
 // Trang Topping (T-210, master_plan/shop-facts.md §8.9 *QUẢN LÝ TOPPING*): thêm lựa chọn vào nhóm có sẵn — phụ thu là mức
-// cho MỖI phần nhận nhân, máy nhân theo suất — tích nhóm mà lựa chọn mở (như Lượng nhân); ẩn · bật lại có lý do.
+// cho MỖI phần nhận nhân, máy nhân theo suất — ẩn · bật lại có lý do.
+// SMN-02: chỉ hỏi về nhóm vốn hiện theo lựa chọn của nhóm này (Nhân mở Lượng nhân); nhóm luôn hiện không bao giờ bày ra để
+// tích, vì tích vào là mọi món mất phần chọn ấy.
 // Màn không tính giá, không gieo sẵn lựa chọn; mọi con số là chuỗi backend trả.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useState } from "react";
@@ -10,6 +12,7 @@ import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field";
 import { FormMenu, OMenu, chuMenu } from "./form-menu";
 import { tienMenu } from "./du-lieu-danh-muc-combo";
 import { useTopping, useThemLuaChon, useAnLuaChon, loiTopping, oLoiTopping, type NhomTopping, type LuaChonTopping } from "./du-lieu-topping";
@@ -22,24 +25,27 @@ const themSchema = z.object({
 });
 const lyDoSchema = z.object({ reason: chuMenu });
 
-function FormThemLuaChon({ nhom, nhomKhac, bao }: { nhom: NhomTopping; nhomKhac: NhomTopping[]; bao: Bao }) {
+function FormThemLuaChon({ nhom, nhomMo, bao }: { nhom: NhomTopping; nhomMo: NhomTopping[]; bao: Bao }) {
+  const id = useId();
+  const trong = () => ({ name: "", surcharge_vnd: NaN, enables_option_group_ids: nhomMo.map((g) => g.option_group_id) });
   const luu = useThemLuaChon(nhom.option_group_id);
   const form = useForm<{ name: string; surcharge_vnd: number; enables_option_group_ids: number[] }>({
-    resolver: zodResolver(themSchema), defaultValues: { name: "", surcharge_vnd: NaN, enables_option_group_ids: [] } });
+    resolver: zodResolver(themSchema), defaultValues: trong() });
   const mo = useWatch({ control: form.control, name: "enables_option_group_ids" });
   return <FormMenu form={form} ten={`Thêm lựa chọn vào ${nhom.name}`} nut="Thêm lựa chọn" gui={luu.mutateAsync}
     cacO={["name", "surcharge_vnd", "enables_option_group_ids"]} loi={loiTopping} oLoi={oLoiTopping}
-    daLuu={(data) => { form.reset({ name: "", surcharge_vnd: NaN, enables_option_group_ids: [] }); bao(`Đã thêm ${data.name} vào ${nhom.name}.`); }}>
+    daLuu={(data) => { form.reset(trong()); bao(`Đã thêm ${data.name} vào ${nhom.name}.`); }}>
     <OMenu form={form} o="name" nhan="Tên lựa chọn" />
     <OMenu form={form} o="surcharge_vnd" nhan="Phụ thu mỗi phần nhận nhân (đồng)" so />
-    {nhomKhac.length > 0 && <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Lựa chọn này cho chọn thêm</legend>
-      {nhomKhac.map((g) => <label key={g.option_group_id} className="flex items-center gap-2">
-        <input type="checkbox" checked={mo.includes(g.option_group_id)} onChange={(e) => form.setValue("enables_option_group_ids",
-          e.target.checked ? [...mo, g.option_group_id] : mo.filter((x) => x !== g.option_group_id))} />
-        {g.name}
-      </label>)}
-    </fieldset>}
+    {nhomMo.map((g) => <fieldset key={g.option_group_id} className="space-y-2">
+      <legend className="text-sm font-medium">Khách chọn {nhom.name.toLocaleLowerCase("vi-VN")} này thì có được chọn {g.name.toLocaleLowerCase("vi-VN")} không?</legend>
+      <div className="flex gap-6">{([["Có", true], ["Không", false]] as const).map(([chu, co]) => <label key={chu} className="flex min-h-11 items-center gap-2">
+        <input type="radio" name={`${id}-${g.option_group_id}`} checked={mo.includes(g.option_group_id) === co}
+          onChange={() => form.setValue("enables_option_group_ids", co ? [...mo, g.option_group_id] : mo.filter((x) => x !== g.option_group_id))} />
+        {chu}
+      </label>)}</div>
+    </fieldset>)}
+    {form.formState.errors.enables_option_group_ids?.message && <FieldError>{form.formState.errors.enables_option_group_ids.message}</FieldError>}
   </FormMenu>;
 }
 function FormLyDo({ luaChon, an, dong, bao }: { luaChon: LuaChonTopping; an: boolean; dong: () => void; bao: Bao }) {
@@ -77,7 +83,8 @@ function KhoiNhom({ nhom, tatCa, bao }: { nhom: NhomTopping; tatCa: NhomTopping[
     <CardContent className="space-y-4">
       {nhom.options.length === 0 ? <p>Chưa có lựa chọn.</p>
         : <ul>{nhom.options.map((o) => <DongLuaChon key={o.menu_option_id} o={o} moNhom={moNhom(o)} bao={bao} />)}</ul>}
-      <FormThemLuaChon nhom={nhom} nhomKhac={tatCa.filter((g) => g.option_group_id !== nhom.option_group_id)} bao={bao} />
+      <FormThemLuaChon nhom={nhom} nhomMo={tatCa.filter((g) => g.option_group_id !== nhom.option_group_id
+        && nhom.options.some((o) => g.prerequisite_option_ids.includes(o.menu_option_id)))} bao={bao} />
     </CardContent>
   </Card></section>;
 }
