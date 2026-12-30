@@ -274,7 +274,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A3 — hướng dẫn riêng còn nguyên ở `trang-ca-nhan.test.tsx` và test cũ của `be/internal/giaoviec`.
 - Ax-2 — `TestI030_GiaoViecCungLucAnBai`: bài đang được ẩn thì lời giao chờ rồi bị từ chối. Bỏ `FOR SHARE` thì test đỏ.
 - Ax-3 — chạy thật ở 360, 390, 1280 px, sáng và tối: trang Cá nhân không cuộn ngang, không nút nào dưới 44 px; trang Giao việc không cuộn ngang, ô chọn bài 44 px trên điện thoại, hai dòng chữ mới 14 px. Chữ 10–12 px và nút nhỏ còn lại của trang Giao việc có từ trước, việc này không đổi.
-- Duyệt: agent `duyet`, 2026-12-30, *nhập được sau khi sửa số bản*. Đã sửa: hợp đồng `0.172.0`, bước 87, lược đồ 59, test mở đúng bài, test đồng thời, cỡ chữ. Hộp tin cũng mở được bài, vì cùng danh sách việc.
+- Duyệt: agent `duyet`, 2026-12-30, *nhập được sau khi sửa số bản*. Đã sửa: số hợp đồng, bước và lược đồ (sau khi rebase lên SMN-12 là `0.177.0`, bước 89, lược đồ 61), test mở đúng bài, test đồng thời, cỡ chữ. Hộp tin cũng mở được bài, vì cùng danh sách việc. Phần sửa ấy được `duyet` đọc lại cùng ngày: *nhập được*. Hộp tin chạy thật ở 360, 390 (sáng, tối) và 1280 px: nút 44 px, không cuộn ngang, Escape chỉ đóng ngăn bài.
 
 <a id="dtn-09"></a>
 ## DTN-09 — 27 bài gợi ý vào máy
@@ -285,7 +285,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 
 **Được sửa:** một script nạp chạy tay ở `db/seed/`, test của nó. **Không đụng:** migration; không tự chạy trên database thật.
 
-**Chưa rõ:** chủ repo phải rà 27 bài trước: bài nào giữ, bỏ, sửa câu nào. Tỉ lệ bột, canh, nước chấm để trống cho chủ quán tự điền, và **không** ghi vào repo vì repo công khai.
+**Đã duyệt (2026-12-30, chủ repo):** *"giữ hết 27 bài"* — nạp đủ 27 bài của `BAI0`, không bỏ, không sửa câu nào. Tỉ lệ bột, canh, nước chấm để trống cho chủ quán tự điền, và **không** ghi vào repo vì repo công khai.
 
 **Acceptance** (viết 2026-12-29, trước khi sửa):
 - A1 — Danh sách chủ repo đã duyệt vào entry này. Script chạy lần hai không sinh bài trùng, không đè bài chủ quán đã sửa.

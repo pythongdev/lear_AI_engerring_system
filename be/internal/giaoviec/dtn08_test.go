@@ -151,6 +151,10 @@ func TestI030_GiaoViecCungLucAnBai(t *testing.T) {
 			t.Fatalf("giao việc không chờ lần ẩn đang dở: %d %v", r.status, r.body)
 		default:
 		}
+		// Danh sách kết nối bị chụp lại ở lần đọc đầu của giao dịch: xoá bản chụp để thấy cả kết nối mở sau.
+		if _, err := tx.Exec(k.ctx, `SELECT pg_stat_clear_snapshot()`); err != nil {
+			t.Fatal(err)
+		}
 		if err := tx.QueryRow(k.ctx, `SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY (pg_blocking_pids(pid)))`).Scan(&cho); err != nil {
 			t.Fatal(err)
 		}
