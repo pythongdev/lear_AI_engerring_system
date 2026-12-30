@@ -200,6 +200,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `GET /owner-periods/operations` | `chu_quan` | ADR-186 điểm 5; TKY-11; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/fixes` | `chu_quan` | ADR-186 điểm 7; TKY-13; chỉ đọc, `authz.Read` với `authz.NeedOwner`; không mang tên người |
 | `GET /owner-periods/expansion` | `chu_quan` | ADR-186 điểm 6, 7; TKY-15; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc mức mỗi giờ, chỉ trả mức cao nhất, không tên người |
+| `GET /price-changes` | `chu_quan` | ADR-190 điểm 10; SMN-16; chỉ đọc, `authz.Read` với `authz.NeedOwner`; mang tên người đổi giá và lý do |
 | `GET /owner-periods/people` | `chu_quan` | ADR-187 điểm 8; TKY-22; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc giờ công, tiền công, đánh giá, việc giao, chỉ trả con số, không tên, không mã người |
 | `GET /owner-periods/accounting` | `chu_quan` | ADR-187 điểm 3, 5, 9; TKY-24; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc hoá đơn, sổ két, tiền chi và các khoản còn nợ, không trả tên ai |
 | `GET /owner-periods/finance` | `chu_quan` | ADR-187 điểm 1, 2; TKY-23; chỉ đọc, `authz.Read` với `authz.NeedOwner`; đọc lãi, tiền thu và tiền chi của kỳ |

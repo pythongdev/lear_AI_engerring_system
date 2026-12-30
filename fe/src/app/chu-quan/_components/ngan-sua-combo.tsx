@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
+import { CacLanDoiGia } from "./cac-lan-doi-gia";
 import { ChonMonCombo, type Suat } from "./chon-mon-combo";
 import type { Combo } from "./danh-sach-combo";
 import { loiMenu, oLoiMenu, useAnCombo, useCapNhatCombo, useHienCombo, useDatPhuThuCombo, type GoiYMuc } from "./du-lieu-danh-muc-combo";
@@ -113,6 +114,7 @@ export function NganSuaCombo({ c, mon, nhom, loiNhom, goiY, anhVersion, vuaHien 
     <section aria-label="Ảnh combo" className={khoi} {...vung("anh")}><h3 className="text-xl font-semibold">Ảnh combo</h3>{phan("anh").daLuu && <p role="status" className="font-medium text-success">Đã lưu</p>}
       <AnhSanPham ten={c.name} imageUrl={c.image_url} anhVersion={anhVersion} combo className="aspect-video w-full" chuAnh="text-sm" />
       <FormAnhCombo c={c} daLuu={phan("anh").luuXong} /></section>
+    <CacLanDoiGia loai="combo" id={c.menu_combo_id} />
   </div></NganDay>{giu.hoi}</>;
 }
 

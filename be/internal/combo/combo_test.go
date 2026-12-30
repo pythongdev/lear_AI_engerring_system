@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"banhcuon/be/internal/combo"
+	"banhcuon/be/internal/gia"
 	"banhcuon/be/internal/middleware"
 	"banhcuon/be/internal/ngayban"
 	"banhcuon/be/internal/platform/postgres"
@@ -118,6 +119,7 @@ func dung(t *testing.T) khung {
 	r.HandleMethodNotAllowed = true
 	r.Use(middleware.GanNguoi(taikhoan.NewAuthenticator(pool)))
 	combo.Routes(r, combo.NewService(pool))
+	gia.Routes(r, gia.NewService(pool))
 	srv := httptest.NewServer(r)
 	t.Cleanup(srv.Close)
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
+import { CacLanDoiGia } from "./cac-lan-doi-gia";
 import { KeoTheoGiaGoc, useHoiLaiGia } from "./doi-gia-keo-theo";
 import { canDocLaiGia, loiMenuGia, tienGia, useDocLaiMenuGia, useLenhGia } from "./du-lieu-menu-gia";
 import type { Mon } from "./du-lieu-san-pham";
@@ -46,5 +47,6 @@ export function NganDoiGia({ ten, mon, loiMon, dong, bao }: { ten: string; mon?:
         <input type="radio" className="size-5 accent-brand" name="thanh-phan" checked={tp === x} onChange={() => giu.thu(() => setChon(x.menu_component_id))} />
         <span>{x.quantity} {x.component_name}, đang {tienGia(x.base_price_vnd)} một phần</span></label>)}</fieldset>}
     {tp && <div {...giu.vung}><DoiGia key={tp.menu_component_id} tp={tp} giu={giu} bao={bao} dong={dong} /></div>}
+    {tp && <CacLanDoiGia key={`lan-${tp.menu_component_id}`} loai="component" id={tp.menu_component_id} />}
   </div></NganDay>{giu.hoi}</>;
 }

@@ -501,7 +501,12 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A4 — Đo thời gian đọc với bảng vết cỡ một năm dữ liệu, ghi số vào entry.
 - A5 — Chủ repo đổi một giá, mở lại ngăn thấy đúng lần vừa đổi. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-10, SMN-11. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-10, SMN-11. Người khác duyệt. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1, A2, A3 — `TestI018_LichSuGia`: giá cũ, giá mới, lý do, người, lúc đổi, mới nhất trước; lưu vừa đổi tên vừa đổi giá thì có, chỉ đổi tên thì không; trang sau không sót, không lặp; người thường nhận `owner_only`, thứ không có nhận 404. Ba test FE ở `menu-gia.test.tsx`: *Xem thêm*, chưa đổi lần nào, đọc hỏng thì form đổi giá vẫn dùng được.
+- A4 — bảng vết 1.009.000 dòng, 1,2 GB, trong đó 3.000 dòng mỗi loại giá: mười lần đọc liền mất 1 tới 4 ms (lần đầu 18 ms, đĩa chưa ấm). Không thêm chỉ mục.
+- A5, Ax-3 — đi thật: đổi giá Giò rồi mở lại ngăn, dòng đầu đúng là lần vừa đổi. Hai ngăn ở 320, 390 (sáng, tối), 1360 px không vi phạm. Chủ repo chưa bấm thử.
 
 <a id="smn-17"></a>
 ## SMN-17 — Gỡ được thứ gắn nhầm vào món

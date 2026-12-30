@@ -6,18 +6,20 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 
 	"banhcuon/be/internal/apierr"
 	"banhcuon/be/internal/middleware"
 	"github.com/gin-gonic/gin"
 )
 
-// Routes đăng ký hai đường đọc không cần danh tính và một đường chỉ chủ quán; mỗi yêu cầu đọc trong một giao dịch.
+// Routes đăng ký hai đường đọc không cần danh tính và hai đường chỉ chủ quán; mỗi yêu cầu đọc trong một giao dịch.
 func Routes(r *gin.Engine, svc *Service) {
 	h := handler{svc: svc}
 	r.POST("/price-quotes", h.tinhThu)
 	r.GET("/menu", h.docMenu)
 	r.GET("/menu-drafts", h.docChuaBan)
+	r.GET("/price-changes", h.lichSu)
 }
 
 type handler struct{ svc *Service }
@@ -57,6 +59,40 @@ func (h handler) docMenu(c *gin.Context) {
 func (h handler) docChuaBan(c *gin.Context) {
 	nguoi, _ := middleware.Nguoi(c)
 	out, err := h.svc.DocChuaBan(c.Request.Context(), nguoi)
+	if err != nil {
+		writeErr(c.Writer, err)
+		return
+	}
+	writeJSON(c.Writer, out)
+}
+
+func (h handler) lichSu(c *gin.Context) {
+	loai := c.Query("kind")
+	if _, ok := thuCoGia[loai]; !ok {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "kind"})
+		return
+	}
+	var id, truoc int64
+	toiDa := int64(10)
+	for _, p := range []struct {
+		ten     string
+		dich    *int64
+		lon     int64
+		batBuoc bool
+	}{{"target_id", &id, 1<<63 - 1, true}, {"before_id", &truoc, 1<<63 - 1, false}, {"limit", &toiDa, 50, false}} {
+		raw, co := c.GetQuery(p.ten)
+		if !co && !p.batBuoc {
+			continue
+		}
+		v, e := strconv.ParseInt(raw, 10, 64)
+		if e != nil || v < 1 || v > p.lon {
+			apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: p.ten})
+			return
+		}
+		*p.dich = v
+	}
+	nguoi, _ := middleware.Nguoi(c)
+	out, err := h.svc.LichSu(c.Request.Context(), nguoi, loai, id, truoc, int32(toiDa))
 	if err != nil {
 		writeErr(c.Writer, err)
 		return

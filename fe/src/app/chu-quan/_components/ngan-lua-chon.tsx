@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useGiuPhanDangGhi, useNutLuiDong } from "@/components/shared/giu-phan-dang-ghi";
 import { NganDay } from "@/components/shared/ngan-day";
+import { CacLanDoiGia } from "./cac-lan-doi-gia";
 import type { ApiFailure } from "@/lib/api/client";
 import { KeoTheoPhuThu, useHoiLaiGia } from "./doi-gia-keo-theo";
 import { useCombo } from "./du-lieu-danh-muc-combo";
@@ -49,6 +50,7 @@ export function NganLuaChon({ o, nhom, tinhTien, dong, bao }: { o: LuaChonToppin
     {dangHien && (o.is_default ? <p className="text-muted-foreground">Đang là mặc định nên không ẩn được.</p>
       : mo === "muc" && <div className="flex items-center justify-between gap-3 border-t pt-3"><p className="font-medium">Hết hàng, hay không bán nữa?</p>
         <Button variant="outline" className="min-h-11 text-destructive" aria-label={`Ẩn ${o.name}`} onClick={() => giu.thu(() => setMo("an"))}>Ẩn</Button></div>)}
+    {mo === "muc" && <CacLanDoiGia loai="option" id={o.menu_option_id} />}
   </div></NganDay>{giu.hoi}</>;
 }
 

@@ -3655,6 +3655,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/price-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Các lần đổi giá gốc, phụ thu hay giá combo của đúng một thứ, mới nhất trước.
+         * @description Lớp chu_quan, vì có tên người và lý do. Đọc thẳng vết, không có sổ riêng. Lần sửa không đổi giá, như đổi tên hay đổi ảnh, không có mặt. kind quyết target_id là thành phần (giá gốc), lựa chọn (phụ thu món lẻ) hay combo (giá combo). before_id loại trừ; next_before_id là id cuối trang nếu còn lần cũ hơn, null khi hết. Kiểm hình trước quyền, sai trả 400 kèm field. Không có thứ ấy trả 404 theo kind là menu_component_not_found, menu_option_not_found hay menu_combo_not_found (SMN-16, ADR-190 điểm 10).
+         */
+        get: operations["listPriceChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/price-quotes": {
         parameters: {
             query?: never;
@@ -8825,6 +8845,25 @@ export interface components {
             menu_item_id: number;
             /** @description Theo nhóm rồi lựa chọn; mức cho một suất của món. */
             surcharges: components["schemas"]["MenuComboSurcharge"][];
+        };
+        /** @enum {string} */
+        PriceChangeKind: "component" | "option" | "combo";
+        PriceChange: {
+            /** Format: int64 */
+            price_change_id: number;
+            /** Format: int64 */
+            from_vnd: number;
+            /** Format: int64 */
+            to_vnd: number;
+            reason: string;
+            person_name: string;
+            /** Format: date-time */
+            changed_at: string;
+        };
+        PriceChangeList: {
+            changes: components["schemas"]["PriceChange"][];
+            /** Format: int64 */
+            next_before_id: number | null;
         };
         MenuComboPriceReviewList: {
             reviews: components["schemas"]["MenuComboPriceReview"][];
@@ -18395,6 +18434,40 @@ export interface operations {
             };
         };
     };
+    listPriceChanges: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["PriceChangeKind"];
+                target_id: number;
+                before_id?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChangeList"];
+                };
+            };
+            /** @description Lời từ chối theo ErrorCode và x-http-status. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     quotePrices: {
         parameters: {
             query?: never;
@@ -22246,6 +22319,7 @@ export const serviceBoardSessionService_groupValues: ReadonlyArray<FlattenedDeep
 export const overviewUnavailableReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewUnavailable"]["reason"]> = ["daily_minimum_missing", "workers_present_missing"];
 export const overviewPortionGroupValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OverviewPortion"]["group"]> = ["in_store", "online"];
 export const stationCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StationCode"]> = ["quay", "trang_banh", "gap_banh", "canh", "don_ban"];
+export const priceChangeKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PriceChangeKind"]> = ["component", "option", "combo"];
 export const menuComboPriceReviewReasonKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MenuComboPriceReviewReason"]["kind"]> = ["unhidden", "component_price", "component_quantity", "option_surcharge"];
 export const assignedTaskGuideKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AssignedTaskGuide"]["kind"]> = ["text", "image", "video"];
 export const trainingLessonStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TrainingLessonStatus"]> = ["passed", "needs_coaching", "viewed", "not_started"];

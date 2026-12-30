@@ -113,3 +113,11 @@ func (r repository) docDanhMucMenu(ctx context.Context, items []monMenu) ([]danh
 	}
 	return categories, nil
 }
+
+func (r repository) coThuCoGia(ctx context.Context, bang string, id int64) (bool, error) {
+	return r.q.CoThuCoGia(ctx, sqlcgen.CoThuCoGiaParams{Column1: bang, Column2: id})
+}
+
+func (r repository) lichSuGia(ctx context.Context, bang, cot string, id, truoc int64, toiDa int32) ([]sqlcgen.LichSuGiaRow, error) {
+	return r.q.LichSuGia(ctx, sqlcgen.LichSuGiaParams{Column1: bang, Column2: cot, Column3: id, Column4: truoc, Column5: toiDa})
+}

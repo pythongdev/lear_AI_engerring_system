@@ -81,6 +81,7 @@ function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: (g: GoiDen) => TraLo
     }
     if (g.method === "GET" && g.path === "/menu-categories") return { status: 200, body: mauMon };
     if (g.path === "/menu-combos/price-reviews") return { status: 200, body: { reviews: tl.nhac ?? [] } };
+    if (g.path === "/price-changes") return { status: 200, body: { changes: [], next_before_id: null } };
     if (g.method === "GET" && g.path === "/menu-combos/surcharge-suggestions") return tl.goiY ? tl.goiY() : { status: 200, body: mauGoiY };
     if (g.method === "GET" && g.path === "/menu") return tl.menu ? tl.menu() : { status: 200, body: mauMenu };
     if (g.method === "POST" && g.path === "/price-quotes") return { status: 200, body: { lines: [], total_vnd: 41000 } };
@@ -436,6 +437,7 @@ describe("SMN-10 — Sửa combo báo trước", () => {
       if (g.path === "/menu-combos") return { status: 200, body: { combos: [haiMon] } };
       if (g.path === "/menu-categories") return { status: 200, body: mauMon };
       if (g.path === "/menu-combos/price-reviews") return { status: 200, body: { reviews: [] } };
+      if (g.path === "/price-changes") return { status: 200, body: { changes: [], next_before_id: null } };
       if (g.path === "/menu-combos/surcharge-suggestions") return goiY;
       if (g.path === "/order-intake/status") return { status: 200, body: { accepting_orders: gio() === "trong", reason: LY_DO[gio()], read_at: "2026-12-30T01:00:00Z", delivery_deferred: false } };
       return { status: 200, body: g.path === "/option-groups" ? nhom : mauMenu };
@@ -640,6 +642,7 @@ describe("SMN-09 — giá theo nhân", () => {
       if (g.path === "/menu") return { status: 200, body: menuCombo };
       if (g.path === "/price-quotes") return gia;
       if (g.path === "/menu-combos/price-reviews") return { status: 200, body: { reviews: [] } };
+      if (g.path === "/price-changes") return { status: 200, body: { changes: [], next_before_id: null } };
       return { status: 200, body: g.path === "/option-groups" ? { option_groups: [] } : mauGoiY };
     });
   }
@@ -697,6 +700,7 @@ describe("T-315 — sửa combo và ảnh", () => {
       if (g.path === "/menu-combos") return { status: 200, body: mauCombo };
       if (g.path === "/menu-categories") return { status: 200, body: mauMon };
       if (g.path === "/menu-combos/price-reviews") return { status: 200, body: { reviews: [] } };
+      if (g.path === "/price-changes") return { status: 200, body: { changes: [], next_before_id: null } };
       if (g.path === "/menu-combos/surcharge-suggestions") return { status: 200, body: mauGoiY };
       if (g.path === "/menu") return { status: 200, body: mauMenu };
       if (g.path === "/order-intake/status") return { status: 200, body: { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } };
@@ -759,6 +763,7 @@ describe("T-315 — sửa combo và ảnh", () => {
       if (path === "/menu-combos") return Response.json({ combos: [{ ...mauCombo.combos[0], image_url: daTai ? "/menu-combos/5/image" : null }] });
       if (path === "/menu-categories") return Response.json(mauMon);
       if (path === "/menu-combos/price-reviews") return Response.json({ reviews: [] });
+      if (path === "/price-changes") return Response.json({ changes: [], next_before_id: null });
       if (path === "/menu-combos/surcharge-suggestions") return Response.json(mauGoiY);
       if (path === "/menu") return Response.json(mauMenu);
       return Response.json({ option_groups: [] });

@@ -49,6 +49,7 @@ function moTrang(ghi?: (g: GoiDen) => TraLoi, hongDoc: string[] = []) {
     if (g.method === "GET" && g.path === "/option-groups") return { status: 200, body: mau };
     if (g.method === "GET" && g.path === "/menu-categories") return { status: 200, body: sanPham };
     if (g.method === "GET" && g.path === "/menu-combos") return { status: 200, body: combos };
+    if (g.path === "/price-changes") return { status: 200, body: { changes: [], next_before_id: null } };
     if (g.method !== "GET" && ghi) return ghi(g);
     return { status: 599, body: { code: "khong_co_trong_hop_dong" } };
   });

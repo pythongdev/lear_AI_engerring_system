@@ -11425,6 +11425,7 @@ thu 0đ mà mức chỉ sửa được ngoài giờ bán. Đổi giá gốc khô
    **Thêm khi thi công (Claude suy ra, 2026-12-30, `SMN-15`):** *Hoàn tác* trỏ vào đúng lần giữ giá, chỉ lần sau cùng còn hiệu lực, và so lại với lần quyết trước đó. *Giữ giá cũ* gửi kèm dấu của danh sách lý do đang thấy; danh sách
    đã khác thì từ chối, nên hai người cùng bấm không ra hai kết quả trái nhau. Bấm *Bắt đầu bán* cũng là một lần quyết giá. Tám giây là của màn hình; máy chủ không đếm giờ.
 10. **Lịch sử giá đọc thẳng `record_revision`**, một cửa đọc cho giá gốc, phụ thu và giá combo, chỉ chủ quán. (`SMN-16`)
+    **Thêm khi thi công (Claude, 2026-12-30, `SMN-16`):** không thêm chỉ mục. Với 1 triệu vết (1,2 GB), các chỉ mục theo bảng đang có của `record_revision` đủ đọc trong 1–4 ms; chỉ trả lần sửa có đổi giá.
 11. **Gỡ thành phần hay nhóm lựa chọn là đặt mốc rút**, như món rút khỏi combo (**ADR-142**), không xoá (QD-50). Mọi chỗ đọc suất đọc theo mốc. Trạm gắn nhầm vào thành phần
     cũng rút bằng mốc: trạm thừa sinh việc không ai làm, và món đã bưng không được tính tiền tới khi có người bấm xong việc ấy *(sau duyệt, 2026-12-30)*. (`SMN-17`)
 12. **Đổi tên lựa chọn** như đổi tên món. **Đổi lựa chọn mặc định** chờ **U-178**. (`SMN-18`)

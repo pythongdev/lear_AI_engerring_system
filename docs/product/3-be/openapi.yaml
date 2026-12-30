@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.181.0
+  version: 0.182.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -6546,6 +6546,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Menu'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /price-changes:
+    get:
+      operationId: listPriceChanges
+      tags:
+        - gia
+      summary: Các lần đổi giá gốc, phụ thu hay giá combo của đúng một thứ, mới nhất trước.
+      description: Lớp chu_quan, vì có tên người và lý do. Đọc thẳng vết, không có sổ riêng. Lần sửa không đổi giá, như đổi tên hay đổi ảnh, không có mặt. kind quyết target_id là thành phần (giá gốc), lựa chọn (phụ thu món lẻ) hay combo (giá combo). before_id loại trừ; next_before_id là id cuối trang nếu còn lần cũ hơn, null khi hết. Kiểm hình trước quyền, sai trả 400 kèm field. Không có thứ ấy trả 404 theo kind là menu_component_not_found, menu_option_not_found hay menu_combo_not_found (SMN-16, ADR-190 điểm 10).
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/PriceChangeKind'
+        - name: target_id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: before_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Thành công.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceChangeList'
         default:
           description: Lời từ chối theo ErrorCode và x-http-status.
           content:
@@ -15586,6 +15632,40 @@ components:
           description: Theo nhóm rồi lựa chọn; mức cho một suất của món.
           items:
             $ref: '#/components/schemas/MenuComboSurcharge'
+    PriceChangeKind:
+      type: string
+      enum: [component, option, combo]
+    PriceChange:
+      type: object
+      required: [price_change_id, from_vnd, to_vnd, reason, person_name, changed_at]
+      properties:
+        price_change_id:
+          type: integer
+          format: int64
+        from_vnd:
+          type: integer
+          format: int64
+        to_vnd:
+          type: integer
+          format: int64
+        reason:
+          type: string
+        person_name:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+    PriceChangeList:
+      type: object
+      required: [changes, next_before_id]
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceChange'
+        next_before_id:
+          type: [integer, 'null']
+          format: int64
     MenuComboPriceReviewList:
       type: object
       required: [reviews]

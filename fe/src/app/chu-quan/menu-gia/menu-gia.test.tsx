@@ -41,12 +41,12 @@ type TraLoi = { status: number; body?: unknown };
 // Số cố ý không suy được từ nhau: màn phải bày đúng số này.
 const GIA_COMBO = [25100, 21200, 29300, 33400, 37500];
 const khongCo: Menu = { categories: [], items: [], combos: [] };
-function moTrang(x: { menu?: Menu; chuaBan?: Menu; gia?: TraLoi; ghi?: (g: GoiDen) => TraLoi; doc?: (g: GoiDen) => TraLoi | undefined } = {}) {
-  return voiBackend(<Page />, (g) => {
-    const rieng = x.doc?.(g); if (rieng) return rieng;
+function moTrang(x: { menu?: Menu; chuaBan?: Menu; gia?: TraLoi; ghi?: (g: GoiDen) => TraLoi; doc?: (g: GoiDen, query: URLSearchParams) => TraLoi | undefined } = {}) {
+  return voiBackend(<Page />, (g, query) => {
+    const rieng = x.doc?.(g, query); if (rieng) return rieng;
     if (g.path === "/price-quotes") return x.gia ?? { status: 200, body: { total_vnd: 0, lines: (g.body as { lines: unknown[] }).lines.map((_, i) => ({ line_total_vnd: GIA_COMBO[i] })) } };
     if (g.method !== "GET") return x.ghi ? x.ghi(g) : { status: 599, body: { code: "x" } };
-    const body = { "/menu": x.menu ?? menuMau, "/menu-drafts": x.chuaBan ?? khongCo, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] }, "/menu-combos/price-reviews": { reviews: [] },
+    const body = { "/menu": x.menu ?? menuMau, "/menu-drafts": x.chuaBan ?? khongCo, "/menu-categories": danhMucMau, "/menu-combos": comboMau, "/option-groups": nhomMau, "/menu-combos/surcharge-suggestions": { items: [] }, "/menu-combos/price-reviews": { reviews: [] }, "/price-changes": { changes: [], next_before_id: null },
       "/order-intake/status": { accepting_orders: false, reason: "outside_selling_hours", read_at: "2026-12-30T06:00:00Z", delivery_deferred: false } }[g.path];
     return body ? { status: 200, body } : { status: 599, body: { code: "x" } };
   });
@@ -285,5 +285,45 @@ describe("Combo cần xem lại giá (SMN-15)", () => {
     const k = await khoi();
     await waitFor(() => expect(nut(k, "Sửa sau 11:00 Suất giò").disabled).toBe(true));
     expect(nut(k, "Giữ giá cũ Suất giò").disabled).toBe(false);
+  });
+});
+
+describe("Menu & giá — các lần đổi trước (SMN-16)", () => {
+  const lan = (price_change_id: number, from_vnd: number, to_vnd: number, reason: string) => ({ price_change_id, from_vnd, to_vnd, reason, person_name: "Bà Thanh", changed_at: "2026-12-30T01:05:00Z" });
+  const phan = async () => within(await within(await screen.findByRole("dialog")).findByRole("region", { name: "Các lần đổi trước" }));
+  it("bày giá cũ, giá mới, lý do, người, giờ Việt Nam; Xem thêm nối trang sau, hết thì mất nút (A1)", async () => {
+    const hoi: string[] = [];
+    moTrang({ doc: (g, query) => {
+      if (g.path !== "/price-changes") return undefined;
+      hoi.push(query.toString());
+      return { status: 200, body: query.get("before_id") === "8" ? { changes: [lan(5, 2000, 2500, "Mở quán")], next_before_id: null }
+        : { changes: [lan(9, 2700, 3000, "Bột lên giá"), lan(8, 2500, 2700, "Gạo lên")], next_before_id: 8 } };
+    } });
+    await moMon("Bánh cuốn");
+    const p = await phan();
+    expect((await p.findAllByRole("listitem")).map((x) => x.textContent)).toEqual(["2.700đ thành 3.000đBột lên giá30/12/2026, 08:05, Bà Thanh", "2.500đ thành 2.700đGạo lên30/12/2026, 08:05, Bà Thanh"]);
+    fireEvent.click(p.getByRole("button", { name: "Xem thêm" }));
+    await waitFor(() => expect(p.getAllByRole("listitem")).toHaveLength(3));
+    expect(p.queryByRole("button")).toBeNull();
+    expect(hoi).toEqual(["kind=component&target_id=101", "kind=component&target_id=101&before_id=8"]);
+  });
+  it("chưa đổi lần nào thì nói vậy; đọc hỏng thì nói và cho đọc lại, form đổi giá vẫn dùng được (A3)", async () => {
+    let hong = true;
+    moTrang({ doc: (g) => hong && g.path === "/price-changes" ? { status: 500, body: { code: "internal_error" } } : undefined });
+    const f = await moMon("Bánh cuốn"), p = await phan();
+    expect(await p.findByText("Chưa đọc được các lần đổi trước.")).toBeTruthy();
+    expect(within(f).getByRole("form")).toBeTruthy();
+    hong = false; fireEvent.click(p.getByRole("button", { name: "Đọc lại" }));
+    expect(await p.findByText("Chưa đổi giá lần nào.")).toBeTruthy();
+  });
+  it("đổi giá xong mở lại ngăn thì thấy lần vừa đổi, không phải bản cũ (A5)", async () => {
+    let daGhi = false;
+    moTrang({ ghi: () => { daGhi = true; return { status: 200, body: {} }; }, doc: (g) => g.path !== "/price-changes" ? undefined : { status: 200, body: { changes: daGhi ? [lan(9, 3000, 3500, "x")] : [], next_before_id: null } } });
+    const f = within(await moMon("Bánh cuốn")).getByRole("form");
+    expect(await (await phan()).findByText("Chưa đổi giá lần nào.")).toBeTruthy();
+    go(f, /^Giá gốc/, "3500"); go(f, "Lý do", "x"); fireEvent.submit(f);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await moMon("Bánh cuốn");
+    expect(await (await phan()).findByText("3.000đ thành 3.500đ")).toBeTruthy();
   });
 });
