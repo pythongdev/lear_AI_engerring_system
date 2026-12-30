@@ -236,6 +236,17 @@ BEGIN
     RAISE NOTICE 'I-030 bị từ chối (người ẩn không phải người của quán): %', SQLERRM;
   END;
 
+  -- DTN-08 (ADR-189 điểm 8): việc chỉ trỏ được tới bài có thật; vai ghi đổi được bài và mỗi lần đổi có vết.
+  BEGIN
+    UPDATE assigned_task SET training_lesson_id = 0 WHERE id = v2;
+    RAISE EXCEPTION 'I-030: database KHÔNG từ chối việc trỏ tới bài không có';
+  EXCEPTION WHEN foreign_key_violation THEN
+    RAISE NOTICE 'I-030 bị từ chối (việc trỏ tới bài không có): %', SQLERRM;
+  END;
+  IF NOT has_column_privilege('shop_app', 'assigned_task', 'training_lesson_id', 'UPDATE') THEN
+    RAISE EXCEPTION 'I-030: vai ghi không đổi được bài của việc';
+  END IF;
+
   -- Tầng 3, nói thẳng: database KHÔNG xét người tạo hay người bấm có phải chủ quán hoặc POS không —
   -- cửa ghi của backend xét (ADR-105 điểm 1), tập đối chiếu của I-030 bắt. Hai dòng dưới được nhận.
   PERFORM set_config('shop.actor_person_id', a::text, true);

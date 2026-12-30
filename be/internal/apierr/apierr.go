@@ -634,6 +634,7 @@ var constraintCodes = map[string]Code{
 	"training_record_training_lesson_fkey":            CodeTrainingLessonNotFound,
 	"training_section_choice_section_code_check":      CodeInvalidRequest,
 	"assigned_task_assignee_person_fkey":              CodePersonNotFound,
+	"assigned_task_training_lesson_fkey":              CodeTrainingLessonNotFound,
 	"assigned_task_mark_assigned_task_fkey":           CodeAssignedTaskNotFound,
 	"supply_item_reminder_ratio_range_check":          CodeInvalidRequest,
 	"supply_item_target_days_positive_check":          CodeInvalidRequest,

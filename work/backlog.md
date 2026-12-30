@@ -102,7 +102,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-19 **Khách phải thêm từng món yêu thích, không lưu được cả bữa** — L1 · Sonnet high (FE), làm được ngay, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-19)
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
 - [ ] VDB-21 **Bàn bỏ quên không ai nhớ khách thì chưa có cách đóng** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), chờ **U-170**, tách từ VDB-10 ngày 2026-12-30 · [mô tả](backlog-vong-doi-ban.md#vdb-21)
-- [ ] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
 - [ ] DTN-09 **Kho bài học trống lúc mới mở** — L1 · Sonnet medium, sau DTN-03 và lúc chủ repo rà xong 27 bài gợi ý, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-09)
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [ ] SMN-13 **Ẩn nhầm combo hay danh mục thì phải làm lại từ đầu** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau SMN-07, SMN-10, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-13)
@@ -244,6 +243,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-449 **Vận hành chưa có nút Gấp, nhãn Gấp, Khách tới — làm gấp, ô đổi giờ hẹn** — L1 · Sonnet high, Claude, sau T-447 · T-448 · T-468 (ADR-158) · [chi tiết](#t-449); **xong 2026-12-25**: nhóm *Đơn đang làm* trong *Việc tiếp theo*
 - [ ] DTN-03 **Trang Đào tạo không cho biết quán cần dạy gì** — L1 · Sonnet high (FE), sau DTN-01, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-03); đã nhập 2026-12-29, chờ chủ repo mở thử (A5)
 - [x] DTN-04 **Chủ quán chưa thấy hôm nay nên kèm ai, ai thay được ai** — L1 · Sonnet high (FE), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-04); **xong 2026-12-29**
+- [ ] DTN-08 **Giao việc phải viết lại cách làm đã có trong bài** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau DTN-05, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-08)
 - [ ] DTN-06 **Hồ sơ không nói người này còn phải học gì** — L1 · Opus high (FE), sau DTN-04, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-06); đã nhập 2026-12-30, chờ chủ repo mở thử (A5)
 - [x] DTN-05 **Người làm chưa tự xem được bài học của mình** — L2 · Opus high (FE, quyền xem), sau DTN-02, DTN-03, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-05); **xong 2026-12-30**
 - [x] DTN-07 **Trang Nhân viên chỉ có dòng chữ** — L1 · Sonnet high (FE), sau DTN-06, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-07); **xong 2026-12-30**

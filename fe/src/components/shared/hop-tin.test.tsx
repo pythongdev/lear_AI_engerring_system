@@ -88,7 +88,7 @@ function tin(id: number, p: Partial<Tin> = {}): Tin {
 }
 const viec = (p: Partial<Viec> = {}): Viec => ({
   assigned_task_id: 11, content: "Lau tủ kính", due_at: "2026-11-04T10:30:00+07:00", created_at: "2026-11-04T08:00:00+07:00",
-  assigned_by_name: "Chủ", done: false, guides: [{ body: "Dùng khăn khô" }], ...p,
+  assigned_by_name: "Chủ", done: false, guides: [{ body: "Dùng khăn khô" }], training_lesson: null, ...p,
 });
 const trang = (messages: Tin[]) => ({
   messages, next_before_id: null, read_at: "2026-11-04T10:05:00+07:00", poll_interval_seconds: 20,

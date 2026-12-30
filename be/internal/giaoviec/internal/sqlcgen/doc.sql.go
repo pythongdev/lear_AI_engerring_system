@@ -15,6 +15,7 @@ const doc = `-- name: Doc :many
 SELECT t.id, t.content, t.assignee_person_id, a.display_name AS assignee_name,
  t.person_id, p.display_name AS person_name, t.created_at, t.due_at,
  t.hidden_at, t.hidden_by_person_id, h.display_name AS hidden_by_name,
+ t.training_lesson_id, b.name AS training_lesson_name, b.hidden_at AS training_lesson_hidden_at,
  coalesce((SELECT m.mark_code = 'done' FROM assigned_task_mark m
  WHERE m.assigned_task_id = t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1), false)::boolean AS done,
  coalesce((SELECT jsonb_agg(jsonb_build_object('assigned_task_mark_id', m.id,
@@ -24,6 +25,7 @@ SELECT t.id, t.content, t.assignee_person_id, a.display_name AS assignee_name,
  WHERE m.assigned_task_id = t.id), '[]'::jsonb)::jsonb AS marks
 FROM assigned_task t JOIN person a ON a.id = t.assignee_person_id
 JOIN person p ON p.id = t.person_id LEFT JOIN person h ON h.id = t.hidden_by_person_id
+LEFT JOIN training_lesson b ON b.id = t.training_lesson_id
 WHERE ($1::bigint = 0 OR t.id = $1) AND ($2::bigint = 0 OR t.assignee_person_id = $2)
  AND ($3::boolean OR t.hidden_at IS NULL)
 ORDER BY t.created_at DESC, t.id DESC
@@ -36,19 +38,22 @@ type DocParams struct {
 }
 
 type DocRow struct {
-	ID               int64
-	Content          string
-	AssigneePersonID int64
-	AssigneeName     string
-	PersonID         int64
-	PersonName       string
-	CreatedAt        pgtype.Timestamptz
-	DueAt            pgtype.Timestamptz
-	HiddenAt         pgtype.Timestamptz
-	HiddenByPersonID pgtype.Int8
-	HiddenByName     pgtype.Text
-	Done             bool
-	Marks            []byte
+	ID                     int64
+	Content                string
+	AssigneePersonID       int64
+	AssigneeName           string
+	PersonID               int64
+	PersonName             string
+	CreatedAt              pgtype.Timestamptz
+	DueAt                  pgtype.Timestamptz
+	HiddenAt               pgtype.Timestamptz
+	HiddenByPersonID       pgtype.Int8
+	HiddenByName           pgtype.Text
+	TrainingLessonID       pgtype.Int8
+	TrainingLessonName     pgtype.Text
+	TrainingLessonHiddenAt pgtype.Timestamptz
+	Done                   bool
+	Marks                  []byte
 }
 
 func (q *Queries) Doc(ctx context.Context, arg DocParams) ([]DocRow, error) {
@@ -72,6 +77,9 @@ func (q *Queries) Doc(ctx context.Context, arg DocParams) ([]DocRow, error) {
 			&i.HiddenAt,
 			&i.HiddenByPersonID,
 			&i.HiddenByName,
+			&i.TrainingLessonID,
+			&i.TrainingLessonName,
+			&i.TrainingLessonHiddenAt,
 			&i.Done,
 			&i.Marks,
 		); err != nil {

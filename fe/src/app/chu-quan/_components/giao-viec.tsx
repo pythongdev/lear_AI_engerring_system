@@ -13,8 +13,10 @@ import { Plus, RotateCw, X } from "lucide-react";
 import "./giao-viec.css";
 import { useNguoi, type Nguoi } from "./du-lieu-nhan-vien";
 import { FormMenu, OMenu, chuMenu, soMenu } from "./form-menu";
-import { daDoi, useViec, useTaoViec, useSuaViec, useAnViec, useDanhDau, loiGiaoViec, oLoiGiaoViec,
-  type Viec, type TaoViec, type AnViec } from "./du-lieu-giao-viec";
+import { CAC_PHAN } from "@/components/shared/bai-dao-tao";
+import { useKhoBai } from "./du-lieu-kho-bai";
+import { baiMat, daDoi, useViec, useTaoViec, useSuaViec, useAnViec, useDanhDau, loiGiaoViec, oLoiGiaoViec,
+  type Viec, type AnViec } from "./du-lieu-giao-viec";
 
 // datetime-local không mang múi giờ: luôn gắn +07:00, không dùng múi giờ máy.
 const hanGui = (value: string) => `${value}${value.length === 16 ? ":00" : ""}+07:00`;
@@ -23,7 +25,7 @@ const hanSchema = z.string().min(1, "Chọn ngày và giờ hoàn thành.").refi
   const d = new Date(hanGui(value));
   return Number.isFinite(d.getTime()) && new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, value.length) === value;
 }, "Ngày giờ chưa hợp lệ.");
-const taoSchema = z.object({ content: chuMenu, assignee_person_id: soMenu, due_at: hanSchema });
+const taoSchema = z.object({ content: chuMenu, assignee_person_id: soMenu, due_at: hanSchema, training_lesson_id: z.number().nullable() });
 const suaSchema = taoSchema.extend({ reason: chuMenu, due_at: z.union([hanSchema, z.literal("")]) });
 function hanNhap(iso: string | null) {
   if (!iso) return "";
@@ -66,30 +68,57 @@ function HanHoanThanh({ o, error, batBuoc }: { o: UseFormRegisterReturn<"due_at"
     {error && <p id={`${id}-loi`} className="text-destructive">{error}</p>}
   </div>;
 }
+/** Bài trong kho để người nhận mở ra xem; bài đang trỏ mà đã ẩn thì vẫn giữ được, không chọn mới được (ADR-189 điểm 8). */
+function ChonBai({ o, error, dangTro }: { o: UseFormRegisterReturn<"training_lesson_id">; error?: string; dangTro?: Viec["training_lesson"] }) {
+  const id = useId();
+  const kho = useKhoBai();
+  const bai = (kho.data?.training_lessons ?? []).filter((b) => b.hidden_at === null && b.training_lesson_id !== dangTro?.training_lesson_id);
+  return <div className="gv-content-field"><label htmlFor={id}>Bài học kèm theo</label>
+    <select id={id} {...o} aria-invalid={!!error} aria-describedby={`${id}-goi-y${error ? ` ${id}-loi` : ""}`}>
+      <option value="">Không gắn bài</option>
+      {dangTro && <option value={dangTro.training_lesson_id}>{dangTro.name}{dangTro.hidden && " (bài đã ẩn)"}</option>}
+      {CAC_PHAN.map((p) => ({ ...p, ds: bai.filter((b) => b.section === p.ma) })).filter((p) => p.ds.length > 0).map((p) => <optgroup key={p.ma} label={p.ten}>
+        {p.ds.map((b) => <option key={b.training_lesson_id} value={b.training_lesson_id}>{b.name}</option>)}</optgroup>)}
+    </select>
+    <small id={`${id}-goi-y`}>{kho.isError && !kho.data ? "Chưa đọc được kho bài. Vẫn giao được việc không gắn bài."
+      : kho.isPending ? "Đang đọc kho bài…" : "Người nhận bấm vào việc để xem đúng bài này. Có thể để trống."}</small>
+    {error && <p id={`${id}-loi`} className="text-destructive">{error}</p>}
+  </div>;
+}
+const oBai = { setValueAs: (v: unknown) => v === "" || v === null ? null : Number(v) };
 function FormTao({ nguoi, dong, daLuu }: Chung) {
   const luu = useTaoViec();
-  const form = useForm<TaoViec>({ resolver: zodResolver(taoSchema), defaultValues: { content: "", due_at: "" } });
-  return <FormMenu form={form} ten="Giao việc mới" nut="Giao việc" gui={(body) => luu.mutateAsync({ ...body, due_at: hanGui(body.due_at) })} cacO={["content", "assignee_person_id", "due_at"]}
+  const form = useForm<z.infer<typeof taoSchema>>({ resolver: zodResolver(taoSchema), defaultValues: { content: "", due_at: "", training_lesson_id: null } });
+  return <FormMenu form={form} ten="Giao việc mới" nut="Giao việc" gui={async ({ training_lesson_id, ...body }) => {
+      const r = await luu.mutateAsync({ ...body, due_at: hanGui(body.due_at), ...(training_lesson_id && { training_lesson_id }) });
+      if (!r.ok && baiMat(r.failure)) form.setValue("training_lesson_id", null);
+      return r;
+    }} cacO={["content", "assignee_person_id", "due_at", "training_lesson_id"]}
     dong={dong} daLuu={daLuu} {...loi}>
     <NoiDung o={form.register("content")} error={form.formState.errors.content?.message} />
     <OMenu form={form} o="assignee_person_id" nhan="Người nhận" options={options(nguoi)} />
     <HanHoanThanh o={form.register("due_at")} error={form.formState.errors.due_at?.message} batBuoc />
+    <ChonBai o={form.register("training_lesson_id", oBai)} error={form.formState.errors.training_lesson_id?.message} />
   </FormMenu>;
 }
 function FormSua({ t, nguoi, dong, daLuu, bao }: Chung & { t: Viec }) {
   const luu = useSuaViec(t.assigned_task_id);
+  const baiCu = t.training_lesson?.training_lesson_id ?? null;
   const form = useForm<z.infer<typeof suaSchema>>({ resolver: zodResolver(t.due_at ? taoSchema.extend({ reason: chuMenu }) : suaSchema), defaultValues: {
-    content: t.content, assignee_person_id: t.assignee_person_id, reason: "", due_at: hanNhap(t.due_at),
+    content: t.content, assignee_person_id: t.assignee_person_id, reason: "", due_at: hanNhap(t.due_at), training_lesson_id: baiCu,
   } });
-  return <FormMenu form={form} ten={`Sửa ${t.content}`} nut="Lưu thay đổi" gui={async (body) => {
-      const r = await luu.mutateAsync({ ...body, due_at: body.due_at && body.due_at !== hanNhap(t.due_at) ? hanGui(body.due_at) : undefined });
+  return <FormMenu form={form} ten={`Sửa ${t.content}`} nut="Lưu thay đổi" gui={async ({ training_lesson_id, ...body }) => {
+      const r = await luu.mutateAsync({ ...body, due_at: body.due_at && body.due_at !== hanNhap(t.due_at) ? hanGui(body.due_at) : undefined,
+        ...(training_lesson_id !== baiCu && { training_lesson_id }) });
+      if (!r.ok && baiMat(r.failure)) form.setValue("training_lesson_id", baiCu);
       if (!r.ok && daDoi(r.failure)) bao(loiGiaoViec(r.failure));
       return r;
     }}
-    cacO={["content", "assignee_person_id", "reason", "due_at"]} dong={dong} daLuu={daLuu} {...loi}>
+    cacO={["content", "assignee_person_id", "reason", "due_at", "training_lesson_id"]} dong={dong} daLuu={daLuu} {...loi}>
     <NoiDung o={form.register("content")} error={form.formState.errors.content?.message} />
     <OMenu form={form} o="assignee_person_id" nhan="Người nhận" options={options(nguoi)} />
     <HanHoanThanh o={form.register("due_at")} error={form.formState.errors.due_at?.message} batBuoc={!!t.due_at} />
+    <ChonBai o={form.register("training_lesson_id", oBai)} error={form.formState.errors.training_lesson_id?.message} dangTro={t.training_lesson} />
     <OMenu form={form} o="reason" nhan="Lý do" />
   </FormMenu>;
 }
@@ -121,7 +150,8 @@ function TheViec({ t, nguoi, bao }: { t: Viec; nguoi: Nguoi[]; bao: (s: string) 
     } finally { chot.current = false; }
   }
   return <TableRow className="gv-task">
-    <TableCell className="gv-task-title"><h2>{t.content}</h2><small>CV-{String(t.assigned_task_id).padStart(3, "0")}</small></TableCell>
+    <TableCell className="gv-task-title"><h2>{t.content}</h2><small>CV-{String(t.assigned_task_id).padStart(3, "0")}</small>
+      {t.training_lesson && <p className="gv-lesson">Bài học: {t.training_lesson.name}{t.training_lesson.hidden && " (bài đã ẩn)"}</p>}</TableCell>
     <TableCell><span className="gv-person"><span className="gv-avatar" aria-hidden="true">{t.assignee_name.split(" ").filter(Boolean).map((n) => n[0]).slice(-2).join("")}</span>{t.assignee_name}</span></TableCell>
     <TableCell>{t.person_name}</TableCell>
     <TableCell className="gv-time"><p>{luc(t.created_at)}</p><p className="gv-due">Hạn hoàn thành: {t.due_at ? luc(t.due_at) : "Chưa có hạn"}</p></TableCell>

@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.176.0
+  version: 0.177.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -3616,7 +3616,7 @@ paths:
       operationId: createAssignedTask
       tags: [giaoviec]
       summary: Tạo việc cho một người.
-      description: Lớp quay_hoac_chu_quan. Nội dung cắt khoảng trắng, thiếu hoặc rỗng trả field=content; người nhận thiếu hoặc không dương trả field=assignee_person_id. Người nhận không tồn tại trả person_not_found. Người tạo và lúc tạo do database cấp. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
+      description: Lớp quay_hoac_chu_quan. Nội dung cắt khoảng trắng, thiếu hoặc rỗng trả field=content; người nhận thiếu hoặc không dương trả field=assignee_person_id. Người nhận không tồn tại trả person_not_found. Có training_lesson_id (DTN-08) thì việc trỏ tới một bài trong kho; không dương trả field=training_lesson_id, bài không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden. Người tạo và lúc tạo do database cấp. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
       requestBody:
         required: true
         content:
@@ -3641,7 +3641,7 @@ paths:
       operationId: listMyAssignedTasks
       tags: [giaoviec]
       summary: Đọc việc chưa ẩn của chính người đang đăng nhập.
-      description: Lớp nguoi_quan, người lấy từ phiên; không nhận định danh người từ tham số hay thân yêu cầu. Thứ tự created_at DESC, id DESC. Chỉ kèm hướng dẫn chữ chưa ẩn, không trả hình hay video. Không có việc thì assigned_tasks là mảng rỗng. Không phiên người của quán, kể cả chỉ có cookie khách, trả unauthenticated.
+      description: Lớp nguoi_quan, người lấy từ phiên; không nhận định danh người từ tham số hay thân yêu cầu. Thứ tự created_at DESC, id DESC. Chỉ kèm hướng dẫn chữ chưa ẩn, không trả hình hay video. Việc trỏ tới một bài thì kèm nội dung đúng bài ấy, kể cả khi bài ngoài lộ trình của người nhận hoặc đã ẩn sau khi giao (ADR-189 điểm 8). Không có việc thì assigned_tasks là mảng rỗng. Không phiên người của quán, kể cả chỉ có cookie khách, trả unauthenticated.
       responses:
         '200':
           description: Thành công.
@@ -3686,7 +3686,7 @@ paths:
       operationId: updateAssignedTask
       tags: [giaoviec]
       summary: Sửa nội dung và người nhận có lý do.
-      description: Lớp quay_hoac_chu_quan. Kiểm hình như tạo; reason cắt khoảng trắng, thiếu hoặc rỗng trả field=reason. Khoá việc trước khi xét; không có trả assigned_task_not_found, đã ẩn trả assigned_task_hidden, người nhận không có trả person_not_found. Giữ người tạo và lúc tạo; sửa có vết. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
+      description: Lớp quay_hoac_chu_quan. Kiểm hình như tạo; reason cắt khoảng trắng, thiếu hoặc rỗng trả field=reason. Khoá việc trước khi xét; không có trả assigned_task_not_found, đã ẩn trả assigned_task_hidden, người nhận không có trả person_not_found. Đổi sang bài khác thì xét như tạo; giữ nguyên bài đang trỏ thì được, kể cả khi bài ấy đã ẩn (DTN-08). Giữ người tạo và lúc tạo; sửa có vết. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
       parameters:
         - name: assigned_task_id
           in: path
@@ -16135,7 +16135,7 @@ components:
     AssignedTask:
       type: object
       description: Tên người lấy từ person.display_name; person là người tạo. Ba trường hidden là null khi chưa ẩn.
-      required: [assigned_task_id, due_at, content, assignee_person_id, assignee_name, person_id, person_name, created_at, done, marks, hidden_at, hidden_by_person_id, hidden_by_name]
+      required: [assigned_task_id, due_at, content, assignee_person_id, assignee_name, person_id, person_name, created_at, done, marks, hidden_at, hidden_by_person_id, hidden_by_name, training_lesson]
       properties:
         assigned_task_id:
           type: integer
@@ -16176,6 +16176,23 @@ components:
           format: int64
         hidden_by_name:
           type: [string, 'null']
+        training_lesson:
+          description: Bài mà việc trỏ tới; null khi không gắn bài.
+          oneOf:
+            - $ref: '#/components/schemas/AssignedTaskLesson'
+            - type: 'null'
+    AssignedTaskLesson:
+      type: object
+      required: [training_lesson_id, name, hidden]
+      properties:
+        training_lesson_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        hidden:
+          type: boolean
+          description: Bài đã bị ẩn sau khi giao; việc vẫn trỏ tới nó.
     AssignedTasks:
       type: object
       required: [assigned_tasks]
@@ -16186,7 +16203,7 @@ components:
             $ref: '#/components/schemas/AssignedTask'
     MyAssignedTask:
       type: object
-      required: [assigned_task_id, content, due_at, created_at, assigned_by_name, done, guides]
+      required: [assigned_task_id, content, due_at, created_at, assigned_by_name, done, guides, training_lesson]
       properties:
         assigned_task_id:
           type: integer
@@ -16215,6 +16232,33 @@ components:
             properties:
               body:
                 type: string
+        training_lesson:
+          description: Nội dung bài mà việc trỏ tới; null khi không gắn bài.
+          oneOf:
+            - $ref: '#/components/schemas/MyAssignedTaskLesson'
+            - type: 'null'
+    MyAssignedTaskLesson:
+      type: object
+      required: [training_lesson_id, name, hidden, section, steps, pass_criteria, common_mistakes, youtube_code]
+      properties:
+        training_lesson_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        hidden:
+          type: boolean
+          description: Bài đã bị ẩn sau khi giao; người nhận vẫn đọc được.
+        section:
+          $ref: '#/components/schemas/TrainingSection'
+        steps:
+          type: string
+        pass_criteria:
+          type: string
+        common_mistakes:
+          type: [string, 'null']
+        youtube_code:
+          type: [string, 'null']
     MyAssignedTasks:
       type: object
       required: [assigned_tasks]
@@ -16237,6 +16281,11 @@ components:
           type: integer
           format: int64
           minimum: 1
+        training_lesson_id:
+          description: Bài trong kho để người nhận mở ra xem; vắng hoặc null là không gắn bài.
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
     UpdateAssignedTask:
       type: object
       required: [content, assignee_person_id, reason]
@@ -16256,6 +16305,11 @@ components:
           maxLength: 500
           type: string
           minLength: 1
+        training_lesson_id:
+          description: Vắng là giữ bài đang trỏ; null là gỡ bài.
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
     HideAssignedTask:
       type: object
       required: [reason]
@@ -20558,6 +20612,7 @@ x-constraint-errors:
   assigned_task_mark_pkey: internal
   assigned_task_person_fkey: internal
   assigned_task_pkey: internal
+  assigned_task_training_lesson_fkey: training_lesson_not_found
   # NV-05 (2026-12-04, phiếu Claude): các dòng internal đã xét. Handler buộc ghi chú không trắng;
   # cửa huỷ ghi đủ ba dấu và dùng người đã qua NeedOwner; actor của lần tick cũng đã kiểm quyền.
   # Mốc tạo/huỷ do database cấp, id tự sinh; client không ghi trực tiếp các trường này.

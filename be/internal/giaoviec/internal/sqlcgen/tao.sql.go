@@ -12,17 +12,23 @@ import (
 )
 
 const tao = `-- name: Tao :one
-INSERT INTO assigned_task (content, assignee_person_id, due_at) VALUES ($1, $2, $3) RETURNING id
+INSERT INTO assigned_task (content, assignee_person_id, due_at, training_lesson_id) VALUES ($1, $2, $3, $4) RETURNING id
 `
 
 type TaoParams struct {
 	Content          string
 	AssigneePersonID int64
 	DueAt            pgtype.Timestamptz
+	TrainingLessonID pgtype.Int8
 }
 
 func (q *Queries) Tao(ctx context.Context, arg TaoParams) (int64, error) {
-	row := q.db.QueryRow(ctx, tao, arg.Content, arg.AssigneePersonID, arg.DueAt)
+	row := q.db.QueryRow(ctx, tao,
+		arg.Content,
+		arg.AssigneePersonID,
+		arg.DueAt,
+		arg.TrainingLessonID,
+	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err

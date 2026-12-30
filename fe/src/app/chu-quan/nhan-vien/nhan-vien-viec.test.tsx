@@ -13,7 +13,7 @@ const now = new Date("2026-12-06T18:30:00Z");
 const task = (id: number, extra: Partial<K["AssignedTask"]> = {}): K["AssignedTask"] => ({
   assigned_task_id: id, content: `Việc ${id}`, assignee_person_id: 3, assignee_name: "Hoa", person_id: 1, person_name: "Lan",
   created_at: "2026-12-01T00:00:00Z", due_at: null, done: false, marks: [],
-  hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, ...extra,
+  hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, training_lesson: null, ...extra,
 });
 const tasks = [task(9, { due_at: "2026-12-06T18:29:59Z" }), task(7), task(6, { due_at: now.toISOString() }),
   task(5, { due_at: "2026-12-01T00:00:00Z", done: true }), task(4, { hidden_at: now.toISOString() }),

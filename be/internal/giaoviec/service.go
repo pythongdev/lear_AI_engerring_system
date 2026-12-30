@@ -24,6 +24,23 @@ type Dau struct {
 	PersonName string    `json:"person_name"`
 	CreatedAt  time.Time `json:"created_at"`
 }
+
+// BaiTro là bài mà việc trỏ tới, đủ để người giao nhận ra; bài ẩn sau khi giao vẫn hiện, kèm cờ.
+type BaiTro struct {
+	ID     int64  `json:"training_lesson_id"`
+	Name   string `json:"name"`
+	Hidden bool   `json:"hidden"`
+}
+
+// BaiCuaViec là nội dung đúng một bài cho người nhận việc, kể cả khi bài ngoài lộ trình của họ (ADR-189 điểm 8).
+type BaiCuaViec struct {
+	BaiTro
+	Section        string  `json:"section"`
+	Steps          string  `json:"steps"`
+	PassCriteria   string  `json:"pass_criteria"`
+	CommonMistakes *string `json:"common_mistakes"`
+	YoutubeCode    *string `json:"youtube_code"`
+}
 type Viec struct {
 	ID           int64      `json:"assigned_task_id"`
 	Content      string     `json:"content"`
@@ -38,12 +55,16 @@ type Viec struct {
 	HiddenAt     *time.Time `json:"hidden_at"`
 	HiddenBy     *int64     `json:"hidden_by_person_id"`
 	HiddenByName *string    `json:"hidden_by_name"`
+	Bai          *BaiTro    `json:"training_lesson"`
 }
 type YeuCau struct {
 	Content    string     `json:"content"`
 	AssigneeID int64      `json:"assignee_person_id"`
 	Reason     string     `json:"reason"`
 	DueAt      *time.Time `json:"due_at"`
+	// BaiID nil là không trỏ bài. Khi sửa, GiuBai nghĩa là thân không nhắc tới bài: giữ bài đang có.
+	BaiID  *int64 `json:"-"`
+	GiuBai bool   `json:"-"`
 }
 type HuongDanChu struct {
 	Body string `json:"body"`
@@ -56,6 +77,7 @@ type ViecCuaToi struct {
 	AssignedByName string        `json:"assigned_by_name"`
 	Done           bool          `json:"done"`
 	Guides         []HuongDanChu `json:"guides"`
+	Bai            *BaiCuaViec   `json:"training_lesson"`
 }
 type Service struct{ pool *pgxpool.Pool }
 
@@ -67,6 +89,9 @@ func (s *Service) Tao(ctx context.Context, nguoi int64, p YeuCau) (out Viec, err
 	err = authz.Run(ctx, s.pool, nguoi, Tao, func(tx pgx.Tx) error {
 		r := newRepository(tx)
 		// Khoá ngoại kiểm người nhận trong chính giao dịch, dịch thành person_not_found.
+		if e := r.bai(ctx, p.BaiID); e != nil {
+			return e
+		}
 		id, e := r.tao(ctx, p)
 		if e != nil {
 			return e
@@ -82,10 +107,19 @@ func (s *Service) Sua(ctx context.Context, nguoi, id int64, p YeuCau) (out Viec,
 		if e := r.khoa(ctx, id); e != nil {
 			return e
 		}
+		cu, e := r.docViec(ctx, id)
+		if e != nil {
+			return e
+		}
+		// Giữ nguyên bài cũ thì không xét ẩn: sửa hạn của một việc cũ không được kẹt vì bài đã ẩn.
+		if cu.Bai != nil && (p.GiuBai || p.BaiID != nil && *p.BaiID == cu.Bai.ID) {
+			p.BaiID = &cu.Bai.ID
+		} else if e := r.bai(ctx, p.BaiID); e != nil {
+			return e
+		}
 		if e := vongdoi.CoVet(ctx, tx, p.Reason, func() error { return r.sua(ctx, id, p) }); e != nil {
 			return e
 		}
-		var e error
 		out, e = r.docViec(ctx, id)
 		return e
 	})

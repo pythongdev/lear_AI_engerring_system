@@ -22,7 +22,7 @@ const phien: Session = {
 const viec = (sua: Partial<Viec> = {}): Viec => ({
   assigned_task_id: 1, content: "Chuẩn bị bánh", due_at: "2026-11-24T23:30:00Z",
   created_at: "2026-11-23T08:00:00+07:00", assigned_by_name: "Cô Thanh", done: false,
-  guides: [{ body: "Xếp bánh vào khay.\nĐậy kín." }, { body: "Để khay lên kệ." }], ...sua,
+  guides: [{ body: "Xếp bánh vào khay.\nĐậy kín." }, { body: "Để khay lên kệ." }], training_lesson: null, ...sua,
 });
 
 function moTrang(ui: ReactElement, viecDuocGiao: Viec[] = [], suaPhien: Partial<Session> = {},
@@ -64,6 +64,28 @@ describe("trang Cá nhân của người làm", () => {
     expect(await ngayNghi.findByText("Chưa có báo nghỉ.")).toBeTruthy();
     expect(goi.some((g) => g.method === "GET" && g.path === "/leave-notices/mine")).toBe(true);
     chiDocViec(goi);
+  });
+
+  const bai = { training_lesson_id: 21, name: "Nêm nồi canh", hidden: false, section: "canh", steps: "Đun sôi\nNếm thử", pass_criteria: "Vừa miệng",
+    common_mistakes: null, youtube_code: "dQw4w9WgXcQ" } satisfies NonNullable<Viec["training_lesson"]>;
+  it("DTN-08: việc có bài thì mở đúng bài ấy, không gọi thêm cửa nào, không có nút báo đã xem; hướng dẫn riêng hiện như trước", async () => {
+    const goi = moTrang(<TrangCaNhan khung="/quay" />, [viec({ training_lesson: bai }), viec({ assigned_task_id: 2, content: "Lau bàn" })]);
+    const nut = await screen.findByRole("button", { name: "Xem bài: Nêm nồi canh" });
+    expect(screen.getAllByRole("button", { name: /^Xem bài/ })).toHaveLength(1);
+    expect(screen.getAllByText("Để khay lên kệ.")).toHaveLength(2);
+    const truoc = goi.length;
+    fireEvent.click(nut);
+    const ngan = within(await screen.findByRole("dialog", { name: "Nêm nồi canh" }));
+    expect(ngan.getByText("Nếm thử")).toBeTruthy(); expect(ngan.getByText("Vừa miệng")).toBeTruthy();
+    expect(ngan.getByRole("button", { name: "Xem video Nêm nồi canh" })).toBeTruthy();
+    expect(ngan.queryByRole("button", { name: /đã xem/ })).toBeNull(); expect(ngan.queryByText(/Bài đã ẩn/)).toBeNull();
+    expect(goi.length).toBe(truoc);
+  });
+  it("DTN-08: bài bị ẩn sau khi giao vẫn mở được, ghi bài đã ẩn", async () => {
+    moTrang(<TrangCaNhan khung="/quay" />, [viec({ training_lesson: { ...bai, hidden: true } })]);
+    fireEvent.click(await screen.findByRole("button", { name: "Xem bài: Nêm nồi canh (bài đã ẩn)" }));
+    const ngan = within(await screen.findByRole("dialog", { name: "Nêm nồi canh" }));
+    expect(ngan.getByText(/Bài đã ẩn/)).toBeTruthy(); expect(ngan.getByText("Nếm thử")).toBeTruthy();
   });
 
   it.each([

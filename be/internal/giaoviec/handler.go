@@ -50,6 +50,7 @@ func docYeuCau(c *gin.Context, sua bool) (YeuCau, bool) {
 		AssigneeID int64           `json:"assignee_person_id"`
 		Reason     string          `json:"reason"`
 		DueAt      json.RawMessage `json:"due_at"`
+		Bai        json.RawMessage `json:"training_lesson_id"`
 	}
 	var p YeuCau
 	if !apierr.ReadJSON(c.Writer, c.Request, &body) {
@@ -82,6 +83,14 @@ func docYeuCau(c *gin.Context, sua bool) (YeuCau, bool) {
 			return p, false
 		}
 		p.DueAt = &due
+	}
+	if p.GiuBai = len(body.Bai) == 0; !p.GiuBai && string(body.Bai) != "null" {
+		var bai int64
+		if json.Unmarshal(body.Bai, &bai) != nil || bai <= 0 {
+			sai(c, "training_lesson_id")
+			return p, false
+		}
+		p.BaiID = &bai
 	}
 	return p, true
 }

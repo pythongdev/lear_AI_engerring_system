@@ -1883,7 +1883,7 @@ export interface paths {
         put?: never;
         /**
          * Tạo việc cho một người.
-         * @description Lớp quay_hoac_chu_quan. Nội dung cắt khoảng trắng, thiếu hoặc rỗng trả field=content; người nhận thiếu hoặc không dương trả field=assignee_person_id. Người nhận không tồn tại trả person_not_found. Người tạo và lúc tạo do database cấp. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
+         * @description Lớp quay_hoac_chu_quan. Nội dung cắt khoảng trắng, thiếu hoặc rỗng trả field=content; người nhận thiếu hoặc không dương trả field=assignee_person_id. Người nhận không tồn tại trả person_not_found. Có training_lesson_id (DTN-08) thì việc trỏ tới một bài trong kho; không dương trả field=training_lesson_id, bài không có trả training_lesson_not_found, đã ẩn trả training_lesson_hidden. Người tạo và lúc tạo do database cấp. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
          */
         post: operations["createAssignedTask"];
         delete?: never;
@@ -1901,7 +1901,7 @@ export interface paths {
         };
         /**
          * Đọc việc chưa ẩn của chính người đang đăng nhập.
-         * @description Lớp nguoi_quan, người lấy từ phiên; không nhận định danh người từ tham số hay thân yêu cầu. Thứ tự created_at DESC, id DESC. Chỉ kèm hướng dẫn chữ chưa ẩn, không trả hình hay video. Không có việc thì assigned_tasks là mảng rỗng. Không phiên người của quán, kể cả chỉ có cookie khách, trả unauthenticated.
+         * @description Lớp nguoi_quan, người lấy từ phiên; không nhận định danh người từ tham số hay thân yêu cầu. Thứ tự created_at DESC, id DESC. Chỉ kèm hướng dẫn chữ chưa ẩn, không trả hình hay video. Việc trỏ tới một bài thì kèm nội dung đúng bài ấy, kể cả khi bài ngoài lộ trình của người nhận hoặc đã ẩn sau khi giao (ADR-189 điểm 8). Không có việc thì assigned_tasks là mảng rỗng. Không phiên người của quán, kể cả chỉ có cookie khách, trả unauthenticated.
          */
         get: operations["listMyAssignedTasks"];
         put?: never;
@@ -1926,7 +1926,7 @@ export interface paths {
         get: operations["getAssignedTask"];
         /**
          * Sửa nội dung và người nhận có lý do.
-         * @description Lớp quay_hoac_chu_quan. Kiểm hình như tạo; reason cắt khoảng trắng, thiếu hoặc rỗng trả field=reason. Khoá việc trước khi xét; không có trả assigned_task_not_found, đã ẩn trả assigned_task_hidden, người nhận không có trả person_not_found. Giữ người tạo và lúc tạo; sửa có vết. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
+         * @description Lớp quay_hoac_chu_quan. Kiểm hình như tạo; reason cắt khoảng trắng, thiếu hoặc rỗng trả field=reason. Khoá việc trước khi xét; không có trả assigned_task_not_found, đã ẩn trả assigned_task_hidden, người nhận không có trả person_not_found. Đổi sang bài khác thì xét như tạo; giữ nguyên bài đang trỏ thì được, kể cả khi bài ấy đã ẩn (DTN-08). Giữ người tạo và lúc tạo; sửa có vết. Mọi lỗi hình được xét trước quyền và database; path id phải là số nguyên dương, sai trả field=assigned_task_id.
          */
         put: operations["updateAssignedTask"];
         post?: never;
@@ -9083,6 +9083,15 @@ export interface components {
             /** Format: int64 */
             hidden_by_person_id: number | null;
             hidden_by_name: string | null;
+            /** @description Bài mà việc trỏ tới; null khi không gắn bài. */
+            training_lesson: components["schemas"]["AssignedTaskLesson"] | null;
+        };
+        AssignedTaskLesson: {
+            /** Format: int64 */
+            training_lesson_id: number;
+            name: string;
+            /** @description Bài đã bị ẩn sau khi giao; việc vẫn trỏ tới nó. */
+            hidden: boolean;
         };
         AssignedTasks: {
             assigned_tasks: components["schemas"]["AssignedTask"][];
@@ -9102,6 +9111,20 @@ export interface components {
             guides: {
                 body: string;
             }[];
+            /** @description Nội dung bài mà việc trỏ tới; null khi không gắn bài. */
+            training_lesson: components["schemas"]["MyAssignedTaskLesson"] | null;
+        };
+        MyAssignedTaskLesson: {
+            /** Format: int64 */
+            training_lesson_id: number;
+            name: string;
+            /** @description Bài đã bị ẩn sau khi giao; người nhận vẫn đọc được. */
+            hidden: boolean;
+            section: components["schemas"]["TrainingSection"];
+            steps: string;
+            pass_criteria: string;
+            common_mistakes: string | null;
+            youtube_code: string | null;
         };
         MyAssignedTasks: {
             assigned_tasks: components["schemas"]["MyAssignedTask"][];
@@ -9111,6 +9134,11 @@ export interface components {
             content: string;
             /** Format: int64 */
             assignee_person_id: number;
+            /**
+             * Format: int64
+             * @description Bài trong kho để người nhận mở ra xem; vắng hoặc null là không gắn bài.
+             */
+            training_lesson_id?: number | null;
         };
         /** @description Bỏ due_at thì giữ hạn cũ; khi có phải là ngày giờ RFC3339 hợp lệ, không null/rỗng. Sửa hạn cũng cần reason. */
         UpdateAssignedTask: {
@@ -9119,6 +9147,11 @@ export interface components {
             /** Format: int64 */
             assignee_person_id: number;
             reason: string;
+            /**
+             * Format: int64
+             * @description Vắng là giữ bài đang trỏ; null là gỡ bài.
+             */
+            training_lesson_id?: number | null;
         };
         HideAssignedTask: {
             reason: string;

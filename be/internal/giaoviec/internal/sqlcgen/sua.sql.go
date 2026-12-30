@@ -12,7 +12,7 @@ import (
 )
 
 const sua = `-- name: Sua :exec
-UPDATE assigned_task SET content = $2, assignee_person_id = $3, due_at = coalesce($4::timestamptz, due_at) WHERE id = $1
+UPDATE assigned_task SET content = $2, assignee_person_id = $3, due_at = coalesce($4::timestamptz, due_at), training_lesson_id = $5 WHERE id = $1
 `
 
 type SuaParams struct {
@@ -20,6 +20,7 @@ type SuaParams struct {
 	Content          string
 	AssigneePersonID int64
 	Column4          pgtype.Timestamptz
+	TrainingLessonID pgtype.Int8
 }
 
 func (q *Queries) Sua(ctx context.Context, arg SuaParams) error {
@@ -28,6 +29,7 @@ func (q *Queries) Sua(ctx context.Context, arg SuaParams) error {
 		arg.Content,
 		arg.AssigneePersonID,
 		arg.Column4,
+		arg.TrainingLessonID,
 	)
 	return err
 }

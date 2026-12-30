@@ -22,6 +22,7 @@ export function ViecDuocGiao({ nguoi }: { nguoi: number }) {
       {tasks.map((t) => <li key={t.assigned_task_id}><section aria-label={t.content} className="space-y-1 break-words border-b pb-3">
         <p className="whitespace-pre-wrap font-medium">{t.content}</p>
         <p>{t.due_at ? `Hạn: ${ngayHien(ngayVietNam(new Date(t.due_at)))} ${gioVietNam(t.due_at)} · Giờ Việt Nam` : "Chưa có hạn"}</p>
+        {t.training_lesson && <p>Bài học: {t.training_lesson.name}{t.training_lesson.hidden && " (bài đã ẩn)"}</p>}
         <p>{trangThaiViec(t, now)}</p>
       </section></li>)}
     </ul>)}

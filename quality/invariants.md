@@ -1517,6 +1517,8 @@ mọi việc đã ẩn có người ẩn và lúc ẩn.
 *Viết ở P2A-10, 2026-10-14, Claude Code — từ lời chủ quán đóng `U-084` · `U-089`. Hai chỗ suy ra ghi
 ở mục Why; tầng giữ vế *chủ quán hoặc POS* chọn ở **ADR-105**.*
 
+**Bổ sung I-030, 2026-12-30 (DTN-08, ADR-189 điểm 8):** việc có thể trỏ tới một bài học, trống được. Bài đã ẩn không chọn được cho việc mới hay khi đổi bài; việc trỏ tới bài bị ẩn sau đó vẫn đọc được và vẫn sửa được. Đổi hay gỡ bài là sửa việc, có vết theo I-018. Kiểm: `TestI030_GiaoViecTroToiBai`.
+
 **Bổ sung I-030, 2026-10-24 (chủ repo, T-246):** giao việc **mới qua phần mềm** bắt buộc có hạn hoàn thành gồm ngày và giờ (`shop-facts.md` §8.7). Lớp API và service từ chối tạo thiếu hạn; việc có trước thay đổi chưa được chủ repo gán hạn nên được giữ chưa có hạn, không tự sinh một mốc giả (lựa chọn chuyển tiếp ADR-127). Sửa hạn giữ đầy đủ vết như sửa nội dung. Kiểm: `TestQC14_HinhGiaoViecTruocQuyenVaDatabase` từ chối thiếu/null/rỗng/sai ngày giờ/không múi giờ; `TestI030_TaoViecKhongHanBiChanTruocDatabase` kiểm service; `TestI030_HanHoanThanhLuuDocSuaCoVet` kiểm lưu/đọc/sửa/vết, giữ hạn khi không gửi trường và đọc/sửa việc cũ chưa có hạn. Database cho phép giá trị rỗng để tương thích lịch sử; không dùng mệnh đề này để tuyên bố mọi INSERT trực tiếp đều bị chặn.
 
 ### I-031 — Mỗi hướng dẫn công việc thuộc ĐÚNG MỘT việc giao; mỗi ghi nhận đào tạo thuộc ĐÚNG MỘT người của quán, mang tên người ghi và lúc ghi; đánh giá chỉ có hai giá trị ĐẠT · CHƯA
@@ -2284,6 +2286,8 @@ Lời `master_plan/shop-facts.md` §8.7 lượt 2026-12-29 (đóng `U-172`); cá
 - Lộ trình gồm phần *ai cũng học*, phần của vai, *đi giao* trừ người đứng quầy, và phần chủ quán chọn thêm. Người chưa có vai học *ai cũng học* và phần chủ quán chọn. Chủ quán không phải người học.
 - *Đánh dấu nhanh* chỉ ghi vào bài chưa có lần ghi nào còn tính, nên không đè *cần kèm thêm* và gửi lại không ghi đôi.
 - Người học đọc được lời ghi gần nhất của bài trong lộ trình của mình; không đọc được của người khác, đánh giá theo kỳ, ghi chú riêng hay ghi nhận không gắn bài.
+
+**Thêm ở DTN-08, 2026-12-30** (**ADR-189** điểm 8): việc giao trỏ tới một bài thì người nhận đọc được nội dung đúng bài ấy, kể cả khi bài ngoài lộ trình hoặc đã ẩn sau khi giao; không đọc thêm bài nào khác. Quyền ấy theo việc: việc bị ẩn hay giao lại cho người khác thì hết. Giữ bằng `TestI057_NguoiNhanChiDocDungBaiCuaViecMinh`.
 
 **Mệnh đề không nói** người *làm được* thì được đứng trạm một mình: dấu *tự làm được* của trạm do chủ quán tick riêng, không suy từ bài.
 

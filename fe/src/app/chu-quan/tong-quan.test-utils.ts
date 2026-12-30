@@ -108,7 +108,7 @@ export const nghi = (id: number, leave_date = NGAY, p: Partial<K["LeaveNotice"]>
   acknowledged_by_person_id: null, cancelled_at: null, cancelled_by_person_id: null, can_cancel: true, ...p });
 export const viec = (id: number, assignee_person_id: number, assignee_name: string, done: boolean, due_at: string | null = "2026-10-19T03:00:00Z"): K["AssignedTask"] => ({
   assigned_task_id: id, content: `Việc ${id}`, assignee_person_id, assignee_name, person_id: 1, person_name: "Chủ Lan", created_at: "2026-10-18T10:00:00Z",
-  due_at, done, marks: [], hidden_at: null, hidden_by_person_id: null, hidden_by_name: null });
+  due_at, done, marks: [], hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, training_lesson: null });
 export const troi = (sale_date: string, codes: K["WeatherCode"][] | null, note: string | null = null): K["WeatherDayRead"] => ({ sale_date, read_at: DANG_BAN,
   weather_day: codes && { sale_date, codes, note, person_id: 1, person_name: "Chủ Lan", recorded_at: "2026-10-18T10:00:00Z" } });
 export const nhanSu = (id: number, p: Partial<K["PeriodSummaryStaff"]> & { display_name: string }): K["PeriodSummaryStaff"] => ({

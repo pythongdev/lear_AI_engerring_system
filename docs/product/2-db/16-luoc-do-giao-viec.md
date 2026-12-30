@@ -34,6 +34,8 @@ Thiết kế ban đầu không có hạn, ghi chú riêng hay nhiều người n
 
 Migration [`20261024120000_han_giao_viec.up.sql`](../../../db/migrations/20261024120000_han_giao_viec.up.sql) thêm `assigned_task.due_at` kiểu `timestamptz`, cho phép null để giữ việc cũ chưa có hạn, không backfill; API/service chịu trách nhiệm bắt nhập khi tạo. Vai ghi được UPDATE cột này; trigger vết hiện có giữ ảnh trước/sau. Rollback chặn khi có hạn đã nhập. Test `TestI030_HanHoanThanhLuuDocSuaCoVet` kiểm lưu, đọc, sửa có vết và giữ việc cũ.
 
+**DTN-08, 2026-12-30:** việc trỏ được tới một bài học có sẵn, trống được; lược đồ ở [61-luoc-do-viec-tro-bai.md](61-luoc-do-viec-tro-bai.md).
+
 ## 2. Mệnh đề → cái giữ nó → bằng chứng
 
 Test I-030 trong bảng là `db/tests/i030_assigned_task_names_assignee_and_marks.sql`,

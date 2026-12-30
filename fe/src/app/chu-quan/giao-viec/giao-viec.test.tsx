@@ -19,15 +19,19 @@ type Viec = components["schemas"]["AssignedTask"];
 type TraLoi = { status: number; body?: unknown };
 const viec = (id: number, content: string, done: boolean): Viec => ({
   assigned_task_id: id, content, done, assignee_person_id: 2, assignee_name: "Mai", person_id: 1, person_name: "Chủ Lan",
-  created_at: "2026-10-19T02:00:00Z", due_at: null, marks: [], hidden_at: null, hidden_by_person_id: null, hidden_by_name: null,
+  created_at: "2026-10-19T02:00:00Z", due_at: null, marks: [], hidden_at: null, hidden_by_person_id: null, hidden_by_name: null, training_lesson: null,
 });
 const ds = [viec(9, "Lau bàn", false), viec(2, "Rửa rau", true)];
 const people = [{ person_id: 1, display_name: "Chủ Lan", is_owner: true }, { person_id: 2, display_name: "Mai", is_owner: false }];
+const baiMau = (id: number, name: string, section: string, hidden_at: string | null = null) => ({ training_lesson_id: id, section, name, steps: "a", pass_criteria: "b", common_mistakes: null,
+  youtube_code: null, version: 1, person_id: 1, person_name: "Chủ Lan", created_at: "2026-10-19T02:00:00Z", hidden_at, hidden_by_person_id: null, hidden_by_name: null });
+const kho = [baiMau(31, "Rửa tay", "chung"), baiMau(32, "Nêm nồi canh", "canh"), baiMau(33, "Bài cũ", "canh", "2026-10-20T02:00:00Z")];
 function moTrang(tl: { doc?: (lan: number) => TraLoi; ghi?: () => TraLoi } = {}) {
   let lan = 0;
   return voiBackend(<Page />, (g) => {
     if (g.path === "/assigned-tasks" && g.method === "GET") return tl.doc?.(++lan) ?? { status: 200, body: { assigned_tasks: ds } };
     if (g.path === "/people") return { status: 200, body: { people } };
+    if (g.path === "/training-lessons") return { status: 200, body: { training_lessons: kho } };
     if (g.method !== "GET") return tl.ghi?.() ?? { status: 201, body: ds[0] };
     return { status: 404, body: { code: "invalid_request" } };
   });
@@ -152,6 +156,33 @@ describe("Giao việc", () => {
     await screen.findByText("Đã sửa việc.");
     expect(ghi(g)).toEqual([{ method: "PUT", path: "/assigned-tasks/9", body: { content: "Lau ghế", assignee_person_id: 1, reason: "Đổi việc" } }]);
     expect(doc(g)).toBe(2);
+  });
+  it("DTN-08: chọn được một bài chưa ẩn, xếp theo phần, để trống thì không gửi trường", async () => {
+    const g = moTrang(); const f = await tao();
+    const o = within(f).getByLabelText<HTMLSelectElement>("Bài học kèm theo");
+    await within(o).findByRole("option", { name: "Nêm nồi canh" });
+    expect(o.value).toBe(""); expect(within(o).getAllByRole("option").map((x) => x.textContent)).toEqual(["Không gắn bài", "Rửa tay", "Nêm nồi canh"]);
+    expect(within(o).getAllByRole("group").map((x) => x.getAttribute("label"))).toEqual(["Ai cũng học", "Canh, nước chấm"]);
+    go(f, "Bài học kèm theo", "32"); gui(f); await screen.findByText("Đã giao việc.");
+    expect(ghi(g)[0].body).toEqual({ content: "Quét sân", assignee_person_id: 1, due_at: "2026-10-25T09:30:00+07:00", training_lesson_id: 32 });
+  });
+  it.each([["", { training_lesson_id: null }], ["32", { training_lesson_id: 32 }], ["33", {}]])("DTN-08: việc cũ trỏ bài đã ẩn vẫn hiện, sửa thành '%s' gửi đúng", async (chon, them) => {
+    const g = moTrang({ doc: () => ({ status: 200, body: { assigned_tasks: [{ ...ds[0], training_lesson: { training_lesson_id: 33, name: "Bài cũ", hidden: true } }] } }) });
+    expect(await screen.findByText("Bài học: Bài cũ (bài đã ẩn)")).toBeTruthy();
+    const f = await mo("Sửa Lau bàn"); const o = within(f).getByLabelText<HTMLSelectElement>("Bài học kèm theo");
+    await within(o).findByRole("option", { name: "Nêm nồi canh" });
+    expect(o.value).toBe("33"); expect(within(o).getAllByRole("option", { name: /Bài cũ/ }).map((x) => x.textContent)).toEqual(["Bài cũ (bài đã ẩn)"]);
+    go(f, "Bài học kèm theo", chon); go(f, "Lý do", "Đổi cách làm"); gui(f); await screen.findByText("Đã sửa việc.");
+    expect(ghi(g)[0].body).toEqual({ content: "Lau bàn", assignee_person_id: 2, reason: "Đổi cách làm", ...them });
+  });
+  it("DTN-08: bài vừa bị ẩn thì báo ở ô bài, đọc lại kho, về không gắn bài và giữ nháp", async () => {
+    const g = moTrang({ ghi: () => ({ status: 409, body: { code: "training_lesson_hidden" } }) }); const f = await tao();
+    await within(f).findByRole("option", { name: "Nêm nồi canh" });
+    const docKho = () => g.filter((x) => x.path === "/training-lessons").length; const truoc = docKho();
+    go(f, "Bài học kèm theo", "32"); gui(f);
+    await waitFor(() => expect(sai(f, "Bài học kèm theo")).toBe("true")); expect(f.textContent).toContain("Bài này vừa bị ẩn, việc chưa được lưu.");
+    expect(within(f).getByLabelText<HTMLSelectElement>("Bài học kèm theo").value).toBe(""); expect(within(f).getByLabelText<HTMLTextAreaElement>("Nội dung").value).toContain("Quét sân");
+    expect(docKho()).toBe(truoc + 1); expect(ghi(g)).toHaveLength(1);
   });
   it("person_not_found gắn đúng ô người nhận", async () => {
     const g = moTrang({ ghi: () => ({ status: 404, body: { code: "person_not_found" } }) });

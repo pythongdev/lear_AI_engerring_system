@@ -145,6 +145,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 ## 7. Phiên bản
 
+**DTN-08 (2026-12-30, Claude Code, ADR-189 điểm 8):** tăng MINOR `0.176.0` → `0.177.0`. Tạo và sửa việc nhận thêm `training_lesson_id` trống được (sửa: vắng là giữ, null là gỡ); `AssignedTask` thêm `training_lesson` gồm mã, tên và cờ ẩn, `MyAssignedTask` thêm `training_lesson` kèm nội dung đúng bài ấy. Hai cửa ghi có thể trả `training_lesson_not_found`, `training_lesson_hidden`. Không có mã lỗi mới, không có cửa mới.
+
 **SMN-12 (2026-12-30, Claude Code, ADR-190 điểm 6):** tăng MINOR `0.175.0` → `0.176.0`. Thêm `PUT /menu-order` lưu thứ tự cả menu một lần và mã `menu_order_stale` (409). `GET /menu` và `GET /menu-categories` trả danh mục, món theo thứ tự chủ quán xếp thay cho theo tên; hình trả không đổi.
 
 **SMN-01, sau duyệt (2026-12-30, Claude Code, ADR-190 điểm 2):** tăng MINOR `0.174.0` → `0.175.0`. `POST /menu-items/{menu_item_id}/components` từ chối phần nhận nhân khi món chưa mang nhóm lựa chọn nào (`invalid_request`, `field` là `menu_component_id` hoặc `component.takes_filling`). Hình thân không đổi, không có mã lỗi mới.

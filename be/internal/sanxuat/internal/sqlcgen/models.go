@@ -64,6 +64,7 @@ type AssignedTask struct {
 	HiddenAt         pgtype.Timestamptz
 	HiddenByPersonID pgtype.Int8
 	DueAt            pgtype.Timestamptz
+	TrainingLessonID pgtype.Int8
 }
 
 type AssignedTaskGuide struct {
