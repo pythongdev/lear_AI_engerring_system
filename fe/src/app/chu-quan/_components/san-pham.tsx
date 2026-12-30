@@ -2,7 +2,6 @@
 // Sản phẩm: thứ tự và trạng thái từ /menu-categories, giá từ /menu, số combo đếm từ /menu-combos; không tính giá tại FE.
 
 import { ExternalLink, Plus, Search } from "lucide-react";
-import Image from "next/image";
 import { useState } from "react";
 import { cn } from "cn";
 import { ChuyenDangXem, type DangXem } from "@/components/shared/chuyen-dang-xem";
@@ -14,6 +13,7 @@ import { useSanPham, type DanhSachMon, type Mon } from "./du-lieu-san-pham";
 import { useCombo } from "./du-lieu-danh-muc-combo";
 import { useMenuGia } from "./du-lieu-menu-gia";
 import { NhomMon } from "./danh-sach-san-pham";
+import { BiaTrang } from "./bia-trang";
 import { NganDanhMuc, NganThemDanhMuc } from "./danh-muc";
 import { NganMon } from "./ngan-mon";
 import { FormThemMon } from "./form-them-mon";
@@ -57,16 +57,9 @@ export function TrangSanPham() {
   const coMon = nhom.some((n) => n.items.length > 0);
   const nguon = { gia, combo, anhVersion };
   return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
-    <header className="relative isolate overflow-hidden text-overlay-foreground sm:rounded-2xl">
-      <Image src="/images/san-pham/bia-san-pham.webp" alt="" fill priority sizes="(max-width: 1240px) 100vw, 1240px" className="-z-20 object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-overlay to-overlay/40" />
-      <div className="flex min-h-38 flex-wrap items-end justify-between gap-3 p-3 sm:min-h-56 sm:p-6 landscape:max-lg:min-h-0">
-        <div className="min-w-0"><h1 className="text-3xl font-semibold">Sản phẩm</h1>
-          {data && <p>{dem("ban")} món đang bán</p>}</div>
-        {!!data?.categories.length && <FormThemMon categories={data.categories} mons={tatCa}
-          daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBao(`Đã cập nhật ảnh ${ten}.`); }} />}
-      </div>
-    </header>
+    <BiaTrang anh="/images/san-pham/bia-san-pham.webp" ten="Sản phẩm" phu={data && `${dem("ban")} món đang bán`}
+      nut={!!data?.categories.length && <FormThemMon categories={data.categories} mons={tatCa}
+        daLuuAnh={(ten) => { setAnhVersion(Date.now()); setThongBao(`Đã cập nhật ảnh ${ten}.`); }} />} />
     <div className={cn("space-y-4", leChu)}>
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline" className="min-h-11"><a href="/dat-mon" target="_blank" rel="noopener">Xem như khách<ExternalLink aria-hidden="true" /><span className="sr-only"> (mở thẻ mới)</span></a></Button>

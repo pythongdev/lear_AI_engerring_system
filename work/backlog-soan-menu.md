@@ -265,7 +265,13 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A5 — Thêm nhân xong thì nêu tên các combo đang cộng 0đ cho nhân ấy, kèm nút sang Combo. Tên trùng báo ở ô tên.
 - A6 — Chủ repo đổi mức một lựa chọn rồi đổi lại, thấy giá món lẻ ở menu khách đổi theo hai lần. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-02, SMN-03, SMN-06. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-02, SMN-03, SMN-06. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1 — `topping.test.tsx`; trang cao 1.343 px ở khung 390×844, dưới hai màn (trước là 2.205 px).
+- A2, A3, A4, A5 — `topping.test.tsx`: mức trùng không gửi, mặc định nói vì sao không ẩn được, nhóm *Rau* không có ô mức cộng, thêm nhân xong nêu tên combo kèm đường sang Combo, tên trùng báo ở ô tên.
+- A6 — đi thật: Mộc nhĩ lên 1.500đ thì `GET /menu` trả bánh cuốn mộc nhĩ 4.500đ, về 1.000đ thì trả 4.000đ. Chủ repo chưa bấm thử.
+- Ax-3 — đo trang, ngăn đổi mức, ngăn thêm và dạng *Thẻ* ở bốn khung: không vi phạm; nút lùi đóng ngăn, vẫn ở trang.
 
 <a id="smn-09"></a>
 ## SMN-09 — Trang Combo nói đúng điều khách thấy

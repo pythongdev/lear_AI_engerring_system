@@ -22,7 +22,8 @@ function useGhiTopping<B, R>(gui: (body: B) => Promise<ApiResult<R>>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: gui, retry: false, onSuccess: async (r) => {
     if (r.ok || (r.failure.kind === "rejected" && /_not_found$|_hidden$|_not_hidden$|_name_taken$/.test(r.failure.code))) {
-      await qc.invalidateQueries({ queryKey: ["option-groups"] });
+      // Mức cộng đổi thì giá món lẻ và mức gợi ý cho combo mới cũng đổi.
+      await Promise.all([["option-groups"], ["menu"], ["price-quotes"], ["menu-combo-surcharge-suggestions"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
     }
   } });
 }
@@ -30,6 +31,12 @@ export function useThemLuaChon(option_group_id: number) {
   const api = useApi();
   return useGhiTopping((body: KieuTopping["NewMenuOption"]) => call(api.POST("/option-groups/{option_group_id}/options", {
     params: { path: { option_group_id } }, body,
+  })));
+}
+export function useDoiMuc(menu_option_id: number) {
+  const api = useApi();
+  return useGhiTopping((body: KieuTopping["OptionSurchargeChange"]) => call(api.PUT("/menu-options/{menu_option_id}/surcharge", {
+    params: { path: { menu_option_id } }, body,
   })));
 }
 export function useAnLuaChon(menu_option_id: number, an: boolean) {

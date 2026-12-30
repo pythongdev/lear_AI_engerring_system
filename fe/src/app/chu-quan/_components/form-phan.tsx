@@ -8,7 +8,7 @@ import type { ApiFailure } from "@/lib/api/client";
 import { loiSanPham, oBiTuChoi } from "./du-lieu-san-pham";
 
 export type LoiO = Record<string, string>;
-/** Lưu hỏng: `o` là ô nhận lời, không có thì lời đứng cuối biểu mẫu. */
+/** Lưu hỏng hay chưa gửi; `loi` rỗng là biểu mẫu đã tự nói (hỏi lại giá). `o` là ô nhận lời, không có thì lời đứng cuối biểu mẫu. */
 export type Hong = { o?: string; loi: string };
 export const hongTu = (f: ApiFailure): Hong => ({ o: oBiTuChoi(f), loi: loiSanPham(f) });
 
@@ -43,7 +43,7 @@ export function FormPhan({ ten, nut, cacO = [], xet, gui, thoi, lyDoTuyY, lyDo: 
     chot.current = true; setBan(true);
     try {
       const h = await gui(lyDo.trim());
-      if (h) setLoi({ [h.o && (cacO.includes(h.o) || h.o === "reason") ? h.o : "chung"]: h.loi });
+      if (h) setLoi(!h.loi ? {} : { [h.o && (cacO.includes(h.o) || h.o === "reason") ? h.o : "chung"]: h.loi });
     } finally { chot.current = false; setBan(false); }
   }
   return <form aria-label={ten} onSubmit={submit} noValidate className="space-y-4" onKeyDown={(e) => {
