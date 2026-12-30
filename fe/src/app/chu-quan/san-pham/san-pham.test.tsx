@@ -540,12 +540,14 @@ describe("trang sản phẩm — giá gốc thành phần", () => {
     return within(ngan).findByRole("form", { name: `Giá gốc ${thanhPhan}` });
   }
 
-  it("liệt kê thành phần đọc qua tính thử với tổ hợp đầu của món; có lời nhắc giá dùng chung", async () => {
+  it("liệt kê thành phần đọc qua tính thử với tổ hợp đầu của món", async () => {
     const goi = moTrang();
     const ngan = await moCapNhat("Bánh cuốn trứng");
     expect(await within(ngan).findByRole("form", { name: "Giá gốc Bánh cuốn" })).toBeTruthy();
     expect(within(ngan).getByRole("form", { name: "Giá gốc Trứng" })).toBeTruthy();
-    expect(ngan.textContent ?? "").toMatch(/mọi món dùng chung thành phần này đổi giá theo/);
+    // SMN-03 A5: câu chung chung nhường chỗ cho tên món, tên combo ngay trong form.
+    expect(ngan.textContent ?? "").not.toMatch(/mọi món dùng chung thành phần này đổi giá theo/);
+    expect(await within(within(ngan).getByRole("form", { name: "Giá gốc Trứng" })).findByText("Đổi ngay")).toBeTruthy();
     const thu = goi.filter((g) => g.path === "/price-quotes");
     expect(thu).toHaveLength(1);
     expect(thu[0].body).toEqual({ lines: [{ menu_item_id: 11, quantity: 1, option_ids: [51] }] });

@@ -4,7 +4,7 @@
 // Hợp đồng không có đường đọc giờ bán nên lời nhắc đổi thành phần suất luôn hiện (03-ham-gia.md §4, suy ra 2026-10-20).
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } 
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ThanhHanhDongDay } from "@/components/shared/thanh-hanh-dong-day";
+import { KeoTheoGiaGoc, KeoTheoPhuThu, useHoiLaiGia } from "./doi-gia-keo-theo";
+import { vienRo } from "./khung-trang";
 import { canDocLaiGia, loiMenuGia, useDocLaiMenuGia, useLenhGia, type LenhGia } from "./du-lieu-menu-gia";
 
 const cauHinh = {
@@ -40,6 +42,8 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
   const form = useForm<{ so: string; reason: string }>({ resolver: zodResolver(schema),
     defaultValues: { so: String(hienTai ?? ""), reason: "" } });
   const ban = form.formState.isSubmitting;
+  const chuMoi = useWatch({ control: form.control, name: "so" });
+  const hoiLai = useHoiLaiGia(lenh.loai === "gia" || lenh.loai === "phu-thu" ? hienTai : undefined, chuMoi);
   async function gui(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (chot.current) return;
@@ -47,6 +51,7 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
     try {
       await form.handleSubmit(async ({ so, reason }) => {
         setThongBao(null);
+        if (hoiLai.phaiHoi()) return;
         const r = await ghi(lenh, reason, Number(so));
         if (r.ok) {
           setMo(false);
@@ -68,11 +73,11 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
   }
   return <Dialog open={mo} onOpenChange={(open) => {
     if (chot.current) return;
-    if (open) { form.reset({ so: String(hienTai ?? ""), reason: "" }); setThongBao(null); }
+    if (open) { form.reset({ so: String(hienTai ?? ""), reason: "" }); setThongBao(null); hoiLai.quen(); }
     setMo(open);
   }}>
     <DialogTrigger asChild><Button variant="outline" className="min-h-11" aria-label={`${c.dong} ${ten}`}>{c.dong}</Button></DialogTrigger>
-    <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-h-none sm:overflow-visible">
+    <DialogContent showCloseButton={false} className={`max-h-[calc(100dvh-2rem)] overflow-y-auto [&_input]:min-h-11 ${vienRo}`}>
       <DialogTitle>{c.dong} {ten}</DialogTitle>
       <DialogDescription>{lenh.loai === "so-luong" ? "Nếu quán đang trong giờ bán, số lượng mới áp ngay cho các lượt gọi sau khi lưu; đơn đã đặt giữ số cũ." : "Nhập lý do cho thay đổi này."}</DialogDescription>
       <form onSubmit={gui} noValidate className="space-y-4">
@@ -87,6 +92,9 @@ export function HopThoaiSuaCoLyDo({ lenh, ten, hienTai, bao }: {
             </Field>;
           })}
         </fieldset>
+        {hoiLai.khoi}
+        {lenh.loai === "gia" && <KeoTheoGiaGoc thanhPhanId={lenh.id} />}
+        {lenh.loai === "phu-thu" && <KeoTheoPhuThu luaChonId={lenh.id} />}
         {thongBao && <p role="alert">{thongBao}</p>}
         <ThanhHanhDongDay nhan={lenh.loai === "ngung" ? "Ngừng bán hoặc huỷ" : "Lưu hoặc huỷ"}>
           <Button type="submit" disabled={ban} className="min-h-11">{ban && <LoaderCircle aria-hidden className="animate-spin" />}{ban ? "Đang lưu…" : lenh.loai === "ngung" ? "Ngừng bán" : "Lưu"}</Button>

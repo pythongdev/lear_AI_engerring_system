@@ -18,3 +18,4 @@ src/components/ui/dialog.tsx                          # ADR-100 — lớp phủ 
 
 # --- miễn luật cong-tien, từng file một (ADR-187 điểm 2) ----------------------------------------------
 cong-tien:src/app/chu-quan/_components/thu-doi-mot-thu.ts   # TKY-23 — phép thử của chủ quán, hệ số do backend trả, không ghi gì
+cong-tien:src/app/chu-quan/_components/so-hai-gia.ts           # SMN-03 — so giá mới với giá cũ để hỏi lại khi gõ nhầm, kết quả là câu chữ, không phải số khách trả (ADR-190 điểm 4)

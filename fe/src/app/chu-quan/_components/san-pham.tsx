@@ -131,7 +131,6 @@ export function TrangSanPham() {
             <FormDanhMucMon mon={mon} categories={data?.categories ?? []} danhMucId={danhMuc?.menu_category_id} />
           </section>
           <section className="space-y-3"><h2>Giá gốc thành phần</h2>
-            <p>Đổi giá gốc thì mọi món dùng chung thành phần này đổi giá theo.</p>
             {mon.discontinued ? <p>Món đã ngừng bán, không đổi giá ở đây.</p>
               : gia.isPending ? <p role="status">Đang đọc giá…</p>
               : gia.isError ? <p role="alert">Chưa đọc được thành phần.</p>

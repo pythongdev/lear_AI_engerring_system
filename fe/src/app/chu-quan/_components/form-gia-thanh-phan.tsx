@@ -2,11 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { KeoTheoGiaGoc, useHoiLaiGia } from "./doi-gia-keo-theo";
+import { vienRo } from "./khung-trang";
 import { useThanhPhanGia, type MonGia } from "./du-lieu-menu-gia";
 import { loiSanPham, oBiTuChoi, useDoiGiaThanhPhan } from "./du-lieu-san-pham";
 
@@ -24,6 +26,8 @@ function FormGiaThanhPhan({ thanhPhan }: { thanhPhan: ThanhPhan }) {
   const [loi, setLoi] = useState<string | null>(null);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema),
     defaultValues: { base_price_vnd: String(thanhPhan.base_price_vnd), reason: "" } });
+  const chuMoi = useWatch({ control: form.control, name: "base_price_vnd" });
+  const hoiLai = useHoiLaiGia(thanhPhan.base_price_vnd, chuMoi);
   const ban = form.formState.isSubmitting || luu.isPending;
   async function gui(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,8 +36,9 @@ function FormGiaThanhPhan({ thanhPhan }: { thanhPhan: ThanhPhan }) {
     try {
       await form.handleSubmit(async ({ base_price_vnd, reason }) => {
         setLoi(null); setDaLuu(null);
+        if (hoiLai.phaiHoi()) return;
         const r = await luu.mutateAsync({ base_price_vnd: Number(base_price_vnd), reason });
-        if (r.ok) { setDaLuu(`Đã đổi giá gốc ${thanhPhan.component_name}.`); return; }
+        if (r.ok) { hoiLai.quen(); setDaLuu(`Đã đổi giá gốc ${thanhPhan.component_name}.`); return; }
         const message = loiSanPham(r.failure);
         const o = oBiTuChoi(r.failure);
         if (o === "base_price_vnd" || o === "reason") form.setError(o, { message });
@@ -41,7 +46,7 @@ function FormGiaThanhPhan({ thanhPhan }: { thanhPhan: ThanhPhan }) {
       })(e);
     } finally { chot.current = false; }
   }
-  return <form aria-label={`Giá gốc ${thanhPhan.component_name}`} onSubmit={gui} noValidate className="space-y-3">
+  return <form aria-label={`Giá gốc ${thanhPhan.component_name}`} onSubmit={gui} noValidate className={`space-y-3 [&_input]:min-h-11 ${vienRo}`}>
     <h3>{thanhPhan.component_name}</h3>
     <fieldset disabled={ban} className="space-y-3">
       {([["base_price_vnd", "Giá gốc mới (đồng)"], ["reason", "Lý do đổi giá"]] as const).map(([o, nhan]) => {
@@ -54,6 +59,8 @@ function FormGiaThanhPhan({ thanhPhan }: { thanhPhan: ThanhPhan }) {
         </Field>;
       })}
     </fieldset>
+    {hoiLai.khoi}
+    <KeoTheoGiaGoc thanhPhanId={thanhPhan.menu_component_id} />
     {loi && <p role="alert">{loi}</p>}
     {daLuu && <p role="status">{daLuu}</p>}
     <Button className="sp-primary" type="submit" disabled={ban}>Lưu giá</Button>

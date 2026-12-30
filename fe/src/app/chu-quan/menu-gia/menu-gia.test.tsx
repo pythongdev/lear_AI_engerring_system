@@ -82,7 +82,23 @@ type XuLy = {
   nhom?: (lan: number) => Tl;
   thu?: (menuItemId: number, lan: number) => Tl;
   ghi?: (g: Goi) => Tl;
+  combo?: () => Tl;
 };
+
+// SMN-03: thành phần 101 có ở món 1 (đang bán) và món 3 (đã ngừng); combo thứ ba đang ẩn, combo thứ tư không dùng.
+const tp = (id: number) => [{ menu_component_id: id, component_name: "x", quantity: 1, takes_filling: true, base_price_vnd: 1, station_codes: ["trang_banh"] }];
+const danhMucMau = { categories: [{ menu_category_id: 1, name: "Món lẻ", hidden_at: null, items: [
+  { menu_item_id: 1, item_name: "Bánh cuốn", discontinued: false, image_url: null, components: tp(101) },
+  { menu_item_id: 3, item_name: "Bánh cũ", discontinued: true, image_url: null, components: tp(101) },
+] }], uncategorized_items: [{ menu_item_id: 2, item_name: "Chả quế", discontinued: false, image_url: null, components: tp(103) }] };
+const suat = (id: number, ten: string, muc: { menu_option_id: number; surcharge_vnd: number }[] = []) => ({ menu_item_id: id, item_name: ten,
+  quantity: 1, discontinued: false, surcharges: muc.map((m) => ({ ...m, option_group_name: "Nhân", option_name: "x" })) });
+const comboMau = { combos: [
+  { menu_combo_id: 1, name: "Suất đủ", price_vnd: 26000, hidden_at: null, items: [suat(1, "Bánh cuốn", [{ menu_option_id: 51, surcharge_vnd: 1500 }]), suat(2, "Chả quế")] },
+  { menu_combo_id: 2, name: "Suất nhỏ", price_vnd: 20000, hidden_at: null, items: [suat(1, "Bánh cuốn")] },
+  { menu_combo_id: 3, name: "Suất ẩn", price_vnd: 19000, hidden_at: "2026-10-18T02:00:00Z", items: [suat(1, "Bánh cuốn")] },
+  { menu_combo_id: 4, name: "Suất chả", price_vnd: 18000, hidden_at: null, items: [suat(2, "Chả quế")] },
+] };
 
 function moTrang(x: XuLy = {}) {
   const goi: Goi[] = [];
@@ -102,6 +118,10 @@ function moTrang(x: XuLy = {}) {
       dem.thu += 1;
       const id = (g.body as { lines: { menu_item_id: number }[] }).lines[0].menu_item_id;
       r = await (x.thu ? x.thu(id, dem.thu) : { status: 200, body: bangGia(id) });
+    } else if (g.method === "GET" && g.path === "/menu-categories") {
+      r = { status: 200, body: danhMucMau };
+    } else if (g.method === "GET" && g.path === "/menu-combos") {
+      r = await (x.combo ? x.combo() : { status: 200, body: comboMau });
     } else if (g.method !== "GET") {
       r = await (x.ghi ? x.ghi(g) : { status: 599, body: { code: "khong_co_trong_hop_dong" } });
     } else {
@@ -421,6 +441,55 @@ describe("menu & giá — phụ thu, số lượng thành phần, ngừng bán",
     go(hop, "Lý do", "đổi");
     bam(hop, "Lưu");
     expect(await within(hop).findByText(/Chỉ chủ quán/)).toBeTruthy();
+    expect(ghiDi(goi)).toHaveLength(1);
+  });
+});
+
+describe("menu & giá — nói món và combo nào đổi theo (SMN-03)", () => {
+  const cacCombo = async (hop: HTMLElement) =>
+    within(await within(hop).findByRole("list", { name: "Combo không đổi theo" })).getAllByRole("listitem").map((li) => li.textContent);
+
+  it("đổi giá gốc: kể món đang bán dùng nó, và combo giữ giá cũ kèm giá đang bán; combo ẩn không kể", async () => {
+    moTrang();
+    const { hop } = await moHop(await mon("Bánh cuốn"), "Đổi giá gốc Bánh cuốn");
+    expect(await cacCombo(hop)).toEqual(["Suất đủ, đang bán 26.000đ", "Suất nhỏ, đang bán 20.000đ"]);
+    expect(within(hop).getByText("Bánh cuốn", { selector: "p" })).toBeTruthy();
+    expect(hop.textContent).not.toContain("Bánh cũ");
+  });
+
+  it("thành phần không combo nào dùng thì nói vậy; chưa đọc được combo thì nói chưa đọc được", async () => {
+    moTrang();
+    const a = await moHop(await mon("Bánh cuốn"), "Đổi giá gốc Giò");
+    expect(await within(a.hop).findByText("Không combo nào dùng.")).toBeTruthy();
+    cleanup();
+    moTrang({ combo: () => ({ status: 500, body: { code: "internal_error" } }) });
+    const b = await moHop(await mon("Bánh cuốn"), "Đổi giá gốc Giò");
+    expect(await within(b.hop).findByText("Chưa đọc được combo nào giữ giá cũ.")).toBeTruthy();
+    expect(within(b.hop).queryByText("Không combo nào dùng.")).toBeNull();
+  });
+
+  it("đổi phụ thu: combo có món mang lựa chọn giữ mức của nó, chưa đặt là +0đ", async () => {
+    moTrang();
+    const { hop } = await moHop(await nhom("Nhân"), "Đổi phụ thu Thịt");
+    expect(await cacCombo(hop)).toEqual(["Suất đủ, giữ mức +1.500đ", "Suất nhỏ, giữ mức +0đ"]);
+  });
+
+  it("giá gấp đôi: bấm lưu lần đầu chỉ hỏi, gõ giá lệch khác thì hỏi lại, bấm lần nữa mới gửi", async () => {
+    const goi = moTrang({ ghi: () => ({ status: 200, body: { menu_component_id: 101, base_price_vnd: 100000 } }) });
+    const { hop } = await moHop(await mon("Bánh cuốn"), "Đổi giá gốc Bánh cuốn");
+    go(hop, "Lý do", "bột tăng");
+    go(hop, "Giá gốc mới (đồng)", "20000");
+    expect(within(hop).getByText("tăng 10.000đ")).toBeTruthy();
+    bam(hop, "Lưu");
+    expect((await within(hop).findByRole("alert")).textContent).toContain("từ gấp đôi trở lên");
+    go(hop, "Giá gốc mới (đồng)", "100000");
+    expect(within(hop).queryByRole("alert")).toBeNull();
+    bam(hop, "Lưu");
+    expect((await within(hop).findByRole("alert")).textContent).toContain("100.000đ");
+    expect(ghiDi(goi)).toEqual([]);
+    await waitFor(() => expect(within(hop).getByRole("button", { name: "Lưu" })).toHaveProperty("disabled", false));
+    bam(hop, "Lưu");
+    expect(await screen.findByText("Đã đổi giá gốc Bánh cuốn.")).toBeTruthy();
     expect(ghiDi(goi)).toHaveLength(1);
   });
 });

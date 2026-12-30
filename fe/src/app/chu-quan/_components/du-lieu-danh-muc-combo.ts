@@ -54,9 +54,9 @@ export function useXepDanhMuc(menu_item_id: number) {
     params: { path: { menu_item_id } }, body,
   })), "menu-categories");
 }
-export function useCombo() {
+export function useCombo(moiTrong = 0) {
   const api = useApi();
-  return useQuery({ queryKey: ["menu-combos"], queryFn: async () => {
+  return useQuery({ queryKey: ["menu-combos"], staleTime: moiTrong, queryFn: async () => {
     const r = await call(api.GET("/menu-combos", { params: { query: { include_hidden: true } } }));
     if (!r.ok) throw r.failure;
     return r.data;

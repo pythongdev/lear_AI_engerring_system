@@ -124,7 +124,12 @@ không ai nhớ. Đây là chỗ rẻ nhất để chặn mất tiền.
 - A4 — Đổi phụ thu ở Menu & giá cũng nêu combo nào giữ mức cũ.
 - A5 — Câu cũ *mọi món dùng chung thành phần này đổi giá theo* không còn. Chủ repo mở `/chu-quan/menu-gia`, bấm đổi giá trứng chín, thấy hai combo được nêu tên rồi bấm *Huỷ*. Ax-1, Ax-3.
 
-**Phiên.** L1 · Sonnet high (FE), làm được ngay. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), làm được ngay. **Nhận việc.** Claude Code · Opus, 2026-12-29, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-29, Claude Code): `so-hai-gia.ts` là hàm so duy nhất, `doi-gia-keo-theo.tsx` dùng chung cho form ở Sản phẩm và Menu & giá.
+- A1, A2, A4 — test nhóm *nói món và combo nào đổi theo* ở `menu-gia.test.tsx`, và test *giá gốc thành phần* ở `san-pham.test.tsx`. Màn thật với dữ liệu mẫu: đổi giá *Trứng chín* nêu *Đầy đủ trứng chín 26.000đ* và *Suất trứng chín 20.000đ*.
+- A3 — `so-hai-gia.test.ts` thử đúng hai mốc (15.999đ và 16.000đ, 4.001đ và 4.000đ của giá cũ 8.000đ) và giá cũ 0đ; test màn thử bấm hai lần mới gửi, đổi số khác thì hỏi lại.
+- A5 — câu cũ đã bỏ. Đo hai hộp đổi giá và đổi phụ thu ở 320, 390 (sáng, tối), 1360 px: không vi phạm Ax-3 trong hộp; phần còn lại của trang Menu & giá sửa ở `SMN-11`. Chủ repo chưa bấm thử.
 
 <a id="smn-04"></a>
 ## SMN-04 — Lập combo là có luôn phụ thu

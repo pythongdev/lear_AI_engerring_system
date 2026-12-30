@@ -17,9 +17,10 @@ export type BanLai = components["schemas"]["MenuResumptionRequest"];
 export type NgungBan = components["schemas"]["MenuDiscontinuationRequest"];
 const khoa = ["menu-categories"] as const;
 
-export function useSanPham() {
+/** `moiTrong` (ms): khối phụ mở sau dùng lại bản vừa đọc, quá hạn ấy mới đọc lại lúc mở. */
+export function useSanPham(moiTrong = 0) {
   const api = useApi();
-  return useQuery({ queryKey: khoa, queryFn: async (): Promise<DanhSachMon> => {
+  return useQuery({ queryKey: khoa, staleTime: moiTrong, queryFn: async (): Promise<DanhSachMon> => {
     const r = await call(api.GET("/menu-categories"));
     if (!r.ok) throw r.failure;
     return r.data;
