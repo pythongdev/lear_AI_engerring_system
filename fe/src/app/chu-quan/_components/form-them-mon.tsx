@@ -38,7 +38,7 @@ export function FormThemMon({ categories, mons, daLuuAnh }: {
   const [mo, setMo] = useState(false);
   const [lan, setLan] = useState(0);
   return <>
-    <Button className="sp-primary" onClick={() => { setLan((n) => n + 1); setMo(true); }}>Thêm món</Button>
+    <Button className="min-h-11 bg-brand px-4 text-base text-brand-foreground hover:bg-brand/90" onClick={() => { setLan((n) => n + 1); setMo(true); }}>Thêm món</Button>
     {mo && <Ngan key={lan} categories={categories} mons={mons} daLuuAnh={daLuuAnh} dong={() => setMo(false)} themNua={() => setLan((n) => n + 1)} />}
   </>;
 }

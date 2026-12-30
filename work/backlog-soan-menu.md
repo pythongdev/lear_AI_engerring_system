@@ -163,6 +163,8 @@ không ai nhớ. Đây là chỗ rẻ nhất để chặn mất tiền.
 - A3 — cửa đọc `GET /menu-combos/surcharge-suggestions`; test món ba phần nhận nhân ra 3.000đ cho mức 1.000đ. Ô 0 hay trống ghi *đang cộng 0đ*.
 - A4 — `surcharges` không bắt buộc, test lập combo cũ giữ nguyên và xanh; khung chi tiết của combo chưa đặt mức nói *Phụ thu đang 0đ* kèm chỗ đặt.
 - A5, A6 — đi thật ở 390 px: combo 15.000đ gồm bốn suất nhận nhân, khách chọn nhân thịt, nhiều nhân, thấy 23.000đ. Đo ở 320, 390 (sáng, tối), 1360 px: không vi phạm Ax-3 trong ngăn. Chủ repo chưa bấm thử.
+- Duyệt (subagent `duyet`, 2026-12-30): không thấy lỗi ở backend. Tìm ra một đường lập combo phụ thu 0đ: bản gợi ý cũ trong bộ đệm, lần đọc lại hỏng. Đã sửa: form chỉ nhận bản đọc sau lúc mở, có test
+  *mức gợi ý cũ không được dùng để lập combo*. Câu báo xong chỉ nói *kèm phụ thu* khi có mức lớn hơn 0.
 - Giá mua rời tính ở lựa chọn rẻ nhất của mỗi món, vì giá combo cũng là giá chưa cộng phụ thu. Màn không nói *rẻ hơn bao nhiêu*: ADR-190 điểm 4 chỉ cho form đổi giá được so hai số.
 
 <a id="smn-05"></a>
@@ -182,7 +184,13 @@ không ai nhớ. Đây là chỗ rẻ nhất để chặn mất tiền.
 - A5 — Viền ô nhập và vòng chọn bàn phím của trang đạt 3:1 ở cả hai nền. Token chung `--input`, `--ring` đang dưới mức ấy ở nền sáng: sửa token thì chụp thêm ba trang khác để biết không vỡ, và ghi vào entry.
 - A6 — Chủ repo mở trang bằng điện thoại, thấy và mở được mọi món mà không kéo ngang. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high (FE), sau SMN-01. **Nhận việc.**
+**Phiên.** L1 · Sonnet high (FE), sau SMN-01. **Nhận việc.** Claude Code · Opus, 2026-12-30, worktree `../lean_wt/smn`, nhánh `smn`.
+
+**Kết quả** (2026-12-30, Claude Code):
+- A1, A2, A3, A4 — `san-pham.test.tsx`, các ca `SMN-05`: chạm dòng mở món, đếm ô lọc, tìm `cha que`, chỉ sang ô *Ngừng bán*, ba dạng cùng nội dung, món chưa xếp vẫn hiện, `/dat-mon` ở thẻ mới. Trên máy tính món mở ở ngăn bên phải.
+- A5 — không sửa token chung: dùng lớp `vienRo` ở vỏ trang và ngăn, nên không trang nào khác đổi.
+- Ax-3 — đo ở 320, 390 (sáng, tối), 1360 px, cả ba dạng và ngăn món: không vi phạm. Bảng cũ còn mở được *Xem giá khác*; nay dòng chỉ ghi giá mặc định, đủ giá ở Menu & giá tới khi `SMN-06` bày trong món.
+- A6 — chủ repo chưa mở thử bằng điện thoại.
 
 <a id="smn-06"></a>
 ## SMN-06 — Một món mở từng phần, không mất chữ đang ghi
