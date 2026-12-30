@@ -190,6 +190,7 @@ Chủ quán không phải người học. Ghi được cho bài ngoài lộ trì
 - A4 → *chưa có vị trí hay chưa có bài thì nói rõ cần báo ai; lỗi đọc có nút đọc lại*.
 - Ax-1 → `verify.sh --only fe` xanh. Ax-3 → chụp và đo ở 360, 390, 1280 px, sáng và tối: không cuộn ngang, không chỗ bấm dưới 44 px. Ax-4 → hai dòng `/ca-nhan/bai-hoc`.
 - Thử bắt được một lỗi thật: bấm nhanh hai lần gửi hai lời; đã chốt bằng khoá đồng bộ.
+- Duyệt độc lập (subagent `duyet`, 2026-12-30, `52a74e11..2601c7e4`): nhập được, hai lỗi nhỏ, đã sửa cả hai: bài vừa bị ẩn thì trang nói vì sao ngăn đóng (có ca thử); nút *Tôi đã xem* vào chân ngăn. Thêm phép kiểm cho nhãn trạng thái dạng *Danh sách* và chữ *Học thêm*.
 
 <a id="dtn-06"></a>
 ## DTN-06 — Hồ sơ nói người này phải học gì

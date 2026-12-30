@@ -33,8 +33,11 @@ describe("Bài học của tôi", () => {
     expect(within(await screen.findByRole("region", { name: "Học tiếp" })).getByText("Đập trứng")).toBeTruthy();
     expect(screen.getByText("Lan, làm được 1 trên 3 bài")).toBeTruthy(); expect(screen.getByRole("link", { name: "Về Cá nhân" }).getAttribute("href")).toBe(`${khung}/ca-nhan`);
     const trang = screen.getByRole("region", { name: "Tráng bánh" }); expect(within(trang).getByText("0 trên 2")).toBeTruthy(); expect(within(trang).getByText("Cần kèm thêm")).toBeTruthy();
-    for (const d of ["Danh sách", "Gọn"]) { fireEvent.click(screen.getByRole("button", { name: d })); for (const b of BA()) expect(screen.getAllByText(b.name).length).toBeGreaterThan(0); }
+    for (const d of ["Danh sách", "Gọn"]) { fireEvent.click(screen.getByRole("button", { name: d })); expect(within(screen.getByRole("region", { name: "Tráng bánh" })).getByText("Cần kèm thêm")).toBeTruthy(); for (const b of BA()) expect(screen.getAllByText(b.name).length).toBeGreaterThan(0); }
     expect(new Set(goi.map((g) => g.path))).toEqual(new Set(["/sessions/current", "/training-progress/current"]));
+  });
+  it("phần học thêm có nhãn", async () => {
+    mo(() => ({ status: 200, body: lo(BA(), [{ section: "chung", added: false }, { section: "trang_banh", added: true }]) })); expect(await screen.findByText(/^Học thêm, 0 trên 2$/)).toBeTruthy();
   });
   it("bấm đã xem: gửi đúng một lần rồi đọc lại, thành chờ kèm chứ không thành làm được (A2)", async () => {
     let ds = BA(); const goi = mo(() => ({ status: 200, body: lo(ds) }), () => { ds = [ds[0], ds[1], { ...ds[2], status: "viewed", viewed_at: "2026-12-29T02:00:00Z" }]; return { status: 200, body: lo(ds) }; });
@@ -48,6 +51,12 @@ describe("Bài học của tôi", () => {
     fireEvent.click(within(await screen.findByRole("region", { name: "Học tiếp" })).getByRole("button")); fireEvent.click(await screen.findByRole("button", { name: "Tôi đã xem, nhờ kèm" }));
     expect(await screen.findByText(/Chưa rõ đã báo hay chưa/)).toBeTruthy(); await waitFor(() => expect(goi.filter((g) => g.path === "/training-progress/current").length).toBeGreaterThan(1));
     expect(goi.filter((g) => g.method === "POST")).toHaveLength(1);
+  });
+  it("bài vừa bị ẩn: ngăn đóng theo nhưng trang vẫn nói vì sao; mở bài khác thì lời ấy hết", async () => {
+    let ds = BA(); mo(() => ({ status: 200, body: lo(ds) }), () => { ds = ds.slice(0, 2); return { status: 404, body: { code: "training_lesson_not_found" } }; });
+    fireEvent.click(within(await screen.findByRole("region", { name: "Học tiếp" })).getByRole("button")); fireEvent.click(await screen.findByRole("button", { name: "Tôi đã xem, nhờ kèm" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Bài này không còn trong phần học của bạn."); expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Rửa tay/ })); expect(screen.queryByRole("alert")).toBeNull();
   });
   it("bài đã ghi thì đọc được lời ghi và ngày; không gọi cửa đánh giá hay ghi chú (A3)", async () => {
     const goi = mo(() => ({ status: 200, body: lo(BA()) })); fireEvent.click(await screen.findByRole("button", { name: /Tráng mỏng/ }));

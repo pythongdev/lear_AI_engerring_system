@@ -64,9 +64,12 @@ export function LoiVaoBaiHoc({ khung, personId }: { khung: Khung; personId: numb
   </section>;
 }
 
-function NganBaiCuaToi({ bai, dong }: { bai: BaiCuaToi; dong: () => void }) {
+type Tin = { chu: string; loi: boolean } | null;
+const loiNhan = (tin: Tin) => tin && <p role={tin.loi ? "alert" : "status"} className={cn("col-span-2", tin.loi && "text-destructive")}>{tin.chu}</p>;
+
+// Lời báo do trang giữ: bài vừa bị ẩn thì ngăn đóng theo, mà người bấm vẫn phải đọc được vì sao.
+function NganBaiCuaToi({ bai, dong, tin, bao }: { bai: BaiCuaToi; dong: () => void; tin: Tin; bao: (t: Tin) => void }) {
   const xem = useDaXem();
-  const [tin, bao] = useState<{ chu: string; loi: boolean } | null>(null);
   const chot = useRef(false); // hai lần chạm liền chỉ gửi một lệnh; isPending đổi muộn hơn cú chạm thứ hai
   const bam = async () => {
     if (chot.current) return;
@@ -76,13 +79,13 @@ function NganBaiCuaToi({ bai, dong }: { bai: BaiCuaToi; dong: () => void }) {
     bao(r.ok ? { chu: "Đã báo chủ quán.", loi: false } : { chu: loiDaXem(r.failure), loi: true });
   };
   const ghi = bai.last_record;
-  return <NganDay open onOpenChange={(m) => { if (!m) dong(); }} tieuDe={bai.name} moTa={tenPhan(bai.section)} className="sm:max-w-xl">
+  return <NganDay open onOpenChange={(m) => { if (!m) dong(); }} tieuDe={bai.name} moTa={tenPhan(bai.section)} className="sm:max-w-xl"
+    chan={(tin || bai.status === "not_started") && <>{loiNhan(tin)}
+      {bai.status === "not_started" && <Button className="col-span-2 min-h-12 bg-brand text-base text-brand-foreground hover:bg-brand/90" disabled={xem.isPending} onClick={() => void bam()}><Eye aria-hidden="true" />{xem.isPending ? "Đang báo…" : "Tôi đã xem, nhờ kèm"}</Button>}</>}>
     {bai.status !== "not_started" && <section aria-label="Bạn học tới đâu" className="space-y-2 rounded-xl bg-muted p-3 text-base"><NhanTrangThai t={bai.status} className={bai.status === "viewed" ? "bg-background" : undefined} /><p>{NOI[bai.status]}</p>
       {ghi && <p className="wrap-anywhere">{ghi.remark ? <>Lời ghi ngày {ngay(ghi.created_at)}: {ghi.remark}</> : <>Ghi ngày {ngay(ghi.created_at)}.</>}</p>}</section>}
     <VideoBai key={bai.youtube_code} bai={bai} />
     <NoiDungBai bai={bai} />
-    {tin && <p role={tin.loi ? "alert" : "status"} className={tin.loi ? "text-destructive" : undefined}>{tin.chu}</p>}
-    {bai.status === "not_started" && <Button className="sticky bottom-0 min-h-12 w-full bg-brand text-base text-brand-foreground hover:bg-brand/90" disabled={xem.isPending} onClick={() => void bam()}><Eye aria-hidden="true" />{xem.isPending ? "Đang báo…" : "Tôi đã xem, nhờ kèm"}</Button>}
   </NganDay>;
 }
 
@@ -103,7 +106,9 @@ export function TrangBaiHocCuaToi({ khung }: { khung: Khung }) {
   const s = phien.data?.ok ? phien.data.data : null;
   const q = useBaiHocCuaToi(s?.person_id);
   const [dang, setDang] = useState<DangXem>("the");
-  const [mo, setMo] = useState<number | null>(null);
+  const [mo, datMo] = useState<number | null>(null);
+  const [tin, bao] = useState<Tin>(null);
+  const setMo = (id: number | null) => { bao(null); datMo(id); };
   // Layout KhungTheoVai xử lý phiên lỗi, hết hạn và chuyển khung.
   if (!s) return null;
   const d = q.data, tiep = d && hocTiep(d.lessons), bai = d?.lessons.find((b) => b.training_lesson_id === mo);
@@ -118,6 +123,7 @@ export function TrangBaiHocCuaToi({ khung }: { khung: Khung }) {
     </header>
     <KhoiTrangThaiDoc dangTaiLanDau={q.isPending} chuTai={q.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc bài học…"} dangCapNhat={q.isFetching && !q.isPending} chuCapNhat="Đang đọc lại bài học…"
       loi={q.isError ? <p>Chưa đọc được bài học.{d && " Đang hiện bản đọc trước."}</p> : null} docLai={() => void q.refetch()} chuDocLai="Đọc lại bài học" dangDocLai={q.isFetching} />
+    {!bai && loiNhan(tin)}
     {d && !viTri && <p className="rounded-xl bg-muted p-3">Bạn chưa được chọn vị trí nên chưa có bài riêng. Nhờ chủ quán chọn vị trí cho bạn ở hồ sơ.</p>}
     {d && (d.lessons.length === 0 ? <p>Chưa có bài học nào cho bạn. Hỏi chủ quán để được thêm bài.</p> : <>
       {tiep && <section aria-labelledby="hoc-tiep" className="space-y-2"><h2 id="hoc-tiep" className="text-xl font-semibold">Học tiếp</h2>
@@ -131,6 +137,6 @@ export function TrangBaiHocCuaToi({ khung }: { khung: Khung }) {
           <DanhSachBai ds={ds} dang={dang} mo={setMo} /></section>;
       })}
     </>)}
-    {bai && <NganBaiCuaToi key={bai.training_lesson_id} bai={bai} dong={() => setMo(null)} />}
+    {bai && <NganBaiCuaToi key={bai.training_lesson_id} bai={bai} dong={() => setMo(null)} tin={tin} bao={bao} />}
   </div>;
 }
