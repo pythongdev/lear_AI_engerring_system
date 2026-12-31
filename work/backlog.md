@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-602 **Thanh giỏ trang gọi món to, giỏ trống thì chạm không ra gì** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-602); **xong 2026-12-31**: chạm cả thanh mở ngăn Xem lại, giỏ trống chỉ còn viên 44 px bên trái
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [x] T-596 **Kết quả đi thử chưa có báo cáo, và bảy chỗ cần cải thiện chưa có việc nào giữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-596); **xong 2026-12-30**
 - [x] T-595 **Mười một lỗi thấy khi đi thử làm khách, quầy và chủ quán đọc sai hoặc không hiểu máy nói gì** — L2 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-595); **xong 2026-12-30**, duyệt ba lượt
@@ -346,6 +347,18 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
 
+<a id="t-602"></a>
+### T-602 — Thanh giỏ gọn, chạm cả thanh để xem chi tiết
+
+**Vì sao.** Chủ repo 2026-12-31, kèm ảnh thanh *Giỏ đang trống*: *"thiết kế lại compoent trên cho gọn nêu cần khách có thể ấn vào xem chi tiết. dung ui-ux-pro-max-skill"*. Thanh cao 60 px chiếm hết bề ngang cả khi trống, chỉ nút *Xem lại* bấm được và khi trống thì tắt.
+
+**Không đụng.** `/dat-mon`, phép tính giá, luồng gửi, chữ trên nút.
+
+**Acceptance** (viết 2026-12-31):
+- F1 — Giỏ trống: viên cao 44 px, không chiếm hết bề ngang; chạm mở ngăn *Xem lại* nói giỏ trống, không nhắc canh, không gửi được. Test `qr-xem-lai.test.tsx` ca T-602.
+- F2 — Có món: cao 52 px ở 390 và 320 px, chạm chỗ nào trên thanh cũng mở ngăn. Đo bằng trình duyệt thật.
+- F3 — Trình đọc màn hình chỉ gặp một nút, vẫn tên *Xem lại* / *Gửi lại* / *Đang gửi…*; Enter ở ô tìm khi giỏ trống không bật ngăn.
+- F4 — Sáng, tối đều đọc được; `./scripts/gate.sh --full` xanh.
 <a id="t-596"></a>
 ### T-596 — Báo cáo đi thử và năm việc mới
 

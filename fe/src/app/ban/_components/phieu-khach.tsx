@@ -107,7 +107,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   const form = useRef<HTMLFormElement>(null);
   // QR-04: dải ba bước — đang gửi là bước 3, hộp Xem lại mở là bước 2, còn lại bước 1.
   const buoc = dangGui ? 3 : xacNhan ? 2 : 1;
-  const thieuCanh = menu.data.items.some((m) => m.item_name === CANH) && !lines.some((d) => d.mon?.item_name === CANH);
+  const thieuCanh = lines.length > 0 && menu.data.items.some((m) => m.item_name === CANH) && !lines.some((d) => d.mon?.item_name === CANH);
   const diTiep = () => { if (web) void gui(); else if (hopLe) setXacNhan(true); };
   function chonCanh() {
     setNhacCanh(false);
@@ -129,6 +129,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
   const soLuong = (d: (typeof lines)[number]) => Number.isFinite(d.quantity) ? d.quantity : 0;
   const soCanh = lines.filter((d) => d.mon?.item_name === CANH).reduce((n, d) => n + soLuong(d), 0);
   const soMon = lines.reduce((n, d) => n + soLuong(d), 0) - soCanh;
+  const moGioTrong = !lines.length && !choGuiLai && !dangGui;
   const nhanBan = /^\d+$/.test(nhan?.trim() ?? "") ? `Bàn ${nhan!.trim()}` : nhan;
   // QR-08: số bánh, trứng, giò quy từ báo giá cả giỏ; đang tính lại thì chờ, không đoán.
   const baoGiaXong = duMon && tong.isSuccess && !tong.isFetching ? tong.data : null;
@@ -257,10 +258,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi }: {
         <span>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : web ? "Đặt đơn" : "Đặt món"}</span>
         <span aria-hidden="true">{duMon && tong.isSuccess && !tong.isFetching ? tien(tong.data.total_vnd) : ""}</span>
       </button> : <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
-        <ShoppingCart className="thanh-gio__ic" size={22} aria-hidden="true" />
-        <p className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
-          <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
-        <button type="submit" className="thanh-gio__nut" disabled={dangGui || (!choGuiLai && !lines.length)}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}<ChevronRight size={18} aria-hidden="true" /></button>
+        {/* T-602: cả thanh là một vùng chạm — nút trải ::after phủ thanh; giỏ trống thu thành viên nhỏ, chạm vẫn mở ngăn.
+            Giỏ trống thì nút không phải submit, để Enter ở ô tìm không bật ngăn trống. */}
+        <ShoppingCart className="thanh-gio__ic" size={20} aria-hidden="true" />
+        <p id="thanh-gio-tom" className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
+          <small className={tong.isSuccess && !tong.isFetching ? undefined : "thanh-gio__cho"}>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
+        <button type={moGioTrong ? "button" : "submit"} onClick={moGioTrong ? () => setXacNhan(true) : undefined} className="thanh-gio__nut" aria-describedby="thanh-gio-tom" disabled={dangGui}><span className={moGioTrong ? "sr-only" : undefined}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</span><ChevronRight size={18} aria-hidden="true" /></button>
       </div>}
       {lyDoWeb && <p id="dat-don-ly-do" className="mt-2 text-center text-[13px] text-[var(--muted)]">{lyDoWeb}</p>}
     </form>

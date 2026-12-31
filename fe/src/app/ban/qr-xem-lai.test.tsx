@@ -1,4 +1,4 @@
-// QR-07 (work/backlog-qr.md): thanh giỏ dính "N món · M bát canh" + tổng từ báo giá; giỏ trống viền đứt, nút tắt.
+// QR-07 (work/backlog-qr.md): thanh giỏ dính "N món · M bát canh" + tổng từ báo giá; giỏ trống là viên nhỏ, chạm mở ngăn (T-602).
 // Xem lại là ngăn đáy NganDay: dòng giỏ có − / + / xoá, tổng backend, chân ngăn Chọn thêm · Gửi bếp; đóng ngăn giữ giỏ.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -40,12 +40,11 @@ function themBanhCuonKemCanh() {
   fireEvent.click(d.getByRole("button", { name: "Thêm vào giỏ · kèm 1 bát canh" }));
 }
 
-it("QR-07: giỏ trống thì thanh viền đứt, nút Xem lại tắt; có món thì đếm món và bát canh, tổng chờ báo giá", async () => {
+it("QR-07: giỏ trống thì thanh thu nhỏ; có món thì đếm món và bát canh, tổng chờ báo giá", async () => {
   let xong!: (v: TraLoi) => void;
   moMenu({ tinhThu: () => new Promise<TraLoi>((r) => { xong = r; }) });
   expect(thanh().classList.contains("thanh-gio--trong")).toBe(true);
   expect(within(thanh()).getByText("Giỏ đang trống")).toBeTruthy();
-  expect(nutXem().disabled).toBe(true);
   themBanhCuonKemCanh();
   expect(thanh().classList.contains("thanh-gio--trong")).toBe(false);
   expect(within(thanh()).getByText("2 món · 1 bát canh")).toBeTruthy();
@@ -84,4 +83,19 @@ it("QR-07: trang web giữ nút đặt đơn cũ, không có thanh giỏ dính",
   moMenu({ qr: false });
   expect(document.querySelector('[data-component="ThanhGio"]')).toBeNull();
   expect(document.querySelector('[data-component="CartBottomBar"]')).not.toBeNull();
+});
+
+it("T-602: giỏ trống chạm vẫn mở ngăn nói giỏ trống, không nhắc canh, không gửi được; Enter ở ô tìm không bật ngăn", async () => {
+  moMenu();
+  expect(nutXem().type).toBe("button");
+  fireEvent.submit(document.querySelector("form")!);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(nutXem());
+  expect(ngan().getByText(/Giỏ đang trống/)).toBeTruthy();
+  expect(ngan().queryByText("Chưa chọn canh.")).toBeNull();
+  expect((ngan().getByRole("button", { name: "Gửi bếp" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(ngan().getByRole("button", { name: "Chọn thêm" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  themBanhCuonKemCanh();
+  expect(nutXem().type).toBe("submit");
 });
