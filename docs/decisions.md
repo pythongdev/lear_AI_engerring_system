@@ -9071,6 +9071,7 @@ Database cấm `jsonb` ngoài cột `_image` (`QC` kiểu cột) và cấm xoá 
 1. **Lưu theo tài khoản khách.** Mọi dữ liệu yêu thích thuộc đúng một `customer_account`; chỉ chính khách của phiên đọc và ghi
    (đường dưới `/customer-accounts/current/`, lớp khách). Người làm không đọc. Khách chưa đăng nhập bấm ♥ hay mở trang: **mời đăng
    nhập, không lưu gì trên máy** — chủ repo chọn 2026-11-19, đóng U-119.
+   *Làm rõ ở `VDB-19` (2027-01-01, chọn của Claude):* bữa vừa ăn ở bàn được giữ tạm trên máy ba giờ, chỉ mã món, lựa chọn và số lượng, không tên, không tiền, để khách đăng nhập rồi lưu thành bộ món. Yêu thích và bộ món vẫn chỉ nằm ở tài khoản.
 2. **Một dòng yêu thích có đúng hình một dòng giỏ** (`PriceLineRequest`): món + các lựa chọn, hoặc combo + các suất (mỗi suất là món
    + lựa chọn + số suất), cộng số lượng. Cất **quan hệ**, theo khuôn hai tầng của `order_line`: một bảng dòng (món **hoặc** combo,
    không cả hai; dòng suất con trỏ dòng combo cha cùng chủ), một bảng lựa chọn của dòng món. Khoá ngoại tới món, combo, lựa chọn.

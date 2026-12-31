@@ -592,7 +592,16 @@ tiên và chi tính tiên khách mới khi cửa hàng đã xác nhận rằng k
 - A2 — Trả tiền xong, khách đã đăng nhập thấy *Lưu bữa này thành bộ món*; chưa đăng nhập thì được mời đăng nhập mà không mất bữa vừa ăn. Trang giữ danh sách món từ lúc phiên còn mở, vì phiên đóng thì không đọc lại được.
 - A3 — Vượt giới hạn số bộ hay số dòng thì có câu báo. Chủ repo lưu một bữa, quét mã lần sau thêm lại được cả bộ. Ax-1, Ax-3, Ax-4.
 
-**Phiên.** L1 · Sonnet high, làm được ngay. **Nhận việc.**
+**Phiên.** L1 · Sonnet high, làm được ngay. **Nhận việc:** 2027-01-01, Claude, worktree `lean_wt/vdb19`, nhánh `vdb19`.
+
+**Bằng chứng (2027-01-01; thi công phiên phụ Sonnet high, Claude đọc diff).** A1: `ban/qr-bo-mon.test.tsx`. A2, A3: `ban/qr-luu-bua.test.tsx`; hai file đỏ trước khi viết code, và bỏ lần lượt 16 phần (chống
+nhân đôi, gộp dòng, chỉ dòng đã duyệt, hạn ba giờ, giữ bữa khi nhóm khác ngồi vào, …) thì phần nào cũng làm ít nhất một ca đỏ. Đi thật trên backend và database riêng của `scripts/e2e.sh`: khách chưa đăng nhập ăn 3 bánh
+cuốn và 1 giò ở bàn 4, trả 21.000đ, đăng nhập, bấm *Quay lại*, lưu thành *Bữa 01/01 …*; ngừng bán giò, quét lại thấy *Hết hôm nay, không thêm: Giò bán rời ×1*, giá 12.000đ, bấm đúp ra đúng 3 món; bữa hai ngồi ở *Theo dõi
+món*, đủ 20 bộ thì lưu ra câu báo giới hạn. Ax-3: đo 390 sáng và tối, 360, 1280 ở bảy trạng thái của hai khối mới: không cuộn ngang, không chỗ bấm dưới 44 px, chữ 14 và 16 px; ảnh, ảnh ghép với bản mẫu và script
+ở `../lean_wt/_claude_logs/VDB/v19-*`. Ax-4: hai dòng `/ban/[ma]` và `/ban/[ma]/theo-doi` ở khung FE §2.
+
+**Còn hở.** Cửa theo dõi bàn không nói phiên đóng vì sao: máy đã thấy món được duyệt mà không thấy quầy huỷ (màn hình tắt) thì vẫn mời lưu; muốn chắc phải thêm trường ở hợp đồng. Máy tắt màn hình trước khi quầy duyệt lượt
+đầu thì ngược lại, không có gì để mời. ADR-145 điểm 1 ghi khách chưa đăng nhập *không lưu gì trên máy* (nói về yêu thích); bữa vừa ăn nay giữ tạm trên máy theo A2 của entry này, ghi ở ADR-145 điểm 1. Đăng nhập xong máy đưa về trang tài khoản, khách phải bấm *Quay lại* để về bàn. Chủ repo chưa thử.
 
 <a id="vdb-20"></a>
 ## VDB-20 — Nghiệm thu vòng đời một bàn

@@ -24,6 +24,8 @@ import { BanDaGoi } from "./ban-da-goi";
 import { ChamBuaAn } from "./cham-bua-an";
 import { choNhanMaMoi } from "@/lib/khach/cham-sao";
 import { DaiYeuThich } from "./dai-yeu-thich";
+import { BuaVuaAn } from "./luu-bua";
+import { choBuaMoi } from "./bua-da-an";
 import { GioiThieuQuan } from "./gioi-thieu-quan";
 import { demDong, demGio, tomTatDem } from "@/components/shared/dem-thanh-phan";
 import { ThucDonKhach, doiSoDong, luaChonDong } from "./thuc-don-khach";
@@ -194,7 +196,7 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
         return;
       }
       if (p.loai === "web") ghiMaTrenMay(p.body.submission_code);
-      else { ghiBanTrenMay(p.ma); choNhanMaMoi(p.ma); }
+      else { ghiBanTrenMay(p.ma); choNhanMaMoi(p.ma); choBuaMoi(p.ma); }
       setBao(p.loai === "qr" ? `Đã gửi lượt gọi · tổng ${tien(r.data.total_vnd)}` : `Đã đặt đơn ${r.data.sales_order_id} · tổng ${tien(r.data.total_vnd)}`);
       phieu.current = null;
       setChoGuiLai(false);
@@ -270,11 +272,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
     {!web && <BanDaGoi ma={ma!} nhanBan={nhanBan} />}
     {/* T-522: dựng lại sau mỗi lượt gửi (key) để khối đọc lại mã đã giữ — máy vừa gửi lượt thì nhận mã của phiên mới. */}
     {!web && <ChamBuaAn key={lanSoan} ma={ma!} />}
+    {!web && <BuaVuaAn ma={ma!} menu={menu.data} />}
     {menu.isError && <p role="alert">Chưa đọc được menu. Đang hiện bản đọc lúc {new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}. <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></p>}
     <form ref={form} onSubmit={(e) => { e.preventDefault(); if (choGuiLai) void gui(); else if (lines.length) moXemLai(); }}>
       <fieldset disabled={dangGui || choGuiLai}>
         <ThucDonKhach key={lanSoan} maBan={ma} dang={dangXem} doiDang={setDangXem} items={menu.data.items} categories={menu.data.categories} combos={menu.data.combos} lines={lines} onChange={(ds) => sua(khoaNhap, ds)} quotes={quotesKhach}
-          yeuThich={<DaiYeuThich menu={menu.data} menuReadAt={menu.dataUpdatedAt} them={(d) => sua(khoaNhap, [...lines, d])} />} />
+          yeuThich={<DaiYeuThich menu={menu.data} menuReadAt={menu.dataUpdatedAt} gio={web ? undefined : lines} them={(...ds) => sua(khoaNhap, [...lines, ...ds])} />} />
       </fieldset>
       {bao && <p role="status">{bao}{!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="mt-2 flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)] px-3 text-[var(--accent)]">Theo dõi món</Link>}</p>}
       {/* T-483: ở màn QR, lỗi gửi dính ngay trên ThanhGio — để cuối form thì khuất sau thanh giỏ, khách tưởng đã gửi. */}

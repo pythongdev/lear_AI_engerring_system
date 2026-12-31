@@ -10,11 +10,13 @@ import type { DongSoan } from "@/components/shared/bo-soan-mon";
 import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import { hetPhien } from "@/lib/khach/session";
+import { ThemCaBo } from "./them-ca-bo";
 
 // QR-09: dải "Yêu thích của bạn" trên Combo của màn QR. Đọc cùng khoá với trang Yêu thích và nút tim nên dùng chung cache;
 // giá mỗi thẻ là line_total_vnd của báo giá backend cho đúng dòng đã lưu. Bấm + thêm một dòng giỏ đúng option_ids /
 // portions và số lượng đã lưu. 401 ⇒ thẻ mời đăng nhập; lỗi khác ⇒ menu vẫn dùng được, dải chỉ báo không đọc được.
-export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt: number; them: (dong: DongSoan) => void }) {
+// VDB-19: có `gio` (giỏ của bàn) thì hiện thêm các bộ món với Thêm cả bộ; trang đặt web không truyền nên giữ như cũ.
+export function DaiYeuThich({ menu, menuReadAt, gio, them }: { menu: Menu; menuReadAt: number; gio?: DongSoan[]; them: (...dong: DongSoan[]) => void }) {
   const api = useApi();
   const doc = useQuery({ queryKey: KHOA, retry: false, queryFn: async () => {
     const r = await call(api.GET("/customer-accounts/current/favourites"));
@@ -25,7 +27,8 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
   const [gia] = useGiaCacNhom([{ id: "qr-tim", lines }], doc.dataUpdatedAt, menuReadAt);
   const conBan = lines.filter((d) => d.available);
   const loi = doc.error as ApiFailure | null;
-  if (doc.isSuccess && !lines.length) return null;
+  const sets = gio ? doc.data?.sets ?? [] : [];
+  if (doc.isSuccess && !lines.length && !sets.length) return null;
   // T-474: chưa đăng nhập thì cả dải chỉ còn một dải mời (tiêu đề chỉ cho trình đọc màn hình), câu mời giữ nguyên.
   const moi = hetPhien(loi);
   return <section data-component="DaiYeuThich" className="menu-section dai-yt" aria-labelledby="dai-yt-tieu-de">
@@ -38,7 +41,8 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
     : loi ? <p className="dai-yt__loi">Chưa đọc được món yêu thích. Thực đơn bên dưới vẫn gọi được bình thường.
       <button type="button" onClick={() => void doc.refetch()}>Đọc lại</button></p>
     : doc.isPending ? <p className="dai-yt__loi">Đang tải món yêu thích…</p>
-    : <ul className="dai-yt__hang">{lines.map((dong) => {
+    : <>{gio && sets.length > 0 && <ThemCaBo sets={sets} menu={menu} menuReadAt={menuReadAt} readAt={doc.dataUpdatedAt} gio={gio} them={them} />}
+    {lines.length > 0 && <ul className="dai-yt__hang">{lines.map((dong) => {
       const d = guiDong(dong), h = hienDong(dong);
       const ten = tenDong(h, menu);
       const moTa = moTaNgan(h, menu);
@@ -58,6 +62,6 @@ export function DaiYeuThich({ menu, menuReadAt, them }: { menu: Menu; menuReadAt
             onClick={() => soan && them(soan)}><Plus aria-hidden="true" size={18} /></button>
         </div>
       </li>;
-    })}</ul>}
+    })}</ul>}</>}
   </section>;
 }

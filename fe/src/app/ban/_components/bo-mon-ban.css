@@ -1,0 +1,21 @@
+/* VDB-19: bộ món trên dải Yêu thích và khối Bữa vừa ăn ở màn QR. Màu chỉ qua token của .khach-menu (thuc-don-khach.css). */
+.khach-menu .bo-ban { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 8px; padding: 2px 2px 6px; list-style: none; scroll-snap-type: x mandatory; }
+.khach-menu .bo-ban__the { display: flex; flex: 0 0 min(300px, 86%); flex-direction: column; gap: 4px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; line-height: 20px; scroll-snap-align: start; }
+.khach-menu .bo-ban__the:only-child { flex-basis: 100%; }
+.khach-menu .bo-ban__the h3 { margin: 0; font-weight: 700; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.khach-menu .bo-ban__the p { margin: 0; overflow-wrap: anywhere; }
+.khach-menu .bo-ban__the > p { color: var(--muted); }
+.khach-menu .bo-ban__the > p.bo-ban__het { color: var(--text); font-weight: 600; }
+.khach-menu .bo-ban__chan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.khach-menu .bo-ban__chan b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.khach-menu .bo-ban__chan button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin-left: auto; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; }
+.khach-menu .bo-ban__chan button:disabled { background: var(--field); color: var(--muted); }
+.khach-menu .bo-ban__bao { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
+.khach-menu .bua-vua-an { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: 14px; line-height: 20px; }
+.khach-menu .bua-vua-an h2 { margin: 0; font-weight: 700; font-size: 16px; line-height: 24px; }
+.khach-menu .bua-vua-an p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.khach-menu .bua-vua-an__mon, .khach-menu .bua-vua-an__phu { color: var(--muted); }
+.khach-menu .bua-vua-an__loi { padding: 8px 12px; border-radius: 12px; background: var(--badge); }
+.khach-menu .bua-vua-an__nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; text-align: center; }
+.khach-menu .bua-vua-an__nut:disabled { background: var(--field); color: var(--muted); }
+.khach-menu .bua-vua-an__lk { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--accent); font-weight: 600; }
