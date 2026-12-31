@@ -99,6 +99,11 @@ export function dung(dk, mong, thayDuoc) {
   if (!dk) throw new Hong(mong, typeof thayDuoc === "string" ? thayDuoc : JSON.stringify(thayDuoc));
 }
 
+/** Mở ngăn Xem lại như khách: chạm cả thanh giỏ. Nút bên trong không có kích thước riêng (T-602, T-607) nên không bấm thẳng được. */
+export async function chamThanhGio(khach) {
+  await khach.locator('[data-component="ThanhGio"]').click();
+}
+
 /** Bấm một nút ghi và trả thân JSON của lời gọi nó gây ra. */
 export async function bamDeGhi(page, nut, duong) {
   const [r] = await Promise.all([
@@ -119,7 +124,7 @@ export async function goiApi(page, method, duong, body) {
 }
 
 export async function dangNhap(page, gmail, matKhau, { taiQuay = false, toi }) {
-  await di(page, "/dang-nhap");
+  await di(page, "/nhan-vien/dang-nhap");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Số điện thoại hoặc Gmail").fill(gmail);
   await page.getByLabel("Mật khẩu").fill(matKhau);

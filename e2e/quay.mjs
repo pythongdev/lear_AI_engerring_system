@@ -2,8 +2,10 @@
 import { bang, khongThay, thay, tien } from "./khung.mjs";
 
 export const vungViec = (quay) => quay.getByRole("region", { name: "Việc tiếp theo" });
+// Từ VDB-08 (ADR-188 điểm 2) mọi việc của một bàn bấm ở thẻ bàn; "Việc tiếp theo" chỉ còn đơn không có thẻ (giao đi, đến lấy).
+export const vungBan = (quay) => quay.getByRole("region", { name: "Từng bàn" });
 // Bàn chưa ra món nào thì thẻ mang tên "Bàn 01 · sắp phục vụ".
-export const theBan = (quay, ban) => quay.getByRole("group", { name: new RegExp(`^${ban}( · sắp phục vụ)?$`) });
+export const theBan = (quay, ban) => vungBan(quay).getByRole("group", { name: new RegExp(`^${ban}( · sắp phục vụ)?$`) });
 
 /** Ngăn Bắt đầu phục vụ: đúng các nhóm việc bếp đang chờ, bấm Xong từng nhóm, rồi mở ngăn chọn số đem ra. */
 export async function bepXongCaBan(quay, ban, nhomCho) {
@@ -33,7 +35,7 @@ export async function demRaChon(quay, ban, so) {
 
 /** Tính tiền → Thu tiền bằng một cách trả; số phải thu kiểm ở cả câu báo, ngăn thu và câu xác nhận. */
 export async function tinhVaThu(quay, ban, soTien, cachTra) {
-  const vung = vungViec(quay);
+  const vung = vungBan(quay);
   const ketQua = vung.getByRole("status", { name: "Kết quả thu tiền" });
   await vung.getByRole("button", { name: `Tính tiền ${ban}`, exact: true }).click();
   await thay(ketQua, `${ban} chờ thanh toán: phải thu ${tien(soTien)}.`, "câu báo tính tiền");

@@ -50,17 +50,17 @@ export async function luongQuay(chung) {
     return ngayBan;
   });
 
-  await buoc("chủ quán xem Tổng kết ngày vừa đóng", `đã đối soát; phiên bàn ${tien(chung.phienBan)}, đơn lẻ ${tien(chung.donLe)}, tổng ${tien(doanhThu)}`, async () => {
+  await buoc("chủ quán xem Tổng kết ngày vừa đóng", `đã đối soát; tại bàn ${tien(chung.phienBan)}, mang đi ${tien(chung.donLe)}, tổng ${tien(doanhThu)}`, async () => {
     await di(chu, `/chu-quan/tong-ket?ngay=${ngay}`);
-    const muc = chu.getByRole("region", { name: "Doanh thu" });
+    const muc = chu.getByRole("region", { name: "Tiền bán và món", exact: true });
     const so = (nhan) => muc.locator("dl > div").filter({ has: chu.locator("dt", { hasText: new RegExp(`^${nhan}$`) }) }).locator("dd");
-    await thay(so("Phiên bàn"), tienSo(chung.phienBan), "Doanh thu · Phiên bàn");
-    await thay(so("Đơn lẻ"), tienSo(chung.donLe), "Doanh thu · Đơn lẻ");
-    await thay(so("Hoàn tiền"), tienSo(0), "Doanh thu · Hoàn tiền");
-    await thay(so("Tổng"), tienSo(doanhThu), "Doanh thu · Tổng");
-    await thay(muc, "Đã đối soát", "mục Doanh thu");
+    await thay(so("Tại bàn"), tienSo(chung.phienBan), "Tiền bán · Tại bàn");
+    await thay(so("Mang đi"), tienSo(chung.donLe), "Tiền bán · Mang đi");
+    await thay(so("Hoàn lại"), tienSo(0), "Tiền bán · Hoàn lại");
+    await thay(muc.getByRole("paragraph").first(), tienSo(doanhThu), "Tiền bán · tổng ngày");
+    await thay(muc, "Đã đối soát", "mục Tiền bán và món");
     const mon = chu.getByRole("group", { name: "Món", exact: true });
-    await thay(mon, "Bánh cuốn: 9", "món bán chạy");
-    await thay(mon, "Giò bán rời: 4", "món bán chạy");
+    await thay(mon.getByRole("listitem").filter({ hasText: "Bánh cuốn" }), /\b9$/, "Món đã bán · Bánh cuốn");
+    await thay(mon.getByRole("listitem").filter({ hasText: "Giò bán rời" }), /\b4$/, "Món đã bán · Giò bán rời");
   });
 }

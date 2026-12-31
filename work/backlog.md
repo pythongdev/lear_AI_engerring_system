@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
+- [x] T-608 **`scripts/e2e.sh` đỏ ngay ở bước đăng nhập, nên ba luồng bán không ai kiểm bằng trình duyệt** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-608); **xong 2026-12-31**
 - [x] T-603 **Mở hay chuyển trang thì màn trắng hoặc trơ một dòng chữ, và nút N của Next che góc màn khi chạy dev** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-603); **xong 2026-12-31**
 - [x] T-606 **Thanh giỏ nằm bên trái, không có số món trên biểu tượng** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-606); **xong 2026-12-31**: giỏ sát phải, biểu tượng có huy hiệu số món
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
@@ -415,6 +416,20 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 - F2 — Có món: cao 52 px ở 390 và 320 px, chạm chỗ nào trên thanh cũng mở ngăn. Đo bằng trình duyệt thật.
 - F3 — Trình đọc màn hình chỉ gặp một nút, vẫn tên *Xem lại* / *Gửi lại* / *Đang gửi…*; Enter ở ô tìm khi giỏ trống không bật ngăn.
 - F4 — Sáng, tối đều đọc được; `./scripts/gate.sh --full` xanh.
+<a id="t-608"></a>
+### T-608 — Sửa ba luồng trình duyệt cho khớp màn hiện nay
+
+**Vì sao.** Chủ repo 2026-12-31: *"sửa e2e.sh đang đỏ ở bước đăng nhập đi"*. T-565 đổi `/dang-nhap` thành trang của khách, còn kịch bản vẫn đăng nhập nhân viên ở đó. Sau bước ấy còn ba chỗ cũ: việc của bàn đã dời vào thẻ bàn
+(VDB-08), đặt đơn web thành ngăn hai bước (T-604), Tổng kết đổi tên khối. T-607 vào giữa chừng làm nút giỏ hết kích thước riêng, nên kịch bản chạm cả thanh như khách.
+
+**Acceptance** (viết 2026-12-31):
+- C1 — `./scripts/e2e.sh` chạy trọn ba luồng, ra `e2e: PASS`, không để lại container.
+- C2 — Không nới phép kiểm: tiền từng bước, món còn thiếu, két và Tổng kết vẫn so với giá đọc từ database.
+- C3 — Chỉ sửa `e2e/`, không đổi `fe/`, `be/`.
+
+**Bằng chứng.** C1: `e2e: PASS — ba luồng xanh (74 giây)`, 18 bước, chạy trên bản đã có T-607, không còn container `banhcuon_e2e_*`. C2: 21.000đ, 34.000đ, 17.000đ, két 55.000đ, Tổng kết 72.000đ, bằng số của T-540. Bước giao xong thu tiền nay bấm trên
+màn Vận hành thay cho gọi thẳng cửa API, vì màn ấy đã có nút (VDB-05). Khai, đếm và ký két vẫn gọi API: chưa có màn.
+
 <a id="t-605"></a>
 ### T-605 — Lệnh chạy lại các bài kiểm
 

@@ -1,6 +1,5 @@
 // Luồng 2: khách đặt đơn web giao tận nơi → quầy duyệt → bếp bấm mẻ → rời quán → khách thấy Đang giao → giao xong, thu tiền.
-// Chưa có màn nào ghi "đã giao và thu tiền" (POST /orders/{id}/delivered), nên bước ấy gọi cửa API bằng phiên của quầy.
-import { bamDeGhi, buoc, di, dung, giaBanhThit, GIA, goiApi, moTrang, thay, tien } from "./khung.mjs";
+import { bamDeGhi, buoc, chamThanhGio, di, dung, giaBanhThit, GIA, moTrang, thay, tien } from "./khung.mjs";
 import { vungViec } from "./quay.mjs";
 
 export async function luongGiao(chung) {
@@ -14,15 +13,18 @@ export async function luongGiao(chung) {
     await khach.waitForLoadState("networkidle");
     for (let i = 0; i < 4; i++) await khach.getByRole("button", { name: "Thêm Bánh cuốn", exact: true }).click();
     for (let i = 0; i < 2; i++) await khach.getByRole("button", { name: "Thêm Giò bán rời", exact: true }).click();
-    await khach.getByRole("radio", { name: "Giao tận nơi" }).check();
-    await khach.getByLabel("Số điện thoại").fill("0912345678");
-    await khach.getByLabel("Địa chỉ giao").fill("12 Ngõ Thử, phường Thử");
-    await khach.getByLabel("Tên", { exact: true }).fill("Khách Thử");
-    const gui = khach.locator('[data-component="CartBottomBar"]');
-    await thay(gui, tien(tong), "thanh đặt đơn");
-    await gui.click();
-    const nhac = khach.getByRole("dialog", { name: "Bạn chưa chọn canh" });
-    const than = await bamDeGhi(khach, nhac.getByRole("button", { name: "Không lấy canh, vẫn đặt" }), /\/online-orders$/);
+    await thay(khach.locator('[data-component="ThanhGio"]'), tien(tong), "thanh giỏ");
+    await chamThanhGio(khach);
+    // T-604: một ngăn hai bước, Xem lại đơn rồi Nhận hàng.
+    const ngan = khach.getByRole("dialog", { name: /^(Xem lại đơn|Nhận hàng)/ });
+    await thay(ngan.locator(".xem-lai__tong"), tien(tong), "tổng tạm tính");
+    await thay(ngan, "Chưa chọn canh.", "ngăn Xem lại đơn");
+    await ngan.getByRole("button", { name: "Không lấy canh, tiếp tục" }).click();
+    await ngan.getByRole("radio", { name: "Giao tận nơi" }).check();
+    await ngan.getByLabel("Số điện thoại").fill("0912345678");
+    await ngan.getByLabel("Địa chỉ giao").fill("12 Ngõ Thử, phường Thử");
+    await ngan.getByLabel("Tên", { exact: true }).fill("Khách Thử");
+    const than = await bamDeGhi(khach, ngan.getByRole("button", { name: "Đặt đơn", exact: true }), /\/online-orders$/);
     await khach.waitForURL((u) => u.pathname === "/khach/don");
     await thay(theDon(), tien(tong), "trang đơn của khách");
     await thay(theDon(), "Chờ xác nhận", "trang đơn của khách");
@@ -64,9 +66,15 @@ export async function luongGiao(chung) {
     await thay(theDon(), "Đang giao", "trang đơn của khách");
   });
 
-  await buoc("giao xong, thu tiền mặt (gọi cửa API)", `cửa giao trả phải thu ${tien(tong)}, khách thấy đơn đã xong`, async () => {
-    const r = await goiApi(quay, "POST", `/orders/${don}/delivered`, { cash_vnd: tong, transfer_vnd: 0 });
-    dung(r.status === 201 && r.body.due_vnd === tong && r.body.status === "completed", `201, due_vnd ${tong}, completed`, r);
+  await buoc("giao xong, thu tiền mặt ở Vận hành", `phải thu ${tien(tong)}, khách thấy đơn đã xong`, async () => {
+    await di(quay, "/chu-quan/van-hanh");
+    await vungViec(quay).getByRole("button", { name: `Giao xong, thu tiền đơn ${don}`, exact: true }).click();
+    const ngan = quay.getByRole("dialog", { name: `Đơn ${don} · giao xong` });
+    await thay(ngan, `Phải thu ${tien(tong)}`, "ngăn giao xong");
+    await ngan.getByRole("button", { name: "Tất cả tiền mặt" }).click();
+    await ngan.getByRole("button", { name: "Xác nhận đã thu" }).click();
+    await ngan.waitFor({ state: "detached" });
+    await thay(vungViec(quay), `Đã giao xong đơn ${don}, hoá đơn ${tien(tong)}`, "Việc tiếp theo");
     await di(khach, "/khach/don");
     await thay(theDon(), /Hoàn tất|Đã giao/, "trang đơn của khách");
     await thay(theDon(), tien(tong), "trang đơn của khách");

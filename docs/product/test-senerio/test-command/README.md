@@ -123,8 +123,14 @@ docs/product/test-senerio/test-command/test-may-chu.sh ./internal/phien './inter
 
 Lệnh cuối chỉ cho biết phần nào đã kiểm, phần nào chưa. Nhiều phiên cùng chạy kiểm thì máy quá tải và test giao diện báo `Test timed out`. Gặp vậy thì đợi máy rảnh rồi chạy lại.
 
-**Trình duyệt tự bấm.** `./scripts/e2e.sh` tự đi ba luồng bán trên trình duyệt thật. Ngày 2026-12-31 lệnh này **đang đỏ** ở bước đăng nhập đầu tiên: trang đăng nhập có hai chỗ mang nhãn *Mật khẩu* nên script
-không chọn được ô. Đây là lỗi của script, chưa sửa. Các script chụp hình cho bốn mươi kịch bản để ở thư mục tạm và không còn, nên muốn có hình mới thì phải bấm và chụp lại.
+**Trình duyệt tự bấm.** Lệnh dưới dựng database, máy chủ và trang riêng, rồi tự đi ba luồng trên trình duyệt thật: khách quét mã ở bàn, đơn web giao tận nơi, bán tại quầy tới lúc đóng ngày. Mất khoảng 2 phút, tự dọn sạch, chạy được cả khi `make dev` đang mở.
+
+```bash
+./scripts/e2e.sh
+```
+
+Đạt khi dòng cuối là `e2e: PASS`; lần gần nhất đạt là 2026-12-31. Khi đỏ, lệnh in bước hỏng và chỗ để ảnh chụp màn hình. Lệnh này không nằm trong `gate.sh`, nên đổi chữ hay đổi chỗ nút trên màn bán hàng thì nhớ chạy lại nó.
+Các script chụp hình cho bốn mươi kịch bản để ở thư mục tạm và không còn, nên muốn có hình mới thì phải bấm và chụp lại.
 
 ## Dọn dẹp
 
