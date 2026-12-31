@@ -1,6 +1,7 @@
 "use client";
 // Trang Topping (T-210, dựng lại SMN-08, master_plan/shop-facts.md §8.9 *QUẢN LÝ TOPPING*): mỗi nhóm một thẻ gọn, chạm một lựa chọn để
 // đổi mức cộng cho MỖI phần nhận nhân, ẩn hay bật lại. Màn không tính giá; mọi con số là số backend trả.
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { ChevronRight, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "cn";
@@ -65,7 +66,7 @@ export function TrangTopping() {
     <div className={cn("space-y-4", leChu)}>
       <div className="flex flex-wrap gap-2">{data && <ChuyenDangXem nhan="Dạng xem lựa chọn" dangChon={dang} chon={setDang} className="w-full sm:w-80 [&_button]:text-foreground" />}
         <Button variant="outline" className="min-h-11 sm:ml-auto" disabled={query.isFetching} onClick={() => { void query.refetch(); void sanPham.refetch(); }}>Đọc lại danh sách</Button></div>
-      {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc topping…"}</p>}
+      {query.isPending && <KhungXuongDoc chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc topping…"} />}
       {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được topping.
         {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}</AlertDescription></Alert>}
       {thongBao && <p role="status" className="font-medium text-success">{thongBao}</p>}

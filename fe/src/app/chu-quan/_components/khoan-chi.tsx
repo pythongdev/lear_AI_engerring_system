@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { useIsMutating } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -329,7 +330,7 @@ function Xoa({ target, dong, bao }: { target: Extract<Mo, { kind: "xoa-loai" | "
 }
 function TrangThai({ query, ten, daGhi = false }: { query: { isPending: boolean; isError: boolean; isFetching: boolean; fetchStatus: string; dataUpdatedAt: number }; ten: string; daGhi?: boolean }) {
   return <>
-    {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : `Đang đọc ${ten}…`}</p>}
+    {query.isPending && <KhungXuongDoc dong={2} chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : `Đang đọc ${ten}…`} />}
     {query.isError && <p role="alert">Chưa đọc được {ten}. {query.dataUpdatedAt > 0 && `Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`} {daGhi && "Đã ghi, chưa cập nhật được dữ liệu."}</p>}
     {!query.isPending && query.isFetching && <p role="status">Đang đọc lại {ten}…</p>}
   </>;

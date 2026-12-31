@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -64,7 +65,7 @@ export function HangCho() {
   return <div className="space-y-4">
     <h1 className="text-2xl font-semibold">Hàng chờ quầy</h1>
     {bao && <p role="status">{bao}</p>}
-    {hang.isPending && <p role="status" className="animate-pulse">Đang tải hàng chờ…</p>}
+    {hang.isPending && <KhungXuongDoc chu="Đang tải hàng chờ…" />}
     {hang.isFetching && hang.data && <p role="status">Đang cập nhật…</p>}
     {hang.isError && <Alert variant="destructive"><AlertDescription>
       Chưa đọc được hàng chờ…{hang.data && ` Đang hiện bản đọc lúc ${gio(hang.data.read_at)}.`}
@@ -100,7 +101,7 @@ export function HangCho() {
       {don.handover_code === "door_delivery" && don.status === "in_progress" && <NutLenh loai="roi-quan" id={don.sales_order_id} bao={setBao} />}
     </section>)}
     <h2 className="text-xl font-semibold">Đơn hẹn</h2>
-    {hen.isPending && <p role="status" className="animate-pulse">Đang tải đơn hẹn…</p>}
+    {hen.isPending && <KhungXuongDoc dong={1} chu="Đang tải đơn hẹn…" />}
     {hen.isError && <Alert variant="destructive"><AlertDescription>Chưa đọc được đơn hẹn… {hen.data && "Đang hiện bản đọc trước."}<Button variant="outline" onClick={() => void hen.refetch()}>Đọc lại đơn hẹn</Button></AlertDescription></Alert>}
     {hen.data?.preorders.length === 0 && <p>Không có đơn hẹn.</p>}
     {hen.data?.preorders.map((don) => <section key={don.sales_order_id} aria-label={`Đơn hẹn ${don.sales_order_id}`} className="space-y-2 rounded-lg border p-4">

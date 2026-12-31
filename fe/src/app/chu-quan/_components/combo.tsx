@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
@@ -50,7 +51,7 @@ export function TrangCombo() {
     <BiaTrang anh="/images/san-pham/bia-combo.webp" ten="Combo" phu={data && `${dem("ban")} combo khách đang thấy`}
       nut={<Button className="min-h-11 bg-brand px-4 text-base text-brand-foreground hover:bg-brand/90" disabled={!mon} onClick={() => { void goiY.refetch(); setChon(null); setSua("lap"); }}><Plus aria-hidden="true" />Lập combo</Button>} />
     <Button variant="outline" className="min-h-11 max-sm:mx-3" disabled={query.isFetching || sanPham.isFetching} onClick={docLai}>Đọc lại danh sách</Button>
-    {query.isPending && <p role="status" className={leChu}>{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"}</p>}
+    {query.isPending && <KhungXuongDoc className={leChu} chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"} />}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách combo.
       {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}
       {thongBao && " Đã ghi, chưa cập nhật được dữ liệu."}

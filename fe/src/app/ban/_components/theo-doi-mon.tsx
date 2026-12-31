@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -194,7 +195,7 @@ export function TheoDoiMon({ ma, initialData, initialFailure }: {
       </header>
       {failure && <div className="td-loi" role="alert"><CircleAlert aria-hidden="true" size={18} /><div><p>Chưa đọc được tiến độ mới.{data && " Đang giữ số của lần cập nhật trên."} Bạn vui lòng thử lại.</p>
         <button className="td-button" onClick={() => void query.refetch()}>Đọc lại</button></div></div>}
-      {!data && !failure && <p className="td-card" role="status">Đang đọc tiến độ món…</p>}
+      {!data && !failure && <KhungXuongDoc className="td-card" chu="Đang đọc tiến độ món…" />}
       {chuaGoi ? <section className="td-card td-trong"><p role="status">Bàn bạn chưa gọi món.</p><Link className="td-button" href={menu}>Xem thực đơn</Link></section> : session && <>
         {cauLuot && <section className="td-card td-luot" aria-label="Lượt gọi trước">
           <span className="td-luot__ic" aria-hidden="true"><Users size={20} /></span>

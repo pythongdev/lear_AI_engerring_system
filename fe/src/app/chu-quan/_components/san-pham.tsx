@@ -1,6 +1,7 @@
 "use client";
 // Sản phẩm: thứ tự và trạng thái từ /menu-categories, giá từ /menu, số combo đếm từ /menu-combos; không tính giá tại FE.
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { ArrowUpDown, ExternalLink, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
@@ -69,7 +70,7 @@ export function TrangSanPham() {
           void query.refetch(); void gia.refetch(); void combo.refetch(); void daAn.refetch();
         }}>Đọc lại danh sách</Button>
       </div>
-      {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách món…"}</p>}
+      {query.isPending && <KhungXuongDoc chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách món…"} />}
       {query.isError && <Alert role="alert"><AlertDescription>
         Chưa đọc được danh sách món.{data ? " Đang hiện bản đọc trước." : " Hãy thử lại."}
       </AlertDescription></Alert>}

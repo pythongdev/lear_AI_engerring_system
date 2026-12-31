@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
@@ -231,7 +232,7 @@ function NoiDungTrangVanHanh() {
     <KetQuaCongThu serving={data ? chiaBoQuen(data).nay.filter((p) => p.service_group === "serving") : []} thu={thu} boChon={() => { doi([]); doiDon([]); }} />
     {data && duocGhi && <DongLamTruoc data={data} hang={hang.data} toiThe={(id) => tungBan.current?.toiThe(id)} />}
     <ViecTiepTheo data={data} thu={thu} chonDon={chonDon} doiDon={doiDon} duocGhi={duocGhi} laChu={laChu} />
-    {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"}</p>}
+    {query.isPending && <KhungXuongDoc className="max-sm:px-3" chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc tình hình bàn…"} />}
     {query.isError && <Alert className="vh-alert" role="alert"><AlertDescription>Chưa đọc được tình hình bàn. {loiVanHanh(query.error as unknown as ApiFailure)}{query.data && ` Đang hiện bản đọc trước, lúc ${gio(query.data.read_at)}.`}</AlertDescription></Alert>}
     {query.data && query.isFetching && <p role="status">Đang đọc lại tình hình bàn…</p>}
     <NoiDung data={data} thu={thu} chon={chon} doi={doi} chonDon={chonDon} doiDon={doiDon} moChonSo={moChonSo} baoDemRa={setKetQua} tungBan={tungBan} duocGhi={duocGhi} laChu={laChu} coCa={coCa} />

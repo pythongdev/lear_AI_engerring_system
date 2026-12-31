@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -222,7 +223,7 @@ export function TrangGiaoViec() {
       {nguoi.data && ` Đang hiện bản đọc trước, lúc ${luc(nguoi.dataUpdatedAt)}.`}
     </AlertDescription></Alert>}
     {thongBao && <p role="status">{thongBao}</p>}
-    {query.isPending && <p role="status">{query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách việc…"}</p>}
+    {query.isPending && <KhungXuongDoc chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách việc…"} />}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách việc.
       {query.data && ` Đang hiện bản đọc trước, lúc ${luc(query.dataUpdatedAt)}.`}
       {thongBao?.startsWith("Đã ") && " Đã ghi, chưa cập nhật được dữ liệu."}

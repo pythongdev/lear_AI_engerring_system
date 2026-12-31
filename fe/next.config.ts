@@ -10,6 +10,8 @@ if (devIP && isIP(devIP) !== 4) throw new Error("BANHCUON_DEV_IP phải là IPv4
 
 const nextConfig: NextConfig = {
   ...(devIP ? { allowedDevOrigins: [devIP] } : {}),
+  // T-603: tắt nút tròn "N" của Next ở góc màn khi chạy dev; lỗi biên dịch và lỗi chạy vẫn hiện.
+  devIndicators: false,
   cacheComponents: false,
   partialPrefetching: false,
   compress: false,

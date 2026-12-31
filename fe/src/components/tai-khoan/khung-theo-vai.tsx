@@ -1,6 +1,7 @@
 "use client";
 // Khung theo vai (P4-04): gác lối vào khung quầy · chủ quán · trạm theo phiên đăng nhập. Đây là TIỆN, không phải
 // bảo vệ — mọi cửa vẫn do backend chặn theo lớp quyền (02-vai-va-quyen.md); khung chỉ chọn màn mặc định.
+import { KhungTaiTrang } from "@/components/shared/khung-tai";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -76,7 +77,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
     if (diDau) router.replace(diDau);
   }, [diDau, router]);
 
-  if (daDoiPhien || phien.isPending || diDau) return <p className="p-6">Đang mở…</p>;
+  if (daDoiPhien || phien.isPending || diDau) return <KhungTaiTrang chu="Đang mở…" />;
   if (loiVaoThang)
     return (
       <Alert variant="destructive" className="m-6 w-auto">
@@ -87,7 +88,7 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
         </AlertDescription>
       </Alert>
     );
-  if (canVaoThang || dangNhap.isPending) return <p className="p-6">Đang mở…</p>;
+  if (canVaoThang || dangNhap.isPending) return <KhungTaiTrang chu="Đang mở…" />;
   if (r && !r.ok)
     return (
       <Alert variant="destructive" className="m-6 w-auto">

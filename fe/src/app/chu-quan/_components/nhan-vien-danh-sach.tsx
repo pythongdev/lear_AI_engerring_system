@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { useId, useRef, useState, type RefObject } from "react";
 import { Badge } from "@/components/ui/badge";
 import { BiaBai } from "@/components/shared/bai-dao-tao";
@@ -124,7 +125,7 @@ export function NguoiLamNhanVien({ hoSo, cong, daoTao, taiKhoan, viec, oCong, ca
     </p>
     {thongBao && <p role="status" className={leChu}>{thongBao}</p>}
     <ChuyenDangXem nhan="Dạng xem người làm" dangChon={dang} chon={setDang} className="max-sm:mx-3 sm:max-w-md" />
-    {!profiles && <p role="status" className={leChu}>{hoSo.isError ? "Chưa đọc được danh sách nhân viên." : "Đang đọc danh sách nhân viên…"}</p>}
+    {!profiles && (hoSo.isError ? <p role="status" className={leChu}>Chưa đọc được danh sách nhân viên.</p> : <KhungXuongDoc className={leChu} chu="Đang đọc danh sách nhân viên…" />)}
     {profiles?.length === 0 && <p className={leChu}>Chưa có người làm nào.</p>}
     {profiles && profiles.length > 0 && ds?.length === 0 && <p className={leChu}>Không có ai trong nhóm này.</p>}
     {!!ds?.length && <ul ref={danhSach} aria-label="Danh sách nhân viên" data-dang={dang}

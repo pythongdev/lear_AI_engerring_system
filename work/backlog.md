@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-603 **Mở hay chuyển trang thì màn trắng hoặc trơ một dòng chữ, và nút N của Next che góc màn khi chạy dev** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-603); **xong 2026-12-31**
 - [x] T-606 **Thanh giỏ nằm bên trái, không có số món trên biểu tượng** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-606); **xong 2026-12-31**: giỏ sát phải, biểu tượng có huy hiệu số món
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
 - [x] T-605 **Chủ repo muốn tự chạy lại các bài kiểm mà lệnh nằm rải rác** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-605); **xong 2026-12-31**
@@ -349,6 +350,17 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-603"></a>
+### T-603 — Trạng thái đang tải cho mọi trang
+
+**Lời chủ repo** 2026-12-31, kèm ảnh nút N ở `/ban/3`: *"bỏ but trên và tạo loading state cho tấc cả các page"*. Suy ra của Claude: *loading state* là khung xương theo hàng *Chỉ báo tải* ở `docs/product/4-fe/01-khung-fe.md` §6; khối phụ trong trang vẫn giữ dòng chữ *Đang đọc…* đang có.
+
+**Acceptance.** A1: chạy dev không còn nút N. A2: mọi route có `loading.tsx` đỡ, `Suspense` và lúc chờ phiên cũng bày khung xương. A3: khối chính của các màn quản lý, quầy, theo dõi bàn, đặt món có khung xương lần đọc đầu. A4: 390 px không tràn ngang.
+
+**Bằng chứng.** A1: `fe/next.config.ts`, ảnh chụp mười trang không còn nút. A2: `fe/src/components/shared/khung-tai.test.tsx`. A3, A4: chạy dev cổng 3100 qua proxy làm chậm API 3 giây, đo bằng Playwright mười trang, không trang nào tràn ngang; trang quầy chưa chụp sau đăng nhập.
+
+[↑ đầu file](#top)
 
 <a id="t-606"></a>
 ### T-606 — Giỏ bên phải, có số món

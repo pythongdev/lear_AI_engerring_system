@@ -6,6 +6,7 @@
 // lane TQ3; khối *Lời lãi trong ngày* là `loi-lai-ngay.tsx`. HNG-01 (ADR-184): mười bốn khối ấy gom vào sáu khối có Ẩn/Hiện
 // (`an-hien.tsx`, `sau-khoi.tsx`, chỗ của từng khối ở `mo-san.ts`). HNG-08: không còn danh sách nhắc chung trên đầu trang, mỗi cờ báo ở khối của nó. Bố trí trạm chỉ nhắc luật, không tên người (lời chủ repo 2026-12-11, §8.12 lượt bốn).
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import Link from "next/link";
 import { type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -84,7 +85,7 @@ export function TrangHomNay() {
   return <main className={`${voTrang} @container max-w-6xl space-y-4`}>
     <KhungAnHien pha={d ? pha : null} daDoc={!tongQuan.isPending} ngay={ngay} laChuQuan={vai}>
     <DauTrang ten="Quản lý hôm nay" />
-    {!d && <DocNguon q={tongQuan} ten="ngày bán">{() => null}</DocNguon>}
+    {tongQuan.isPending && tongQuan.fetchStatus !== "paused" ? <KhungXuongDoc dong={2} className="max-sm:px-3" chu="Đang đọc ngày bán…" /> : !d && <DocNguon q={tongQuan} ten="ngày bán">{() => null}</DocNguon>}
     {d && tongQuan.isError && <Alert role="alert"><AlertDescription>
       <p>Chưa đọc lại được ngày bán. {loiDocHomNay(tongQuan.error)}</p>
       <p>Đang giữ bản đọc lúc {mocGio(tongQuan.dataUpdatedAt)}.</p>

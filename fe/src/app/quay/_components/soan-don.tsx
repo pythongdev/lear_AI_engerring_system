@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import Link from "next/link";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -68,7 +69,7 @@ export function SoanDon({ dienThoai = false }: { dienThoai?: boolean }) {
     <Link href="/quay" className="underline">Về hàng chờ</Link>
     {bao && <p role="status">{bao}</p>}
     {loi && <Alert variant="destructive"><AlertDescription>{loi}</AlertDescription></Alert>}
-    {menu.isPending && <p role="status" className="animate-pulse">Đang tải menu…</p>}
+    {menu.isPending && <KhungXuongDoc chu="Đang tải menu…" />}
     {menu.isFetching && menu.data && <p role="status">Đang cập nhật…</p>}
     {menu.isError && <Alert variant="destructive"><AlertDescription>Chưa đọc được menu.{menu.data && ` Đang hiện bản đọc lúc ${new Date(menu.dataUpdatedAt).toLocaleTimeString("vi-VN")}.`} <Button onClick={() => void menu.refetch()}>Đọc lại menu</Button></AlertDescription></Alert>}
     {!dienThoai && ban.isPending && <p role="status">Đang tải bàn…</p>}

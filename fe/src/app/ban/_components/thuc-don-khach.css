@@ -474,8 +474,6 @@
 /* T-604: trang đặt web /dat-mon dùng chung khung với trang bàn. Lời báo dưới dải bước, khung chờ, nút tim trên thẻ,
    và bước Nhận hàng trong ngăn Xem lại (ô 48 px, chữ 16 px để iOS không tự phóng). */
 .khach-menu .dat-mon-bao { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--badge); color: var(--text); font-size: 14px; line-height: 1.45; }
-.khach-menu .dat-mon-cho { margin-top: 12px; }
-.khach-menu .dat-mon-cho a { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
 .khach-menu .xem-lai__than { display: grid; gap: 12px; outline: none; }
 .khach-menu .xem-lai__than > * { min-width: 0; }
 .khach-menu .xem-lai__loi-gui { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--destructive); font-size: 14px; line-height: 1.4; }

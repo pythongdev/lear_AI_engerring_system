@@ -1,4 +1,5 @@
 "use client";
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { BangSanXuat } from "@/components/shared/bang-san-xuat";
@@ -37,7 +38,7 @@ export function ManSanXuat() {
     <BangSanXuat duLieu={duLieu} />
     <Button variant="outline" className="min-h-11" disabled={duLieu.bang.isFetching} onClick={() => void docLai()}>Đọc lại bảng</Button>
     {thongBao && <p role="status">{thongBao}</p>}
-    {viec.isPending && <p role="status">Đang tải việc trạm…</p>}
+    {viec.isPending && <KhungXuongDoc dong={2} chu="Đang tải việc trạm…" />}
     {viec.isError && <p role="alert">{loiMe(viec.error as unknown as ApiFailure)}</p>}
     {viec.isFetching && viec.data && <p role="status">Đang cập nhật việc trạm…</p>}
     {!viec.isError && viec.data && <div className="flex flex-wrap gap-2">

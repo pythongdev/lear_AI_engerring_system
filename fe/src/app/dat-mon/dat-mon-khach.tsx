@@ -1,5 +1,6 @@
 "use client";
 
+import { KhungXuongDoc } from "@/components/shared/khung-tai";
 import Link from "next/link";
 import { ThanhTabKhach } from "@/components/khach/thanh-tab-khach";
 import type { components } from "@/lib/api/schema";
@@ -22,8 +23,8 @@ export function DatMonKhach({ initialMenu }: { initialMenu: components["schemas"
     {dangDoc ? <main className="khach-menu min-h-dvh bg-[var(--page)] text-[12px] leading-[1.45] text-[var(--text)]"><section className="phone mx-auto max-w-[472px] bg-[var(--bg)] px-[15px] pb-4" aria-label="Thực đơn">
       {/* Khung chờ cùng dáng với màn thật để lúc đọc xong trang không nhảy; tên món vẫn có trong HTML cho máy tìm kiếm. */}
       <header className="qr-dau"><div className="qr-dau__hang"><div className="qr-dau__chu"><span className="qr-dau__ten">{SITE_NAME}</span><h1 className="qr-dau__ban">Đặt món</h1></div></div></header>
-      <p role="status" className="dat-mon-bao">Đang đọc thông tin giao…</p>
-      <ul className="dat-mon-cho">
+      <KhungXuongDoc dong={4} className="pt-3" chu="Đang đọc thông tin giao…" />
+      <ul className="sr-only">
         {initialMenu.combos.map((m) => <li key={`combo-${m.menu_combo_id}`}><Link href={`/thuc-don/combo/${m.menu_combo_id}`}>{m.name}</Link></li>)}
         {initialMenu.items.map((m) => <li key={m.menu_item_id}><Link href={`/thuc-don/mon/${m.menu_item_id}`}>{m.item_name}</Link></li>)}
       </ul>
