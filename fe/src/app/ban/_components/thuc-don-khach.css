@@ -142,26 +142,32 @@
 .khach-menu .tabs button[aria-pressed=true] { color: var(--accent); border-bottom: 3px solid var(--accent); }
 @media (max-width: 480px) { .khach-menu .tabs { gap: 14px; } }
 
-/* QR-07: thanh giỏ dính ngay trên ThanhTabKhach (cố định đáy, cao 3.5rem + vùng an toàn); giỏ trống là viên nhỏ (T-602); cả hai sát phải, rộng theo chữ (T-606). */
-/* QR-15: thanh giỏ có món theo bản thiết kế — nền đảo màu chữ (tối ở sáng, sáng ở tối), biểu tượng giỏ, số món nhỏ ở trên, tổng to ở dưới. */
-.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; min-height: 48px; margin: 12px 0 0 auto; padding: 5px 18px 5px 16px; border: 1px solid transparent; border-radius: 999px; background: var(--text); color: var(--bg); box-shadow: 0 12px 30px var(--shadow); }
-.khach-menu .thanh-gio__ic { position: relative; flex: none; }
-.khach-menu .thanh-gio__dem { position: absolute; top: -9px; right: -11px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+/* QR-07: nút giỏ dính ngay trên ThanhTabKhach (cố định đáy, cao 3.5rem + vùng an toàn), sát phải (T-606).
+   T-613: nút tròn 56 px — số tiền ở giữa, số món là huy hiệu nhỏ ở mép trên; khung cố định nên số đổi mà nút không giật.
+   Tiền dài thì nút tự nở ngang. Màu đảo của trang (QR-15) để không lẫn với các nút + màu cam ở cùng cột phải. */
+.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; justify-content: center; width: fit-content; min-width: 56px; max-width: 100%; height: 56px; margin: 12px 0 0 auto; padding: 0 4px; border: 1px solid transparent; border-radius: 999px; background: var(--text); color: var(--bg); box-shadow: 0 6px 18px var(--shadow); transition: scale .12s ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.khach-menu .thanh-gio__dem { position: absolute; top: -5px; right: -4px; display: grid; place-items: center; min-width: 23px; height: 23px; padding: 0 5px; border: 2px solid var(--bg); border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-style: normal; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.khach-menu .thanh-gio:not(.thanh-gio--trong) .thanh-gio__dem { animation: thanh-gio-nay .22s ease-out; }
+@keyframes thanh-gio-nay { 45% { transform: scale(1.25); } }
 .khach-menu .thanh-gio--trong .thanh-gio__dem { background: var(--muted); color: var(--bg); }
-.khach-menu .qr-loi-gui { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px + 56px); z-index: 6; display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--destructive) 10%, var(--card)); color: var(--text); font-size: 14px; box-shadow: 0 8px 20px var(--shadow); }
+.khach-menu .qr-loi-gui { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px + 64px); z-index: 6; display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--destructive) 10%, var(--card)); color: var(--text); font-size: 14px; box-shadow: 0 8px 20px var(--shadow); }
 .khach-menu .qr-loi-gui > svg { flex: none; margin-top: 2px; color: var(--destructive); }
-/* T-602: giỏ trống — nền thẻ, huy hiệu 0. */
-.khach-menu .thanh-gio--trong { min-width: 60px; border-color: var(--line); background: var(--card); color: var(--text); box-shadow: 0 6px 16px var(--shadow); }
-/* T-607: chỉ số, không chữ. */
-.khach-menu .thanh-gio__tien { display: grid; margin-left: 18px; place-items: center; min-width: 28px; font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Giỏ trống: cùng nút tròn, nền thẻ, hình xe và số 0. */
+.khach-menu .thanh-gio--trong { border-color: var(--line); background: var(--card); color: var(--text); }
+.khach-menu .thanh-gio__tien { display: grid; place-items: center; font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.khach-menu .thanh-gio__tien--dai { font-size: 13px; letter-spacing: -.02em; }
+/* Đang gửi và Gửi lại cần chữ nên nút nở thành viên; huy hiệu sang trái để không đè chữ. */
+.khach-menu .thanh-gio--gui { padding: 0 9px 0 18px; }
+.khach-menu .thanh-gio--gui .thanh-gio__dem { right: auto; left: -4px; }
 .khach-menu .thanh-gio__nut { padding: 0; border: 0; border-radius: inherit; background: transparent; }
-.khach-menu .thanh-gio__chu { display: inline-flex; margin-left: 14px; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.khach-menu .thanh-gio__chu { display: inline-flex; margin-left: 12px; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* T-602: vùng chạm phủ cả thanh. Nút không được có filter, transform hay position: ::after sẽ co về đúng cái nút. */
-.khach-menu .thanh-gio__nut::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; }
+.khach-menu .thanh-gio__nut::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; }
 .khach-menu .thanh-gio button.thanh-gio__nut:hover:not(:disabled) { filter: none; }
 .khach-menu .thanh-gio__nut:focus-visible { outline: none; }
 .khach-menu .thanh-gio:has(.thanh-gio__nut:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.khach-menu .thanh-gio:has(.thanh-gio__nut:active:not(:disabled)) { opacity: .85; }
+.khach-menu .thanh-gio:has(.thanh-gio__nut:active:not(:disabled)) { scale: .95; }
+@media (prefers-reduced-motion: reduce) { .khach-menu .thanh-gio { transition: none; } .khach-menu .thanh-gio:not(.thanh-gio--trong) .thanh-gio__dem { animation: none; } }
 /* Ngăn Xem lại: NganDay ở portal mang lớp khach-menu để có biến màu của màn. */
 .khach-menu.xem-lai { background: var(--bg); color: var(--text); }
 /* T-481: nhắc canh nền cam nhạt không viền; nút đứng cùng hàng. */

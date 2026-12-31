@@ -150,6 +150,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
   const loiGia = duMon && tong.isError && !tong.isFetching ? tong.error.message : null;
   const tinhLai = () => { if (duMon) void tong.refetch(); quotes.forEach((q) => { if (q.isError) void q.refetch(); }); };
   const lyDoTat = !lines.length || giaXong || dangGui ? null : tong.isFetching || quotes.some((q) => q.isFetching) ? "Đang tính giá, chờ một chút." : "Chưa gửi được vì quán chưa tính xong giá.";
+  const soDem = soMon || soCanh;
+  const tienHien = !duMon ? "—" : tong.isSuccess && !tong.isFetching ? tienK(tong.data.total_vnd) : "…";
   const moGioTrong = !lines.length && !choGuiLai && !dangGui;
   // Chủ quán vừa ẩn một lựa chọn đang nằm trong giỏ thì dòng ấy không còn giá (T-595).
   const matGia = lines.findIndex((d) => !d.combo && !giaDong(d));
@@ -277,12 +279,14 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
       {bao && <p role="status">{bao}{!web && <Link href={`/ban/${encodeURIComponent(ma!)}/theo-doi`} className="mt-2 flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)] px-3 text-[var(--accent)]">Theo dõi món</Link>}</p>}
       {/* T-483: ở màn QR, lỗi gửi dính ngay trên ThanhGio — để cuối form thì khuất sau thanh giỏ, khách tưởng đã gửi. */}
       {loi && !(web && xacNhan) && <p role="alert" className="qr-loi-gui"><CircleAlert aria-hidden="true" size={18} />{loi}</p>}
-      <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
+      <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}${dangGui || choGuiLai ? " thanh-gio--gui" : ""}`}>
         {/* T-602: cả thanh là một vùng chạm — nút trải ::after phủ thanh; giỏ trống thu thành viên nhỏ, chạm vẫn mở ngăn.
             Giỏ trống thì nút không phải submit, để Enter ở ô tìm không bật ngăn trống. */}
-        {/* T-607: mắt chỉ thấy số món và tiền gọn (60k); chữ đầy đủ để cho trình đọc màn hình. Đang gửi và Gửi lại vẫn hiện chữ. */}
-        <span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={22} /><i className="thanh-gio__dem">{soMon || soCanh}</i></span>
-        {duMon && <span className="thanh-gio__tien" aria-hidden="true">{tong.isFetching ? "…" : tong.isSuccess ? tienK(tong.data.total_vnd) : tong.isError ? <CircleAlert size={20} /> : ""}</span>}
+        {/* T-607: mắt chỉ thấy số; chữ đầy đủ để cho trình đọc màn hình. Đang gửi và Gửi lại vẫn hiện chữ.
+            T-613: có món thì nút tròn mang số tiền, không hình xe; `key` cho huy hiệu nảy nhẹ mỗi lần số món đổi. */}
+        <i key={soDem} className="thanh-gio__dem" aria-hidden="true">{soDem}</i>
+        {lines.length ? <span className={`thanh-gio__tien${tienHien.length > 4 ? " thanh-gio__tien--dai" : ""}`} aria-hidden="true">{duMon && tong.isError && !tong.isFetching ? <CircleAlert size={22} /> : tienHien}</span>
+          : <ShoppingCart className="thanh-gio__ic" size={22} aria-hidden="true" />}
         <p id="thanh-gio-tom" className="thanh-gio__tom sr-only"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>{" "}
           <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
         <button type={moGioTrong ? "button" : "submit"} onClick={moGioTrong ? moXemLai : undefined} className="thanh-gio__nut" aria-describedby="thanh-gio-tom" disabled={dangGui}><span className={dangGui || choGuiLai ? "thanh-gio__chu" : "sr-only"}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</span></button>

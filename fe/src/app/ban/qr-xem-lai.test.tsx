@@ -124,3 +124,18 @@ it("T-607: tiền lẻ dưới nghìn giữ đủ số, không làm tròn", asyn
   themBanhCuonKemCanh();
   await waitFor(() => expect(thanh().querySelector(".thanh-gio__tien")?.textContent).toBe("26.500đ"));
 });
+
+it("T-613: giỏ trống có hình xe; có món thì không còn hình xe, đang tính là …, xong là 35k", async () => {
+  let xong!: (v: TraLoi) => void;
+  moMenu({ tinhThu: () => new Promise<TraLoi>((r) => { xong = r; }) });
+  const xe = () => thanh().querySelector(".thanh-gio__ic");
+  const tienHien = () => thanh().querySelector(".thanh-gio__tien")!;
+  expect(xe()).not.toBeNull();
+  themBanhCuonKemCanh();
+  expect(xe()).toBeNull();
+  expect(tienHien().textContent).toBe("…");
+  await waitFor(() => expect(xong).toBeTypeOf("function"));
+  await act(async () => xong(baoGia(35000)));
+  await waitFor(() => expect(tienHien().textContent).toBe("35k"));
+  expect(tienHien().classList.contains("thanh-gio__tien--dai")).toBe(false);
+});

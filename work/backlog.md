@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-613 **Nút giỏ có món còn hình xe thừa, chưa đẹp** — L1 · Opus medium, Claude, chủ repo yêu cầu 2027-01-01 · [chi tiết](#t-613); **xong 2027-01-01**: nút tròn, số tiền ở giữa, số món nhỏ ở trên
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
 - [x] T-608 **`scripts/e2e.sh` đỏ ngay ở bước đăng nhập, nên ba luồng bán không ai kiểm bằng trình duyệt** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-608); **xong 2026-12-31**
 - [x] T-603 **Mở hay chuyển trang thì màn trắng hoặc trơ một dòng chữ, và nút N của Next che góc màn khi chạy dev** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-603); **xong 2026-12-31**
@@ -352,6 +353,16 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-613"></a>
+### T-613 — Nút giỏ hình tròn
+
+**Vì sao.** Chủ repo 2027-01-01, kèm ảnh nút của T-607: *"nếu như có sản phẩm thì để vòng trong với số tiền và số sản phẩm nhỏ ở trên là dc không cần hình giỏ xe. hãy dùng ui-ux-pro-max-skill đê thiết kế cho đẹp hơn"*.
+
+**Acceptance** (viết 2027-01-01):
+- F1 — Có món: nút tròn 56 × 56 px, số tiền ở giữa, số món là huy hiệu ở mép trên, không hình xe. Giỏ trống: cùng nút tròn, hình xe và số 0. Test `qr-xem-lai.test.tsx`.
+- F2 — Tiền dài (*1.170k*, *26.500đ*) không tràn khỏi nút; *Gửi lại* đọc được. Đo và chụp bằng trình duyệt thật ở `/ban/[ma]` và `/dat-mon`, 390 và 320 px, sáng và tối.
+- F3 — Chạm cả nút mở ngăn *Xem lại*, chạm giữ không bôi đen số, trình đọc màn hình vẫn nghe đủ; `./scripts/gate.sh --full` xanh.
 
 <a id="t-607"></a>
 ### T-607 — Thanh giỏ chỉ có số
