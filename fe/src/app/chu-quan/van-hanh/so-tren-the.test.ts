@@ -15,6 +15,13 @@ describe("VDB-01 A1: nhân Mộc nhĩ", () => {
     expect(cotVanHanh(thu("Bánh cuốn", 1, 0)).dong).toBe("Bánh cuốn");
   });
 });
+describe("SMN-19: món mới có nhận nhân", () => {
+  it("hai nhân của cùng một món ra hai tên khác nhau; món không nhận nhân giữ tên", () => {
+    const nhieu = { ...thu("Bánh chưng rán", 1, 0, "Thịt"), extra_filling: true };
+    expect([thu("Bánh chưng rán", 1, 0, "Chay"), thu("Bánh chưng rán", 1, 0, "Mộc nhĩ"), nhieu, thu("Giò", 1, 0)].map(tenThu))
+      .toEqual(["Bánh chưng rán Chay", "Bánh chưng rán Mộc nhĩ", "Bánh chưng rán Thịt nhiều", "Giò"]);
+  });
+});
 describe("VDB-01 A2: đếm riêng bánh, trứng, giò", () => {
   it("Bàn 03 trong ảnh ra 22/76, không lẫn canh và nước chấm; bánh nhân lạ vẫn được đếm", () => {
     const ban03 = [thu("Bánh cuốn", 40, 14, "Thịt"), thu("Bánh cuốn", 12, 0, "Mộc nhĩ"), thu("Trứng chín", 14, 4), thu("Giò", 10, 4),

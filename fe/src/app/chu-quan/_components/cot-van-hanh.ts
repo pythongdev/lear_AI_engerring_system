@@ -6,17 +6,16 @@ export const tenCot = ["Thịt", "Mộc nhĩ", "Trứng", "Chay", "Canh", "Khác
 export type CotVanHanh = typeof tenCot[number];
 
 export function cotVanHanh(thu: Pick<ThuVanHanh, "component_name" | "options">): { cot: CotVanHanh; dong: string } {
+  const nhan = thu.options.find((o) => o.option_group_name === "Nhân")?.option_name;
   if (thu.component_name === "Bánh cuốn") {
-    const nhan = thu.options.find((o) => o.option_group_name === "Nhân")?.option_name;
     if (nhan === "Thịt") return { cot: "Thịt", dong: "" };
     if (nhan === "Mộc nhĩ" || nhan === "Thịt + mộc nhĩ") return { cot: "Mộc nhĩ", dong: "" };
     if (nhan === "Chay") return { cot: "Chay", dong: "" };
-    // VDB-01: nhân thực đơn mới thêm mà màn chưa biết vẫn hiện đủ tên ở *Khác*, không rơi thành *bánh cuốn* trống tên.
-    if (nhan) return { cot: "Khác", dong: `${thu.component_name} ${nhan}` };
   }
   if (thu.component_name.startsWith("Trứng ")) return { cot: "Trứng", dong: thu.component_name.slice(6).toLowerCase() };
   if (thu.component_name === "Canh bánh cuốn") return { cot: "Canh", dong: "" };
-  return { cot: "Khác", dong: thu.component_name };
+  // VDB-01: nhân mới thêm mà màn chưa biết vẫn hiện đủ tên ở *Khác*. SMN-19: món mới có nhận nhân cũng vậy, không thì hai nhân ra hai dòng cùng tên.
+  return { cot: "Khác", dong: nhan ? `${thu.component_name} ${nhan}` : thu.component_name };
 }
 // Tên một thứ theo cột (Thịt, Trứng tái, Giò…) + " nhiều" khi nhiều nhân; dùng ở ngăn đem ra và ngăn bắt đầu phục vụ.
 export function tenThu(item: ThuVanHanh) {

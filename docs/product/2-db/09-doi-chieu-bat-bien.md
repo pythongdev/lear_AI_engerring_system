@@ -341,6 +341,8 @@ làm khác.
   bằng đúng tổng **cả** đơn huỷ: đọc là đơn đã Hoàn thành rồi mới huỷ sau khi đóng (`shop-facts.md`
   §6.19), tiền đi đường hoàn.
 - **`I-002/2`, `I-020/1`, `I-020/2`, `I-004/9`** đọc số đã gọi từ view `order_line_remaining`, tức phần còn lại sau khi khách bớt (VDB-12, 2026-12-30). `I-004/2`, `I-004/4` đọc số lúc gọi: chúng đếm mọi việc đã nổ, kể cả việc đã dừng.
+- **`I-004/2`** (`SMN-19`, 2026-12-31, Claude Code): trạm gắn hay gỡ cách lúc nổ đơn dưới 5 giây, dài nhất của một giao dịch, thì
+  đơn có đủ việc hay không có việc nào ở trạm ấy đều đạt; số việc lẻ vẫn kêu. Trước đó gỡ trạm trúng lúc đang duyệt là đơn ấy kêu mãi.
 - **`I-004/6`** loại đơn vị có ghi chú bánh làm sai còn hiệu lực: thứ ấy đã đối soát
   (`T-127`, **ADR-077**, lời đóng **U-064**). Ghi chú đã huỷ thì đơn vị về lại tập; thứ chưa chuyển,
   chưa ghi chú vẫn kêu. Không bàn nào chờ là người đứng quầy quyết ở tầng 4.

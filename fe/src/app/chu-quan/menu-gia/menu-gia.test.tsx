@@ -72,6 +72,16 @@ describe("Menu & giá — bảng", () => {
     fireEvent.click(within(t).getByRole("button", { name: "Bánh cuốn" }));
     expect(within(await screen.findByRole("dialog")).getByRole("form", { name: "Đổi giá gốc Bánh cuốn" })).toBeTruthy();
   });
+  it("đổi giá gốc lúc quán đang bán thì nói lượt đã gọi giữ giá cũ; ngoài giờ thì không nhắc (SMN-19, menu-gia.md §4)", async () => {
+    const gio = (accepting_orders: boolean, reason: string | null) => ({ doc: (g: GoiDen) => g.path === "/order-intake/status" ? { status: 200, body: { accepting_orders, reason, read_at: "2026-12-30T02:00:00Z", delivery_deferred: false } } : undefined });
+    moTrang(gio(true, null));
+    expect(await within(await moMon("Bánh cuốn")).findByText(/Lượt gọi sau khi lưu tính giá mới, lượt đã gọi giữ giá cũ/)).toBeTruthy();
+    cleanup();
+    moTrang(gio(false, "outside_selling_hours"));
+    const d = await moMon("Bánh cuốn");
+    await within(d).findByText(/Không đổi theo/); await new Promise((r) => setTimeout(r, 30));
+    expect(within(d).queryByText(/Quán đang bán/)).toBeNull();
+  });
   it("nhân có giá riêng thêm một dòng ở cả món lẻ và combo, nhân cùng giá thì gom (A2)", async () => {
     const tom = { ...menuMau, items: [{ ...menuMau.items[0], option_groups: [nhanTom, luong], prices: [...baGia, gia([6, 8], 6000), gia([6, 9], 7500)] }],
       combos: [{ ...menuMau.combos[0], items: [suat(1, "Bánh cuốn", 4, [nhanTom, luong], [[3, 1000], [5, 1000], [6, 3000]])] }] };

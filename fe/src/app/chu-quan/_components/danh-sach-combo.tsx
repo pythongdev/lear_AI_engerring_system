@@ -58,7 +58,7 @@ export function DanhSachCombo({ combos, dang, mo, gia, anhVersion }: { combos: C
   </li>)}</ul>;
 }
 
-export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hien, daBan, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (monId: number) => boolean; suaDuoc: boolean; sua: () => void; an: () => void; hien: () => void; daBan: () => void; dong: () => void }) {
+export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hien, daBan, dong }: { c: Combo; gia: Gia; anhVersion: number; chuaDat: (m: Combo["items"][number]) => string[]; suaDuoc: boolean; sua: () => void; an: () => void; hien: () => void; daBan: () => void; dong: () => void }) {
   useNutLuiDong(true, dong);
   const lenBan = useHienCombo(c.menu_combo_id);
   return <NganDay open onOpenChange={(v) => { if (!v) dong(); }} tieuDe={c.name} className={vienRo}><div className="space-y-4 text-base">
@@ -68,7 +68,8 @@ export function NganXemCombo({ c, gia, anhVersion, chuaDat, suaDuoc, sua, an, hi
       <ul className="divide-y rounded-xl border">{c.items.map((m) => <li key={m.menu_item_id} className="space-y-1 p-3">
         <p>{m.quantity} {thuong(m.item_name)}{m.discontinued && <span className="text-sm font-medium text-destructive"> đang ngừng bán</span>}</p>
         {m.surcharges.length > 0 && <ul className="text-sm text-muted-foreground tabular-nums">{m.surcharges.map((s) => <li key={s.menu_option_id}>{s.option_group_name}, {s.option_name}: {s.surcharge_vnd > 0 && "+"}{tienGia(s.surcharge_vnd)} mỗi suất</li>)}</ul>}
-        {m.surcharges.length === 0 && chuaDat(m.menu_item_id) && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null ? " Đặt ở Sửa combo, ngoài giờ bán." : c.first_sold_at === null && " Đặt ở Sửa combo."}</p>}
+        {m.surcharges.length === 0 && chuaDat(m).length > 0 && <p className="text-sm">Phụ thu đang 0đ: khách chọn nhân không trả thêm.{c.hidden_at === null ? " Đặt ở Sửa combo, ngoài giờ bán." : c.first_sold_at === null && " Đặt ở Sửa combo."}</p>}
+        {m.surcharges.length > 0 && chuaDat(m).length > 0 && <p className="text-sm">{chuaDat(m).join(", ")} chưa đặt mức, đang cộng 0đ.</p>}
         <NhomDaGo m={m} />
       </li>)}</ul></section>
     {c.hidden_at !== null && c.first_sold_at === null ? <div className="space-y-2"><Button variant="outline" className="min-h-11 w-full text-base" disabled={!suaDuoc} onClick={sua}>Sửa combo</Button>

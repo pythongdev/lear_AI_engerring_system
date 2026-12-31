@@ -87,7 +87,7 @@ hàm `record_revision_capture_added_line` ở migration mới nhất sửa nó �
 - Duyệt (subagent `duyet`, 2026-12-30): không có lỗi phải sửa trước khi nhập, bốn chỗ nên sửa, đã sửa ba. Thêm phần nhận nhân vào món chưa có nhóm lựa chọn nay bị từ chối (hợp đồng `0.175.0`). *Thêm món* khoá
   thành phần dùng lại bằng `FOR KEY SHARE` để không khoá chết với khách đang đặt. Có test giữ khoá của cửa gắn trạm (`TestI004_GanTramChoLuotDatDangGhi`).
 - **Còn hở:** gọi thẳng cửa mà chỉ gửi nhóm *Rau* cho món nhận nhân thì vẫn lọt, xem ADR-190 điểm 2, *sau duyệt*; xét ở `SMN-17`. Câu đối chiếu I-004/2 kêu oan khi gắn trạm trúng đúng lúc khách đặt: việc bếp và tiền
-  không sai, người duyệt ép mới ra.
+  không sai, người duyệt ép mới ra. Câu ấy đã hết kêu oan ở `SMN-19`.
 
 <a id="smn-02"></a>
 ## SMN-02 — Tích nhầm ở Topping không làm mất phần chọn nhân
@@ -597,7 +597,42 @@ không ai báo. Chạm ra ngoài là mất phần đang ghi.
 - A4 — Thử với 40 món, sáu danh mục, 25 combo: không trang nào giật, bảng giá vẫn đọc được. Bộ đối chiếu invariant sạch.
 - A5 — Chủ repo thêm một món thật từ đầu tới lúc khách gọi được, bằng điện thoại, không cần ai chỉ. Lane đóng, file chuyển vào `work/backlog_done/`.
 
-**Phiên.** L1 · Opus high, người không viết các bước trên, sau mọi bước SMN. **Nhận việc.**
+**Phiên.** L1 · Opus high, người không viết các bước trên, sau mọi bước SMN. **Nhận việc.** Claude Code · Opus, 2026-12-31, worktree `../lean_wt/smn19`, nhánh `smn19`. A1 tới A4 xong; A5 chờ chủ repo, lane chưa đóng vì `SMN-18` còn chờ U-178.
+
+**Bằng chứng A1–A4** (2026-12-31, Claude; trang thật, backend thật, database bỏ đi `smn19_thu`; script và ảnh ở `../lean_wt/_claude_logs/SMN-19/`):
+
+- A1 — ở 390 px, mỗi chuyện đi tới hoá đơn đã thu:
+  - *Trứng tăng giá:* gõ 90.000 thì máy hỏi lại; giá mới 9.000 · 10.000 · 11.000; máy nêu hai combo chưa đổi theo. Bàn 03 thu 35.000đ. Hết giờ bán, sửa *Suất trứng chín* lên 21.000đ và *Giữ giá cũ* combo kia thì hết nhắc, menu khách theo giá mới.
+  - *Thêm món ngày Tết:* nhóm *Đặc sản*, món *Bánh chưng rán* hai trạm, có nhân; khách chỉ thấy sau *Bắt đầu bán*; combo *Suất Tết* 28.000đ cạnh giá mua rời 30.000đ. Bếp có việc ở cả hai trạm. Bàn 04 thu 46.000đ.
+  - *Hết giò rồi có lại:* máy nêu bốn combo nghỉ theo; khách hết thấy, giỏ mở từ trước bị từ chối kèm tên món; bán lại thì menu trở về y như trước. Bàn 06 thu 34.000đ.
+- A2 — 41 dòng của năm file đã đi thử. Đúng cột *Nên xử lý thế nào*, trừ các dòng dưới.
+
+| Dòng | Lệch gì | Xử lý |
+|---|---|---|
+| `menu-gia.md` dòng 4 | đổi giá giữa giờ bán không nhắc lượt gọi sau mới tính giá mới | **sửa**, cả Topping · `menu-gia.test.tsx` |
+| `combo.md` dòng 5 | ngăn xem combo không nêu tên nhân chưa đặt mức, chỉ *Sửa combo* nêu | **sửa** · `combo.test.tsx` |
+| `combo.md` §5 | trang Combo thiếu *Xem như khách* | **sửa** · `combo.test.tsx` |
+| `topping.md` dòng 4 | nói vì sao không ẩn được *Thịt*, chưa đổi được mặc định | chờ U-178, `SMN-18` A3, A4 |
+| `topping.md` dòng 6 | nói rõ rau không tính tiền và không cho đặt mức, chặt hơn đề xuất | giữ, đúng ý dòng ấy |
+
+- A3 — 39 món, 25 combo: thứ tự, giá mặc định ở Sản phẩm, Combo, Menu & giá khớp `GET /menu` và tính thử; menu khách đủ món, đủ combo; combo cần xem lại giá giống nhau ở hai trang. Ngăn của từng trang chỉ có nút của việc thuộc trang ấy; Sản phẩm dẫn sang Menu & giá để đổi giá. *Sửa combo* mở được từ Menu & giá, vẫn là một ngăn.
+- A4 — 39 món đang bán và một món chưa bán, sáu danh mục, 25 combo. Gõ tìm mười chữ dưới 0,2 giây, không việc nào chặn trình duyệt; bốn trang ở 320, 390, 1360 px, năm lượt sáng và tối, không vi phạm Ax-3. **Chỗ chậm:** mở Menu & giá 3–5 giây trên bản dev, vì `GET /menu` chậm ⇒ `T-610`. Bộ đối chiếu sạch, trừ `I-008/1` kêu đúng bốn đơn tôi đặt lúc 16 giờ khi cho backend giả giờ bán.
+- Ax-4 — ba dòng ở khung FE §2 viết lại theo thứ vừa sửa; các dòng khác khớp trang thật.
+
+**Lỗi tìm thấy ngoài bảng tình huống:**
+- Khách mở menu đúng lúc chủ quán lưu thì nhận 409, hoặc menu trộn hai bản (F-099). **Sửa** · `TestI013_MenuLaMotBanDuChuQuanLuuXenGiua`. Chạy thật: 146 lần lưu xen 15 lượt mở, không còn 409; một lượt quá hạn 5 giây lúc máy tải nặng ⇒ `T-610`.
+- Món mới có nhân: hai nhân ra hai dòng cùng tên ở ngăn của bếp. **Sửa** · `so-tren-the.test.ts`. Trứng cũng vậy nhưng nhãn dùng nhiều màn ⇒ `T-611`.
+- *Thêm món*: tích trạm rồi mà lời báo thiếu trạm còn nằm đó. **Sửa** · `san-pham.test.tsx`.
+
+**Các chỗ phiên trước để ngỏ:**
+- F-098 có thật, dựng lại được ⇒ `T-612`.
+- `I-004/2` kêu oan khi gắn hay gỡ trạm trúng lúc đang duyệt: **sửa**, ngày mẫu có ca giữ (câu cũ kêu tám dòng, câu mới không, lỗi cài vẫn bắt).
+- Món đã rút khỏi combo: có test giữ, `TestI034_MenuBoMonDaRutKhoiCombo`; code vốn đúng.
+- Chữ *11:00* viết cứng: để nguyên. Nó khớp giờ bán ở `shop-facts.md` §1; máy chủ chưa trả giờ này cho màn. Đổi giờ bán thì tìm `11:00` trong `fe/src/`.
+- Database máy dev đã ở migration mới nhất, không có combo trùng tên, nhóm *Nhân* đúng tên. Database thật của quán nếu là máy khác thì phải xem lại trước khi chạy.
+
+**A5 — chủ repo tự bấm** (mở trang trên điện thoại: [ket-boi-iphone.md](../docs/command/ket-boi-iphone.md)): *Trang khác* → *Sản phẩm* → *Thêm món*; gõ tên, chọn danh mục, *Tiếp*; chọn *Thứ bếp đang làm*, hoặc *Thứ mới* rồi ghi tên, giá gốc, tích trạm, *Cho vào món*; *Tiếp*;
+soát phần khách được chọn và trạm, *Lưu món*; xem giá, *Bắt đầu bán*; đóng ngăn, *Xem như khách* thấy món. Trong giờ bán, 06:00 tới 11:00, mở menu một bàn gọi thử, duyệt ở *Vận hành* và thấy việc của món ấy.
 
 [mau]: ../docs/product/4-fe/thiet_ke/styke/ban-hang/ban-hang.html
 [sp]: ../docs/product/4-fe/thiet_ke/styke/ban-hang/san-pham.md

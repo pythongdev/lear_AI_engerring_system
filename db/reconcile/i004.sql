@@ -10,16 +10,21 @@ FROM station_job j JOIN sales_order o ON o.id = j.sales_order_id
 WHERE o.status IN ('new', 'pending_confirmation')
 
 -- @@ I-004/2 — đơn đã nổ mà một (thành phần, trạm) — trừ trạm canh — có số việc khác số suất × số thành phần
+-- Mốc nổ là lúc giao dịch duyệt bắt đầu, mốc gắn hay gỡ trạm là lúc bấm, và một giao dịch dài tối đa 5 giây (InTx). Hai
+-- mốc cách nhau dưới 5 giây thì không biết bên nào thấy bên nào: đủ việc hay không việc nào đều đúng, số lẻ vẫn kêu (SMN-19).
 WITH can AS (
   SELECT o.id AS don, c.id AS tp, c.component_name AS ten, s.station_code AS tram,
-         l.quantity * c.quantity AS can
+         l.quantity * c.quantity AS can, bool_or(sat.nhau) AS sat_nhau
   FROM sales_order o
+  CROSS JOIN LATERAL (SELECT pg_temp.luc_no(o.id) AS no) x
   JOIN order_line l           ON l.sales_order_id = o.id
   JOIN order_line_component c ON c.order_line_id = l.id
-  JOIN menu_component_station s
-    ON s.menu_component_id = c.menu_component_id AND s.created_at <= pg_temp.luc_no(o.id)
-    AND (s.retired_at IS NULL OR s.retired_at > pg_temp.luc_no(o.id))
-  WHERE o.status IN ('in_progress', 'delivering', 'completed') AND s.station_code <> 'canh'),
+  JOIN menu_component_station s ON s.menu_component_id = c.menu_component_id
+  CROSS JOIN LATERAL (SELECT abs(extract(epoch FROM s.created_at - x.no)) < 5
+    OR coalesce(abs(extract(epoch FROM s.retired_at - x.no)) < 5, false) AS nhau) sat
+  WHERE o.status IN ('in_progress', 'delivering', 'completed') AND s.station_code <> 'canh'
+    AND (sat.nhau OR (s.created_at <= x.no AND (s.retired_at IS NULL OR s.retired_at > x.no)))
+  GROUP BY o.id, c.id, c.component_name, s.station_code, l.quantity, c.quantity),
 co AS (
   SELECT j.sales_order_id AS don, j.order_line_component_id AS tp, j.station_code AS tram,
          count(*) AS co
@@ -31,6 +36,7 @@ SELECT coalesce(can.don, co.don) AS don, coalesce(can.tram, co.tram) AS tram, ca
        coalesce(can.can, 0) AS can, coalesce(co.co, 0) AS co
 FROM can FULL JOIN co ON co.don = can.don AND co.tp = can.tp AND co.tram = can.tram
 WHERE coalesce(can.can, 0) <> coalesce(co.co, 0)
+  AND NOT (coalesce(can.sat_nhau, false) AND co.co IS NULL)
 
 -- @@ I-004/3 — đơn đã nổ mà số việc nước chấm khác một
 SELECT o.id AS don, count(j.id) AS so_nuoc_cham

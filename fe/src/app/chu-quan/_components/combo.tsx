@@ -1,7 +1,7 @@
 "use client";
 
 import { KhungXuongDoc } from "@/components/shared/khung-tai";
-import { Plus, Search } from "lucide-react";
+import { ExternalLink, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -27,8 +27,9 @@ export function TrangCombo() {
   const sanPham = useSanPham();
   const topping = useTopping();
   const goiY = useGoiYMuc();
-  // Bán lẻ thì có cộng tiền mà combo chưa đặt mức nào cho món ấy.
-  const chuaDat = (monId: number) => !!goiY.data?.items.find((x) => x.menu_item_id === monId)?.surcharges.some((o) => o.surcharge_vnd > 0);
+  // Lựa chọn bán lẻ có cộng tiền mà combo chưa đặt mức cho món ấy.
+  const chuaDat = (m: { menu_item_id: number; surcharges: { menu_option_id: number }[] }) => (goiY.data?.items.find((x) => x.menu_item_id === m.menu_item_id)?.surcharges ?? [])
+    .filter((o) => o.surcharge_vnd > 0 && !m.surcharges.some((s) => s.menu_option_id === o.menu_option_id)).map((o) => o.option_name);
   const [thongBao, bao] = useState<string | null>(null);
   const [loc, setLoc] = useState<OCombo>("ban");
   const [tim, setTim] = useState("");
@@ -50,7 +51,8 @@ export function TrangCombo() {
   return <div className={cn("mx-auto w-full min-w-0 max-w-[1240px] space-y-4 pb-6", vienRo)}>
     <BiaTrang anh="/images/san-pham/bia-combo.webp" ten="Combo" phu={data && `${dem("ban")} combo khách đang thấy`}
       nut={<Button className="min-h-11 bg-brand px-4 text-base text-brand-foreground hover:bg-brand/90" disabled={!mon} onClick={() => { void goiY.refetch(); setChon(null); setSua("lap"); }}><Plus aria-hidden="true" />Lập combo</Button>} />
-    <Button variant="outline" className="min-h-11 max-sm:mx-3" disabled={query.isFetching || sanPham.isFetching} onClick={docLai}>Đọc lại danh sách</Button>
+    <div className={cn("flex flex-wrap items-center gap-2", leChu)}><Button asChild variant="outline" className="min-h-11"><a href="/dat-mon" target="_blank" rel="noopener">Xem như khách<ExternalLink aria-hidden="true" /><span className="sr-only"> (mở thẻ mới)</span></a></Button>
+      <Button variant="outline" className="min-h-11" disabled={query.isFetching || sanPham.isFetching} onClick={docLai}>Đọc lại danh sách</Button></div>
     {query.isPending && <KhungXuongDoc className={leChu} chu={query.fetchStatus === "paused" ? "Đang chờ kết nối." : "Đang đọc danh sách combo…"} />}
     {query.isError && <Alert role="alert"><AlertDescription>Chưa đọc được danh sách combo.
       {data ? ` Đang hiện bản đọc trước, lúc ${new Date(query.dataUpdatedAt).toLocaleTimeString("vi-VN")}.` : " Hãy thử lại."}

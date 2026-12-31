@@ -5689,7 +5689,7 @@ Fixed
 ### F-098 — Hiện lại combo, bán lại món thì số suất mỗi ngày đếm cả những ngày đã ẩn, đã ngừng
 
 **Problem:**
-2026-12-30 (`duyet` nêu khi duyệt SMN-13, Claude Code đọc lại code; chưa dựng test tái hiện). `be/internal/tongket/sql/mon_moc.sql` lấy ngày ngừng từ `discontinued_at`, `hidden_at` **hiện tại**. Bán lại (ADR-126) hay
+2026-12-30 (`duyet` nêu khi duyệt SMN-13, Claude Code đọc lại code; `f098.sh` ở SMN-19 dựng lại được, 2026-12-31: đang ngừng thì có ngày ngừng, bán lại là cột ấy trống). `be/internal/tongket/sql/mon_moc.sql` lấy ngày ngừng từ `discontinued_at`, `hidden_at` **hiện tại**. Bán lại (ADR-126) hay
 hiện lại (SMN-13) xoá mốc ấy, nên khoảng nghỉ ở giữa bị coi là ngày có bán.
 
 **Impact:**
@@ -5699,7 +5699,25 @@ Phép đo cải tiến (`so_do.go`, `benMon`) và báo cáo món theo kỳ (`mon
 Chưa sửa. Hướng đề nghị: đọc các khoảng nghỉ từ `record_revision` (mốc ngừng, ẩn ở `before_image`, `after_image`) rồi trừ những ngày ấy khỏi mẫu số.
 
 **Related task:**
-SMN-13 (`work/backlog-soan-menu.md`); liên quan `T-310`
+`T-612` (sửa); SMN-13 (`work/backlog-soan-menu.md`); liên quan `T-310`
 
 **Status:**
 Open
+
+### F-099 — Cửa đọc gồm nhiều câu thì mỗi câu thấy một bản dữ liệu khác
+
+**Problem:**
+2026-12-31 (Claude Code, SMN-19). `GET /menu` chạy hàng trăm câu trong một giao dịch, nhưng mức mặc định của Postgres cho mỗi câu thấy bản mới nhất. Chủ quán ẩn hay bật lại một lựa chọn đúng lúc ấy thì khách nhận
+409, mã mà hợp đồng của cửa không có; đổi giá đúng lúc ấy thì menu trộn giá cũ với giá mới.
+
+**Impact:**
+Khách mở menu gặp lỗi khi chủ quán đang lưu. Menu càng nhiều món thì càng dễ gặp, vì lượt đọc càng dài.
+
+**Decision / Fix:**
+Lượt đọc gồm nhiều câu mà các câu phải khớp nhau thì mở bằng `postgres.SnapshotContext`. Đã dùng cho `GET /menu`, `GET /menu-drafts`; test giữ: `TestI013_MenuLaMotBanDuChuQuanLuuXenGiua`.
+
+**Related task:**
+SMN-19 (sửa); liên quan `T-610`
+
+**Status:**
+Fixed

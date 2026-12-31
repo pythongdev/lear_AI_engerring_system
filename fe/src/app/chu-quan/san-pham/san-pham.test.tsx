@@ -306,6 +306,16 @@ describe("trang sản phẩm — danh sách", () => {
 // SMN-01 (2026-12-29): form ba bước thay form một trang. Giữ các lời hứa cũ: đúng thân, đúng ô lỗi, một lần bấm một lệnh, không tự gửi lại.
 describe("trang sản phẩm — thêm món", () => {
   const taoDuoc = () => ({ status: 201, body: { menu_item_id: 30, name: "Bánh cuốn tôm" } });
+  it("SMN-19: tích trạm rồi thì lời báo thiếu trạm mất ngay, lời báo ô khác còn", async () => {
+    moTrang({ ghi: taoDuoc });
+    const f = await formThem();
+    go(f, "Tên món", "Bánh chưng rán"); go(f, "Danh mục", "1"); bam(nganThem(), "Tiếp");
+    bam(f, "Thứ mới"); go(f, "Tên thứ mới", "Bánh chưng"); bam(f, "Cho vào món");
+    expect(within(f).getByText(/Chọn ít nhất một trạm/)).toBeTruthy();
+    fireEvent.click(within(f).getByRole("checkbox", { name: "Đứng quầy" }));
+    expect(within(f).queryByText(/Chọn ít nhất một trạm/)).toBeNull();
+    expect(within(f).getByText(/Ghi giá gốc bằng số/)).toBeTruthy();
+  });
   it("I004: ba bước, dùng lại Bánh cuốn và thêm thứ mới hai trạm; Nhân và Lượng nhân chọn sẵn; gửi đúng thân, hiện giá backend trả", async () => {
     const monMoi = { ...menuMau.items[0], menu_item_id: 30, item_name: "Bánh cuốn tôm" };
     const goi = moTrang({ ghi: taoDuoc, chuaBan: () => ({ status: 200, body: { categories: [], items: [monMoi], combos: [] } }) });

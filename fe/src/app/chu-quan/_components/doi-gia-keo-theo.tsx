@@ -2,7 +2,7 @@
 // SMN-03: đổi giá gốc hay phụ thu thì nói ngay món nào đổi theo, combo nào không (giá combo đặt riêng, shop-facts §8.9),
 // và hỏi lại một lần khi giá lệch lớn. Dùng chung cho form ở Sản phẩm và Menu & giá.
 import { useState } from "react";
-import { useSanPham } from "./du-lieu-san-pham";
+import { useDangGioBan, useSanPham } from "./du-lieu-san-pham";
 import { useCombo } from "./du-lieu-danh-muc-combo";
 import { tienGia, useNhomGia } from "./du-lieu-menu-gia";
 import { soHaiGia } from "./so-hai-gia";
@@ -30,12 +30,14 @@ export function useHoiLaiGia(giaCu: number | undefined, chuMoi: string) {
 }
 
 function Khoi({ keoTheo, combo, khongCombo }: { keoTheo: string[] | null; combo: { id: number; chu: string }[] | null; khongCombo: string }) {
+  const dangBan = useDangGioBan();
   return <div className="space-y-3 text-sm">
     <div><p className="font-medium">Đổi ngay</p>
       <p>{keoTheo === null ? "Chưa đọc được món nào đổi theo." : keoTheo.length ? keoTheo.join(", ") : "Không món đang bán nào dùng."}</p></div>
     <div><p className="font-medium">Không đổi theo, sửa ở Combo ngoài giờ bán</p>
       {combo === null ? <p>Chưa đọc được combo nào giữ giá cũ.</p> : combo.length === 0 ? <p>{khongCombo}</p>
         : <ul aria-label="Combo không đổi theo" className="list-disc pl-5">{combo.map((c) => <li key={c.id}>{c.chu}</li>)}</ul>}</div>
+    {dangBan && <p className="rounded-xl bg-muted p-3 text-base">Quán đang bán. Lượt gọi sau khi lưu tính giá mới, lượt đã gọi giữ giá cũ.</p>}
   </div>;
 }
 function useMonVaCombo() {

@@ -222,6 +222,7 @@ Lời đã vào `master_plan/shop-facts.md` §8.7 *Lượt 2026-12-03*. Hai câu
   Hôm nay chỉ khách ngồi tại bàn chấm sao được, khách online phải gọi hotline. Ai trả lời: chủ quán. Đang chặn: `T-600`.
 
 - **U-178** — Chủ quán có được **đổi lựa chọn mặc định** của một nhóm không, ví dụ hết thịt thì nhóm *Nhân* mặc định thành *Chay*, và đổi thì có hiệu lực ngay giữa giờ bán không? (Mở 2026-12-29, Claude, T-593.)
+- **U-181** — Món mới không phải bánh cuốn, trứng hay giò, ví dụ *Bánh chưng rán*, có tính vào số *cái* bếp còn thiếu (Vận hành) và *tổng số bánh* của khách không? Hôm nay không tính, vì máy đếm theo tên ba thứ ấy. Chủ quán trả lời; chặn phần đếm của `T-611`. (Mở 2026-12-31, Claude, SMN-19.)
   Mặc định hôm nay chốt ở `master_plan/shop-facts.md` §4.6; nó quyết giá hiện sẵn trên menu khách, và lựa chọn đang là mặc định thì không ẩn được. Claude đề xuất: cho đổi, có lý do, áp dụng từ lượt gọi sau như phụ thu
   (§6.17), và máy nói trước giá mặc định của món nào đổi theo. Ai trả lời: chủ repo hoặc chủ quán. Chặn gì: riêng phần đổi mặc định của `SMN-18`; phần đổi tên lựa chọn làm được ngay.
 

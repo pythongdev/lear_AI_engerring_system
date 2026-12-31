@@ -177,6 +177,12 @@ describe("trang combo — danh sách", () => {
     expect(d.textContent).toMatch(/Nhân, Thịt: \+2\.000đ mỗi suất/);
   });
 
+  it("SMN-19: Xem như khách mở menu khách ở thẻ mới (combo.md §5)", async () => {
+    moTrang();
+    const a = await screen.findByRole("link", { name: /Xem như khách/ });
+    expect([a.getAttribute("href"), a.getAttribute("target")]).toEqual(["/dat-mon", "_blank"]);
+  });
+
   it("không có nút xoá, đổi tên, sửa món hay phụ thu rời — chỉnh sửa nằm trong hộp thoại", async () => {
     moTrang();
     await dongCombo("Combo Đầy đủ");
@@ -307,6 +313,11 @@ describe("trang combo — lập ba bước (SMN-04)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
     fireEvent.click(await dongCombo("Combo Đầy đủ"));
     expect(within(await screen.findByRole("dialog")).queryByText(/Phụ thu đang 0đ/)).toBeNull();
+  });
+  it("SMN-19: combo đã có mức mà Topping vừa thêm nhân mới thì ngăn xem nêu tên nhân chưa đặt mức (combo.md §3 dòng 5)", async () => {
+    moTrang({ goiY: () => ({ status: 200, body: { items: [{ menu_item_id: 11, surcharges: [muc(1, "Nhân", "Chay", 0), muc(3, "Nhân", "Thịt", 2000), muc(6, "Nhân", "Tôm", 6000)] }] } }) });
+    fireEvent.click(await dongCombo("Combo Đầy đủ"));
+    expect(await within(await screen.findByRole("dialog")).findByText("Tôm chưa đặt mức, đang cộng 0đ.")).toBeTruthy();
   });
   it("SMN-17 A4: món trong combo đã gỡ nhóm có đặt mức thì trang nói mức ấy không còn tính", async () => {
     const { combos: [dau, ...sau] } = mauCombo;

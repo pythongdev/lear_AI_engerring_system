@@ -412,7 +412,7 @@ type monMenu struct {
 }
 
 func (s *Service) DocMenu(ctx context.Context) (out menuKetQua, err error) {
-	err = postgres.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = postgres.InTx(postgres.SnapshotContext(ctx), s.pool, func(tx pgx.Tx) error {
 		var e error
 		out, e = docMenu(ctx, tx, false)
 		return e
@@ -422,7 +422,7 @@ func (s *Service) DocMenu(ctx context.Context) (out menuKetQua, err error) {
 
 // DocChuaBan trả món và combo chưa bán lần nào, cùng hình với menu khách, chỉ cho chủ quán soát trước khi bán (ADR-190 điểm 8).
 func (s *Service) DocChuaBan(ctx context.Context, nguoi int64) (out menuKetQua, err error) {
-	err = authz.Read(ctx, s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
+	err = authz.Read(postgres.SnapshotContext(ctx), s.pool, nguoi, authz.NeedOwner, func(tx pgx.Tx) error {
 		var e error
 		out, e = docMenu(ctx, tx, true)
 		return e
@@ -430,6 +430,7 @@ func (s *Service) DocChuaBan(ctx context.Context, nguoi int64) (out menuKetQua, 
 	return
 }
 
+// docMenu chạy hàng trăm câu, nên người gọi phải mở giao dịch bằng postgres.SnapshotContext.
 func docMenu(ctx context.Context, tx pgx.Tx, chuaBan bool) (menuKetQua, error) {
 	out := menuKetQua{Items: []monMenu{}, Combos: []comboMenu{}, Categories: []danhMucMenu{}}
 	err := func() error {

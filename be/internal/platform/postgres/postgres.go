@@ -48,7 +48,11 @@ func Open(ctx context.Context, dsn, shopTZ string) (*pgxpool.Pool, error) {
 func InTx(ctx context.Context, pool *pgxpool.Pool, fn func(pgx.Tx) error) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	tx, err := pool.Begin(ctx)
+	var opts pgx.TxOptions
+	if snapshot, _ := ctx.Value(snapshotKey{}).(bool); snapshot {
+		opts.IsoLevel = pgx.RepeatableRead
+	}
+	tx, err := pool.BeginTx(ctx, opts)
 	if err != nil {
 		return err
 	}

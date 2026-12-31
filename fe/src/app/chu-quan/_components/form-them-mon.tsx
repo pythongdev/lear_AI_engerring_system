@@ -81,6 +81,11 @@ function Ngan({ categories, mons, daThem, daLuuAnh, dong, themNua }: {
     setLoi(l);
     return Object.keys(l).length === 0;
   }
+  // Sửa ô nào thì lời báo sai của ô ấy hết đúng, bỏ ngay.
+  const ghiMoi = (m: typeof moiTrong) => {
+    setLoi((l) => ({ ...l, tpTen: m.ten === moi.ten ? l.tpTen : undefined, tpGia: m.gia === moi.gia ? l.tpGia : undefined, tpTram: m.tram === moi.tram ? l.tpTram : undefined }));
+    setMoi(m);
+  };
   // Trả danh sách mới, hoặc null khi ô nào đó còn sai.
   function gopMoi(): Phan[] | null {
     const l: Loi = {};
@@ -163,7 +168,7 @@ function Ngan({ categories, mons, daThem, daLuuAnh, dong, themNua }: {
           {loi.menu_category_id && <FieldError id={`${id}-dm-loi`}>{loi.menu_category_id}</FieldError>}
         </Field>
       </>}
-      {buoc === 1 && <BuocBep {...{ id, phan, setPhan, kieu, setKieu, moi, setMoi, conLai, loi, themCo, oNhap }} gop={() => { gopMoi(); }} />}
+      {buoc === 1 && <BuocBep {...{ id, phan, setPhan, kieu, setKieu, moi, setMoi: ghiMoi, conLai, loi, themCo, oNhap }} gop={() => { gopMoi(); }} />}
       {buoc === 2 && <>
         <fieldset className="space-y-1" aria-describedby={loi.option_group_ids ? `${id}-nhom-loi` : undefined}>
           <legend className="text-base font-semibold">Khách được chọn</legend>

@@ -102,13 +102,15 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] VDB-20 **Vòng đời một bàn chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước VDB, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-20)
 - [ ] VDB-21 **Bàn bỏ quên không ai nhớ khách thì chưa có cách đóng** — L2 · Opus high (tiền, DB + BE + hợp đồng, rồi FE), chờ **U-170**, tách từ VDB-10 ngày 2026-12-30 · [mô tả](backlog-vong-doi-ban.md#vdb-21)
 - [ ] SMN-18 **Gõ sai tên lựa chọn phải ẩn rồi thêm lại; hết thịt không ẩn được *Thịt*** — L2 · Opus high (BE + hợp đồng, rồi FE), sau SMN-08; một phần chờ U-178, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-18)
-- [ ] SMN-19 **Bốn trang soạn menu chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước SMN, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-19)
 
 - [ ] T-425 **ĐANG CHỜ pha 5 — đo lại khoá ngoại thiếu chỉ mục trên dữ liệu bán thật** — L1, đề xuất DB-C, mở 2026-12-09; không nhặt trước khi T-109 mở và quán có ít nhất một tháng bán thật · [chi tiết](#t-425)
 - [ ] T-574 **`clean-up.sh --apply` có thể gỡ worktree mang commit chưa nhập khi repo có một worktree `--orphan`** — L2 · Opus medium (xoá không lấy lại được), làm được ngay, mở 2026-12-25 từ lượt duyệt T-561 · [chi tiết](#t-574)
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
+- [ ] T-610 **Menu 40 món thì khách chờ cả giây, máy bận thì báo lỗi** — L2 · Opus high (đường giá, BE), làm được ngay, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-610)
+- [ ] T-611 **Trứng ở bếp không nói nhân gì, món mới không được đếm** — L1 · Opus medium (FE), phần nhãn làm được ngay, phần đếm chờ **U-181**, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-611)
+- [ ] T-612 **Món bán lại bị chia số suất cho cả ngày đã nghỉ** — L2 · Opus high (BE, số liệu báo cáo), làm được ngay, F-098, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-612)
 - [ ] T-597 **Làm một đơn web hay đơn gọi điện phải đi qua ba trang** — L2 · Opus high (FE), sau T-595, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-597)
 - [ ] T-599 **Trang Hôm nay bảo đếm két mà không trang nào đếm được** — L2 · Opus high (tiền, FE), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-599)
 - [ ] T-598 **Khách bỏ về khi chưa món nào ra thì bàn không đóng được** — L2 · Opus high (tiền), sau VDB-12, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-598)
@@ -120,6 +122,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-613 **Nút giỏ có món còn hình xe thừa, chưa đẹp** — L1 · Opus medium, Claude, chủ repo yêu cầu 2027-01-01 · [chi tiết](#t-613); **xong 2027-01-01**: nút tròn, số tiền ở giữa, số món nhỏ ở trên
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
 - [x] T-608 **`scripts/e2e.sh` đỏ ngay ở bước đăng nhập, nên ba luồng bán không ai kiểm bằng trình duyệt** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-608); **xong 2026-12-31**
+- [ ] SMN-19 **Bốn trang soạn menu chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước SMN, ADR-190, lane mở 2026-12-29 ở T-593 · [mô tả](backlog-soan-menu.md#smn-19)
 - [x] T-603 **Mở hay chuyển trang thì màn trắng hoặc trơ một dòng chữ, và nút N của Next che góc màn khi chạy dev** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-603); **xong 2026-12-31**
 - [x] T-606 **Thanh giỏ nằm bên trái, không có số món trên biểu tượng** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-606); **xong 2026-12-31**: giỏ sát phải, biểu tượng có huy hiệu số món
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
@@ -525,6 +528,40 @@ ADR-187; ma trận ở `docs/product/3-be/02-vai-va-quyen.md`; năm cửa trên 
 **Chờ `U-180`** (`docs/product/99-unknowns.md`): khách online được làm gì, tới bao lâu, ai xử lý. Chưa có lời chủ quán thì chưa làm. Có lời rồi thì ghi vào `master_plan/shop-facts.md` và viết Acceptance trước khi sửa code.
 
 **Đọc khi làm.** ADR-173 (chấm sao tại bàn), `fe/src/app/khach/don/`, `be/internal/nhanxet/`.
+
+<a id="t-610"></a>
+### T-610 — Menu đọc nhanh dù nhiều món
+
+**Vì sao.** Đo ở SMN-19 với 39 món, 25 combo: `GET /menu` mất 0,8–1,4 giây khi đứng một mình, 2,8 giây khi mười khách mở cùng lúc; lúc máy tải nặng có lượt quá hạn 5 giây và trả 500. `docMenu` (`be/internal/gia/service.go`)
+hỏi database một câu cho **mỗi** tổ hợp lựa chọn, câu ấy còn đọc cả sổ sửa. Quán sáu món thì chưa thấy.
+
+**Đọc.** ADR-190, `docs/product/3-be/03-ham-gia.md`, F-099, `be/internal/gia/`. **Giữ nguyên:** một hàm giá duy nhất (I-009, I-010, I-013), thân trả lời của hợp đồng, cả lượt đọc theo một bản dữ liệu.
+
+**Acceptance** (viết 2026-12-31):
+- A1 — Với 40 món, 6 danh mục, 25 combo: một lượt dưới 200 ms, mười lượt cùng lúc không lượt nào quá một giây; ghi lệnh đo và số trước, sau.
+- A2 — Thân trả lời giống hệt bản cũ trên dữ liệu ấy và trên menu thật; giá vẫn do hàm giá tính, không có bản luật thứ hai.
+- A3 — Số câu hỏi database không tăng theo số tổ hợp; có test đếm câu.
+
+<a id="t-611"></a>
+### T-611 — Bếp thấy trứng nhân gì
+
+**Vì sao.** Bàn gọi *Bánh trứng chín* nhân chay và nhân mộc nhĩ thì ngăn *Bắt đầu phục vụ* và *Đem ra* ghi hai dòng cùng tên *Trứng chín*, chỉ khác chữ *nhiều*. Người bưng không biết cái nào của ai. Món mới đã sửa ở SMN-19;
+trứng còn lại vì nhãn ấy dùng ở nhiều màn (`tenThu`, `cotVanHanh` trong `cot-van-hanh.ts`). Cũng ở SMN-19: món mới không vào số *còn N cái*, xem U-181.
+
+**Acceptance** (viết 2026-12-31):
+- A1 — Hai cái trứng khác nhân ra hai tên khác nhau ở *Bắt đầu phục vụ*, *Đem ra*; sáu ô số ở đầu trang Vận hành không đổi số nào.
+- A2 — Rà mọi chỗ gọi `cotVanHanh`, `tenThu` ở trang chủ quán và trang khách, ghi vào entry chỗ nào đổi chữ, chỗ nào giữ.
+- A3 — (sau U-181) Món mới được đếm hay không theo lời chủ quán, một phép đếm cho mọi màn. Test và ảnh 390 px sáng, tối.
+
+<a id="t-612"></a>
+### T-612 — Số suất mỗi ngày không tính ngày món nghỉ
+
+**Vì sao.** F-098, đã dựng lại ở SMN-19. `be/internal/tongket/sql/mon_moc.sql` chỉ đọc mốc ngừng, ẩn hiện tại. Bán lại hay hiện lại là mốc ấy mất, khoảng nghỉ thành ngày có bán, nên món trông như bán kém đi.
+
+**Acceptance** (viết 2026-12-31):
+- A1 — Món ngừng mười ngày rồi bán lại: mẫu số bỏ đúng những ngày ấy. Combo ẩn rồi hiện lại, và combo nghỉ theo món, cũng vậy. Test đỏ trước khi sửa.
+- A2 — Ngừng rồi bán lại trong một ngày thì ngày ấy vẫn tính; nhiều lần nghỉ thì trừ đủ từng khoảng.
+- A3 — Món chưa nghỉ lần nào thì mọi số giữ nguyên. F-098 chuyển sang Fixed.
 
 <a id="t-601"></a>
 ### T-601 — Quản lý hôm nay báo gọn và đúng

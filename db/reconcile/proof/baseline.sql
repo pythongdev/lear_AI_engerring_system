@@ -821,6 +821,26 @@ BEGIN
   PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
   PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
 END $$;
+-- SMN-19: trạm gắn rồi gỡ trúng lúc đang duyệt đơn (mốc cách lúc nổ vài phần nghìn giây), đơn không có việc ở trạm ấy; I-004/2 không được kêu.
+DO $$
+DECLARE chu bigint := pg_temp.bc_nguoi('Chủ quán'); tp bigint; tram text; luc timestamptz;
+        old_actor text := current_setting('shop.actor_person_id', true);
+        old_reason text := current_setting('shop.revision_reason', true);
+BEGIN
+  SELECT c.menu_component_id, m.ma, pg_temp.luc_no(l.sales_order_id) INTO STRICT tp, tram, luc
+    FROM order_line_component c JOIN order_line l ON l.id = c.order_line_id JOIN sales_order o ON o.id = l.sales_order_id
+    CROSS JOIN (VALUES ('quay'), ('don_ban')) m(ma)
+    WHERE o.status IN ('in_progress', 'delivering', 'completed') AND EXISTS (SELECT 1 FROM station_job j WHERE j.sales_order_id = o.id)
+      AND NOT EXISTS (SELECT 1 FROM menu_component_station s WHERE s.menu_component_id = c.menu_component_id AND s.station_code = m.ma)
+    ORDER BY l.sales_order_id DESC, c.id, m.ma LIMIT 1;
+  PERFORM set_config('shop.actor_person_id', chu::text, true);
+  PERFORM set_config('shop.revision_reason', 'ngày mẫu gỡ trạm lúc đang duyệt', true);
+  INSERT INTO menu_component_station (menu_component_id, station_code, created_at) VALUES (tp, tram, luc - interval '2 ms');
+  UPDATE menu_component_station SET retired_at = luc + interval '3 ms' WHERE menu_component_id = tp AND station_code = tram;
+  PERFORM set_config('shop.actor_person_id', coalesce(old_actor, ''), true);
+  PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
+END $$;
+
 -- Ràng buộc hoãn của combo xét ngay ở đây, để lỗi cài phía sau còn ALTER TABLE được.
 SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS ALL DEFERRED;
