@@ -114,13 +114,13 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-597 **Làm một đơn web hay đơn gọi điện phải đi qua ba trang** — L2 · Opus high (FE), sau T-595, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-597)
 - [ ] T-599 **Trang Hôm nay bảo đếm két mà không trang nào đếm được** — L2 · Opus high (tiền, FE), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-599)
 - [ ] T-598 **Khách bỏ về khi chưa món nào ra thì bàn không đóng được** — L2 · Opus high (tiền), sau VDB-12, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-598)
-- [ ] T-615 **Mất kết nối rồi quay lại cửa sổ thì cả trang của quán biến mất, có mạng lại cũng không tự về** — L2 · Opus high (FE, phiên đăng nhập), làm được ngay, nên làm trước T-614, mở 2027-01-01 ở T-609 · [chi tiết](#t-615)
 - [ ] T-614 **Trang `/dat-mon` ráp lại từ đầu mỗi lần mở vì React báo lỗi #418** — L1 · Opus medium (FE), làm được ngay, mở 2027-01-01 ở T-609 · [chi tiết](#t-614)
 - [ ] T-601 **Quản lý hôm nay báo trùng, báo đỏ cả thứ chưa nhập kho, và đếm cuối buổi ba kiểu** — L1 · Sonnet high (FE; đổi hợp đồng thì lên L2), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-601)
 - [ ] T-600 **Khách online không chấm sao, không báo được món hỏng** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), chờ **U-180**, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-600)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-615 **Mất kết nối rồi quay lại cửa sổ thì cả trang của quán biến mất, có mạng lại cũng không tự về** — L2 · Opus high (FE, phiên đăng nhập), Claude, chủ repo giao 2027-01-01, mở ở T-609 · [chi tiết](#t-615); **xong 2027-01-01**: máy chủ không trả lời thì giữ trang, có lại tự về; phiên hết hạn trong lúc ấy thì về trang đăng nhập
 - [x] T-609 **Bốn mươi kịch bản bấm thử chỉ có chữ, muốn đi lại phải bấm tay từng bước** — L1 · Opus high, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-609); **xong 2027-01-01**: mỗi kịch bản một thư mục có `chay.sh`, máy tự bấm trên trình duyệt; mở thêm T-614, T-615 vì thấy lỗi màn
 - [x] T-613 **Nút giỏ có món còn hình xe thừa, chưa đẹp** — L1 · Opus medium, Claude, chủ repo yêu cầu 2027-01-01 · [chi tiết](#t-613); **xong 2027-01-01**: nút tròn, số tiền ở giữa, số món nhỏ ở trên
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
@@ -609,6 +609,14 @@ trứng còn lại vì nhãn ấy dùng ở nhiều màn (`tenThu`, `cotVanHanh`
 - A3 — Phiên hết hạn hay bị khoá vẫn đưa về trang đăng nhập; mở trang lần đầu mà không nối được thì vẫn báo như hôm nay. Có test.
 - A4 — QUAY-7 thêm bước *quay lại cửa sổ lúc đang mất kết nối*, ở cả bảng lẫn `buoc.mjs`, và bỏ câu ghi chú về lỗi này.
 - A5 — Người không viết đã duyệt diff (L2).
+
+**Cách làm** (Claude, 2027-01-01). `usePhien` ném lỗi khi máy chủ chưa nói gì về phiên (không tới được, 5xx, trả lời lạ hình), nên phiên đọc được lần trước còn nguyên, như `usePhienKhach` bên khách. 401 vẫn là chưa đăng nhập, lời từ chối 4xx vẫn thay trang. Acceptance chỉ nói *không tới được máy chủ*; thêm 5xx vì máy chủ đang tắt có lúc trả 500 cho lời gọi dở. Nút ghi ở Vận hành và ô chat thôi ẩn khi đọc lại phiên hỏng: bấm lúc ấy thì cửa tự nói chưa rõ kết quả.
+
+**Bằng chứng** (nhật ký `../lean_wt/_claude_logs/T-615/`):
+- A1, A2 — `mat-ket-noi.test.tsx` dựng hai trang thật trong khung thật, cắt máy chủ, báo quay lại cửa sổ: bảy ca đỏ trước khi sửa, xanh sau; trả ngược từng dòng sửa thì có ca đỏ. Máy chủ sống lại thì phiên được đọc lại, có đếm số lần. Trình duyệt thật: QUAY-7 đủ bốn bước, bật lại máy chủ thì tự về sau 1,5 giây.
+- A3 — cùng file: 401, mất kết nối rồi mới 401, 403, và mở lần đầu khi không tới được máy chủ. Phiên hết hạn đúng lúc mất kết nối: người duyệt thấy trang đứng mãi ở *Đang nối lại…* (có từ trước T-615); nay luồng tín hiệu bị trả 401 thì đọc lại phiên, hai ca test cho hai trang.
+- A4 — QUAY-7 có bước 3, bỏ câu ghi chú lỗi và bỏ hai giây chờ trước khi tắt máy chủ.
+- A5 — `duyet` (Claude, phiên khác) duyệt hai vòng 2027-01-01: vòng một không lỗi nặng, ba điểm nhẹ đã sửa; vòng hai nhập được. Còn biết: máy dev bật vào thẳng (`NEXT_PUBLIC_DEV_VAO_THANG=1`) đã tự đăng nhập một lần mà phiên mất (dựng lại database) thì đứng ở *Đang mở…* tới khi tải lại; chốt ấy có từ trước, bản production không có. Chưa thử trên iPad thật.
 
 <a id="t-614"></a>
 ### T-614 — `/dat-mon` báo lỗi React #418 mỗi lần mở

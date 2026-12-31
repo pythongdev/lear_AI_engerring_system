@@ -146,7 +146,6 @@ Mười một lỗi thấy ngày 2026-12-30 đã sửa cùng ngày (`T-595`). B�
 
 | Thấy gì | Ở kịch bản | Việc đang giữ |
 |---|---|---|
-| Đang mất kết nối mà quay lại cửa sổ quầy thì cả trang Vận hành biến mất, có mạng lại cũng không tự về | QUAY-7 | [T-615](../../../work/backlog.md#t-615) |
 | Quầy duyệt rồi bỏ hết món thì máy khách ghi *Quầy không nhận lượt gọi của bàn*, và bàn không đóng được | KTQ-10 | [T-598](../../../work/backlog.md#t-598) |
 | `/dat-mon` báo lỗi trong trình duyệt mỗi lần mở; khách vẫn đặt được | KOL-1 | [T-614](../../../work/backlog.md#t-614) |
 

@@ -17,7 +17,8 @@ export function OChat({ khung }: { khung: Khung }) {
 
 function OChatTheoPhien({ khung }: { khung: Khung }) {
   const phien = usePhien();
-  if (phien.isPending || phien.isError || !phien.data?.ok) return null;
+  // Đọc lại phiên hỏng thì `data` vẫn là phiên cũ (T-615): giữ ô chat và nháp đang gõ.
+  if (!phien.data?.ok) return null;
 
   // Đổi người thì tháo toàn bộ state, kể cả nháp và trạng thái mở bảng.
   return <VoOChat key={phien.data.data.person_id} khung={khung} personId={phien.data.data.person_id} nguoiBam={phien.data.data.display_name} />;

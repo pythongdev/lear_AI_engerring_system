@@ -175,6 +175,10 @@ Bổ sung §2 (TKY-23, 2026-12-28, ADR-187 điểm 2). Ở `/chu-quan/khoan-chi`
   đặt; trình duyệt tự gửi tới `/api` cùng origin (`credentials: "same-origin"`), code **không** đọc hay cất mã phiên.
   Header chọn tên `X-Person-Id` đã gỡ ở `T-190`. Phiên đọc bằng `usePhien()` (`fe/src/lib/auth/session.ts`,
   `GET /sessions/current`; 401 ⇒ chưa đăng nhập); đăng nhập, đăng xuất, đổi mật khẩu xoá sạch cache của người trước.
+  **Đọc lại phiên mà máy chủ không trả lời** (không tới được, 5xx, trả lời lạ hình) thì giữ phiên cũ và trang đang mở, kể cả nút ghi
+  và ô chat. Đọc lại phiên khi máy chủ sống lại: màn có luồng tín hiệu (`/quay`, `/tram`, Vận hành) thì tự đọc theo `hello`, và luồng bị
+  trả 401 cũng làm đọc lại phiên; màn khác thì khi quay lại cửa sổ, mạng về hay sau một lần ghi. Chỉ 401 và lời từ chối 4xx mới thay
+  trang; mở trang lần đầu mà không tới được thì khung báo lỗi (2027-01-01, Claude, `T-615`). Test: `fe/src/components/tai-khoan/mat-ket-noi.test.tsx`.
   Khung theo vai chọn ở `fe/src/lib/auth/khung.ts` — vai chọn màn, **không** mở quyền.
 - **Test:** `fe/src/lib/api/client.test.ts` — lời từ chối mẫu `option_combination_invalid` kèm `field`, mã lạ,
   thân không phải JSON, mất kết nối, tầng chuyển tiếp không nối được backend, không gửi header danh tính.
@@ -237,7 +241,7 @@ backend tắt ⇒ `502` kèm header trên.
 - **Luồng là tín hiệu đọc lại** (**ADR-097**): `TinHieuProvider` mở luồng bằng client của `useApi()` (`parseAs: "stream"`,
   không `EventSource`), đọc khung SSE; `hello` · `changed` ⇒ `invalidateQueries()` **mọi** query (không bảng tín hiệu → query,
   ADR-097 bác bảng ấy); `heartbeat` chỉ giữ mốc còn sống. Dữ liệu kèm tín hiệu không vào cache.
-- **Đứt** = luồng kết thúc, lỗi, trả khác 200, mất phản hồi, hay **im 25 giây** (2,5 nhịp heartbeat 10 giây — chốt ở đây, câu fe-01 §8.3
+- **Đứt** = luồng kết thúc, lỗi, trả khác 200 (401 thì đọc lại phiên luôn, `T-615`), mất phản hồi, hay **im 25 giây** (2,5 nhịp heartbeat 10 giây — chốt ở đây, câu fe-01 §8.3
   của ADR-102 điểm 8). Đứt ⇒ huỷ lời gọi, `BaoMatKetNoi` hiện (`role="alert"`, không nút, dính đầu màn), nối lại sau 1 · 2 · 4 · 8 rồi
   10 giây, về lại 1 giây sau một `hello`. Lần nối đầu chưa hiện banner. Tab nền giữ luồng (luồng quầy là dấu hiệu *quán còn nhìn thấy*).
 - **Kéo theo chu kỳ:** đường đọc sống trải `tuyChonKeo()` — `poll_interval_seconds × 1000`, chưa có lần đọc thì 20 giây (hằng của

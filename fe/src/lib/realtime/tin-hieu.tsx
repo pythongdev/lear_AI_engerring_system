@@ -9,6 +9,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useApi } from "@/lib/api/provider";
+import { KHOA_PHIEN } from "@/lib/auth/session";
 
 export type TrangThai = "dang-noi" | "song" | "dut";
 const TinHieu = createContext<TrangThai>("dang-noi");
@@ -77,7 +78,12 @@ export function TinHieuProvider({ children, duong, noiLaiSauMs = choNoiLai, hetH
             void r.data?.cancel().catch(() => {});
             return;
           }
-          if (r.response.status !== 200 || !r.data) { dut(); return; }
+          if (r.response.status !== 200 || !r.data) {
+            // Phiên hết trong lúc mất kết nối thì không bao giờ có `hello`: đọc lại phiên để khung đưa về trang đăng nhập (T-615).
+            if (r.response.status === 401) void qc.invalidateQueries({ queryKey: KHOA_PHIEN });
+            dut();
+            return;
+          }
           reader = r.data.getReader();
           const decoder = new TextDecoder();
           let dong = "";

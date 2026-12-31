@@ -181,6 +181,25 @@ describe("CHAT-04 — vỏ ô chat", () => {
     expect(sessionStorage.length).toBe(sessionTruoc);
   });
 
+  it("T-615 đọc lại phiên mà máy chủ không trả lời: bảng vẫn mở, nháp còn nguyên", async () => {
+    let hong = false;
+    function DocLai() {
+      const queries = useQueryClient();
+      return <button onClick={() => { hong = true; void queries.invalidateQueries({ queryKey: KHOA_PHIEN }); }}>Đọc lại phiên</button>;
+    }
+    const { fetch, requests } = dung(<><OChat khung="/tram" /><DocLai /></>);
+    const goc = fetch.getMockImplementation()!;
+    fetch.mockImplementation((r: Request) => hong && new URL(r.url).pathname === "/api/sessions/current" ? Promise.reject(new TypeError("Failed to fetch")) : goc(r));
+    await moChat();
+    fireEvent.change(screen.getByRole("textbox", { name: nhanNhap }), { target: { value: "Nháp đang gõ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại phiên" }));
+    await waitFor(() => expect(fetch.mock.calls.filter(([r]) => new URL(r.url).pathname === "/api/sessions/current")).toHaveLength(2));
+    await act(async () => { await new Promise((x) => setTimeout(x, 0)); });
+    expect(screen.getByRole("dialog", { name: "Trò chuyện" })).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: nhanNhap }) as HTMLInputElement).value).toBe("Nháp đang gõ");
+    expect(requests.filter((r) => r.method !== "GET")).toEqual([]);
+  });
+
   it("A6 đổi người A sang B xoá nháp và trạng thái mở của người A", async () => {
     let nguoi = nguoiA;
     function DoiNguoi() {

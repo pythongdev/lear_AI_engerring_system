@@ -89,10 +89,12 @@ export function KhungTheoVai({ khung, cungVao, children }: { khung: Khung; cungV
       </Alert>
     );
   if (canVaoThang || dangNhap.isPending) return <KhungTaiTrang chu="Đang mở…" />;
-  if (r && !r.ok)
+  // Đã có phiên thì đọc lại hỏng không thay trang: dòng báo mất kết nối là việc của trang (T-615).
+  const loiPhien = r ? (r.ok ? null : r.failure) : phien.error;
+  if (loiPhien)
     return (
       <Alert variant="destructive" className="m-6 w-auto">
-        <AlertDescription>{loiTaiKhoan(r.failure)}</AlertDescription>
+        <AlertDescription>{loiTaiKhoan(loiPhien)}</AlertDescription>
       </Alert>
     );
   if (!s) return null;

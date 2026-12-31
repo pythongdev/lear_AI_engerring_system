@@ -2,15 +2,13 @@
 import { goiMon, moBan } from "../chung/khach.mjs";
 import { buoc, chuanBi, kichBan, thay } from "../chung/kich-ban.mjs";
 import { batMayChu, tatMayChu } from "../chung/may.mjs";
-import { duyet, moQuay, the } from "../chung/quay.mjs";
+import { duyet, moQuay, nut, the } from "../chung/quay.mjs";
 
 await kichBan("QUAY-7", "Máy quầy mất kết nối", async () => {
   const quay = await chuanBi("quầy đứng ca, mở trang Vận hành", moQuay);
   await chuanBi("Bàn 5 đang mở, đã duyệt một lượt", async () => {
     await goiMon(await moBan(5), { "combo Suất giò": 1 }, { "Ít rau": 1 }, { tong: "25.000đ" });
     await duyet(quay, 5);
-    // Tắt máy chủ đúng lúc trang đang đọc lại phiên thì cả trang biến mất: lỗi T-615, không phải điều kịch bản này kiểm.
-    await quay.waitForTimeout(2_000);
   });
   const tinHieu = quay.locator(".vh-live");
 
@@ -20,6 +18,14 @@ await kichBan("QUAY-7", "Máy quầy mất kết nối", async () => {
     await thay(tinHieu, "Đang nối lại…", "dưới tên trang");
     await thay(quay.locator("main"), "Máy tự nối lại. Số trên màn có thể đã cũ.", "trang Vận hành");
     await thay(the(quay, 5), "25.000đ", "thẻ Bàn 05");
+  });
+  await buoc("Quầy chuyển sang cửa sổ khác rồi quay lại lúc vẫn mất kết nối", "trang còn đủ bàn và nút, vẫn ghi Đang nối lại…", async () => {
+    // Trình duyệt chạy ngầm không tự báo việc chuyển cửa sổ, nên phát đúng tín hiệu trình duyệt thật phát lúc quay lại.
+    await quay.evaluate(() => document.dispatchEvent(new Event("visibilitychange", { bubbles: true })));
+    await quay.waitForTimeout(1_500);
+    await thay(tinHieu, "Đang nối lại…", "dưới tên trang");
+    await thay(the(quay, 5), "25.000đ", "thẻ Bàn 05");
+    await nut(the(quay, 5), "Việc khác của Bàn 05").waitFor();
   });
   await buoc("Bật lại máy chủ, không tải lại trang", "màn tự về Đang nhận tín hiệu", async () => {
     await batMayChu();

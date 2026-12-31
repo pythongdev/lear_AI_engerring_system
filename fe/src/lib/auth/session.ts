@@ -4,7 +4,7 @@
 // của người trước rồi đọc lại (ADR-102; fe-03-state-management.md §4).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { call, type ApiResult } from "@/lib/api/client";
+import { call, type ApiFailure, type ApiResult } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 
 import type { Session } from "./khung";
@@ -36,15 +36,20 @@ export function ngheDoiPhien(nhan: () => void) {
 
 export const KHOA_PHIEN = ["sessions", "current"] as const;
 
-/** `null` = chưa đăng nhập (401); lỗi khác giữ trong `ApiResult` để màn bày. */
+// Máy chủ chưa nói gì về phiên: không tới được, tự lỗi (5xx), hay trả lời lạ hình. Khác với một lời từ chối thật.
+const chuaRo = (f: ApiFailure) => f.kind !== "rejected" || f.status >= 500;
+
+/** `null` = chưa đăng nhập (401); lời từ chối khác giữ trong `ApiResult` để màn bày. Đọc mà chưa rõ thì ném, nên `data` vẫn là
+ *  phiên đọc được lần trước và trang đang mở giữ nguyên (T-615); chưa đọc được lần nào thì `error` mang lỗi ấy. */
 export function usePhien() {
   const api = useApi();
-  return useQuery({
+  return useQuery<ApiResult<Session> | null, ApiFailure>({
     queryKey: KHOA_PHIEN,
-    queryFn: async (): Promise<ApiResult<Session> | null> => {
+    queryFn: async () => {
       const r = await call(api.GET("/sessions/current"));
-      if (!r.ok && r.failure.kind === "rejected" && r.failure.code === "unauthenticated") return null;
-      return r;
+      if (r.ok) return r;
+      if (chuaRo(r.failure)) throw r.failure;
+      return r.failure.kind === "rejected" && r.failure.code === "unauthenticated" ? null : r;
     },
   });
 }

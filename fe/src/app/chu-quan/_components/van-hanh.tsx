@@ -181,7 +181,7 @@ function BaoNhanDon() {
 function NoiDungTrangVanHanh() {
   const query = useBangVanHanh();
   const phien = usePhien();
-  const duocGhi = !phien.isError && !!phien.data?.ok && (phien.data.data.is_owner || phien.data.data.counter_duty_id != null);
+  const duocGhi = !!phien.data?.ok && (phien.data.data.is_owner || phien.data.data.counter_duty_id != null);
   const laChu = !!phien.data?.ok && phien.data.data.is_owner;
   // Backend trả 0 khi phiên đăng nhập không mở ca quầy.
   const coCa = !!phien.data?.ok && !!phien.data.data.counter_duty_id;
