@@ -34,6 +34,8 @@ Muốn làm lại từ máy trắng thì chạy `make reset` trước. Lệnh �
 `make dev` cho đặt món cả ngày, không theo giờ bán. Chỉ KOL-9 và bước 7 của CHU-13 cần luật giờ bán; cách bật ghi ngay trong
 hai kịch bản ấy.
 
+Mọi lệnh để chạy lại phần kiểm, kể cả dựng máy sạch bên cạnh máy đang dùng: [test-command/README.md](test-command/README.md).
+
 ## 2. Mở ba cửa sổ
 
 Mỗi vai một cửa sổ riêng, vì một trình duyệt chỉ nhớ được một người đăng nhập.

@@ -206,7 +206,7 @@ Ngăn giao việc trên máy bạn có thêm ô **Bài học kèm theo**, để 
 **Bạn đóng vai:** chủ quán sáng hôm sau thấy Bàn 13 vẫn đang mở.
 
 **Chuẩn bị:** tối hôm trước cho Bàn 13 gọi **Suất giò** và một bát canh, phục vụ xong, rồi để yên không thu. Kịch bản này
-phải chờ qua một đêm.
+phải chờ qua một đêm. Muốn thử ngay thì dùng máy sạch và `ban-bo-quen.sh` ở [test-command](test-command/README.md#2-máy-sạch-để-bấm-thử).
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|

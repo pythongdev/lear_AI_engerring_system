@@ -118,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
+- [x] T-605 **Chủ repo muốn tự chạy lại các bài kiểm mà lệnh nằm rải rác** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-605); **xong 2026-12-31**
 - [x] T-602 **Thanh giỏ trang gọi món to, giỏ trống thì chạm không ra gì** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-602); **xong 2026-12-31**: chạm cả thanh mở ngăn Xem lại, giỏ trống chỉ còn viên 44 px bên trái
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [x] T-596 **Kết quả đi thử chưa có báo cáo, và bảy chỗ cần cải thiện chưa có việc nào giữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-596); **xong 2026-12-30**
@@ -380,6 +381,19 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 - F2 — Có món: cao 52 px ở 390 và 320 px, chạm chỗ nào trên thanh cũng mở ngăn. Đo bằng trình duyệt thật.
 - F3 — Trình đọc màn hình chỉ gặp một nút, vẫn tên *Xem lại* / *Gửi lại* / *Đang gửi…*; Enter ở ô tìm khi giỏ trống không bật ngăn.
 - F4 — Sáng, tối đều đọc được; `./scripts/gate.sh --full` xanh.
+<a id="t-605"></a>
+### T-605 — Lệnh chạy lại các bài kiểm
+
+**Vì sao.** Chủ repo 2026-12-31: *"hãy viết các câu lệnh dùng ở các bài test trên viết toàn bộ để lần sau tôi chạy lại kiểm tra docs/product/test-senerio/test-command"*.
+
+**Acceptance** (viết 2026-12-31):
+- C1 — `docs/product/test-senerio/test-command/README.md` có đủ lệnh bấm thử, kiểm lại mười một lỗi, kiểm cả hệ thống, dọn dẹp; dán vào zsh chạy được.
+- C2 — Lệnh ở mục 2, mục 3 đã chạy thật; lệnh nào chưa chạy lại hoặc đang đỏ thì file nói rõ.
+- C3 — Không lệnh nào ngoài mục *Dọn dẹp* đụng tới database làm việc hay xoá dữ liệu.
+
+**Bằng chứng.** C2: `test-may-chu.sh` ba gói xanh, 28 giây; `ban-bo-quen.sh 13` thử bằng trình duyệt, thẻ bàn hiện *Mở từ 30/12, chưa đóng*; bàn trống và project `banhcuon` đều bị từ chối. `make dev` trên project `dithu` lên đủ, thử ở cổng 3295, 8295
+để không đụng máy chủ repo đang chạy. `scripts/e2e.sh` đỏ ở bước đăng nhập, ghi trong file. C3: hai script đặt project và cổng riêng.
+
 <a id="t-596"></a>
 ### T-596 — Báo cáo đi thử và năm việc mới
 
