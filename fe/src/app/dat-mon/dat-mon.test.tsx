@@ -11,6 +11,7 @@ import { useNhapKhach } from "@/lib/nhap-khach";
 
 import { banTrenMay, maTrenMay } from "@/lib/khach/don-tren-may";
 import { CAU_MAT_KET_NOI, CAU_TAM_DUNG, UUID, clientBackend, coGia, guiDi, menuMau, serverBackend, type Ghi, type TraLoi } from "../ban/mau-khach";
+import { moNhanHang } from "./mo-nhan-hang";
 import DatMonPage from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -33,14 +34,17 @@ async function mo(gui?: Ghi) {
   await screen.findByRole("button", { name: "Thêm Bánh cuốn" });
   return { server, goi: b.goi };
 }
+// Thứ trong giỏ đọc ở nháp: khối "Tóm tắt đơn hàng" đã thay bằng ngăn Xem lại (T-604).
+const gio = () => useNhapKhach.getState().gio.web ?? [];
+const tongNgan = () => screen.getByText("Tổng tạm tính").nextElementSibling?.textContent;
 const nutDat = () => screen.getByRole("button", { name: "Đặt đơn" }) as HTMLButtonElement;
 const donXong = (channel: "delivery" | "pickup") => ({ status: 201, body: { sales_order_id: 88, channel_code: channel,
   handover_code: channel === "delivery" ? "door_delivery" : "shop_pickup", status: "pending_confirmation", total_vnd: 46000, lines: [],
   customer_phone: "0907777777", delivery_address: channel === "delivery" ? "5 Lò Sũ" : null, customer_needed_at: null, customer_name: null, contact_note: null } });
 async function dien(cach: "Giao tận nơi" | "Đến lấy") {
+  await moNhanHang();
   fireEvent.click(screen.getByRole("radio", { name: cach }));
   fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0907777777" } });
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
 }
 
 describe("đơn web — lấy trước ở server", () => {
@@ -56,15 +60,16 @@ describe("đơn web — thông tin và gửi", () => {
   it("giao tận nơi: thiếu địa chỉ thì chưa đặt được; giờ cần hàng bỏ trống được; POST /online-orders đúng thân, không bàn, không giá", async () => {
     const { goi } = await mo(() => donXong("delivery"));
     await dien("Giao tận nơi");
-    expect(await screen.findByText(/Tổng tạm tính 41\.000đ/)).toBeTruthy();
+    await waitFor(() => expect(tongNgan()).toBe("41.000đ"));
     expect(nutDat().disabled).toBe(true);
+    expect(screen.getByText("Còn thiếu: địa chỉ giao.")).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: "Địa chỉ giao" }), { target: { value: "5 Lò Sũ" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Tên" }), { target: { value: "Anh Nam" } });
     await waitFor(() => expect(nutDat().disabled).toBe(false));
     fireEvent.click(nutDat());
     const bao = await screen.findByText("Đã đặt đơn 88 · tổng 46.000đ");
     expect(bao.getAttribute("role")).toBe("status");
-    expect(bao.nextElementSibling).toBe(nutDat());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     const [g] = guiDi(goi);
     expect(g.path).toBe("/online-orders");
     expect(g.body?.submission_code).toMatch(UUID);
@@ -76,7 +81,7 @@ describe("đơn web — thông tin và gửi", () => {
     for (const k of ["dining_table_id", "table_session_id", "handover_code"]) expect(g.body && k in g.body).toBe(false);
     expect(JSON.stringify(g.body)).not.toMatch(/is_takeaway/);
     expect(coGia(g.body)).toBe(false);
-    expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
+    expect(gio()).toEqual([]);
   });
 
   it("giao tận nơi đặt trước: giờ cần hàng gửi theo giờ quán", async () => {
@@ -94,8 +99,9 @@ describe("đơn web — thông tin và gửi", () => {
     const { goi } = await mo(() => donXong("pickup"));
     await dien("Đến lấy");
     expect(screen.queryByRole("textbox", { name: "Địa chỉ giao" })).toBeNull();
-    await screen.findByText(/Tổng tạm tính 41\.000đ/);
+    await waitFor(() => expect(tongNgan()).toBe("41.000đ"));
     expect(nutDat().disabled).toBe(true);
+    expect(screen.getByText("Còn thiếu: giờ cần hàng.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Giờ cần hàng"), { target: { value: "2026-10-22T08:15" } });
     await waitFor(() => expect(nutDat().disabled).toBe(false));
     fireEvent.click(nutDat());
@@ -115,7 +121,10 @@ describe("đơn web — thông tin và gửi", () => {
     fireEvent.click(nutDat());
     const loi = await screen.findByText(/Chưa xác nhận được kết quả/);
     expect(loi.getAttribute("role")).toBe("alert");
-    expect(loi.nextElementSibling).toBe(screen.getByRole("button", { name: "Gửi lại" }));
+    expect(loi.closest("[role=group]")).toBe(screen.getByRole("button", { name: "Gửi lại" }).closest("[role=group]"));
+    // Chưa rõ kết quả thì thân đã chốt: không sửa được ô nào, không quay lại sửa giỏ.
+    expect((screen.getByRole("textbox", { name: "Số điện thoại" }) as HTMLInputElement).matches(":disabled")).toBe(true);
+    expect((screen.getByRole("button", { name: "Quay lại" }) as HTMLButtonElement).disabled).toBe(true);
     await new Promise((r) => setTimeout(r, 50));
     expect(guiDi(goi)).toHaveLength(1);
     expect(maTrenMay()).toEqual([]);
@@ -144,10 +153,10 @@ describe("đơn web — thông tin và gửi", () => {
       fireEvent.click(nutDat());
       const loi = await screen.findByText(chu);
       expect(loi.getAttribute("role")).toBe("alert");
-      expect(loi.nextElementSibling).toBe(nutDat());
+      expect(loi.closest("[role=group]")).toBe(nutDat().closest("[role=group]"));
       expect(screen.queryByText(new RegExp(`Mã: ${code}`))).toBeNull();
       expect(maTrenMay()).toEqual([]);
-      expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+      expect(gio()).toHaveLength(1);
       expect((screen.getByRole("textbox", { name: "Số điện thoại" }) as HTMLInputElement).value).toBe("0907777777");
       cleanup();
       vi.unstubAllGlobals();
@@ -162,27 +171,73 @@ describe("đơn web — thông tin và gửi", () => {
     expect(coGia(useNhapKhach.getState())).toBe(false);
     cleanup();
     await mo();
-    expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+    expect(screen.getByLabelText("Bánh cuốn: 1 trong giỏ")).toBeTruthy();
   });
 });
 
 describe("đơn web — nhắc canh (T-401)", () => {
-  it("giỏ chưa có canh: bấm Đặt đơn hiện hộp nhắc, chưa gửi; Không lấy canh, vẫn đặt thì gửi một lần", async () => {
+  it("giỏ chưa có canh: ngăn Xem lại nhắc ngay đầu ngăn; Không lấy canh, tiếp tục thì vẫn đặt được, gửi một lần", async () => {
     const canh = menuMau.items[1];
     canh.item_name = "Canh bánh cuốn";
     try {
       const { goi } = await mo(() => donXong("pickup"));
+      fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+      fireEvent.click(screen.getByRole("button", { name: "Xem lại" }));
+      expect(screen.getByText("Chưa chọn canh.")).toBeTruthy();
+      const tiep = screen.getByRole("button", { name: "Không lấy canh, tiếp tục" }) as HTMLButtonElement;
+      await waitFor(() => expect(tiep.disabled).toBe(false));
+      fireEvent.click(tiep);
       fireEvent.click(screen.getByRole("radio", { name: "Đến lấy" }));
       fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0907777777" } });
       fireEvent.change(screen.getByLabelText("Giờ cần hàng"), { target: { value: "2026-12-05T08:00" } });
-      fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
+      expect(guiDi(goi)).toHaveLength(0);
       await waitFor(() => expect(nutDat().disabled).toBe(false));
       fireEvent.click(nutDat());
-      expect(screen.getByRole("dialog", { name: "Bạn chưa chọn canh" })).toBeTruthy();
-      expect(guiDi(goi)).toHaveLength(0);
-      fireEvent.click(screen.getByRole("button", { name: "Không lấy canh, vẫn đặt" }));
       await waitFor(() => expect(guiDi(goi)).toHaveLength(1));
       expect(guiDi(goi)[0].path).toBe("/online-orders");
     } finally { canh.item_name = "Canh"; }
+  });
+});
+
+describe("đơn web — khung chung với trang bàn (T-604)", () => {
+  it("đầu màn, dải bước, ba dạng xem và thanh giỏ như trang bàn; không Wifi, không Theo dõi món; còn nút tim", async () => {
+    await mo();
+    expect(screen.getByRole("heading", { level: 1, name: "Đặt món" })).toBeTruthy();
+    const buoc = () => [...screen.getByRole("list", { name: "Các bước đặt món", hidden: true }).querySelectorAll("li")].map((li) => [li.textContent, li.getAttribute("aria-current")]);
+    expect(buoc()).toEqual([["1Chọn món", "step"], ["2Xem lại", null], ["3Nhận hàng", null]]);
+    expect(screen.getByRole("group", { name: "Dạng xem menu" })).toBeTruthy();
+    expect(screen.getByText("Giỏ đang trống")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Wifi" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Theo dõi món" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Thêm Bánh cuốn vào yêu thích" })).toBeTruthy();
+    await moNhanHang();
+    expect(buoc().map(([, dang]) => dang)).toEqual([null, null, "step"]);
+  });
+
+  it("thiếu gì nói nấy; Quay lại rồi Tiếp tục giữ nguyên chữ đã điền; đóng ngăn mở lại thì về bước Xem lại", async () => {
+    await mo();
+    await moNhanHang();
+    expect(screen.getByText("Còn thiếu: cách nhận hàng, số điện thoại.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
+    expect(screen.getByText("Còn thiếu: số điện thoại, địa chỉ giao.")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Địa chỉ giao" }), { target: { value: "5 Lò Sũ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Quay lại" }));
+    expect(screen.getByRole("dialog", { name: "Xem lại đơn" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    expect((screen.getByRole("textbox", { name: "Địa chỉ giao" }) as HTMLInputElement).value).toBe("5 Lò Sũ");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Xem lại" }));
+    expect(screen.getByRole("dialog", { name: "Xem lại đơn" })).toBeTruthy();
+  });
+
+  it("cú chạm thứ hai của chạm đúp Tiếp tục không gửi đơn", async () => {
+    const { goi } = await mo(() => donXong("pickup"));
+    await dien("Đến lấy");
+    fireEvent.change(screen.getByLabelText("Giờ cần hàng"), { target: { value: "2026-10-22T08:15" } });
+    await waitFor(() => expect(nutDat().disabled).toBe(false));
+    fireEvent.click(nutDat(), { detail: 2 });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(guiDi(goi)).toHaveLength(0);
   });
 });

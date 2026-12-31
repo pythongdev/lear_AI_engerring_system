@@ -22,7 +22,8 @@ const LY_DO: Record<string, string> = {
 export const nhanTrangThai = (t: components["schemas"]["IntakeStatus"]) => t.accepting_orders ? "Đang mở" : LY_DO[t.reason ?? ""] ?? "Tạm chưa nhận món";
 const GIO_BAN = `${gioNgan(SHOP_OPENING_HOURS.opens)}–${gioNgan(SHOP_OPENING_HOURS.closes)}`;
 
-export function GioiThieuQuan() {
+// T-604: trang đặt web dùng chung hàng nút, bỏ nút Wifi vì khách không ngồi ở quán (wifi vẫn đọc được trong ngăn).
+export function GioiThieuQuan({ web = false }: { web?: boolean }) {
   const api = useApi();
   const [mo, setMo] = useState(false);
   const [bao, setBao] = useState("");
@@ -42,7 +43,7 @@ export function GioiThieuQuan() {
     <div className="qr-thong-tin" role="group" aria-label="Thông tin quán">
       <button type="button" className="qr-thong-tin__nut" data-trang-thai={trangThai.data ? (dangMo ? "mo" : "dong") : undefined} onClick={moNgan}>
         {trangThai.data && <span className="qr-thong-tin__cham" aria-hidden="true" />}{nhanMo} · {GIO_BAN}</button>
-      <button type="button" className="qr-thong-tin__nut" onClick={moNgan}><Wifi aria-hidden="true" size={16} />Wifi</button>
+      {!web && <button type="button" className="qr-thong-tin__nut" onClick={moNgan}><Wifi aria-hidden="true" size={16} />Wifi</button>}
       <button type="button" className="qr-thong-tin__nut" onClick={moNgan}><Phone aria-hidden="true" size={16} />Ship trước {gioTron(SHOP_DELIVERY_HOURS.truoc)} · sau {gioTron(SHOP_DELIVERY_HOURS.sau)}</button>
       <button type="button" className="qr-thong-tin__nut" onClick={moNgan}><Info aria-hidden="true" size={16} />Giới thiệu quán</button>
     </div>

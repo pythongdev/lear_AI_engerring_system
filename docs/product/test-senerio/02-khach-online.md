@@ -4,7 +4,8 @@ Chín kịch bản cho người đặt món trên trang `/dat-mon`: giao tận n
 không nhận được đơn. Bạn làm khách ở một cửa sổ, rồi đổi sang cửa sổ quầy để làm phần của quán. Cách mở các cửa sổ, cách
 đọc hình và phiếu kiểm nằm ở [README.md](README.md).
 
-Số đơn trong bảng (đơn 1, đơn 2…) là số lúc đi thử. Trên máy bạn số ấy sẽ khác.
+Số đơn trong bảng (đơn 1, đơn 2…) là số lúc đi thử. Trên máy bạn số ấy sẽ khác. Hình chụp `/dat-mon` là giao diện trước
+2026-12-31 (T-604); chữ trong bảng đã theo giao diện mới.
 
 | Mã | Kịch bản |
 |---|---|
@@ -27,11 +28,11 @@ Số đơn trong bảng (đơn 1, đơn 2…) là số lúc đi thử. Trên má
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/dat-mon`. Ở **Đầy đủ trứng chín**, bấm dấu **+** trong nút **Thêm vào giỏ**. | Đầu trang ghi **1 món**. |
-| 2 | Khách | Kéo xuống **Bánh cuốn**, bấm **+** một lần. | Đầu trang ghi **2 món**. |
-| 3 | Khách | Kéo xuống **Cách nhận hàng**, chọn **Giao tận nơi**, điền **Số điện thoại** và **Địa chỉ giao**. **Tên**, **Ghi chú** có thì tốt. | Nút **Đặt đơn** từ mờ thành sáng. |
-| 4 | Khách | Đọc **Tóm tắt đơn hàng**, bấm **Đặt đơn**. | **Tổng tạm tính 34.000đ**. |
-| 5 | Khách | Máy hỏi **Bạn chưa chọn canh**, bấm **Không lấy canh, vẫn đặt**. | Máy tự chuyển sang trang **Đơn của bạn**. |
+| 1 | Khách | Mở `/dat-mon`. Ở **Đầy đủ trứng chín**, bấm dấu **+**. | Thanh giỏ ở đáy màn ghi **1 món**. |
+| 2 | Khách | Kéo xuống **Bánh cuốn**, bấm **+** một lần. | Thanh giỏ ghi **2 món**, **34.000đ**. |
+| 3 | Khách | Bấm **Xem lại**, đọc lại món. | **Tổng tạm tính 34.000đ**, kèm câu nhắc **Chưa chọn canh.** |
+| 4 | Khách | Bấm **Không lấy canh, tiếp tục**. Chọn **Giao tận nơi**, điền **Số điện thoại** và **Địa chỉ giao**. **Tên**, **Ghi chú** có thì tốt. | Nút **Đặt đơn** từ mờ thành sáng. |
+| 5 | Khách | Bấm **Đặt đơn**. | Máy tự chuyển sang trang **Đơn của bạn**. |
 | 6 | Khách | Đọc trang ấy, để nguyên không đóng. | **Đã gửi đơn cho quán**, nhãn **Chờ xác nhận**, câu **Quán đang xem đơn của bạn**. |
 | 7 | Quầy | Ở **Việc tiếp theo**, nhóm **1 đơn chờ duyệt**, bấm **Duyệt**. | **Đã duyệt đơn 1.** Trang khách đổi sang **Đang làm**. |
 | 8 | Quầy | Nhìn nút **Rời quán** của đơn ấy, khoan làm gì. | Nút bị khoá, dưới ghi **Bếp còn 12 việc chưa xong**. |
@@ -62,8 +63,8 @@ Bước 9 là bước duy nhất phải ra ngoài các trang `/chu-quan/`: trang
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/dat-mon`, chọn 2 **Bánh trứng chín** và một bát canh **Ít rau**. | Đầu trang ghi số món đã chọn. |
-| 2 | Khách | Chọn **Đến lấy**, điền **Số điện thoại**, ở **Giờ cần hàng** chọn khoảng 15 phút nữa. | Nút **Đặt đơn** sáng lên, tổng 18.000đ. |
+| 1 | Khách | Mở `/dat-mon`, chọn 2 **Bánh trứng chín** và một bát canh **Ít rau**. | Thanh giỏ ghi **2 món · 1 bát canh**. |
+| 2 | Khách | Bấm **Xem lại**, **Tiếp tục**, chọn **Đến lấy**, điền **Số điện thoại**, ở **Giờ cần hàng** chọn khoảng 15 phút nữa. | Nút **Đặt đơn** sáng lên, tổng 18.000đ. |
 | 3 | Khách | Bấm **Đặt đơn**. | Trang **Đơn của bạn** ghi **Đến lấy** và **Chờ xác nhận**. |
 | 4 | Quầy | Bấm **Duyệt**. | Đơn ghi giờ hẹn. Nút **Trao và thu tiền** còn khoá vì bếp chưa xong. |
 | 5 | Quầy | Ghi bếp làm xong ở `/quay/san-xuat`, như bước 9 của KOL-1. | Về Vận hành, đơn ghi **bếp đã xong**. |
@@ -153,7 +154,7 @@ sổ giữ chỗ này.
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Chọn 3 **Bánh cuốn**, kéo xuống cuối trang. | Tóm tắt ghi 12.000đ. |
+| 1 | Khách | Chọn 3 **Bánh cuốn**, bấm **Xem lại**, rồi **Không lấy canh, tiếp tục**. | Tổng tạm tính 12.000đ. |
 | 2 | Khách | Chọn **Giao tận nơi**, để trống số điện thoại và địa chỉ. | Nút **Đặt đơn** mờ, ngay dưới ghi **Còn thiếu: số điện thoại, địa chỉ giao.** Gõ số *12* thì ghi **số điện thoại đủ số để quán gọi lại**. |
 | 3 | Khách | Điền đủ số điện thoại và địa chỉ. | Nút **Đặt đơn** sáng lên. |
 | 4 | Khách | Đổi sang **Đến lấy**, để trống **Giờ cần hàng**. | Nút lại mờ, ghi **Còn thiếu: giờ cần hàng.** Chọn giờ thì sáng. |

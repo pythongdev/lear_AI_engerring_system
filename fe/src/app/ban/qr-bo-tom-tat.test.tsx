@@ -1,5 +1,5 @@
-// QR-14 (work/backlog-qr.md): trang QR bỏ dải đếm "N món" và khối "Tóm tắt đơn hàng" (thanh giỏ dính và ngăn Xem lại làm
-// hai việc ấy); trang web giữ nguyên; lỗi tính tổng không mất mà hiện ở thanh giỏ và trong ngăn Xem lại có nút Tính lại.
+// QR-14 (work/backlog-qr.md): trang khách bỏ dải đếm "N món" và khối "Tóm tắt đơn hàng" (thanh giỏ dính và ngăn Xem lại làm
+// hai việc ấy), trang web cũng vậy từ T-604; lỗi tính tổng không mất mà hiện ở thanh giỏ và trong ngăn Xem lại có nút Tính lại.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -29,19 +29,13 @@ const them = (name: string) => {
 };
 const thanhGio = () => document.querySelector<HTMLElement>('[data-component="ThanhGio"]')!;
 
-it("QR-14: trang QR không có dải đếm và khối Tóm tắt đơn hàng; thanh giỏ đếm thay", async () => {
-  mo(true);
+it.each([true, false])("QR-14 · T-604: trang khách (QR: %s) không có dải đếm và khối Tóm tắt đơn hàng; thanh giỏ đếm thay", async (qr) => {
+  mo(qr);
   them("Thêm Bánh cuốn");
   expect(document.querySelector('[data-component="MiniCartStrip"]')).toBeNull();
   expect(document.querySelector('[data-component="OrderSummary"]')).toBeNull();
   expect(screen.queryByRole("heading", { name: "Tóm tắt đơn hàng" })).toBeNull();
   expect(thanhGio().querySelector("b")?.textContent).toBe("1 món");
-});
-
-it("QR-14: trang web giữ dải đếm và khối Tóm tắt đơn hàng", () => {
-  mo(false);
-  expect(document.querySelector('[data-component="MiniCartStrip"]')).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Tóm tắt đơn hàng" })).toBeTruthy();
 });
 
 it("QR-14: tính tổng lỗi — thanh giỏ báo, ngăn Xem lại có lời lỗi và Tính lại; tính lại được thì hiện tổng", async () => {

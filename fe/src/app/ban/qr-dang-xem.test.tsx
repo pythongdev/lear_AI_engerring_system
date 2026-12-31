@@ -64,9 +64,9 @@ it("QR-05: món trong giỏ có viền cam và huy hiệu đúng số, cộng m�
   expect(screen.getByLabelText("Canh: 2 trong giỏ").textContent).toBe("2");
 });
 
-it("QR-05: trang web không có nút chuyển dạng, thẻ không mang lớp dạng hay huy hiệu", () => {
+it("T-604: trang web cũng có ba dạng xem, mặc định Danh sách", () => {
   render(<ApiProvider fetch={clientBackend().fetch}><PhieuKhach initialMenu={menuMau as never} /></ApiProvider>);
-  expect(screen.queryByRole("group", { name: "Dạng xem menu" })).toBeNull();
+  expect(screen.getByRole("group", { name: "Dạng xem menu" })).toBeTruthy();
   expect(the().length).toBeGreaterThan(0);
-  expect(the().some((t) => /dang-/.test(t.className))).toBe(false);
+  expect(the().every((t) => t.classList.contains("dang-danh-sach"))).toBe(true);
 });

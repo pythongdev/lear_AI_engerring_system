@@ -79,10 +79,9 @@ it("QR-07: ngăn Xem lại đổi số lượng, − tắt ở 1, xoá dòng; Ch
   expect(ngan().getByRole("button", { name: "Không lấy canh, vẫn gửi" })).toBeTruthy();
 });
 
-it("QR-07: trang web giữ nút đặt đơn cũ, không có thanh giỏ dính", () => {
+it("T-604: trang web dùng cùng thanh giỏ dính", () => {
   moMenu({ qr: false });
-  expect(document.querySelector('[data-component="ThanhGio"]')).toBeNull();
-  expect(document.querySelector('[data-component="CartBottomBar"]')).not.toBeNull();
+  expect(document.querySelectorAll('[data-component="ThanhGio"]')).toHaveLength(1);
 });
 
 it("T-602: giỏ trống chạm vẫn mở ngăn nói giỏ trống, không nhắc canh, không gửi được; Enter ở ô tìm không bật ngăn", async () => {

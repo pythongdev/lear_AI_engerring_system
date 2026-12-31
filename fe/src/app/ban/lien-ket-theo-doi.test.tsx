@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
+import { moNhanHang } from "../dat-mon/mo-nhan-hang";
 import { PhieuKhach } from "./_components/phieu-khach";
 import { clientBackend, menuMau } from "./mau-khach";
 
@@ -34,7 +35,7 @@ it("T372: QR có link ở header, gửi thành công thêm link ngay dưới l�
 it("T372: chế độ /dat-mon không có link Theo dõi món cả trước và sau khi gửi", async () => {
   mo();
   expect(screen.queryByRole("link", { name: "Theo dõi món" })).toBeNull();
-  them("Thêm Canh");
+  await moNhanHang();
   fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0900000000" } });
   fireEvent.change(screen.getByRole("textbox", { name: "Địa chỉ giao" }), { target: { value: "Địa chỉ thử" } });

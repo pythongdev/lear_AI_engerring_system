@@ -64,7 +64,7 @@ function mo(children: ReactNode, options: { doc?: () => Dap | Promise<Dap>; ghi?
   const view = render(<ApiProvider fetch={fetch}>{children}</ApiProvider>);
   return { ...view, calls, doc: () => calls.filter((g) => g.method === "GET" && g.path === duong), ghi: () => calls.filter((g) => g.method === "POST" && g.path.startsWith(duong)) };
 }
-const thucDon = (maBan?: string) => <ThucDonKhach items={menu.items} combos={menu.combos} lines={[]} onChange={() => {}} quotes={[]} thongTin={null} tong={null} maBan={maBan} />;
+const thucDon = (maBan?: string) => <ThucDonKhach items={menu.items} combos={menu.combos} lines={[]} onChange={() => {}} quotes={[]} maBan={maBan} />;
 const chiTiet = (loai: "mon" | "combo" = "mon", maBan?: string) => <ChonMonChiTiet menu={menu} mon={loai === "mon" ? mon : undefined} combo={loai === "combo" ? combo : undefined} groups={mon.option_groups} maBan={maBan} />;
 const timMon = () => <NutTim dong={{ menu_item_id: 1, option_ids: [11, 21] }} ten="Bánh cuốn" />;
 async function nut(ten = "Thêm Bánh cuốn vào yêu thích") {
@@ -173,7 +173,7 @@ describe("YT-06 A3 — QR và điều hướng", () => {
       expect(within(nav).getByRole("link", { name: "Yêu thích" }).getAttribute("href")).toBe("/khach/yeu-thich");
       expect(within(nav).getByRole("link", { name: "Tài khoản" }).getAttribute("href")).toBe("/khach/tai-khoan");
     }
-    await screen.findByLabelText("Tên");
+    await screen.findByRole("heading", { level: 1, name: "Đặt món" });
   });
 });
 

@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { clientBackend, guiDi, menuMau, serverBackend, type TraLoi } from "../ban/mau-khach";
+import { moNhanHang } from "./mo-nhan-hang";
 import DatMonPage from "./page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/dat-mon", useSearchParams: () => new URLSearchParams() }));
@@ -25,8 +26,7 @@ const go = (ten: string, value: string) => fireEvent.change(screen.getByRole("te
 
 it("KOL-6: nút mờ thì nói đúng ô còn thiếu, đủ thì hết câu ấy", async () => {
   await mo();
-  expect(lyDo()).toBe("Bạn chưa chọn món nào.");
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  await moNhanHang();
   expect(lyDo()).toBe("Còn thiếu: cách nhận hàng, số điện thoại.");
   fireEvent.click(screen.getByRole("radio", { name: "Đến lấy" }));
   expect(lyDo()).toBe("Còn thiếu: số điện thoại, giờ cần hàng.");
@@ -54,7 +54,7 @@ it("KOL-9: quán chưa nhận đơn thì nói ngay khi mở trang, kèm giờ b�
 
 it("CHU-2: món vừa ngừng bán thì câu báo gọi tên món", async () => {
   await mo(null, () => ({ status: 409, body: { code: "menu_item_discontinued", message: "x", field: "lines[0].menu_item_id" } }));
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  await moNhanHang();
   fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
   go("Số điện thoại", "0907777777"); go("Địa chỉ giao", "5 Lò Sũ");
   await waitFor(() => expect(nut().disabled).toBe(false));
@@ -74,7 +74,7 @@ it("CHU-2: mất mạng, menu đọc lại bỏ mất món vừa ngừng bán, b
     return b.fetch(req);
   }}>{trang}</ApiProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Thêm Bánh cuốn" }));
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
+  await moNhanHang();
   fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
   go("Số điện thoại", "0907777777"); go("Địa chỉ giao", "5 Lò Sũ");
   await waitFor(() => expect(nut().disabled).toBe(false));
@@ -82,22 +82,11 @@ it("CHU-2: mất mạng, menu đọc lại bỏ mất món vừa ngừng bán, b
   const lai = await screen.findByRole("button", { name: "Gửi lại" });
   hetBanh = true;
   focusManager.setFocused(false); focusManager.setFocused(true);
-  await waitFor(() => expect(screen.queryByRole("button", { name: "Thêm Bánh cuốn" })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Thêm Bánh cuốn", hidden: true })).toBeNull());
   fireEvent.click(lai);
   expect((await screen.findByText(/đã hết bán/)).textContent).toBe("Bánh cuốn đã hết bán. Bạn bỏ món này khỏi giỏ rồi gửi lại.");
   const [mot, hai] = guiDi(b.goi);
   expect(hai.body).toEqual(mot.body);
-});
-
-it("KOL-6: xoá trắng ô số lượng thì cũng nói vì sao nút mờ", async () => {
-  await mo();
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
-  go("Số điện thoại", "0907777777"); go("Địa chỉ giao", "5 Lò Sũ");
-  await waitFor(() => expect(nut().disabled).toBe(false));
-  fireEvent.change(screen.getAllByRole("spinbutton", { name: "Số lượng" }).at(-1)!, { target: { value: "" } });
-  expect(nut().disabled).toBe(true);
-  expect(lyDo()).toBe("Còn thiếu: số lượng món.");
 });
 
 it("KOL-6: chủ quán ẩn lựa chọn đang nằm trong giỏ thì nói món nào cần chọn lại", async () => {
@@ -113,6 +102,7 @@ it("KOL-6: chủ quán ẩn lựa chọn đang nằm trong giỏ thì nói món 
     return path.endsWith("/menu") && an ? Response.json(menuAn) : b.fetch(req);
   }}>{trang}</ApiProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Thêm Bánh cuốn" }));
+  await moNhanHang(null);
   fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
   go("Số điện thoại", "0907777777"); go("Địa chỉ giao", "5 Lò Sũ");
   await waitFor(() => expect(nut().disabled).toBe(false));

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { clientBackend, guiDi, serverBackend, type TraLoi } from "../ban/mau-khach";
+import { moNhanHang } from "./mo-nhan-hang";
 import DatMonPage from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -40,6 +41,7 @@ async function mo({ phien = { status: 200, body: hoSo } as TraLoi, so = { status
   };
   render(<ApiProvider fetch={fetch}>{trang}</ApiProvider>);
   await screen.findByRole("button", { name: "Thêm Bánh cuốn" });
+  await moNhanHang();
   return b.goi;
 }
 const o = (ten: string) => screen.getByRole("textbox", { name: ten }) as HTMLInputElement;
@@ -66,7 +68,6 @@ describe("TKK-05 form đặt món dùng sổ địa chỉ", () => {
     fireEvent.change(o("Địa chỉ giao"), { target: { value: "5 Lò Sũ, tầng 2" } });
     expect((within(nhomSo()!).getByRole("radio", { name: "Địa chỉ khác" }) as HTMLInputElement).checked).toBe(true);
     expect(o("Tên").value).toBe("Lan nhận");
-    fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
     const nut = () => screen.getByRole("button", { name: "Đặt đơn" }) as HTMLButtonElement;
     await waitFor(() => expect(nut().disabled).toBe(false));
     fireEvent.click(nut());

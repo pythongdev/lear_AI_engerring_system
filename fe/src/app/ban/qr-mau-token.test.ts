@@ -27,8 +27,7 @@ it("QR-12: khối sáng và khối tối khai cùng một bộ token", () => {
 it("QR-12: component trang QR không viết màu thẳng trong className hay style", () => {
   const sai = readdirSync(thuMuc).filter((f) => f.endsWith(".tsx")).flatMap((f) =>
     readFileSync(join(thuMuc, f), "utf8").split("\n").flatMap((d, i) => /(?:text|bg|border|fill|stroke)-\[#|color:\s*["']#/.test(d) ? [`${f}:${i + 1}`] : []));
-  // Dải giỏ của trang web (CartBottomBar) chưa thuộc lane QR — xem work/backlog-qr.md QR-12.
-  expect(sai.filter((x) => !x.startsWith("phieu-khach.tsx:19"))).toEqual([]);
+  expect(sai).toEqual([]);
 });
 
 it("QR-12: nút nhỏ của bản thiết kế có vùng chạm nới ra 44 px; giảm chuyển động tắt hiệu ứng ngăn", () => {

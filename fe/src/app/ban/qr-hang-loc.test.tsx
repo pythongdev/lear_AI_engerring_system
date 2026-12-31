@@ -35,10 +35,9 @@ it("QR-16: ô tìm trang QR giữ tên Tìm món nhanh, chữ gợi ý theo bả
   expect(hang.className).toBe("qr-tieu-de-menu");
 });
 
-it("QR-16: trang web giữ ô tìm cũ, không có hàng lọc QR", () => {
+it("T-604: trang web dùng cùng ô tìm và hàng lọc", () => {
   mo(false);
-  expect((screen.getByRole("searchbox", { name: "Tìm món nhanh" }) as HTMLInputElement).placeholder).toBe("🔍   Tìm món nhanh...");
-  expect(document.querySelector(".qr-loc-hang")).toBeNull();
+  expect((screen.getByRole("searchbox", { name: "Tìm món nhanh" }) as HTMLInputElement).placeholder).toBe("Tìm món, gõ không dấu cũng được");
 });
 
 it("QR-16: ChuyenDangXem chỉ biểu tượng — tên nút vẫn Thẻ · Danh sách · Gọn, có title, aria-pressed đổi khi chọn", () => {

@@ -31,23 +31,12 @@
 .khach-menu .chips::-webkit-scrollbar { display: none; }
 .khach-menu .stepper button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: var(--field); font-size: 17px; }
 .khach-menu .stepper button:last-child { background: var(--accent); color: var(--on-accent); }
-/* Bảng combo và món lẻ trong tóm tắt: tên | nhân | lượng nhân | số lượng | giá | xoá; màn quá hẹp thì cuộn ngang trong bảng. */
-/* T-400: cột số lượng gồm − | ô | +. */
-.khach-menu .combo-row { display: grid; grid-template-columns: minmax(48px, 1fr) 48px 40px 84px 54px 14px; align-items: center; gap: 4px; min-width: 304px; }
-.khach-menu .summary .combo-row .quantity { width: 32px; text-align: center; }
-.khach-menu .so-luong-dong { display: flex; align-items: center; gap: 3px; }
-.khach-menu .so-luong-dong button { flex: 0 0 auto; width: 23px; height: 23px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--field); font-size: 14px; line-height: 1; }
-.khach-menu .so-luong-dong button:last-child { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.khach-menu .so-luong-dong button:disabled { opacity: .4; cursor: not-allowed; }
-.khach-menu .so-luong-dong .quantity { appearance: textfield; -moz-appearance: textfield; }
-.khach-menu .so-luong-dong .quantity::-webkit-inner-spin-button, .khach-menu .so-luong-dong .quantity::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .khach-menu .summary .quantity { width: 48px; height: 23px; padding: 0 3px; border: 1px solid var(--line); border-radius: 5px; background: transparent; font-size: 11px; }
 /* Thẻ món/combo: nửa trái là ảnh, nửa phải là toàn bộ thông tin suất. */
 .khach-menu .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .khach-menu .thumb { min-height: 140px; height: 100%; }
 .khach-menu .thumb svg { width: 36px; height: 36px; }
 .khach-menu .choices { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 8px; }
-.khach-menu .card-actions { margin-top: auto; padding-top: 10px; }
 /* Nút lựa chọn: chỉ chữ cam trong viên viền cam, một vệt sáng chạy quanh viền. */
 @property --vien-goc { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .khach-menu .choice-trigger {
@@ -60,9 +49,6 @@
 }
 .khach-menu .choice-trigger strong { font-weight: 600; }
 @keyframes vien-sang { to { --vien-goc: 360deg; } }
-.khach-menu .detail-toggle { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
-.khach-menu .detail-toggle svg { transition: transform 240ms ease-out; }
-.khach-menu .detail-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .khach-menu .detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms ease-out; }
 .khach-menu .detail > ul { min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 240ms ease-out, transform 240ms ease-out; }
 .khach-menu .detail[data-open=true] { grid-template-rows: 1fr; }
@@ -81,7 +67,7 @@
 .khach-menu .choice-option input { width: 12px; height: 12px; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   .khach-menu .choice-trigger { animation: none; }
-  .khach-menu .detail, .khach-menu .detail > *, .khach-menu .detail-toggle svg, .khach-menu .choice-trigger svg { transition: none; }
+  .khach-menu .detail, .khach-menu .detail > *, .khach-menu .choice-trigger svg { transition: none; }
 }
 @media (max-width: 480px) {
   .khach-menu .phone { padding-inline: 10px; }
@@ -91,7 +77,7 @@
   .khach-menu .card .stepper button { width: 27px; height: 30px; }
 }
 
-/* T-269: chỉ hai khối menu; tóm tắt giữ bộ kiểu riêng ở trên. */
+/* T-269: hai khối menu. */
 .khach-menu .menu-section { margin-top: 16px; }
 .khach-menu .menu-section-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
 .khach-menu .menu-section-title::after { content: ""; height: 1px; flex: 1; background: var(--line); }
@@ -483,3 +469,31 @@
 .khach-menu .ngan-chon__chan .ngan-chon__them { flex: 1; width: auto; min-height: 52px; font-size: 16px; }
 /* T-478: nút sáng/tối ở hàng đầu màn QR (bản `dau` của ChuyenGiaoDien) — bỏ viền để cùng dáng nút biểu tượng Theo dõi món. */
 .khach-menu .qr-dau__hang [data-giao-dien=dau] { flex: none; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
+/* T-604: trang đặt web /dat-mon dùng chung khung với trang bàn. Lời báo dưới dải bước, khung chờ, nút tim trên thẻ,
+   và bước Nhận hàng trong ngăn Xem lại (ô 48 px, chữ 16 px để iOS không tự phóng). */
+.khach-menu .dat-mon-bao { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--badge); color: var(--text); font-size: 14px; line-height: 1.45; }
+.khach-menu .dat-mon-cho { margin-top: 12px; }
+.khach-menu .dat-mon-cho a { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+.khach-menu .xem-lai__than { display: grid; gap: 12px; outline: none; }
+.khach-menu .xem-lai__than > * { min-width: 0; }
+.khach-menu .xem-lai__loi-gui { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--destructive); font-size: 14px; line-height: 1.4; }
+.khach-menu .xem-lai__loi-gui > svg { flex: none; margin-top: 1px; }
+.khach-menu .nhan-hang__khoi { display: grid; gap: 16px; margin: 0; padding: 0; border: 0; }
+.khach-menu .nhan-hang__muc { margin: 0; padding: 0; border: 0; }
+.khach-menu .nhan-hang__muc legend, .khach-menu .nhan-hang__o label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+.khach-menu .nhan-hang__cach { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.khach-menu .nhan-hang__cach label { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.khach-menu .nhan-hang__cach input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.khach-menu .nhan-hang__cach label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.khach-menu .nhan-hang__cach label:has(input:checked), .khach-menu .nhan-hang__so label:has(input:checked) { border-color: var(--accent); background: var(--badge); box-shadow: inset 0 0 0 1px var(--accent); }
+.khach-menu .nhan-hang__cach label:has(input:checked) { color: var(--accent); }
+.khach-menu .nhan-hang__so { display: grid; gap: 8px; }
+.khach-menu .nhan-hang__so label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; cursor: pointer; }
+.khach-menu .nhan-hang__so input { flex: none; width: 18px; height: 18px; }
+.khach-menu .nhan-hang__so small { color: var(--muted); font-size: 13px; }
+.khach-menu .nhan-hang__o input { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 16px; }
+.khach-menu .nhan-hang__phu { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+/* Nút tim của trang web: cùng hàng Chi tiết, không viền, để thẻ Danh sách không cao thêm một hàng. */
+.khach-menu .menu-dong-hai:has(button[aria-pressed]) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.khach-menu .menu-dong-hai:has(button[aria-pressed]) > .menu-phu { flex: 1 0 100%; }
+.khach-menu .menu-dong-hai button[aria-pressed] { border-color: transparent; background: transparent; color: var(--accent); }

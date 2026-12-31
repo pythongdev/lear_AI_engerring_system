@@ -10,6 +10,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { SHOP_DELIVERY_HOURS } from "@/lib/seo";
 import { clientBackend, serverBackend, type TraLoi } from "../ban/mau-khach";
+import { moNhanHang } from "./mo-nhan-hang";
 import DatMonPage from "./page";
 
 vi.mock("next/navigation", () => ({
@@ -52,10 +53,10 @@ describe("T-428 câu báo giao sau giờ nhận ship", () => {
     const bao = await screen.findByText(CAU);
     expect(bao.closest("[role=status]")).toBeTruthy();
     expect(goiStatus).toContain("GET");
+    await moNhanHang();
     fireEvent.click(screen.getByRole("radio", { name: "Giao tận nơi" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0907777777" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Địa chỉ giao" }), { target: { value: "5 Lò Sũ" } });
-    fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
     const nut = screen.getByRole("button", { name: "Đặt đơn" }) as HTMLButtonElement;
     await waitFor(() => expect(nut.disabled).toBe(false));
     expect(screen.getByText(CAU)).toBeTruthy();

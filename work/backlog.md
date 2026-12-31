@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
 - [x] T-602 **Thanh giỏ trang gọi món to, giỏ trống thì chạm không ra gì** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-602); **xong 2026-12-31**: chạm cả thanh mở ngăn Xem lại, giỏ trống chỉ còn viên 44 px bên trái
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [x] T-596 **Kết quả đi thử chưa có báo cáo, và bảy chỗ cần cải thiện chưa có việc nào giữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-596); **xong 2026-12-30**
@@ -346,6 +347,26 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-604"></a>
+### T-604 — Thiết kế lại `/dat-mon` theo trang bàn
+
+**Yêu cầu:** chủ repo 2026-12-31: thiết kế lại `/dat-mon`, dùng skill `ui-ux-pro-max`, tham khảo `/ban/3`. Không đổi hợp đồng, giá hay luật nhận đơn.
+
+**Cách làm (chọn của Claude):** hai trang dùng chung một giao diện menu; nhánh web cũ trong `ThucDonKhach` và `PhieuKhach` gỡ hẳn. Ba bước *Chọn món → Xem lại → Nhận hàng*, hai bước sau ở cùng ngăn đáy.
+
+**Acceptance (ghi trước khi sửa):**
+- A1 — Đầu màn, hàng thông tin quán, dải ba bước, ô tìm và danh mục dính, ba dạng xem, thanh giỏ dính giống `/ban/[ma]`; không có nút Wifi, *Bàn đã gọi*, *Theo dõi món*. Nút tim vẫn có.
+- A2 — Ngăn *Xem lại* sửa được số lượng, xoá món, nhắc canh; *Tiếp tục* sang *Nhận hàng*; *Quay lại* giữ nguyên chữ đã điền.
+- A3 — Thiếu thông tin thì *Đặt đơn* tắt và có câu nói rõ còn thiếu ô nào.
+- A4 — Thân `POST /online-orders`, dấu gửi lại, lời từ chối, chuyển sang `/khach/don`, sổ địa chỉ không đổi; mất phản hồi thì khoá form tới khi *Gửi lại*.
+- A5 — Ở 390 px sáng và tối: không cuộn ngang, điều khiển chính cao từ 44 px, thanh giỏ không bị thanh tab che. `/ban/3` không đổi.
+
+**Bằng chứng** (Claude, 2026-12-31, nền có T-595 và T-602; chưa có người khác duyệt):
+- A1, A2, A3 — `fe/src/app/dat-mon/dat-mon.test.tsx`, khối *khung chung với trang bàn (T-604)*; câu *Còn thiếu* và ngưỡng số điện thoại của T-595 ở `di-thu.test.tsx`.
+- A4 — `dat-mon.test.tsx`, `dkl03.test.tsx`, `tkk05.test.tsx`, `t265.test.tsx`: kỳ vọng về thân gửi và dấu giữ nguyên, chỉ đổi đường bấm qua ngăn.
+- A5 — trình duyệt thật 390 px, sáng và tối, lệnh gửi đơn bị chặn: `scrollWidth` 390 ở mọi bước, trang cao 2.593 px (trước 6.751), nút và ô trong ngăn cao từ 44 px. `/ban/3` so với bản trước: vị trí 68 phần tử trên thẻ trùng nhau ở cả ba dạng xem. Ảnh ở `../lean_wt/_claude_logs/T-604/`.
+- Bỏ theo giao diện cũ: chọn nhân ngay trên thẻ ảnh to, bảng tóm tắt, ô gõ tay số lượng. Thay bằng ngăn *Chi tiết* và nút − / +.
 
 <a id="t-602"></a>
 ### T-602 — Thanh giỏ gọn, chạm cả thanh để xem chi tiết

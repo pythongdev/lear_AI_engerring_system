@@ -85,11 +85,13 @@ it("QR-06: Esc đóng ngăn, không thêm gì và trả focus; món không lựa
   await waitFor(() => expect(document.activeElement).toBe(nut));
 });
 
-it("QR-06: trang web vẫn chọn trên thẻ và thêm thẳng, không mở ngăn", () => {
+it("T-604: trang web dùng cùng ngăn Chi tiết; + thêm thẳng, không mở ngăn", () => {
   moMenu(false);
   fireEvent.click(screen.getByRole("button", { name: "Thêm Bánh cuốn" }));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByRole("region", { name: "Dòng 1" })).toBeTruthy();
+  expect(useNhapKhach.getState().gio.web).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Chọn lựa chọn Bánh cuốn" }));
+  expect(within(screen.getByRole("dialog", { name: "Bánh cuốn" })).getByRole("radio", { name: "Chay" })).toBeTruthy();
 });
 
 // T-478 (mục T-473): ngăn Chi tiết theo bản thiết kế ba dạng — ô lựa chọn hai cột, khối canh kèm, chân ngăn dính chứa

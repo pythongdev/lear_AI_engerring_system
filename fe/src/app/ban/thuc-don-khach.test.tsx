@@ -1,14 +1,14 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { PhieuKhach } from "./_components/phieu-khach";
-import { baoGia, clientBackend, serverBackend, sx, tinhTheoGio, type Ghi, type TraLoi } from "./mau-khach";
+import { clientBackend, serverBackend, sx, tinhTheoGio, type Ghi, type TraLoi } from "./mau-khach";
 import type { components } from "@/lib/api/schema";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); useNhapKhach.getState().xoaHet(); });
 
-// QR-06: chọn lựa chọn ngay trên thẻ chỉ còn ở trang web, nên mặc định dựng dạng web; ca cần mã bàn truyền `qr`.
+// T-604: trang web và trang bàn chung một giao diện; mặc định dựng trang web, ca cần mã bàn truyền `qr`.
 async function mo(tinhThu?: (...a: Parameters<Ghi>) => Promise<TraLoi>, suaMenu?: (menu: components["schemas"]["Menu"]) => void, qr = false) {
   serverBackend();
   const menu: components["schemas"]["Menu"] = await (await fetch("http://localhost/menu")).json();
@@ -36,10 +36,14 @@ const click = (name: string) => {
   const ngan = screen.queryByRole("dialog");
   if (ngan?.getAttribute("data-component") === "NganChonMon") fireEvent.click(within(ngan).getByRole("button", { name: "Thêm vào giỏ" }));
 };
-const dong = (n: number) => within(screen.getByRole("region", { name: `Dòng ${n}` }));
-// Thành phần combo đã gộp trong tóm tắt, ví dụ "×2 Bánh cuốn".
-const thanhPhan = (n: number) => [...screen.getByRole("region", { name: `Dòng ${n}` }).querySelectorAll("li")].map((li) => li.textContent?.replace(/\s+/g, " ").trim());
-const cot = (n: number, ten: string) => dong(n).getByLabelText(ten).textContent;
+// Mở ngăn Chi tiết của một món/combo, chọn các ô theo tên rồi thêm vào giỏ.
+const chonTrongNgan = (mon: string, ...chon: string[]) => {
+  fireEvent.click(screen.getByRole("button", { name: `Chọn lựa chọn ${mon}` }));
+  const ngan = within(screen.getByRole("dialog"));
+  for (const ten of chon) fireEvent.click(ngan.getByRole("radio", { name: ten }));
+  fireEvent.click(ngan.getByRole("button", { name: "Thêm vào giỏ" }));
+};
+const gioWeb = () => useNhapKhach.getState().gio.web ?? [];
 // Giá dòng món lẻ do "backend" trả theo tổ hợp:số lượng; số cố định, FE chỉ bày.
 const GIA_DONG: Record<string, number> = { "11,21:1": 35000, "11,21:2": 70000, "11,21:3": 105000, "13,22:1": 40000, "12:1": 30000 };
 const giaTheoDong = async (...[g, lan]: Parameters<Ghi>): Promise<TraLoi> => {
@@ -58,70 +62,6 @@ const xemLai = async () => {
 };
 const dongNgan = () => fireEvent.click(within(screen.getByRole("dialog", { name: /^Xem lại/ })).getByRole("button", { name: "Chọn thêm" }));
 const tenTrongNgan = (hop: ReturnType<typeof within>) => [...hop.getByRole("list", { name: "Món trong giỏ" }).querySelectorAll("li")].map((li) => li.querySelector(".xem-lai__ten")?.textContent);
-
-it("thẻ món và combo: thêm dòng mặc định; bớt dòng cuối, bỏ ở 0 và tắt; output cộng số lượng", async () => {
-  await mo(giaTheoDong);
-  expect((screen.getByRole("button", { name: "Bớt Bánh cuốn" }) as HTMLButtonElement).disabled).toBe(true);
-  expect(within(card("Thêm combo Đầy đặn")).getByText("72.000đ")).toBeTruthy();
-  const thanhPhanNut = within(card("Thêm combo Đầy đặn")).getByRole("button", { name: "Thành phần" });
-  expect(thanhPhanNut.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(thanhPhanNut);
-  expect(within(card("Thêm combo Đầy đặn")).getByText("×2 Bánh cuốn")).toBeTruthy();
-  click("Thêm Bánh cuốn");
-  click("Thêm combo Đầy đặn");
-  click("Thêm Bánh cuốn");
-  await waitFor(() => expect([cot(1, "Nhân"), cot(1, "Lượng nhân"), cot(1, "Giá")]).toEqual(["Thịt", "Vừa", "70.000đ"]));
-  expect(screen.queryByRole("region", { name: "Dòng 3" })).toBeNull();
-  const nut = dong(2).getByRole("button", { name: "Chi tiết" });
-  expect(nut.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(nut);
-  expect(nut.getAttribute("aria-expanded")).toBe("true");
-  expect(thanhPhan(2)).toEqual(["×2 Bánh cuốn"]);
-  expect([cot(2, "Nhân"), cot(2, "Lượng nhân")]).toEqual(["Thịt", "Vừa"]);
-  fireEvent.click(nut);
-  expect(nut.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "3" } });
-  await waitFor(() => expect(cot(1, "Giá")).toBe("105.000đ"));
-  expect(card("Thêm Bánh cuốn").querySelector("output")?.textContent).toBe("3");
-  click("Bớt Bánh cuốn");
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  click("Bớt Bánh cuốn");
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
-  fireEvent.change(dong(2).getByRole("spinbutton"), { target: { value: "2" } });
-  click("Thêm combo Đầy đặn");
-  click("Bớt Đầy đặn");
-  expect((dong(2).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  click("Bớt Đầy đặn");
-  expect(thanhPhan(2)).toEqual(["×2 Bánh cuốn"]);
-  click("Bớt Đầy đặn");
-  expect((screen.getByRole("button", { name: "Bớt Đầy đặn" }) as HTMLButtonElement).disabled).toBe(true);
-  click("Bớt Bánh cuốn");
-  expect(card("Thêm Bánh cuốn").querySelector("output")?.textContent).toBe("0");
-  expect((screen.getByRole("button", { name: "Bớt Bánh cuốn" }) as HTMLButtonElement).disabled).toBe(true);
-});
-
-it("T-400: nút − / + ở tóm tắt đổi số lượng dòng, báo giá đọc lại, − tắt ở 1", async () => {
-  await mo(giaTheoDong);
-  click("Thêm Bánh cuốn");
-  click("Thêm combo Đầy đặn");
-  const bot = dong(1).getByRole("button", { name: "Bớt 1 dòng 1" }) as HTMLButtonElement;
-  expect(bot.disabled).toBe(true);
-  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
-  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("3");
-  await waitFor(() => expect(cot(1, "Giá")).toBe("105.000đ"));
-  expect(card("Thêm Bánh cuốn").querySelector("output")?.textContent).toBe("3");
-  expect(bot.disabled).toBe(false);
-  fireEvent.click(bot);
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  fireEvent.click(dong(2).getByRole("button", { name: "Thêm 1 dòng 2" }));
-  expect((dong(2).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  fireEvent.click(dong(2).getByRole("button", { name: "Chi tiết" }));
-  expect(thanhPhan(2)).toEqual(["×4 Bánh cuốn"]);
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "" } });
-  fireEvent.click(dong(1).getByRole("button", { name: "Thêm 1 dòng 1" }));
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("1");
-});
 
 it("T-402: hộp xác nhận hiện mỗi dòng như tóm tắt — combo nhiều suất một dòng lựa chọn gộp và giá dòng, không lặp từng suất", async () => {
   await mo(giaTheoDong, undefined, true);
@@ -156,51 +96,11 @@ it("tìm tên không phân biệt hoa thường, dấu và đ; không khớp có
   expect(b.goi.length).toBe(truoc);
 });
 
-it("dải giỏ cộng số lượng và chỉ hiện total_vnd sau khi backend tính xong", async () => {
-  let xong!: (v: TraLoi) => void;
-  await mo(() => new Promise((resolve) => { xong = resolve; }));
-  click("Thêm Canh");
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "3" } });
-  const strip = screen.getByRole("button", { name: "3 món" }).parentElement!;
-  expect(within(strip).getByText("Canh ×3")).toBeTruthy();
-  expect(strip.textContent).not.toContain("đ");
-  await waitFor(() => expect(xong).toBeTypeOf("function"));
-  await act(async () => xong(baoGia(123456)));
-  expect(await within(strip).findByText("123.456đ")).toBeTruthy();
-  expect(screen.getAllByText(/Tổng tạm tính/)).toHaveLength(1);
-});
-
-it("ô số lượng xoá trống: thẻ và dải giỏ đếm 0, không hiện NaN; bớt bỏ dòng ấy", async () => {
-  await mo();
-  click("Thêm Canh");
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "" } });
-  expect(card("Thêm Canh").querySelector("output")?.textContent).toBe("0");
-  expect(screen.getByRole("button", { name: "0 món" })).toBeTruthy();
-  expect(document.body.textContent).not.toContain("NaN");
-  click("Bớt Canh");
-  expect(screen.queryByRole("region", { name: "Dòng 1" })).toBeNull();
-});
-
-it("chọn nhân và lượng ngay trên thẻ; thêm giữ từng tổ hợp, tóm tắt chỉ đọc", async () => {
+it("chọn nhân và lượng trong ngăn; mỗi tổ hợp một dòng, Chay bỏ lượng nhân, báo giá gửi đúng thân", async () => {
   const b = await mo(giaTheoDong);
-  const mon = within(card("Thêm Bánh cuốn"));
-  expect(mon.getByRole("button", { name: "Thịt · Vừa" })).toBeTruthy();
-  expect(mon.queryByRole("radio")).toBeNull();
   click("Thêm Bánh cuốn");
-  fireEvent.click(mon.getByRole("button", { name: "Thịt · Vừa" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Thịt + mộc nhĩ" }));
-  expect(mon.getByRole("group", { name: "Lượng nhân:" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("radio", { name: "Nhiều" }));
-  expect(mon.getByRole("radio", { name: "Nhiều" }).getAttribute("type")).toBe("radio");
-  click("Thêm Bánh cuốn");
-  fireEvent.click(screen.getByRole("radio", { name: "Chay" }));
-  expect(mon.queryByRole("group", { name: "Lượng nhân:" })).toBeNull();
-  expect(mon.getByRole("button", { name: "Chay" }).getAttribute("aria-expanded")).toBe("true");
-  click("Thêm Bánh cuốn");
-  await waitFor(() => expect([cot(1, "Nhân"), cot(1, "Lượng nhân"), cot(1, "Giá")]).toEqual(["Thịt", "Vừa", "35.000đ"]));
-  await waitFor(() => expect([cot(2, "Nhân"), cot(2, "Lượng nhân"), cot(2, "Giá")]).toEqual(["Thịt + mộc nhĩ", "Nhiều", "40.000đ"]));
-  await waitFor(() => expect([cot(3, "Nhân"), cot(3, "Lượng nhân"), cot(3, "Giá")]).toEqual(["Chay", "—", "30.000đ"]));
-  expect(document.querySelector('[data-component="OrderSummary"]')!.querySelectorAll('input[type="radio"]')).toHaveLength(0);
+  chonTrongNgan("Bánh cuốn", "Thịt + mộc nhĩ", "Nhiều");
+  chonTrongNgan("Bánh cuốn", "Chay");
   await waitFor(() => expect(b.goi.some((g) => JSON.stringify(g.body?.lines) === JSON.stringify([
     { menu_item_id: 1, quantity: 1, option_ids: [11, 21] },
     { menu_item_id: 1, quantity: 1, option_ids: [13, 22] },
@@ -208,68 +108,22 @@ it("chọn nhân và lượng ngay trên thẻ; thêm giữ từng tổ hợp, t
   ]))).toBe(true));
 });
 
-it("combo chọn chung mọi suất, từng lần thêm giữ nhân riêng và chay bỏ lượng nhân", async () => {
+it("combo chọn chung mọi suất; cùng lựa chọn gom một dòng, khác lựa chọn thì dòng riêng", async () => {
   const b = await mo();
-  const combo = within(card("Thêm combo Đầy đặn"));
-  expect(combo.getByRole("button", { name: "Thịt · Vừa" })).toBeTruthy();
-  fireEvent.click(combo.getByRole("button", { name: "Thịt · Vừa" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Thịt + mộc nhĩ" }));
-  expect(combo.getByRole("group", { name: "Lượng nhân:" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("radio", { name: "Nhiều" }));
-  expect(combo.getByRole("radio", { name: "Nhiều" }).getAttribute("type")).toBe("radio");
+  chonTrongNgan("combo Đầy đặn", "Thịt + mộc nhĩ", "Nhiều");
   click("Thêm combo Đầy đặn");
-  fireEvent.click(screen.getByRole("radio", { name: "Chay" }));
-  expect(combo.queryByRole("group", { name: "Lượng nhân:" })).toBeNull();
-  expect(combo.getByRole("button", { name: "Chay" }).getAttribute("aria-expanded")).toBe("true");
-  click("Thêm combo Đầy đặn");
-  expect([cot(1, "Nhân"), cot(1, "Lượng nhân")]).toEqual(["Thịt + mộc nhĩ", "Nhiều"]);
-  expect([cot(2, "Nhân"), cot(2, "Lượng nhân")]).toEqual(["Chay", "—"]);
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "2" } });
-  expect(thanhPhan(1)).toEqual(["×4 Bánh cuốn"]);
+  chonTrongNgan("combo Đầy đặn", "Chay");
+  expect(gioWeb()).toHaveLength(2);
   await waitFor(() => expect(b.goi.some((g) => JSON.stringify(g.body?.lines) === JSON.stringify([
     { menu_combo_id: 99, quantity: 2, portions: [{ menu_item_id: 1, quantity: 4, option_ids: [13, 22] }] },
     { menu_combo_id: 99, quantity: 1, portions: [{ menu_item_id: 1, quantity: 2, option_ids: [12] }] },
   ]))).toBe(true));
 });
 
-it("thêm cùng combo cùng lựa chọn thì gom một dòng cộng số lượng; khác lựa chọn thì dòng riêng", async () => {
-  await mo();
-  click("Thêm combo Đầy đặn");
-  click("Thêm combo Đầy đặn");
-  expect(screen.queryByRole("region", { name: "Dòng 2" })).toBeNull();
-  expect((dong(1).getByRole("spinbutton") as HTMLInputElement).value).toBe("2");
-  expect(thanhPhan(1)).toEqual(["×4 Bánh cuốn"]);
-  const combo = within(card("Thêm combo Đầy đặn"));
-  fireEvent.click(combo.getByRole("button", { name: "Thịt · Vừa" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Chay" }));
-  click("Thêm combo Đầy đặn");
-  expect([cot(2, "Nhân"), cot(2, "Lượng nhân")]).toEqual(["Chay", "—"]);
-  expect(within(screen.getByRole("heading", { name: "Tóm tắt đơn hàng" }).closest("section")!).getAllByRole("heading", { name: "COMBO" })).toHaveLength(1);
-});
-
 it("ảnh thẻ dẫn đúng chi tiết combo/món và giữ mã bàn", async () => {
   await mo(undefined, undefined, true);
   expect(within(card("Thêm combo Đầy đặn")).getByRole("link", { name: "Xem chi tiết combo Đầy đặn" }).getAttribute("href")).toBe("/thuc-don/combo/99?ban=test-menu");
   expect(within(card("Thêm Bánh cuốn")).getByRole("link", { name: "Xem chi tiết món Bánh cuốn" }).getAttribute("href")).toBe("/thuc-don/mon/1?ban=test-menu");
-});
-
-it("nút gộp mở mọi nhóm trong thẻ; chọn giữ mở, bấm lại thu và giữ lựa chọn", async () => {
-  await mo();
-  const mon = within(card("Thêm Bánh cuốn"));
-  const nut = mon.getByRole("button", { name: "Thịt · Vừa" });
-  expect(nut.getAttribute("aria-expanded")).toBe("false");
-  expect(mon.queryByRole("radio")).toBeNull();
-  fireEvent.click(nut);
-  expect(nut.getAttribute("aria-expanded")).toBe("true");
-  expect((mon.getByRole("radio", { name: /^Thịt$/ }) as HTMLInputElement).checked).toBe(true);
-  expect(mon.getByRole("group", { name: "Lượng nhân:" })).toBeTruthy();
-  fireEvent.click(mon.getByRole("radio", { name: "Nhiều" }));
-  expect(nut.getAttribute("aria-expanded")).toBe("true");
-  expect(nut.textContent).toBe("Thịt · Nhiều");
-  fireEvent.click(nut);
-  expect(mon.queryByRole("radio")).toBeNull();
-  fireEvent.click(nut);
-  expect((mon.getByRole("radio", { name: "Nhiều" }) as HTMLInputElement).checked).toBe(true);
 });
 
 it("canh bánh cuốn có ba bộ đếm theo Rau, chỉ đổi đúng mức đã bấm", async () => {
@@ -379,31 +233,6 @@ it("nháp cũ gộp cùng tập lựa chọn dù đảo thứ tự; khác món h
   expect(hop.queryByLabelText("Số lượng dòng 5")).toBeNull();
 });
 
-it("thanh cam dùng giá dòng API và chờ báo giá, không nhân giá gốc combo", async () => {
-  const cho: ((v: TraLoi) => void)[] = [];
-  await mo(() => new Promise((resolve) => { cho.push(resolve); }));
-  click("Thêm combo Đầy đặn");
-  const combo = card("Thêm combo Đầy đặn");
-  expect(combo.querySelector(".menu-quantity-text")?.textContent).toBe("1 suất · Đang tính…");
-  await waitFor(() => expect(cho).toHaveLength(2));
-  await act(async () => cho.forEach((tra) => tra({ status: 200, body: { lines: [{ line_total_vnd: 98765 }], total_vnd: 98765 } })));
-  await waitFor(() => expect(combo.querySelector(".menu-quantity-text")?.textContent).toBe("1 suất · 98.765đ"));
-});
-
-it("thanh cam báo khi API lỗi và cộng đúng nhiều tổ hợp món lẻ", async () => {
-  await mo(giaTheoDong);
-  click("Thêm Bánh cuốn");
-  const mon = within(card("Thêm Bánh cuốn"));
-  fireEvent.click(mon.getByRole("button", { name: "Thịt · Vừa" }));
-  fireEvent.click(mon.getByRole("radio", { name: "Chay" }));
-  click("Thêm Bánh cuốn");
-  await waitFor(() => expect(card("Thêm Bánh cuốn").querySelector(".menu-quantity-text")?.textContent).toBe("2 món · 65.000đ"));
-  // Fixture mặc định của combo không có giá dòng: giữ lời lỗi, không tự suy giá.
-  click("Thêm combo Đầy đặn");
-  await waitFor(() => expect(card("Thêm combo Đầy đặn").querySelector(".menu-quantity-text")?.textContent).toBe("1 suất · Chưa tính được giá"));
-});
-
-
 it.each([2, 3])("hỗn hợp chia cả bánh trứng, giữ tỷ lệ mỗi combo khi tăng/bớt (%i bánh cuốn)", async (banh) => {
   await mo(giaTheoDong, (menu) => {
     const mon = menu.items[0];
@@ -415,12 +244,14 @@ it.each([2, 3])("hỗn hợp chia cả bánh trứng, giữ tỷ lệ mỗi comb
       { menu_item_id: 82, item_name: "Giò", quantity: 1, option_groups: [], surcharges: [] },
     ];
   });
-  const c = within(card("Thêm combo Đầy đặn"));
-  fireEvent.click(c.getByRole("button", { name: "Thịt · Vừa" }));
-  fireEvent.click(c.getByRole("radio", { name: "Mộc nhĩ và thịt" }));
-  expect((c.getByRole("radio", { name: "Thịt" }) as HTMLInputElement).checked).toBe(false);
-  fireEvent.click(c.getByRole("radio", { name: "Nhiều" }));
-  expect((c.getByRole("radio", { name: "Mộc nhĩ và thịt" }) as HTMLInputElement).checked).toBe(true);
+  const ngan = () => within(screen.getByRole("dialog"));
+  const moNgan = () => fireEvent.click(screen.getByRole("button", { name: "Chọn lựa chọn combo Đầy đặn" }));
+  const chon = (ten: string) => ngan().getByRole("radio", { name: ten }) as HTMLInputElement;
+  moNgan();
+  fireEvent.click(chon("Mộc nhĩ và thịt"));
+  expect(chon("Thịt").checked).toBe(false);
+  fireEvent.click(chon("Nhiều"));
+  expect(chon("Mộc nhĩ và thịt").checked).toBe(true);
   const dem = (soCombo: number) => {
     const d = Object.values(useNhapKhach.getState().gio)[0][0];
     if (d.menu_combo_id === undefined) throw new Error("Cần dòng combo");
@@ -431,15 +262,16 @@ it.each([2, 3])("hỗn hợp chia cả bánh trứng, giữ tỷ lệ mỗi comb
     expect(d.portions.filter((p) => p.menu_item_id !== 82).every((p) => p.option_ids.includes(22))).toBe(true);
     expect(d.portions.filter((p) => p.menu_item_id === 82).every((p) => p.option_ids.length === 0)).toBe(true);
   };
-  click("Thêm combo Đầy đặn"); dem(1);
+  fireEvent.click(ngan().getByRole("button", { name: "Thêm vào giỏ" })); dem(1);
   click("Thêm combo Đầy đặn"); dem(2);
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "3" } }); dem(3);
+  click("Thêm combo Đầy đặn"); dem(3);
   click("Bớt Đầy đặn"); dem(2);
-  fireEvent.change(dong(1).getByRole("spinbutton"), { target: { value: "1" } }); dem(1);
-  fireEvent.click(c.getByRole("radio", { name: "Thịt" }));
-  expect((c.getByRole("radio", { name: "Mộc nhĩ và thịt" }) as HTMLInputElement).checked).toBe(false);
-  click("Thêm combo Đầy đặn");
-  expect(screen.getByRole("region", { name: "Dòng 2" })).toBeTruthy();
+  click("Bớt Đầy đặn"); dem(1);
+  moNgan();
+  fireEvent.click(chon("Thịt"));
+  expect(chon("Mộc nhĩ và thịt").checked).toBe(false);
+  fireEvent.click(ngan().getByRole("button", { name: "Thêm vào giỏ" }));
+  expect(gioWeb()).toHaveLength(2);
 });
 
 it.each([

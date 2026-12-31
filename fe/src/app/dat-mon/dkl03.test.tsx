@@ -8,6 +8,7 @@ import { ApiProvider } from "@/lib/api/provider";
 import { useNhapKhach } from "@/lib/nhap-khach";
 import { PhieuKhach } from "../ban/_components/phieu-khach";
 import { clientBackend, guiDi, menuMau, type Ghi } from "../ban/mau-khach";
+import { moNhanHang } from "./mo-nhan-hang";
 
 const push = vi.fn();
 const replace = vi.fn();
@@ -30,10 +31,10 @@ function mo(gui: Ghi, ma?: string) {
 const chuyen = () => [...push.mock.calls, ...replace.mock.calls].map((c) => String(c[0]));
 
 async function datDonWeb() {
+  await moNhanHang();
   fireEvent.click(screen.getByRole("radio", { name: "Đến lấy" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0907777777" } });
   fireEvent.change(screen.getByLabelText("Giờ cần hàng"), { target: { value: "2026-12-18T08:15" } });
-  fireEvent.click(screen.getByRole("button", { name: "Thêm Canh" }));
   const nut = screen.getByRole("button", { name: "Đặt đơn" }) as HTMLButtonElement;
   await waitFor(() => expect(nut.disabled).toBe(false));
   fireEvent.click(nut);

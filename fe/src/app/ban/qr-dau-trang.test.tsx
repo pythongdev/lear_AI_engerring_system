@@ -52,7 +52,7 @@ it("QR-04: dải bước ở Chọn món, mở Xem lại là bước 2, đóng t
   await waitFor(() => expect(buocDangO()).toEqual(["Chọn món"]));
 });
 
-it("QR-04: ô tìm và danh mục nằm trong khối dính ở màn QR, vẫn lọc món; trang web không dính và không có dải bước", async () => {
+it("QR-04: ô tìm và danh mục nằm trong khối dính ở màn QR, vẫn lọc món; trang web cũng vậy, dải bước mang tên của trang web (T-604)", async () => {
   serverBackend(QR_BAN_3);
   const trang = await BanPage({ params: Promise.resolve({ ma: "ma-loc" }) });
   render(<ApiProvider fetch={clientBackend().fetch}>{trang}</ApiProvider>);
@@ -62,6 +62,7 @@ it("QR-04: ô tìm và danh mục nằm trong khối dính ở màn QR, vẫn l�
   expect(screen.getByText("Không có món nào khớp.")).toBeTruthy();
   cleanup();
   render(<ApiProvider fetch={clientBackend().fetch}><PhieuKhach initialMenu={menuMau as never} /></ApiProvider>);
-  expect(screen.getByRole("searchbox", { name: "Tìm món nhanh" }).closest(".loc-dinh")).toBeNull();
+  expect(screen.getByRole("searchbox", { name: "Tìm món nhanh" }).closest(".loc-dinh")).not.toBeNull();
   expect(screen.queryByRole("list", { name: "Các bước gọi món" })).toBeNull();
+  expect(screen.getByRole("list", { name: "Các bước đặt món" })).toBeTruthy();
 });
