@@ -55,3 +55,10 @@ SELECT p.id AS khoan_tra_truoc, p.cash_vnd AS nhan_tien_mat, p.transfer_vnd AS n
 FROM prepayment p JOIN prepayment_use u ON u.prepayment_id = p.id
 GROUP BY p.id, p.cash_vnd, p.transfer_vnd
 HAVING sum(u.take_cash_vnd) > p.cash_vnd OR sum(u.take_transfer_vnd) > p.transfer_vnd
+
+-- @@ I-014/10 — đơn đã chuyển vào bàn mà còn tiền trả trước chưa trả lại
+-- ADR-192 điểm 7: tiền ấy không thành doanh thu nào, vì đơn cũ đã huỷ và hoá đơn bàn không dùng trả trước (shop-facts §6.3).
+SELECT p.id AS khoan_tra_truoc, s.from_sales_order_id AS don_cu, s.to_sales_order_id AS luot_moi, coalesce(c.con, p.cash_vnd + p.transfer_vnd) AS con_lai
+FROM sales_order_seating s JOIN prepayment p ON p.sales_order_id = s.from_sales_order_id
+LEFT JOIN LATERAL (SELECT u.cash_after_vnd + u.transfer_after_vnd AS con FROM prepayment_use u WHERE u.prepayment_id = p.id ORDER BY u.use_no DESC LIMIT 1) c ON true
+WHERE coalesce(c.con, p.cash_vnd + p.transfer_vnd) > 0

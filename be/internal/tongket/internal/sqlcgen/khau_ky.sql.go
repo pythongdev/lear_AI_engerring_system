@@ -19,6 +19,7 @@ LEFT JOIN production_batch_item i ON i.live_station_job_id = j.id
 LEFT JOIN production_batch m ON m.id = i.production_batch_id
 LEFT JOIN order_line_remaining con ON con.id = j.order_line_id
 WHERE b.sale_date BETWEEN $1::text::date AND $2::text::date
+  AND NOT EXISTS (SELECT 1 FROM sales_order_seating c WHERE c.to_sales_order_id = o.id)
 GROUP BY o.id, j.station_code
 HAVING count(*) FILTER (WHERE j.order_line_id IS NULL OR j.position <= con.quantity * j.component_quantity) > 0
 ORDER BY o.id, j.station_code

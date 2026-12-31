@@ -76,6 +76,7 @@ thì chưa ngồi bàn nào. Thấy cách ghi cũ quay lại ở bất kỳ tài
 
 Chủ quán chốt 2026-08-30 (`shop-facts.md` §2): khách đã đặt trước qua điện thoại nhưng rồi tới quán
 ngồi ăn ⇒ **huỷ đơn đặt trước**, khách quét QR tại bàn và gọi lại như mọi khách ngồi bàn khác.
+Từ 2026-12-31 (VDB-13, ADR-192) quầy bấm một nút, máy huỷ đơn cũ và chép món thành lượt gọi ở bàn; đơn cũ vẫn không vào phiên.
 
 Không có đường nối một đơn đặt trước vào một phiên bàn. Đó là lý do luật "mỗi đơn không gắn bàn là
 một đơn vị thanh toán độc lập" (§2.1) không có ngoại lệ nào.

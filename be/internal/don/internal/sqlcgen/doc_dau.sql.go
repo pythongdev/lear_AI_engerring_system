@@ -24,18 +24,19 @@ func (q *Queries) BoGapDocDau(ctx context.Context, salesOrderID int64) (int64, e
 }
 
 const danhDauGapDocDau = `-- name: DanhDauGapDocDau :one
-SELECT id, marked_at FROM sales_order_urgency
+SELECT id, marked_at, reason_code FROM sales_order_urgency
 WHERE sales_order_id = $1 AND cleared_at IS NULL
 `
 
 type DanhDauGapDocDauRow struct {
-	ID       int64
-	MarkedAt pgtype.Timestamptz
+	ID         int64
+	MarkedAt   pgtype.Timestamptz
+	ReasonCode string
 }
 
 func (q *Queries) DanhDauGapDocDau(ctx context.Context, salesOrderID int64) (DanhDauGapDocDauRow, error) {
 	row := q.db.QueryRow(ctx, danhDauGapDocDau, salesOrderID)
 	var i DanhDauGapDocDauRow
-	err := row.Scan(&i.ID, &i.MarkedAt)
+	err := row.Scan(&i.ID, &i.MarkedAt, &i.ReasonCode)
 	return i, err
 }

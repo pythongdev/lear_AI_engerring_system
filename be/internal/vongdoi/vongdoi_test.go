@@ -170,7 +170,16 @@ func TestI016_BangChuyenViecKhopVongDoi(t *testing.T) {
 		t.Fatalf("§4 của 05-luoc-do-san-xuat.md phải đọc ra sáu mã việc trạm, đọc được %v", ma)
 	}
 	owner := capCuaOwner(t, "### 5.4", ma)
-	soHaiTap(t, "vòng đời việc trạm §5.4", owner, capCuaCode(append(vongdoi.CapViec(), vongdoi.CapNhaBot)))
+	soHaiTap(t, "vòng đời việc trạm §5.4", owner, capCuaCode(append(append(vongdoi.CapViec(), vongdoi.CapNhaBot), vongdoi.CapVaoBan()...)))
+}
+
+// VDB-13 (ADR-192 điểm 5): hai cặp vào bàn chỉ mở cùng vết chuyển và dòng nối hai đơn; cửa thường từ chối, không thì cái đã làm biến mất khỏi bếp.
+func TestI016_CapVaoBanKhongDiCuaThuong(t *testing.T) {
+	for _, cap := range append(vongdoi.CapVaoBan(), vongdoi.CapNhaBot) {
+		if err := vongdoi.KiemChuyenViec(cap[0], cap[1]); err == nil {
+			t.Fatalf("cửa thường không được chuyển %s → %s", cap[0], cap[1])
+		}
+	}
 }
 
 // ADR-125: huỷ việc là chuyển một chiều, không thể làm/đem ra lại.

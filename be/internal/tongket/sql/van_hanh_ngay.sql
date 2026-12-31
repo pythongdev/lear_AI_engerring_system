@@ -1,6 +1,6 @@
 -- TKY-11: những gì sổ có về từng ngày, để xét bảy điều kiện của một ngày trơn tru và sáu nếp (ADR-186 điểm 5). Ngày không dòng nào vẫn có mặt; đếm bằng
 -- 0 không tự nghĩa là không xảy ra, `van_hanh_ky.go` quyết. Dừng nhận đơn chỉ tính phần nằm trong giờ bán 06:00–11:00. Huỷ chỉ tính đơn đã duyệt: từ
--- chối một đơn chưa nhận không phải huỷ.
+-- chối một đơn chưa nhận không phải huỷ, và đơn chuyển vào bàn cũng không (ADR-192 điểm 8).
 -- name: DocVanHanhNgay :many
 WITH ngay AS (
   SELECT n.d::date AS d, (n.d::date + time '06:00') AT TIME ZONE 'Asia/Ho_Chi_Minh' AS mo, (n.d::date + time '11:00') AT TIME ZONE 'Asia/Ho_Chi_Minh' AS dong
@@ -8,6 +8,7 @@ WITH ngay AS (
 ), huy AS (
   SELECT (revised_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS d, count(DISTINCT target_row) AS so FROM record_revision
   WHERE target_table_code = 'sales_order' AND after_image->>'status' = 'cancelled' AND before_image->>'status' NOT IN ('cancelled', 'new', 'pending_confirmation')
+    AND NOT EXISTS (SELECT 1 FROM sales_order_seating s WHERE s.from_sales_order_id = target_row)
     AND revised_at >= ($1::text::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND revised_at < (($2::text::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
   GROUP BY 1
 ), hoan AS (

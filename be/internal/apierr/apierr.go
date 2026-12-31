@@ -164,6 +164,7 @@ const (
 	CodeDebtAlreadySettled          Code = "debt_already_settled"
 	CodeDebtOverpaid                Code = "debt_overpaid"
 	CodeOrderNotPrepayable          Code = "order_not_prepayable"
+	CodeOrderPrepaymentNotRefunded  Code = "order_prepayment_not_refunded"
 	CodePrepaymentAlreadyReceived   Code = "prepayment_already_received"
 	CodeOpeningFloatAlreadyDeclared Code = "opening_float_already_declared"
 	CodeCashCountAlreadyRecorded    Code = "cash_count_already_recorded"
@@ -402,6 +403,7 @@ var statusOf = map[Code]int{
 	CodeDebtAlreadySettled:          409,
 	CodeDebtOverpaid:                409,
 	CodeOrderNotPrepayable:          409,
+	CodeOrderPrepaymentNotRefunded:  409,
 	CodePrepaymentAlreadyReceived:   409,
 	CodeOpeningFloatAlreadyDeclared: 409,
 	CodeCashCountAlreadyRecorded:    409,
@@ -595,6 +597,7 @@ var constraintCodes = map[string]Code{
 	"table_session_rating_device_key_shape_check":        CodeInvalidRequest,
 	"table_session_rating_stars_check":                   CodeInvalidRequest,
 	"table_session_note_hidden_final_check":              CodeTableSessionNoteAlreadyHidden,
+	"sales_order_seating_from_key":                       CodeOrderTransitionNotAllowed,
 	"order_line_cut_within_ordered_check":                CodeOrderLineQuantityChanged,
 	"order_line_cut_submission_line_key":                 CodeSubmissionCodeConflict,
 	"table_session_rating_hidden_final_check":            CodeTableSessionRatingAlreadyHidden,

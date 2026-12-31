@@ -177,3 +177,20 @@ func (q *Queries) TuChoiKhoaDon(ctx context.Context, id int64) (string, error) {
 	err := row.Scan(&status)
 	return status, err
 }
+
+const vaoBanKhoaDon = `-- name: VaoBanKhoaDon :one
+SELECT status, channel_code, submission_code FROM sales_order WHERE id = $1 FOR UPDATE
+`
+
+type VaoBanKhoaDonRow struct {
+	Status         string
+	ChannelCode    string
+	SubmissionCode string
+}
+
+func (q *Queries) VaoBanKhoaDon(ctx context.Context, id int64) (VaoBanKhoaDonRow, error) {
+	row := q.db.QueryRow(ctx, vaoBanKhoaDon, id)
+	var i VaoBanKhoaDonRow
+	err := row.Scan(&i.Status, &i.ChannelCode, &i.SubmissionCode)
+	return i, err
+}

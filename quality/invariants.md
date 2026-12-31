@@ -113,6 +113,7 @@ chọn trên dòng *canh bánh cuốn* — không suất nào kèm sẵn bát n�
 **không** có việc canh nào. Một đơn **chưa duyệt** sinh **không** việc nào, ở cả năm trạm.
 Khách bớt suất sau khi gọi (ADR-191, 2026-12-30) thì ở mỗi thành phần và trạm, số việc còn sống đúng bằng số suất **còn lại** × số thành phần; việc của phần bớt
 chuyển sang trạng thái dừng, không bị xoá.
+Đơn đặt trước chuyển vào bàn (ADR-192, 2026-12-31): lượt mới nhận đúng tập việc của đơn cũ, thứ đã làm theo sang và không làm lại; đơn cũ không còn việc nào bếp hay quầy phải làm.
 
 *Câu về trạm `canh` viết lại 2026-09-27 (T-103, Claude Code), theo lời chủ quán đã chốt ở `U-046` ·
 `U-048` (2026-09-08): bản trước nói *"đúng một việc cho trạm `canh`"*, hết đúng từ khi canh thành
@@ -136,6 +137,7 @@ xong phải có ít nhất một việc bánh cuốn — suất nào không có 
 cùng đơn hai suất ấy kèm dòng *canh bánh cuốn ×2* ⇒ trạm `canh` có đúng **một** việc nước chấm
 (không phải hai) và **một** việc canh số lượng **2**; duyệt lại đơn ấy **không** kèm dòng canh ⇒
 vẫn một việc nước chấm, **không** việc canh nào (`shop-facts.md` §5.3).
+Chuyển vào bàn: `TestI004_VaoBanGiuTramLucBep`, `TestI004_VaoBanDonHenChuaXuongBep`, `TestI020_VaoBanPhanBepDiTheo`, câu `I-004/11`.
 
 *Phát hiện ở BA-03, 2026-08-31.*
 
@@ -192,6 +194,7 @@ Mọi đơn của **ba kênh không gắn bàn** — Delivery, Pickup, Đặt tr
 phiên bàn nào, tại **mọi** thời điểm trong vòng đời của nó. Mỗi đơn như vậy là **một** đơn vị
 thanh toán độc lập: nó không gộp với đơn khác, kể cả hai đơn của cùng một khách, và không bao giờ
 được nối vào một phiên bàn — kể cả khi khách đổi ý và tới quán ngồi ăn.
+Quầy bấm *chuyển vào bàn* (ADR-192, 2026-12-31) không nới luật này: đơn cũ **bị huỷ** và vẫn đứng ngoài mọi phiên, món được chép sang một lượt quầy mới; mỗi đơn cũ sinh nhiều nhất một lượt như vậy.
 
 **Why:**
 Đây là ranh giới chia đôi toàn bộ mô hình tiền của sản phẩm: một khoản tiền gắn với đúng **một**
@@ -211,6 +214,7 @@ này, số phiên bàn của bàn ấy vẫn là 1 và đơn hotline nằm ở t
 khách đặt hai đơn tới lấy cách nhau mười phút ⇒ **hai** đơn, **hai** lần thu tiền, không có thao
 tác nào gộp chúng. Đối soát cuối ngày (`shop-facts.md` §6.10): `doanh thu phiên bàn` +
 `doanh thu đơn lẻ` = tổng doanh thu, và không đơn nào xuất hiện ở cả hai vế.
+Chuyển vào bàn: `TestI007_VaoBan…` ở `be/internal/don/vdb13_vao_ban_test.go`, `db/tests/i007_seated_order.sql`, câu `I-007/4`.
 
 *Phát hiện ở BA-04, 2026-08-31. **Sửa ở T-054, 2026-09-04** — bản đầu viết "cả hai điều kiện";
 chủ quán trả lời U-035 cùng ngày và thêm điều kiện thứ ba (`shop-facts.md` §6.11).*
@@ -224,6 +228,11 @@ dừng nhận đơn" · và **quán đang nhìn thấy được đơn mới** (�
 tạm dừng có ưu tiên **cao hơn** giờ mở cửa: đang giữa giờ bán mà nút bật thì vẫn không đơn nào
 được tạo. Luật này áp cho **mọi** kênh, không riêng ba kênh mang đi. Đơn đã tạo **trước** đó không
 bị chạm tới: nó vẫn được làm, đóng gói, giao và thu tiền.
+
+**Đơn đặt trước chuyển vào bàn không phải đơn mới** (chủ repo chọn *"Cho phép"* 2027-01-01,
+`shop-facts.md` §6.8; `VDB-13`, **ADR-192** điểm 9): khách đặt lúc quán còn nhận, tới nơi sau giờ bán hay giữa lúc tạm
+dừng thì quầy vẫn chuyển được. Lượt ở bàn xét theo giờ **đặt** của đơn gốc, nên `I-008/1`, `I-008/2` đọc giờ ấy; gọi **thêm** món
+ở bàn đó vẫn bị chặn như thường. Test: `TestI008_VaoBanLucTamDung`; ngày mẫu của `db/reconcile/proof/baseline.sql` có ca 11:05.
 
 **Ngoại lệ của máy dev, không phải của quán** (2026-11-09, chủ repo chọn, **ADR-141**, `T-312`): server
 khởi động với `BANHCUON_DEV_BO_GIO_BAN=1` và origin `localhost`/`127.0.0.1` thì bỏ **riêng** điều kiện
@@ -296,6 +305,7 @@ duyệt, đang làm ở bếp, đang giao hay chờ thanh toán đều đã kho�
 lúc mở phiên bàn và **không** phải lúc thanh toán — nên một phiên bàn vắt qua mốc đổi giá cho ra
 **một hoá đơn mang hai mức giá cho cùng một món**, và đó là kết quả đúng (chủ quán chốt 2026-09-01,
 `master_plan/shop-facts.md` §6.17).
+Đơn đặt trước chuyển vào bàn (ADR-192, 2026-12-31) mang theo cả mốc khoá: lượt mới giữ món, giá, thành phần và lựa chọn của **lúc khách đặt**, không phải của lúc chuyển.
 
 **Một ngoại lệ, và nó KHÔNG nới invariant này ra** (chủ quán chốt 2026-09-02, trả lời U-026): khi
 người đứng quầy **sửa** một dòng, dòng ấy lấy **giá đang hiệu lực lúc sửa** — mốc khoá giá của
@@ -350,7 +360,7 @@ bàn 5 gọi một suất bánh cuốn nhân thường lúc 8:00 → chủ quán
 → bàn 5 gọi thêm **đúng món đó** lúc 9:00 → quầy đóng phiên. Kỳ vọng: **một** hoá đơn (I-002),
 tổng của nó = giá **cũ** + giá **mới**, không phải hai lần giá mới và cũng không phải hai lần giá
 cũ. Kịch bản âm đi kèm: không thao tác nào — kể cả bấm tính tiền — làm dòng lúc 8:00 nhảy sang giá
-mới.
+mới. Chuyển đơn đặt trước vào bàn sau khi đổi giá: `TestI009_VaoBanGiuGiaLucDat`, câu `I-009/5`.
 
 *Phát hiện ở BA-05, 2026-09-01. Siết lại ở T-034, 2026-09-01 — ranh giới là lượt gọi, không phải
 phiên.*
@@ -528,6 +538,8 @@ phải lời chủ quán nói thẳng* (2026-09-28, T-112, `docs/decisions.md` *
 tư của bảng đặt doanh thu vào ngày **đem hàng cho khách**, còn dòng thứ hai nói về một lần hoàn cho
 việc bán **đã xong**. Đơn đã đóng rồi mới hoàn thì đi dòng thứ hai như mọi lần hoàn.
 
+**Đơn đã chuyển vào bàn không còn giữ đồng trả trước nào** (ADR-192 điểm 7, 2026-12-31): hoá đơn bàn không dùng trả trước, nên tiền còn lại ở đơn cũ sẽ không thành doanh thu của ngày nào.
+
 **Hệ quả chung của hai luật đầu — và một ngoại lệ mà luật thứ ba mở ra, có chủ ý:**
 
 > **Doanh thu của một ngày đã đối soát không đổi về sau, TRỪ đúng một ca: lượt bán ghi trên sổ giấy
@@ -569,7 +581,7 @@ Kịch bản nhập bù — **ca duy nhất con số của một ngày đã qua 
 nhập"* và ngày đó **chưa đóng sổ**; hôm sau nhập đủ 30 ⇒ doanh thu của **ngày mất điện** tăng đúng
 30 suất, doanh thu của **ngày gõ** **không** tăng một đồng nào, và `N` về 0 ⇒ ngày ấy mới đối soát
 xong. Kiểm ngược: nhập 20 trong 30 thì `N` = 10 và ngày ấy **vẫn chưa đóng được** — không có đường
-nào đóng sổ một ngày còn `N > 0`.
+nào đóng sổ một ngày còn `N > 0`. Đơn trả trước chuyển vào bàn: `TestI014_VaoBan…`, câu `I-014/10`.
 
 *Phát hiện ở BA-06, 2026-09-01. **Sửa ở T-038, 2026-09-01** — bản đầu chỉ có luật "tính vào ngày
 bán", đúng cho nợ nhưng **sai cho hoàn tiền**: lời chốt U-019 cùng ngày đặt hoàn tiền vào ngày
@@ -829,6 +841,7 @@ nhiều việc cùng lúc (`docs/product/0-ba/ban-hang/03-lat-cat.md` §3.4.8). 
 con số ở giữa: **đã làm xong, còn ở bếp** của một bàn cũng không vượt số bàn ấy đã gọi, và tổng
 *đã làm xong, còn ở bếp* + *đã bưng ra bàn* của một bàn không vượt số đã gọi — ba trạng thái của
 một việc trạm loại trừ nhau (`05-vong-doi.md` §5.4). *Đã gọi* là số còn lại sau khi khách bớt (ADR-191, 2026-12-30), nên bớt món cũng không làm *còn thiếu* thành số âm.
+Phần đã ra của đơn đặt trước chuyển vào bàn (ADR-192, 2026-12-31) chuyển nguyên sang lượt mới, mỗi thứ đúng một lần.
 
 **Why:**
 Con số *đã phục vụ* là thứ quầy dùng để trả lời *"bàn này còn thiếu gì"* (`shop-facts.md` §5.4,
@@ -2078,6 +2091,7 @@ Thiết kế **ADR-159** điểm 1 · 2 và *Sửa đổi 2026-12-12*. Bốn v�
 
 - Đơn `delivery` · `pickup` đi từ trạng thái khác **vào** `cancelled` sau migration `T-461` có **đúng một** dòng ở
   `sales_order_callback`; loại bỏ là `rejected` khi đơn đi từ `pending_confirmation`, `cancelled` khi từ trạng thái khác.
+  Trừ đơn quầy vừa chuyển vào bàn (ADR-192 điểm 8, 2026-12-31): khách đang ngồi ăn, đơn ấy **không** có dòng nào.
 - Dòng gọi lại chỉ trỏ đơn `delivery` · `pickup` đang ở `cancelled`; không đơn tại bàn, QR hay hotline nào có dòng.
 - Lúc gọi, người gọi, kết quả (`reached` · `no_answer`) cùng rỗng hoặc cùng có; đã ghi thì không sửa, không bỏ. Lúc gọi
   không trước lúc vào danh sách.
@@ -2096,7 +2110,7 @@ Kịch bản âm: đơn web vào `cancelled` không sinh dòng; đơn hotline ha
 lần nữa sinh dòng thứ hai; ghi lúc gọi thiếu người hay kết quả; kết quả lạ; sửa hay bỏ lần gọi đã ghi; vai ghi chèn hay xoá
 dòng ⇒ **bị từ chối hoặc không xảy ra**. Dương: từ chối đơn chờ duyệt ⇒ một dòng `rejected`; huỷ đơn đang làm ⇒ một dòng
 `cancelled`; ghi *Đã gọi* một lần để lại vết. Test hồi quy `db/tests/t461_order_callback_list.sql` viết trước lược đồ; câu
-đối chiếu `I-049/1…2` ở `db/reconcile/i049.sql`.
+đối chiếu `I-049/1…3` ở `db/reconcile/i049.sql`; đơn chuyển vào bàn: `TestI049_VaoBanKhongVaoCanGoiLai`, `db/tests/i007_seated_order.sql`.
 
 *Viết ở T-461, 2026-12-13, Claude Code — từ lời §6.24 lượt hai · lượt bốn và thiết kế **ADR-159** chủ repo duyệt.*
 

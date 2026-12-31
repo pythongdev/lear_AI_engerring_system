@@ -92,7 +92,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [x] T-563 **App chưa có chỗ ghi tiền thưởng, nên lãi ngày không trừ được khoản ấy** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), Claude test trước, sau TQ3-20, trước TQ3-21, mở 2026-12-24 ở TQ3-17 · [chi tiết](#t-563)
 - [x] TQ3-16 **Quản lý hôm nay chưa được nghiệm thu so với v3** — L1 · Sonnet high, Claude, sau TQ3-15, TQ3-23, lane mở 2026-12-23 ở T-531 · [mô tả](backlog_done/backlog-quan-ly-hom-nay-v3.md#tq3-16)
 
-- [ ] VDB-13 **Khách đặt trên web tới nơi muốn ngồi ăn thì phải gọi lại từ đầu** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau VDB-05, VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-13)
 - [ ] VDB-14 **Khách mới quét mã ở bàn chưa tính tiền thì món vào hoá đơn khách cũ** — L3 · Opus xhigh (thiết kế, ADR), sau VDB-08, VDB-09, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-14)
 - [ ] VDB-15 **Hàng chờ của bàn chưa có dữ liệu và cửa** — L2 · Opus high (DB + BE + hợp đồng), sau VDB-14, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-15)
 - [ ] VDB-16 **Hàng chờ của bàn chưa có trên hai màn** — L2 · Opus high (FE), sau VDB-15, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-16)
@@ -134,6 +133,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] DTN-10 **Bài học và hồ sơ chưa được nghiệm thu so với bản mẫu** — L1 · Opus high, người không viết các bước trên, sau mọi bước DTN, ADR-189, lane mở 2026-12-29 ở T-587 · [mô tả](backlog-dao-tao.md#dtn-10)
 - [x] T-596 **Kết quả đi thử chưa có báo cáo, và bảy chỗ cần cải thiện chưa có việc nào giữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-596); **xong 2026-12-30**
 - [x] T-595 **Mười một lỗi thấy khi đi thử làm khách, quầy và chủ quán đọc sai hoặc không hiểu máy nói gì** — L2 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-595); **xong 2026-12-30**, duyệt ba lượt
+- [x] VDB-13 **Khách đặt trên web tới nơi muốn ngồi ăn thì phải gọi lại từ đầu** — L2 · Opus high (tiền, BE + hợp đồng, rồi FE), sau VDB-05, VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-13) · **xong 2027-01-01**, chủ repo chưa thử trên máy thật (A5)
 - [x] T-594 **Chủ repo muốn tự đóng vai khách, quầy, chủ quán để bấm thử mà chưa có kịch bản nào viết sẵn** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-30 · [chi tiết](#t-594); **xong 2026-12-30**: 40 kịch bản, 51 hình, ở `docs/product/test-senerio/`
 - [x] VDB-12 **Khách bỏ một món thì phải huỷ cả đơn** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-12) · **xong 2026-12-30**, chủ repo chưa thử trên máy thật (A5)
 - [x] VDB-11 **Gọi hộ khách phải rời trang Vận hành** — L1 · Sonnet high (FE), sau VDB-08, ADR-188, lane mở 2026-12-28 ở T-584 · [mô tả](backlog-vong-doi-ban.md#vdb-11) · **xong 2026-12-30**, chủ repo chưa thử trên bàn thật (A3)

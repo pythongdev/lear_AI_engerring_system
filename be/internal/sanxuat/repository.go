@@ -166,3 +166,19 @@ func (r repository) noNuocCham(ctx context.Context, donID int64) error {
 func (r repository) viecQuay(ctx context.Context) (json.RawMessage, error) {
 	return r.q.ViecQuay(ctx, realtime.PollIntervalSeconds)
 }
+
+func (r repository) khoaMeCuaDon(ctx context.Context, donID int64) ([]int64, error) {
+	return r.q.KhoaMeCuaDon(ctx, donID)
+}
+
+func (r repository) meCuaDon(ctx context.Context, donID int64) ([]int64, error) {
+	return r.q.MeCuaDon(ctx, donID)
+}
+
+func (r repository) chepViec(ctx context.Context, cu, moi int64) error {
+	return r.q.ChepViec(ctx, sqlcgen.ChepViecParams{SalesOrderID: cu, SalesOrderID_2: moi})
+}
+
+func (r repository) capViec(ctx context.Context, cu, moi int64) ([]sqlcgen.CapViecRow, error) {
+	return r.q.CapViec(ctx, sqlcgen.CapViecParams{SalesOrderID: cu, SalesOrderID_2: moi})
+}

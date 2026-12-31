@@ -33,6 +33,7 @@ func Routes(r *gin.Engine, svc *Service) {
 	r.POST("/orders/:sales_order_id/urgency/clearing", h.boGap)
 	r.POST("/table-sessions/:table_session_id/order-line-cuts", h.botMon)
 	r.PUT("/order-lines/:order_line_id/takeaway", h.mangVe)
+	r.POST("/orders/:sales_order_id/seating", h.vaoBan)
 	r.GET("/order-callbacks", h.danhSachGoiLai)
 	r.POST("/orders/:sales_order_id/callback", h.daGoi)
 	r.GET("/order-intake/status", h.trangThaiNhan)
@@ -269,6 +270,36 @@ func (h handler) huy(c *gin.Context) {
 		return
 	}
 	apierr.JSON(c.Writer, http.StatusOK, map[string]any{"sales_order_id": id, "status": "cancelled"})
+}
+
+func (h handler) vaoBan(c *gin.Context) {
+	id, ok := docID(c)
+	if !ok {
+		return
+	}
+	var raw map[string]json.RawMessage
+	if !apierr.ReadJSON(c.Writer, c.Request, &raw) {
+		return
+	}
+	var yc YeuCauVaoBan
+	if err := json.Unmarshal(raw["submission_code"], &yc.SubmissionCode); err != nil {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "submission_code"})
+		return
+	}
+	if err := json.Unmarshal(raw["dining_table_id"], &yc.DiningTableID); err != nil {
+		apierr.Write(c.Writer, apierr.Error{Code: apierr.CodeInvalidRequest, Field: "dining_table_id"})
+		return
+	}
+	out, replay, err := h.svc.ChuyenVaoBan(c.Request.Context(), nguoi(c), id, yc)
+	if err != nil {
+		apierr.WriteError(c.Writer, err)
+		return
+	}
+	status := http.StatusCreated
+	if replay {
+		status = http.StatusOK
+	}
+	apierr.JSON(c.Writer, status, out)
 }
 
 func (h handler) roiQuan(c *gin.Context) {

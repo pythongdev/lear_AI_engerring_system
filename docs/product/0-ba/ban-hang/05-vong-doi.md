@@ -171,7 +171,7 @@ Hai cỡ việc, cả hai đều chạy đúng bảng này: việc **cấp thàn
 lên theo số suất; việc **cấp đơn** — nước chấm — mỗi đơn đúng **một** việc cho trạm `canh`, không
 nhân lên (`shop-facts.md` §6.6).
 
-**Bắt đầu:** `Chưa làm`. **Kết thúc:** `Đã ra bàn`; hoặc một trong ba trạng thái dừng ở bốn dòng cuối bảng, khi khách bỏ món hay phiên đóng sớm.
+**Bắt đầu:** `Chưa làm`. **Kết thúc:** `Đã ra bàn`; hoặc một trong ba trạng thái dừng ở sáu dòng cuối bảng, khi khách bỏ món, phiên đóng sớm, hay đơn đặt trước chuyển vào bàn (việc của lượt mới mang tiếp phần đã làm).
 
 | Trạng thái nguồn | Sự kiện | Trạng thái đích | Ai kích hoạt |
 |---|---|---|---|
@@ -182,6 +182,8 @@ nhân lên (`shop-facts.md` §6.6).
 | Chưa làm | Khách bỏ suất ấy, hoặc phiên bàn đóng khi món chưa làm | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (ADR-125 cho lúc đóng phiên, 2026-10-22; ADR-191 cho lúc bỏ món, 2026-12-30) |
 | Đã làm xong, còn ở bếp | Khách bỏ suất ấy, hoặc phiên bàn đóng khi món chưa bưng | **Đã làm mà bỏ** | *Người đứng quầy*, trên POS (như dòng trên) |
 | Đã ra bàn | Khách bỏ suất đã bưng ra, và không trả tiền suất ấy | **Đã ra bàn mà khách bỏ** | *Người đứng quầy*, trên POS (ADR-191, 2026-12-30) |
+| Đã làm xong, còn ở bếp | Quầy chuyển đơn đặt trước vào bàn; cái đã làm đi theo sang lượt gọi ở bàn | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (ADR-192 điểm 5, 2026-12-30) |
+| Đã ra bàn | Quầy chuyển đơn đặt trước vào bàn; cái đã đưa khách đi theo sang lượt gọi ở bàn | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (như dòng trên) |
 | Đã làm mà bỏ | Quầy chuyển cái ấy cho bàn khác đang chờ đúng thứ đó | **Thôi, không ai chờ nữa** | *Người đứng quầy*, trên POS (ADR-191 điểm 4, 2026-12-30) |
 
 **Vòng đời này KHÁC kế hoạch gốc, và khác vì lời chủ quán.** Kế hoạch gốc §7 viết

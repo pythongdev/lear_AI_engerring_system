@@ -27,3 +27,11 @@ FROM sales_order o LEFT JOIN bill b ON b.sales_order_id = o.id
 WHERE o.table_session_id IS NULL AND o.status = 'completed'
 GROUP BY o.id, o.channel_code
 HAVING count(b.id) <> 1
+
+-- @@ I-007/4 — lần chuyển vào bàn mà đơn cũ không phải đơn ngoài bàn đã huỷ, hoặc lượt mới không ở phiên nào
+-- ADR-192 điểm 2: đơn cũ không vào phiên, lượt mới là một đơn quầy của phiên. Ba khoá ngoại qua cột sinh giữ điều này; tập này thấy khi chúng bị gỡ.
+SELECT s.id AS lan_chuyen, f.id AS don_cu, f.channel_code AS kenh_cu, f.status AS trang_thai_cu, t.id AS luot_moi, t.channel_code AS kenh_moi, t.table_session_id AS phien
+FROM sales_order_seating s
+LEFT JOIN sales_order f ON f.id = s.from_sales_order_id LEFT JOIN sales_order t ON t.id = s.to_sales_order_id
+WHERE f.id IS NULL OR t.id IS NULL OR f.channel_code NOT IN ('delivery', 'pickup', 'phone_preorder') OR f.table_session_id IS NOT NULL OR f.status <> 'cancelled'
+   OR t.channel_code <> 'staff_pos' OR t.table_session_id IS NULL

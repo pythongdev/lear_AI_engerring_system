@@ -17,13 +17,16 @@ const MAU_NHAN = { cho: "bg-brand-soft text-brand-soft-foreground", dang: "bg-mu
 const loaiNhan = (st: string) => (CHO.has(st) ? "cho" : HONG.has(st) ? "hong" : XONG.has(st) ? "xong" : "dang");
 const BIEU_TUONG_NHAN = { cho: Clock, dang: Check, xong: CircleCheck, hong: X };
 
-export function NhanTrangThai({ st }: { st: string }) {
-  const loai = loaiNhan(st);
+/** `ban`: bàn món đã chuyển vào (VDB-13). Đơn ấy là đơn huỷ ở sổ quán, nhưng với khách thì món vẫn đang tới. */
+export function NhanTrangThai({ st, ban }: { st: string; ban?: string | null }) {
+  const loai = ban ? "dang" : loaiNhan(st);
   const Icon = BIEU_TUONG_NHAN[loai];
   return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${MAU_NHAN[loai]}`}>
-    <Icon aria-hidden="true" size={14} />{trangThai[st] ?? st}
+    <Icon aria-hidden="true" size={14} />{ban ? "Đã vào bàn" : trangThai[st] ?? st}
   </span>;
 }
+
+const tenBan = (nhan: string) => /^bàn\b/i.test(nhan.trim()) ? nhan.trim() : `Bàn ${nhan.trim()}`;
 
 type Ca = { o: "so" | "bieu-tuong"; so?: number; Icon?: ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>; nho: string; mau: string; h: string; p: string };
 
@@ -35,6 +38,8 @@ function chonCa(d: Don): Ca {
   const giao = d.channel_code === "delivery";
   if (CHO.has(d.status)) return { o: "bieu-tuong", Icon: Clock, nho: "CHỜ NHẬN", mau: "bg-muted text-muted-foreground",
     h: "Quán đang xem đơn của bạn", p: "Khi quán nhận đơn, bạn sẽ thấy còn bao nhiêu lượt trước mình." };
+  if (d.seated_table_label) return { o: "bieu-tuong", Icon: Check, nho: "VÀO BÀN", mau: "bg-brand text-brand-foreground",
+    h: `Món của bạn đã chuyển vào ${tenBan(d.seated_table_label)}`, p: "Bạn không phải đặt lại. Quét mã QR ở bàn để xem món và gọi thêm; trả tiền chung ở bàn." };
   // DKL-01 (a), chủ repo 2026-12-10: từ chối/huỷ thì cảm ơn khách và một trong hai người (quầy, chủ quán) gọi điện cho khách.
   if (HONG.has(d.status)) return { o: "bieu-tuong", Icon: X, nho: d.status === "rejected" ? "TỪ CHỐI" : "ĐÃ HUỶ", mau: "bg-destructive/10 text-destructive",
     h: d.status === "rejected" ? "Quán không nhận được đơn này" : "Đơn đã huỷ", p: "Cảm ơn bạn đã đặt món. Quán sẽ gọi điện cho bạn để trao đổi thêm." };
@@ -94,7 +99,7 @@ export function TheLuotCuaBan({ d }: { d: Don }) {
   return <section data-component="TheLuotCuaBan" aria-label="Lượt của bạn" aria-live="polite" className="rounded-2xl border border-border bg-card p-4 shadow-sm">
     <div className="mb-3 flex items-center gap-2">
       <span className="flex-1 text-sm text-muted-foreground"><span>{tenKenh(d.channel_code)} · </span><b className="text-base text-foreground">Đơn #{d.sales_order_id}</b></span>
-      <NhanTrangThai st={d.status} />
+      <NhanTrangThai st={d.status} ban={d.seated_table_label} />
     </div>
     <div className="flex items-center gap-4">
       <div className={`flex size-[88px] shrink-0 flex-col items-center justify-center rounded-3xl leading-none ${ca.mau}`}>
@@ -110,5 +115,6 @@ export function TheLuotCuaBan({ d }: { d: Don }) {
     {coSo && <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground"><Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
       <span>Chỉ để tham khảo — quán phục vụ theo ai tới trước ăn trước, đôi khi ưu tiên khách vội.</span></p>}
     {!HONG.has(d.status) && <CacBuocDon d={d} />}
+    {d.channel_code === "pickup" && (d.status === "confirmed" || d.status === "in_progress") && <p className="mt-4 rounded-xl bg-muted p-3 text-sm"><b>Muốn ngồi ăn tại quán?</b> Tới quán, nói số đơn {d.sales_order_id} với quầy. Quầy chuyển món vào bàn, bạn không phải đặt lại.</p>}
   </section>;
 }

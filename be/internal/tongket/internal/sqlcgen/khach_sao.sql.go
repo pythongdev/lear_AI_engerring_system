@@ -25,6 +25,7 @@ CROSS JOIN LATERAL (
     ) v ON v.viec = j.id
     LEFT JOIN order_line_remaining con ON con.id = j.order_line_id
     WHERE o.table_session_id = s.id AND o.status <> 'cancelled'
+      AND NOT EXISTS (SELECT 1 FROM sales_order_seating c WHERE c.to_sales_order_id = o.id)
     GROUP BY o.id
   ) x
 ) d

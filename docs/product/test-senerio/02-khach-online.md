@@ -181,24 +181,24 @@ Hôm nay khách online chỉ còn cách gọi hotline, và số ấy không nằ
 <a id="kol-8"></a>
 ## KOL-8. Đặt trên web rồi tới quán ngồi ăn
 
-Đây là chỗ máy **chưa làm được**: chưa có nút chuyển đơn web vào bàn. Kịch bản này tập đường vòng đang dùng được.
+Quầy bấm một nút, đúng các món ấy vào hoá đơn của bàn; khách không phải gọi lại.
 
 **Bạn đóng vai:** khách đặt đến lấy, tới nơi thấy còn chỗ nên ngồi lại Bàn 14.
 
-**Chuẩn bị:** Bàn 14 trống.
+**Chuẩn bị:** Bàn 14 trống, bạn đang đứng quầy.
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách, quầy | Khách đặt 2 **Bánh trứng chín** và một bát canh, **Đến lấy**, 15 phút nữa. Quầy bấm **Duyệt**. | Đơn 18.000đ ở nhóm **1 đơn đang làm**. |
-| 2 | Quầy | Tìm nút đưa đơn này vào bàn. | Không có. Đơn chỉ có **Gấp**, **Huỷ đơn** và nút trao tiền đang khoá. |
-| 3 | Quầy | Bấm **Huỷ đơn**, rồi **Huỷ đơn này**. | **Bếp chưa làm món nào của đơn này.** Huỷ xong, đơn sang nhóm cần gọi lại. |
-| 4 | Quầy | Bấm **Gọi hộ khách mới**, chọn ô **14**, **Thêm Bánh trứng chín** với **Số lượng** 2, **Thêm Canh bánh cuốn**, bấm **Gọi món**. | **Đã gọi hộ Bàn 14, tổng 18.000đ. Bếp thấy ngay.** |
-| 5 | Quầy | Ở nhóm **1 đơn cần gọi lại**, bấm **Đã gọi** cho đơn cũ, vì khách đang ngồi ngay đây. | Đơn cũ rời danh sách, không ai gọi nhầm nữa. |
+| 1 | Khách, quầy | Khách đặt 2 **Bánh trứng chín** và một bát canh, **Đến lấy**, 15 phút nữa. Quầy bấm **Duyệt**. | Đơn 18.000đ ở nhóm **1 đơn đang làm**. Trang **Đơn** của khách có câu **Muốn ngồi ăn tại quán?**. |
+| 2 | Quầy | Ở đơn ấy bấm **Tới ăn tại quán**. | Ngăn mở ra, ghi đủ món và 18.000đ. Bàn chờ dọn không có trong danh sách. |
+| 3 | Quầy | Chọn ô **14**, bấm **Chuyển vào bàn**. | Báo món đã vào Bàn 14, 18.000đ. Đơn rời nhóm đang làm và **không** sang nhóm cần gọi lại. |
+| 4 | Quầy | Mở thẻ Bàn 14. | Đủ 2 bánh trứng chín và một canh, tính theo giá lúc khách đặt. |
+| 5 | Khách | Mở lại trang **Đơn**. | **Món của bạn đã chuyển vào Bàn 14**, không phải câu quán huỷ đơn. |
 
-![Đơn web không có nút vào bàn, huỷ đơn, gọi hộ vào Bàn 14](hinh/kol-8.webp)
+![Quầy chọn bàn cho đơn đến lấy, khách muốn ngồi ăn tại quán](hinh/kol-8.webp)
 
-**Đạt khi:** khách trả tiền đúng một lần ở Bàn 14, đơn web cũ không còn treo. Bếp đã làm rồi thì đường vòng này mất món, nên
-thử lúc bếp chưa làm.
+**Đạt khi:** khách trả tiền đúng một lần ở Bàn 14, bếp không phải làm lại món đã làm. Khách đã trả tiền trước thì máy chưa cho
+chuyển: phải trả lại tiền trước, mà các trang dưới `/chu-quan/` chưa có nút trả lại.
 
 <a id="kol-9"></a>
 ## KOL-9. Đặt ngoài giờ bán

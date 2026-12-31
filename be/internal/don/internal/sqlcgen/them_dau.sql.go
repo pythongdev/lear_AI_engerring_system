@@ -12,18 +12,20 @@ import (
 )
 
 const danhDauGapThemDau = `-- name: DanhDauGapThemDau :one
-INSERT INTO sales_order_urgency (sales_order_id, reason_code)
-VALUES ($1, $2)
+INSERT INTO sales_order_urgency (sales_order_id, reason_code, marked_at)
+VALUES ($1, $2, COALESCE($3::timestamptz, clock_timestamp()))
 RETURNING marked_at
 `
 
 type DanhDauGapThemDauParams struct {
 	SalesOrderID int64
 	ReasonCode   string
+	Column3      pgtype.Timestamptz
 }
 
+// Mốc rỗng là bấm lúc này; đơn chuyển vào bàn mang mốc của dấu cũ (ADR-192 điểm 6).
 func (q *Queries) DanhDauGapThemDau(ctx context.Context, arg DanhDauGapThemDauParams) (pgtype.Timestamptz, error) {
-	row := q.db.QueryRow(ctx, danhDauGapThemDau, arg.SalesOrderID, arg.ReasonCode)
+	row := q.db.QueryRow(ctx, danhDauGapThemDau, arg.SalesOrderID, arg.ReasonCode, arg.Column3)
 	var marked_at pgtype.Timestamptz
 	err := row.Scan(&marked_at)
 	return marked_at, err

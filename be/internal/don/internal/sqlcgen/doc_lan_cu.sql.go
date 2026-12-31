@@ -51,3 +51,14 @@ func (q *Queries) BotMonDocLanCu(ctx context.Context, submissionCode string) ([]
 	}
 	return items, nil
 }
+
+const vaoBanDocLanCu = `-- name: VaoBanDocLanCu :one
+SELECT from_sales_order_id FROM sales_order_seating WHERE to_sales_order_id = $1
+`
+
+func (q *Queries) VaoBanDocLanCu(ctx context.Context, toSalesOrderID int64) (int64, error) {
+	row := q.db.QueryRow(ctx, vaoBanDocLanCu, toSalesOrderID)
+	var from_sales_order_id int64
+	err := row.Scan(&from_sales_order_id)
+	return from_sales_order_id, err
+}

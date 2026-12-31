@@ -147,6 +147,8 @@ ràng buộc nghĩa là gì với người dùng; người đoán đúng là lá
 
 **T-595 (2026-12-30, Claude Code):** hợp đồng không đổi, không tăng bản. Code trả đúng câu đã có ở `PriceLine`: `line_total_vnd` của dòng combo ở đơn đã ghi gồm tiền các suất. Trước đó các cửa đọc đơn, hàng chờ, bảng phục vụ và theo dõi bàn trả riêng giá combo.
 
+**VDB-13 (2026-12-31, Claude Code, ADR-192):** tăng MINOR `0.184.0` → `0.185.0`. Thêm `POST /orders/{sales_order_id}/seating` lớp `quay`: huỷ một đơn đặt trước và chép nó thành lượt gọi ở bàn, trả `TableOrder` của lượt mới. `CustomerOrder` thêm `seated_table_label`: nhãn bàn đơn đã được chuyển vào, null khi chưa. Mã mới: `order_prepayment_not_refunded` (409).
+
 **SMN-18 (2026-12-30, Claude Code, ADR-190 điểm 12):** tăng MINOR `0.183.0` → `0.184.0`. Thêm `PUT /menu-options/{menu_option_id}` (chỉ chủ quán): đổi tên lựa chọn, có lý do; trùng tên trong nhóm trả `menu_option_name_taken`. Đổi lựa chọn mặc định chờ `U-178`, chưa có đường gọi.
 
 **SMN-17 (2026-12-30, Claude Code, ADR-190 điểm 11):** tăng MINOR `0.182.0` → `0.183.0`. Thêm ba cửa `PUT` chỉ chủ quán: `/menu-items/{menu_item_id}/components`, `/menu-items/{menu_item_id}/option-groups`, `/menu-components/{menu_component_id}/stations`. Mỗi cửa gắn, gỡ (và đổi số lượng) trong một lần lưu, gửi lại là không đổi gì. Ba mã mới, đều 409: `menu_item_needs_component`, `menu_item_needs_option_group`, `menu_component_needs_station`. Nhóm lựa chọn thêm `chooses_filling`; món trong combo thêm `detached_option_groups`. Ba cửa `POST` cũ còn nguyên.

@@ -107,3 +107,9 @@ HAVING count(*) FILTER (WHERE j.status IN ('pending', 'made', 'served')) <> coal
 SELECT i.id AS mon, i.name AS ten_mon FROM menu_item i
 WHERE i.discontinued_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM menu_item_component x WHERE x.menu_item_id = i.id AND x.retired_at IS NULL)
+
+-- @@ I-004/11 — đơn đã chuyển vào bàn mà còn việc bếp chưa dừng
+-- ADR-192 điểm 5: mọi việc của đơn cũ về "Thôi, không ai chờ nữa", vì thứ đã làm và thứ còn phải làm đều ở lượt mới. Còn sót một việc là bếp làm hai lần.
+SELECT j.id AS viec, j.sales_order_id AS don_cu, s.to_sales_order_id AS luot_moi, j.station_code AS tram, j.status
+FROM sales_order_seating s JOIN station_job j ON j.sales_order_id = s.from_sales_order_id
+WHERE j.status <> 'cancelled'

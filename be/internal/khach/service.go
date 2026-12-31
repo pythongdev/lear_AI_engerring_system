@@ -42,6 +42,8 @@ type Order struct {
 	Lines     []gia.Dong `json:"lines"`
 	// DKL-02 · ADR-157: số lượt trước đơn trong ngày bán, chỉ để tham khảo; null khi chưa duyệt hoặc đã xong việc.
 	OrdersAhead *int64 `json:"orders_ahead"`
+	// VDB-13 · ADR-192 điểm 10: nhãn bàn quầy đã chuyển món vào; null khi đơn không vào bàn nào.
+	SeatedTableLabel *string `json:"seated_table_label"`
 }
 type History struct {
 	Orders []Order `json:"orders"`
@@ -330,5 +332,12 @@ func readOrder(ctx context.Context, tx pgx.Tx, code string, createdAt time.Time)
 	if err != nil {
 		return Order{}, err
 	}
-	return Order{d.SalesOrderID, createdAt, d.ChannelCode, d.Status, d.TotalVnd, d.Lines, ahead}, nil
+	var table *string
+	switch label, err := repo(tx).BanDaVao(ctx, d.SalesOrderID); {
+	case err == nil:
+		table = &label
+	case !errors.Is(err, pgx.ErrNoRows):
+		return Order{}, err
+	}
+	return Order{d.SalesOrderID, createdAt, d.ChannelCode, d.Status, d.TotalVnd, d.Lines, ahead, table}, nil
 }

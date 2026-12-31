@@ -484,7 +484,19 @@ thẻ xếp theo ai đợi lâu hơn (VDB-02). (d) Các ca của nút cũ dời 
 - A4 — Đơn đã trả trước: buộc trả lại tiền trước, bằng cửa trả lại đang có, rồi mới chuyển. Món bếp đang làm hay đã xong không bị làm lại.
 - A5 — Bấm hai lần ra một lượt. Chủ repo chuyển một đơn đến lấy vào bàn, thấy đủ món ở thẻ bàn. Ax-1, Ax-2, Ax-3.
 
-**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE; có ADR), sau VDB-05, VDB-08. Người khác duyệt. **Nhận việc.**
+**Phiên.** L2 · Opus high (tiền, BE + hợp đồng, rồi FE; có ADR), sau VDB-05, VDB-08. Người khác duyệt. **Nhận việc:** 2026-12-30, Claude, worktree `lean_wt/vdb13`, nhánh `vdb13` từ `53fbd9d2`. ADR-192. Phạm vi rộng thêm ngoài *Được sửa*: bảng nối `sales_order_seating`, hai hàm giờ khách tới, số đơn huỷ ở
+`tongket/`, và trang theo dõi đơn của khách (báo món đã sang bàn nào).
+
+**Bằng chứng (2026-12-31).** Test ở `be/internal/don/vdb13_vao_ban_test.go` trừ khi ghi khác; trình duyệt là Chromium trên quán thử của `scripts/e2e.sh`, ở 360, 390 sáng và tối, 1280.
+- A1 — ADR-192, viết trước code; chủ repo chọn *"Giá lúc đặt"* 2026-12-30. `TestI009_VaoBanGiuGiaLucDat` (đổi giá món, phụ thu, combo sau lúc đặt), `TestI004_VaoBanGiuChoTrongHang`. Trình duyệt: đơn 17.000đ vào bàn đúng 17.000đ.
+- A2 — `TestI007_VaoBanTheoTungTrangThaiBan`, `TestI007_VaoBanDutGiuaChungKhongDoiGi`; FE `van-hanh/vao-ban.test.tsx`.
+- A3 — `TestI049_VaoBanKhongVaoCanGoiLai` (cả hai chiều), `I-049/3`, `db/tests/i007_seated_order.sql`; số huỷ ở tổng kết: `TestQC14_StaffHuyKhongDemDonVaoBan`.
+- A4 — `TestI014_VaoBanPhaiTraLaiTienTruoc`, `TestI014_VaoBanCungLucVoiCuaTien`, `TestI020_VaoBanPhanBepDiTheo`, `TestI020_VaoBanCungLucVoiBep`. Trang dưới `/chu-quan/` chưa có nút trả lại tiền trả trước (`P4-08`).
+- A5 — `TestI024_VaoBanGuiLai`, `TestI001_VaoBanCungLuc`; trình duyệt chuyển một đơn đến lấy vào bàn trống, thẻ bàn đủ món, trang khách báo đúng bàn. **Chủ repo chưa thử trên máy thật.** Ax: không cuộn ngang, không nút dưới 44 px, chữ của ngăn 14 và 16 px.
+- Người duyệt (subagent `duyet`, 2026-12-31 → 2027-01-01): không thấy lỗi tiền, quyền, khoá chéo; tìm ra sáu điểm, đã sửa cả. Chuyển vào bàn sau giờ bán hay lúc tạm dừng làm `I-008/1`, `I-008/2` kêu oan (`TestI008_VaoBanLucTamDung`, ngày mẫu ca 11:05);
+  ghi chú của khách không hiện trước lúc bấm; lần đợi món tính thành 0 phút (`TestI021_VanHanhKyDocDungSo`); một đơn đếm hai lần ở số đơn lúc đứng quầy (`TestQC14_StaffHuyKhongDemDonVaoBan`); bảng bàn lỗi thì vẫn mời bàn khách cũ bỏ quên
+  (`vao-ban.test.tsx`); lượt ở bàn đã huỷ mà điện thoại khách vẫn báo bàn (`TestI007_VaoBanTrangKhachThayBan`).
+- Kịch bản KOL-8 và lệnh tự bấm của nó (`docs/product/test-senerio/test-command/KOL-8/`) viết lại theo nút mới. Cho chuyển sau giờ bán và lúc tạm dừng: chủ repo chọn *"Cho phép"* 2027-01-01 (ADR-192 điểm 9).
 
 <a id="vdb-14"></a>
 ## VDB-14 — Thiết kế hàng chờ của bàn cho khách mới

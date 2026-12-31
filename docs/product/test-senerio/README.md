@@ -98,7 +98,7 @@ chữ *chưa có* là chỗ máy chưa làm được, thử để thấy tận m
 | [KOL-5](02-khach-online.md#kol-5) | Phàn nàn đơn online (*chưa có*) | ☐ | |
 | [KOL-6](02-khach-online.md#kol-6) | Quên điền thông tin | ☐ | |
 | [KOL-7](02-khach-online.md#kol-7) | Quán không nhìn thấy đơn | ☐ | |
-| [KOL-8](02-khach-online.md#kol-8) | Đặt web rồi tới ngồi ăn (*chưa có*) | ☐ | |
+| [KOL-8](02-khach-online.md#kol-8) | Đặt web rồi tới ngồi ăn | ☐ | |
 | [KOL-9](02-khach-online.md#kol-9) | Đặt ngoài giờ bán | ☐ | |
 | [QUAY-1](03-dung-quay.md#quay-1) | Nhận ca, quên nhận ca | ☐ | |
 | [QUAY-2](03-dung-quay.md#quay-2) | Một bàn đủ năm bước | ☐ | |
@@ -132,7 +132,6 @@ Tính tới 2027-01-01, khi chỉ dùng các trang dưới `/chu-quan/`. Gặp n
 | Bếp làm xong một đơn web | Phải ghi ở `/quay/san-xuat` | [T-597](../../../work/backlog.md#t-597) |
 | Xem địa chỉ giao, ghi chú của khách | Phải mở `/quay` | [T-597](../../../work/backlog.md#t-597) |
 | Nhập đơn khách gọi điện | Phải mở `/quay/dien-thoai` | [T-597](../../../work/backlog.md#t-597) |
-| Khách đặt web tới ngồi ăn | Huỷ đơn, gọi hộ lại | [VDB-13](../../../work/backlog-vong-doi-ban.md#vdb-13), đưa đơn web vào bàn |
 | Hai bàn ngồi chung | Không có nút | [VDB-17](../../../work/backlog-vong-doi-ban.md#vdb-17), ghép bàn |
 | Khách đổi bàn | Không có nút | [VDB-18](../../../work/backlog-vong-doi-ban.md#vdb-18), đổi bàn |
 | Khách bỏ về khi đã duyệt mà chưa món nào ra | Bỏ hết món được, nhưng bàn vẫn mở | [T-598](../../../work/backlog.md#t-598) |

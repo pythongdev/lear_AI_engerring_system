@@ -51,3 +51,6 @@ func (r repository) chuyenViec(ctx context.Context, id int64, den string) error 
 func (r repository) coVetChuyen(ctx context.Context, transferID, id int64) (bool, error) {
 	return r.q.CoVetChuyen(ctx, sqlcgen.CoVetChuyenParams{ID: transferID, FromStationJobID: id})
 }
+func (r repository) coVetVaoBan(ctx context.Context, transferID, id int64) (bool, error) {
+	return r.q.CoVetVaoBan(ctx, sqlcgen.CoVetVaoBanParams{ID: transferID, FromStationJobID: id})
+}

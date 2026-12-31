@@ -57,8 +57,10 @@ $f$;
 
 -- Bảng trạm của một thành phần tại lúc đơn nổ: dòng tạo sau lần nổ không áp cho đơn ấy. Không dòng
 -- nào bị xoá (QD-50), nên "có hiệu lực lúc nổ" = "đã tạo trước lúc nổ" (05-luoc-do-san-xuat.md §5).
+-- Lượt chuyển từ đơn đặt trước đang làm nhận nguyên tập việc của đơn ấy (ADR-192 điểm 5), nên lúc nổ là lúc đơn ấy nổ; đơn cũ chưa nổ thì lượt mới tự nổ.
 CREATE FUNCTION pg_temp.luc_no(p_don bigint) RETURNS timestamptz LANGUAGE sql STABLE AS $f$
-  SELECT coalesce(min(created_at), now()) FROM station_job WHERE sales_order_id = p_don
+  SELECT coalesce((SELECT min(j.created_at) FROM sales_order_seating s JOIN station_job j ON j.sales_order_id = s.from_sales_order_id WHERE s.to_sales_order_id = p_don),
+                  (SELECT min(created_at) FROM station_job WHERE sales_order_id = p_don), now())
 $f$;
 
 -- Chuỗi vết đứt (P2A-07): chỉ đọc dòng đã có vết; thứ tự toàn phần là revised_at, id.

@@ -31,3 +31,17 @@ func (q *Queries) BotMonThem(ctx context.Context, arg BotMonThemParams) error {
 	)
 	return err
 }
+
+const vaoBanThem = `-- name: VaoBanThem :exec
+INSERT INTO sales_order_seating (from_sales_order_id, to_sales_order_id) VALUES ($1, $2)
+`
+
+type VaoBanThemParams struct {
+	FromSalesOrderID int64
+	ToSalesOrderID   int64
+}
+
+func (q *Queries) VaoBanThem(ctx context.Context, arg VaoBanThemParams) error {
+	_, err := q.db.Exec(ctx, vaoBanThem, arg.FromSalesOrderID, arg.ToSalesOrderID)
+	return err
+}

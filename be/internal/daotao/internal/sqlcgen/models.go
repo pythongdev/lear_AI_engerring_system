@@ -822,6 +822,7 @@ type SalesOrder struct {
 	IDIfApproved            pgtype.Int8
 	IDIfCancelled           pgtype.Int8
 	CustomerAccountID       pgtype.Int8
+	IDIfInSession           pgtype.Int8
 }
 
 type SalesOrderCallback struct {
@@ -832,6 +833,14 @@ type SalesOrderCallback struct {
 	CalledAt         pgtype.Timestamptz
 	CalledByPersonID pgtype.Int8
 	CallOutcomeCode  pgtype.Text
+	CreatedAt        pgtype.Timestamptz
+}
+
+type SalesOrderSeating struct {
+	ID               int64
+	FromSalesOrderID int64
+	ToSalesOrderID   int64
+	PersonID         int64
 	CreatedAt        pgtype.Timestamptz
 }
 

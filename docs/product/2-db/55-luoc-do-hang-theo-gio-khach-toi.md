@@ -8,7 +8,8 @@ VDB-07 · thi công theo ADR-188 điểm 3 (2026-12-29, Claude Code). Lời quá
 Không thêm bảng hay cột. Bước này đổi cách xếp, không cất gì mới.
 
 `table_session_arrived_at` là chỗ duy nhất định nghĩa *giờ khách tới* của một phiên bàn: giờ tạo sớm nhất của đơn chưa huỷ, kể cả lượt quầy chưa
-duyệt. Phiên chưa có đơn thì rỗng. Đơn ngoài bàn không có phiên, giờ khách tới của nó là giờ đặt.
+duyệt. Phiên chưa có đơn thì rỗng. Đơn ngoài bàn không có phiên, giờ khách tới của nó là giờ đặt. Từ VDB-13 (2026-12-31), lượt chuyển từ đơn đặt trước cùng ngày bán
+tính theo giờ đặt của đơn ấy ([lược đồ chuyển vào bàn](67-luoc-do-vao-ban.md)).
 
 `sales_order_arrived_at` là giờ khách tới dùng để xếp hàng: cùng phép ấy, nhưng chỉ kể đơn cùng ngày bán (giờ Việt Nam) với đơn đang xếp. Bàn bỏ
 quên từ hôm trước vẫn nhận đơn mới vào phiên cũ, nên nếu lấy giờ của cả phiên thì khách mới ngồi vào đứng trước cả quán. Giờ của cả phiên vẫn

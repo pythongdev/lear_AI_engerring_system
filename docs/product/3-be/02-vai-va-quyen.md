@@ -279,6 +279,7 @@ mỗi dòng là một cửa có thật. Gate 1g đọc khuôn dòng ``| `<gói>/
 | `don/huy` | `quay` | `05-vong-doi.md` §5.2; ADR-090 — huỷ đơn đã xác nhận hoặc đang thực hiện |
 | `don/bot_mon` | `quay` | `shop-facts.md` §6.19, §6.22; ADR-191 điểm 5 (VDB-12) — bớt suất đã gọi, cùng lớp với huỷ đơn |
 | `don/mang_ve` | `quay` | `shop-facts.md` §6.15; ADR-191 điểm 9 (VDB-12) — đổi dấu gói mang về sau khi gọi |
+| `don/vao_ban` | `quay` | `shop-facts.md` §2; ADR-192 điểm 1 (VDB-13) — chuyển đơn đặt trước vào bàn, cùng lớp với huỷ đơn |
 | `vongdoi/chuyen_viec` | `theo_cua_goi` | `05-vong-doi.md` §5.4; `I-016`; ADR-090 — một cửa sở hữu trạng thái việc |
 | `nguyenlieu/them_thu` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |
 | `nguyenlieu/dat_don_vi` | `chu_quan` | `shop-facts.md` §8.4 — chủ quán tự nhập số liệu (2026-09-04); kế hoạch AD_BE §4; phiếu P3A-02 |

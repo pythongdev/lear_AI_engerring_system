@@ -55,17 +55,17 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-001` | 1 → `I-001/1` · 2 → `I-001/2` |
 | `I-002` | 1 → `I-002/1` · 2 → `I-002/2` · 3 → `I-002/3` |
 | `I-003` | 1 → `I-003/1` · 2 → `I-003/2` · 3 → §2 |
-| `I-004` | 1 → `I-004/1` · 2 → `I-004/2` · 3 → `I-004/3` · 4 → `I-004/4` · 5 → §2 (phép đọc, **F-044** đã đóng) · 6 → `I-004/6` · 7 → `I-004/7` · 8 → `I-004/8` *(SMN-01, 2026-12-29)* · 9 → `I-004/9` *(phần khách bớt, VDB-12, ADR-191)* · 10 → `I-004/10` *(SMN-17, 2026-12-30)* |
+| `I-004` | 1 → `I-004/1` · 2 → `I-004/2` · 3 → `I-004/3` · 4 → `I-004/4` · 5 → §2 (phép đọc, **F-044** đã đóng) · 6 → `I-004/6` · 7 → `I-004/7` · 8 → `I-004/8` *(SMN-01, 2026-12-29)* · 9 → `I-004/9` *(phần khách bớt, VDB-12, ADR-191)* · 10 → `I-004/10` *(SMN-17, 2026-12-30)* · 11 → `I-004/11` *(đơn chuyển vào bàn, VDB-13, ADR-192)* |
 | `I-005` | 1 → `I-005/1` · 2 → `I-005/2` · 3 → `I-005/3` |
 | `I-006` | 1 → **`I-007/1`** (pha 1: *cùng một tập với `I-007`, không đối chiếu hai lần*) · 2 → `I-006/2` |
-| `I-007` | 1 → `I-007/1` · 2 → `I-007/2` · 3 → `I-007/3` |
+| `I-007` | 1 → `I-007/1` · 2 → `I-007/2` · 3 → `I-007/3` · 4 → `I-007/4` *(VDB-13, ADR-192)* |
 | `I-008` | 1 → `I-008/1` · 2 → `I-008/2` · 3 → `I-008/3` *(T-132, 2026-10-01)* · 4 · 5 → §2 |
-| `I-009` | 1 → `I-009/1` · 2 → `I-009/2` · 3 → `I-009/3` · 4 → `I-009/4` |
+| `I-009` | 1 → `I-009/1` · 2 → `I-009/2` · 3 → `I-009/3` · 4 → `I-009/4` · 5 → `I-009/5` *(VDB-13, ADR-192)* |
 | `I-010` | 1 → `I-010/1` · 2 · 3 · 4 → §2 · 5 → `I-010/5` *(SMN-17, 2026-12-30)* |
 | `I-011` | 1 → `I-011/1` · 2 · 3 → §2 |
 | `I-012` | 1 → `I-012/1` · 2 → `I-012/2` · 3 → `I-012/3` · 4 → `I-012/4` |
 | `I-013` | 1 → `I-013/1` · 2 → `I-013/2` · 3 → §2 |
-| `I-014` | 1 → `I-014/1` · 2 → `I-014/2` · 3 → §2 · 4 → `I-014/4` · 5 → `I-014/5` · 6 → §2 · 7 → `I-014/7` · 8 → `I-014/8` · 9 → §2 |
+| `I-014` | 1 → `I-014/1` · 2 → `I-014/2` · 3 → §2 · 4 → `I-014/4` · 5 → `I-014/5` · 6 → §2 · 7 → `I-014/7` · 8 → `I-014/8` · 9 → §2 · 10 → `I-014/10` *(VDB-13, ADR-192)* |
 | `I-015` | 1 → `I-015/1` · 2 → `I-015/2` · 3 · 4 · 5 · 6 → §2 |
 | `I-016` | 1 → `I-016/1` |
 | `I-017` | 1 → `I-017/1` · 2 → `I-017/2` · 3 → §2 |
@@ -91,7 +91,7 @@ Số `n` của `I-0xx/n` là **thứ tự của tập** trong ô *Phép đối c
 | `I-040` | tổng tháng vượt trần → `I-040/1` · FK → `I-040/2` · quyền ghi/xoá vượt giới hạn → `I-040/3` · chốt trước giữ chỗ hoặc thiếu chi phí → `I-040/4`; sửa có vết dùng `I-018/1` |
 | `I-046` | cờ mục, cờ khoản con và nối → `I-046/1` · một thứ nối nhiều khoản con → `I-046/2` · lệch tên → `I-046/3` · lệch trạng thái ngừng → `I-046/4` · ghi mới hoặc sửa/dời con số sau ngừng → `I-046/5`; sửa có vết dùng `I-018/1` |
 | `I-048` | trần 5 chưa bỏ → `I-048/1` · nhiều nhất một mặc định → `I-048/2` · đã bỏ thì không mặc định → `I-048/3` · số người nhận đã chuẩn hoá → `I-048/4`; mốc bỏ ghi một lần, chữ không rỗng có trần, một chủ không đổi, tài khoản đã xoá không thêm → tầng 1 (`db/tests/i048_delivery_address.sql`); sửa có vết dùng `I-018/1` |
-| `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2`; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
+| `I-049` | đơn web vào `cancelled` sau dòng gọi lại đầu tiên mà không có dòng → `I-049/1` · dòng trỏ đơn ngoài delivery · pickup hay chưa `cancelled` → `I-049/2` · đơn đã chuyển vào bàn mà có dòng → `I-049/3` *(VDB-13)*; một dòng mỗi đơn, bộ ba gọi cùng có hoặc cùng rỗng, đã gọi không đổi, vai ghi không chèn hay xoá → tầng 1 (`db/tests/t461_order_callback_list.sql`); sửa có vết dùng `I-018/1` |
 | `I-050` | một tin hiệu lực mỗi người mỗi ngày làm → `I-050/1` · chỉ người nhận xác nhận → `I-050/2` · không xác nhận tin đã bị thay → `I-050/3` · giờ hẹn về sau giờ hẹn đến → `I-050/4`; xác nhận và mốc thay ghi một lần, xác nhận không ghi ô công → tầng 1 (`db/tests/qln02_arrival_notice.sql`); sửa có vết dùng `I-018/1` |
 | `I-051` | số > 0 → `I-051/1` · kỳ tuần mang thứ Bảy → `I-051/2` · một dòng sống mỗi người mỗi kỳ → `I-051/3` · không dòng hay nhịp của chủ quán → `I-051/4` · không khoá ngoại ngoài `person` → `I-051/5`; dòng đã bỏ không đổi, vai ghi không đổi người · kỳ · người ghi, không xoá → tầng 1 (`db/tests/qln06_wage_entry.sql`); sửa có vết dùng `I-018/1` |
 | `I-052` | sao 1…5 → `I-052/1` · một lượt hiện hành mỗi (phiên, máy) → `I-052/2` · dòng ẩn đủ người, lúc, lý do → `I-052/3` · sao, chữ, phiên, máy, người viết không đổi, mốc thay một lần, không bỏ ẩn → `I-052/4` (đọc vết) · không khoá ngoại ngoài `table_session` và `person` → `I-052/5`; vai ghi không sửa sao · chữ, không xoá, `rating_ref` không đổi → tầng 1 (`db/tests/t520_table_session_feedback.sql`); hạn hết ngày bán → tầng 3 (`T-521`) |
@@ -343,6 +343,7 @@ làm khác.
 - **`I-002/2`, `I-020/1`, `I-020/2`, `I-004/9`** đọc số đã gọi từ view `order_line_remaining`, tức phần còn lại sau khi khách bớt (VDB-12, 2026-12-30). `I-004/2`, `I-004/4` đọc số lúc gọi: chúng đếm mọi việc đã nổ, kể cả việc đã dừng.
 - **`I-004/2`** (`SMN-19`, 2026-12-31, Claude Code): trạm gắn hay gỡ cách lúc nổ đơn dưới 5 giây, dài nhất của một giao dịch, thì
   đơn có đủ việc hay không có việc nào ở trạm ấy đều đạt; số việc lẻ vẫn kêu. Trước đó gỡ trạm trúng lúc đang duyệt là đơn ấy kêu mãi.
+- **Đơn chuyển vào bàn** (VDB-13, 2026-12-31): `I-049/1` không đòi dòng gọi lại cho đơn đã có dòng ở `sales_order_seating`; mọi câu đọc trạm hay thành phần tại lúc nổ việc lấy lúc nổ của đơn cũ, vì lượt mới nhận đúng tập việc ấy chứ không nổ lại.
 - **`I-004/6`** loại đơn vị có ghi chú bánh làm sai còn hiệu lực: thứ ấy đã đối soát
   (`T-127`, **ADR-077**, lời đóng **U-064**). Ghi chú đã huỷ thì đơn vị về lại tập; thứ chưa chuyển,
   chưa ghi chú vẫn kêu. Không bàn nào chờ là người đứng quầy quyết ở tầng 4.

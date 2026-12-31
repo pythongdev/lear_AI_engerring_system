@@ -87,6 +87,19 @@ describe("DKL-05 thẻ lượt của bạn", () => {
     expect(cacBuoc()).toBeNull();
   });
 
+  it("VDB-13: món đã chuyển vào bàn thì nói bàn nào, không nói đơn huỷ hay sẽ gọi điện", async () => {
+    const the = await mo({ ...don("cancelled", null, "pickup"), seated_table_label: "5" } as ReturnType<typeof don>);
+    expect(within(the).getByRole("heading", { name: "Món của bạn đã chuyển vào Bàn 5" })).toBeTruthy();
+    expect(within(the).getByText("Đã vào bàn")).toBeTruthy();
+    expect(the.textContent).not.toMatch(/huỷ|gọi điện/i);
+    expect(cacBuoc()).toBeNull();
+  });
+  it("VDB-13: đơn đến lấy đang làm có lời mời ngồi lại, đơn giao thì không", async () => {
+    expect((await mo(don("in_progress", 1, "pickup"))).textContent).toContain("Muốn ngồi ăn tại quán? Tới quán, nói số đơn 52 với quầy.");
+    cleanup();
+    expect((await mo(don("in_progress", 1))).textContent).not.toContain("Muốn ngồi ăn");
+  });
+
   it("8 lượt trước: 6 hình người + +2 → Bạn, hàng ẩn với trình đọc màn hình", async () => {
     const the = await mo(don("confirmed", 8));
     const hang = the.querySelector('[data-component="HangLuot"]')!;

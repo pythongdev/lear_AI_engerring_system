@@ -38,6 +38,9 @@ var RoiQuan = authz.Door{Code: "don/roi_quan", Need: authz.NeedCounter}
 // Bớt món và đổi dấu gói mang về cùng lớp với huỷ đơn: chỉ người đang đứng quầy (ADR-191 điểm 5, 9).
 var BotMon = authz.Door{Code: "don/bot_mon", Need: authz.NeedCounter}
 var MangVe = authz.Door{Code: "don/mang_ve", Need: authz.NeedCounter}
+
+// Chuyển đơn đặt trước vào bàn cũng là huỷ một đơn, nên cùng lớp (ADR-192 điểm 1).
+var VaoBan = authz.Door{Code: "don/vao_ban", Need: authz.NeedCounter}
 var NhaHen = authz.Door{Code: "don/nha_hen", Need: authz.NeedCounterOrOwner}
 
 const (
@@ -209,6 +212,30 @@ func canThuLai(err error) bool {
 	return errors.As(err, &pg) && (pg.ConstraintName == "table_session_member_one_unpaid_session_key" || pg.ConstraintName == "sales_order_submission_code_key")
 }
 
+// phienCuaBan khoá phiên đang mở của bàn, hoặc mở phiên mới ở bàn trống; bàn chờ dọn bị từ chối.
+func phienCuaBan(ctx context.Context, tx pgx.Tx, tableID int64) (int64, string, error) {
+	repo := newRepository(tx)
+	if _, err := ban.Doc(ctx, tx, tableID); err != nil {
+		return 0, "", err
+	}
+	id, status, err := repo.khoaPhien(ctx, tableID)
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return id, status, err
+	}
+	b, err := ban.Doc(ctx, tx, tableID)
+	if err != nil {
+		return 0, "", err
+	}
+	if b.State == "needs_cleaning" {
+		return 0, "", apierr.Error{Code: apierr.CodeDiningTableNeedsCleaning}
+	}
+	// Không dùng kết quả kiểm phiên để chặn. Khoá duy nhất quyết tranh chấp tạo đầu.
+	if id, err = repo.themPhien(ctx); err != nil {
+		return 0, "", err
+	}
+	return id, "open", repo.themBan(ctx, id, tableID)
+}
+
 // Tao chạy cửa tạo lượt gọi; replay = true khi cùng dấu đã ghi cùng nội dung.
 func (s *Service) Tao(ctx context.Context, caller authz.Caller, yc YeuCauTaiQuay) (DaTao, bool, error) {
 	if !submissionPattern.MatchString(yc.SubmissionCode) {
@@ -270,27 +297,7 @@ func (s *Service) Tao(ctx context.Context, caller authz.Caller, yc YeuCauTaiQuay
 			var sessionID int64
 			var sessionStatus string
 			if yc.ngoaiBan == nil {
-				if _, err := ban.Doc(ctx, tx, tableID); err != nil {
-					return err
-				}
-				sessionID, sessionStatus, err = repo.khoaPhien(ctx, tableID)
-				if errors.Is(err, pgx.ErrNoRows) {
-					b, err := ban.Doc(ctx, tx, tableID)
-					if err != nil {
-						return err
-					}
-					if b.State == "needs_cleaning" {
-						return apierr.Error{Code: apierr.CodeDiningTableNeedsCleaning}
-					}
-					// Không dùng kết quả kiểm phiên để chặn. Khoá duy nhất quyết tranh chấp tạo đầu.
-					if sessionID, err = repo.themPhien(ctx); err != nil {
-						return err
-					}
-					if err := repo.themBan(ctx, sessionID, tableID); err != nil {
-						return err
-					}
-					sessionStatus = "open"
-				} else if err != nil {
+				if sessionID, sessionStatus, err = phienCuaBan(ctx, tx, tableID); err != nil {
 					return err
 				}
 			}
@@ -591,7 +598,7 @@ func (s *Service) DanhDauGapDon(ctx context.Context, nguoi, id int64, reason str
 		if status != "confirmed" && status != "in_progress" {
 			return apierr.Error{Code: apierr.CodeOrderTransitionNotAllowed}
 		}
-		markedAt, err = r.danhDauGapThemDau(ctx, id, reason)
+		markedAt, err = r.danhDauGapThemDau(ctx, id, reason, pgtype.Timestamptz{})
 		if err == nil {
 			out.UrgentSince = &markedAt
 		}

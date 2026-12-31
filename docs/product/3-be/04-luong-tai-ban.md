@@ -146,6 +146,10 @@ không chặn đóng khi phần tiền và tên người nợ hợp lệ.
 không sửa dòng đơn. Mọi phép tiền ở trên đọc view `order_line_remaining`, nên suất đã bớt không vào hoá đơn. Bớt được tới lúc phiên đóng, kể cả khi đang chờ thanh
 toán; bớt sau khi quầy đọc số phải trả thì lần đóng bị `payment_parts_mismatch` và quầy đọc lại số mới. `PUT /order-lines/{order_line_id}/takeaway` đổi dấu của dòng còn suất chưa ra, tiền không đổi.
 
+**Đơn đặt trước chuyển vào bàn** (VDB-13, 2026-12-31, Claude, ADR-192): `POST /orders/{sales_order_id}/seating` tạo một lượt `staff_pos` ở phiên của bàn, cùng luật bàn với
+đặt hộ: bàn trống thì mở phiên, bàn chờ thanh toán thì quay lại phục vụ, bàn chờ dọn thì từ chối. Dòng đơn chép nguyên ảnh chụp và mốc khoá giá, không gọi hàm giá, nên hoá đơn bàn ra đúng số
+khách thấy lúc đặt. Đơn cũ sang `cancelled` ngoài phiên. Khách còn tiền trả trước thì bị từ chối cho tới khi quầy trả lại hết. Phần bếp: [sản xuất theo mẻ](07-san-xuat-theo-me.md) §3.
+
 **Bàn bỏ quên, khách đã trả** (VDB-10, 2026-12-29, Claude, ADR-188 điểm 6): cùng cửa, thêm `paid_earlier`. Sau khi khoá phiên và đơn, cửa lấy ngày của lượt
 đã duyệt sớm nhất làm ngày mở bàn, cất vào `bill.paid_earlier_date`; màn không gửi ngày. Có một lượt chưa huỷ nào của ngày đang đóng thì trả
 `table_session_not_from_earlier_day`, vì tiền của lượt ấy nằm trong két hôm nay và ghi chú sẽ giải thích sai số lệch.

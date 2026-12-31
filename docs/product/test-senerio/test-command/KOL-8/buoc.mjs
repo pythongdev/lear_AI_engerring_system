@@ -1,30 +1,43 @@
 // Các bước ở bảng KOL-8 của ../../02-khach-online.md, đúng số thứ tự. Chạy bằng ./chay.sh cạnh file này.
-import { datDon, moDatMon, sauPhut } from "../chung/khach.mjs";
-import { buoc, chuanBi, dung, kichBan, thay } from "../chung/kich-ban.mjs";
-import { daGoi, donLam, duyetDon, huyDon, moGoiHo, moQuay, nut, nutViec, vungBan, vungViec } from "../chung/quay.mjs";
+import { datDon, moDatMon, sauPhut, than } from "../chung/khach.mjs";
+import { buoc, chuanBi, di, dung, kichBan, mat, thay } from "../chung/kich-ban.mjs";
+import { canGoi, donLam, duyetDon, moQuay, nut, nutViec, the, vungViec } from "../chung/quay.mjs";
 
 await kichBan("KOL-8", "Đặt trên web rồi tới quán ngồi ăn", async () => {
   const quay = await chuanBi("quầy đứng ca, mở trang Vận hành", moQuay);
-  let don;
+  const hop = quay.getByRole("dialog", { name: /: tới ăn tại quán$/ });
+  let khach, don;
 
-  await buoc("Khách đặt 2 Bánh trứng chín và một bát canh, Đến lấy, 15 phút nữa; quầy bấm Duyệt", "đơn 18.000đ ở nhóm 1 đơn đang làm", async () => {
-    don = await datDon(await moDatMon(), { "Bánh trứng chín": 2 }, { "Ít rau": 1 }, { nhan: "Đến lấy", gio: sauPhut(15) }, "18.000đ");
+  await buoc("Khách đặt 2 Bánh trứng chín và một bát canh, Đến lấy, 15 phút nữa; quầy bấm Duyệt", "đơn 18.000đ ở nhóm 1 đơn đang làm; trang Đơn của khách hỏi Muốn ngồi ăn tại quán?", async () => {
+    khach = await moDatMon();
+    don = await datDon(khach, { "Bánh trứng chín": 2 }, { "Ít rau": 1 }, { nhan: "Đến lấy", gio: sauPhut(15) }, "18.000đ");
     await duyetDon(quay, don);
     await thay(vungViec(quay), "1 đơn đang làm", "khối Việc tiếp theo");
     await thay(donLam(quay, don), "18.000đ", `đơn ${don}`);
+    await di(khach, "/khach/don");
+    await thay(than(khach), "Muốn ngồi ăn tại quán?", "trang Đơn của khách");
   });
-  await buoc("Quầy tìm nút đưa đơn này vào bàn", "không có; chỉ có Gấp, Huỷ đơn và nút trao tiền đang khoá", async () => {
-    const chu = (await donLam(quay, don).getByRole("button").allInnerTexts()).map((s) => s.trim());
-    dung([...chu].sort().join() === ["Gấp", "Huỷ đơn", "Trao và thu tiền"].sort().join(), "Gấp · Huỷ đơn · Trao và thu tiền", chu.join(" · "));
-    dung(await nutViec(quay, don, "Trao và thu tiền").isDisabled(), "nút Trao và thu tiền bị khoá", "nút bấm được");
+  await buoc("Quầy bấm Tới ăn tại quán ở đơn ấy", "ngăn ghi đủ món và 18.000đ, chưa chọn bàn thì chưa chuyển được", async () => {
+    await nut(donLam(quay, don), `Tới ăn tại quán, đơn ${don}`).click();
+    await thay(hop, "2 Bánh trứng chín", "ngăn tới ăn tại quán");
+    await thay(hop, "18.000đ", "ngăn tới ăn tại quán");
+    dung(await nut(hop, "Chuyển vào bàn").isDisabled(), "nút Chuyển vào bàn còn khoá", "nút bấm được");
   });
-  await buoc("Quầy bấm Huỷ đơn, rồi Huỷ đơn này", "Bếp chưa làm món nào của đơn này.; đơn sang nhóm cần gọi lại", () => huyDon(quay, don, "Bếp chưa làm món nào của đơn này."));
-  await buoc("Quầy bấm Gọi hộ khách mới, ô 14, Thêm Bánh trứng chín số lượng 2, Thêm Canh bánh cuốn, Gọi món", "Đã gọi hộ Bàn 14, tổng 18.000đ. Bếp thấy ngay.", async () => {
-    const hop = await moGoiHo(quay, 14, ["Bánh trứng chín", "Canh bánh cuốn"]);
-    await hop.getByRole("region", { name: "Dòng 1", exact: true }).getByLabel("Số lượng").fill("2");
-    await nut(hop, "Gọi món (2 dòng)").click();
+  await buoc("Quầy chọn ô 14, bấm Chuyển vào bàn", "báo món đã vào Bàn 14, 18.000đ; đơn rời nhóm đang làm, không sang nhóm cần gọi lại", async () => {
+    await nut(hop, "Bàn 14").click();
+    await nut(hop, "Chuyển vào bàn").click();
     await hop.waitFor({ state: "detached" });
-    await thay(vungBan(quay), "Đã gọi hộ Bàn 14, tổng 18.000đ. Bếp thấy ngay.", "khối Từng bàn");
+    await thay(vungViec(quay), `Món của đơn ${don} đã vào Bàn 14, 18.000đ. Khách trả tiền ở bàn.`, "khối Việc tiếp theo");
+    await mat(nutViec(quay, don, "Huỷ"), `đơn ${don} ở nhóm đang làm`);
+    await mat(canGoi(quay, don), `đơn ${don} ở nhóm Cần gọi lại`);
   });
-  await buoc("Quầy bấm Đã gọi cho đơn cũ ở nhóm 1 đơn cần gọi lại", "đơn cũ rời danh sách", () => daGoi(quay, don));
+  await buoc("Quầy xem thẻ Bàn 14", "đủ 2 bánh trứng chín, cả đơn 18.000đ", async () => {
+    await thay(the(quay, 14), /2 bánh trứng chín/i, "thẻ Bàn 14");
+    await thay(the(quay, 14), "18.000đ", "thẻ Bàn 14");
+  });
+  await buoc("Khách mở lại trang Đơn", "Món của bạn đã chuyển vào Bàn 14, không phải câu quán huỷ đơn", async () => {
+    await di(khach, "/khach/don");
+    await thay(than(khach), "Món của bạn đã chuyển vào Bàn 14", "trang Đơn của khách");
+    await mat(than(khach).getByText("Đơn đã huỷ"), "câu Đơn đã huỷ");
+  });
 });

@@ -11,6 +11,7 @@ import { call, type ApiFailure } from "@/lib/api/client";
 import { useApi } from "@/lib/api/provider";
 import { loiVanHanh, useBangSanXuat } from "./du-lieu-van-hanh";
 import { buocCuaDon, loiTraoDon, NganHuyDon, NganTraoDon, phanDaLam, type BuocDon, type DonLam } from "./trao-don";
+import { NganVaoBan } from "./vao-ban";
 
 // T-449 (ADR-158 điểm 2 · 4 · 5; chỗ đặt: chủ repo 2026-12-25): nhóm *Đơn đang làm* của Việc tiếp theo, ngay sau nhóm Duyệt.
 // Bày `active_orders` của GET /counter/queue đúng thứ tự backend trả (khoá xếp chung đã đưa đơn gấp lên đầu), FE không tự xếp.
@@ -74,8 +75,8 @@ function NganDoiGio({ don, dangGhi, loi, luu, dong }: { don: DonLam; dangGhi: bo
   </NganDay>;
 }
 
-export function NhomDonDangLam({ don, readAt, duocGhi, laChu, bao, anHien, mo, vung }: {
-  don: DonLam[]; readAt: string; duocGhi: boolean; laChu: boolean; bao: (cau: string) => void; anHien: ReactNode; mo: boolean; vung: string;
+export function NhomDonDangLam({ don, boQuen, readAt, duocGhi, laChu, bao, anHien, mo, vung }: {
+  don: DonLam[]; /** Bàn mở từ hôm trước chưa đóng; null là chưa đọc được bảng bàn. */ boQuen: ReadonlySet<number> | null; readAt: string; duocGhi: boolean; laChu: boolean; bao: (cau: string) => void; anHien: ReactNode; mo: boolean; vung: string;
 }) {
   const api = useApi();
   const { gui, dangGhi } = useGhiDon();
@@ -84,6 +85,8 @@ export function NhomDonDangLam({ don, readAt, duocGhi, laChu, bao, anHien, mo, v
   // Ngăn thu và ngăn huỷ giữ mã đơn, nên số tiền và món đã làm luôn theo lần đọc mới nhất; đơn rời nhóm thì ngăn tự đóng.
   const [thu, setThu] = useState<number | null>(null);
   const [huy, setHuy] = useState<number | null>(null);
+  // Ngăn vào bàn giữ cả đơn: chưa rõ kết quả mà đơn đã rời nhóm thì vẫn phải gửi lại được đúng lần cũ (VDB-13).
+  const [vao, setVao] = useState<DonLam | null>(null);
   const [loi, setLoi] = useState("");
   const nGap = don.filter((d) => d.urgent_since).length;
   const duong = (id: number) => ({ params: { path: { sales_order_id: id } } });
@@ -149,6 +152,7 @@ export function NhomDonDangLam({ don, readAt, duocGhi, laChu, bao, anHien, mo, v
           {duocGhi && d.status !== "delivering" && <div className="vh-hd le">
             {nutGap(d)}
             {gac && <Button variant="outline" disabled={dangGhi} aria-label={`Đổi giờ hẹn đơn ${d.sales_order_id}`} onClick={() => { setLoi(""); setDoi(d); }}>Đổi giờ hẹn</Button>}
+            <Button variant="outline" disabled={dangGhi} aria-label={`Tới ăn tại quán, đơn ${d.sales_order_id}`} onClick={() => { bao(""); setVao(d); }}>Tới ăn tại quán</Button>
             <Button variant="outline" disabled={dangGhi} aria-label={`Huỷ đơn ${d.sales_order_id}`} onClick={() => { setLoi(""); setHuy(d.sales_order_id); }}>Huỷ đơn</Button>
           </div>}
         </li>;
@@ -156,6 +160,7 @@ export function NhomDonDangLam({ don, readAt, duocGhi, laChu, bao, anHien, mo, v
     </ul>
     {donThu && <NganTraoDon key={donThu.sales_order_id} don={donThu} laChu={laChu} dong={() => setThu(null)} xong={(cau) => { setThu(null); bao(cau); void qc.invalidateQueries(); }} />}
     {donHuy && <NganHuyDon don={donHuy} dangGhi={dangGhi} loi={loi} dong={() => setHuy(null)} huy={() => huyDon(donHuy.sales_order_id)} />}
+    {vao && <NganVaoBan key={vao.sales_order_id} don={don.find((d) => d.sales_order_id === vao.sales_order_id) ?? vao} boQuen={boQuen} dong={() => { setVao(null); void qc.invalidateQueries(); }} xong={(cau) => { setVao(null); bao(cau); void qc.invalidateQueries(); }} />}
     {doi && <NganDoiGio don={doi} dangGhi={dangGhi} loi={loi} luu={(gio) => luuGio(doi.sales_order_id, gio)} dong={() => setDoi(null)} />}
   </li>;
 }

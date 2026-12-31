@@ -169,6 +169,13 @@ BEGIN
  INSERT INTO sales_order(channel_code,status,handover_code,customer_phone,customer_name,customer_needed_at,submission_code,created_at) VALUES('pickup','pending_confirmation','shop_pickup','0912345678','x','1994-03-15T08:00+07',gen_random_uuid()::text,'1994-03-15T07:00+07') RETURNING id INTO o;
  UPDATE sales_order SET status = 'cancelled' WHERE id = o;
  UPDATE record_revision SET revised_at = '1994-03-15T07:05+07' WHERE target_table_code = 'sales_order' AND target_row = o;
+ -- Đơn tới lấy đã nhận, quầy chuyển vào bàn 8.000 (VDB-13): đơn cũ huỷ mà không phải khách mất; lượt mới mang vết ra món lúc chuyển, không phải lần đợi 0 phút.
+ INSERT INTO sales_order(channel_code,status,handover_code,customer_phone,customer_needed_at,submission_code,created_at) VALUES('pickup','confirmed','shop_pickup','0912345679','1994-03-14T08:00+07',gen_random_uuid()::text,'1994-03-14T07:00+07') RETURNING id INTO o;
+ INSERT INTO sales_order(channel_code,status,table_session_id,dining_table_id,submission_code,created_at) SELECT 'staff_pos','completed',s,dining_table_id,gen_random_uuid()::text,'1994-03-14T08:05+07' FROM table_session_member WHERE table_session_id = s RETURNING id INTO r;
+ PERFORM pg_temp.t_viec(r,'1994-03-14T08:05+07','0 min');
+ INSERT INTO sales_order_seating(from_sales_order_id,to_sales_order_id) VALUES(o,r);
+ UPDATE sales_order SET status = 'cancelled' WHERE id = o;
+ UPDATE record_revision SET revised_at = '1994-03-14T08:21+07' WHERE target_table_code = 'sales_order' AND target_row = o;
  INSERT INTO daily_minimum(sale_date,minimum_banh,minimum_workers,created_at) VALUES('1994-03-14',100,3,'1994-03-13T20:00+07'),('1994-03-15',100,3,'1994-03-15T00:00+07');
  -- Khai hai lần: lần sau thắng.
  INSERT INTO workers_present_declaration(sale_date,worker_count,created_at) VALUES('1994-03-14',2,'1994-03-14T06:00+07'),('1994-03-14',3,'1994-03-14T07:00+07'),('1994-03-15',2,'1994-03-15T06:00+07');

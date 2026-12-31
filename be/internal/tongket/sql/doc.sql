@@ -63,7 +63,10 @@ WITH bills AS (
 ), counter_orders AS (
  SELECT d.person_id, count(*) AS quantity FROM sales_order o
  JOIN counter_duty d ON o.created_at >= d.started_at AND (d.ended_at IS NULL OR o.created_at < d.ended_at)
- WHERE o.created_at >= $1::text::date AND o.created_at < ($2::text::date + 1) GROUP BY d.person_id
+ WHERE o.created_at >= $1::text::date AND o.created_at < ($2::text::date + 1)
+ -- Đơn chuyển vào bàn đã đếm một lần lúc khách đặt; lượt mới không phải đơn thứ hai (ADR-192 điểm 8).
+ AND NOT EXISTS (SELECT 1 FROM sales_order_seating s WHERE s.to_sales_order_id = o.id)
+ GROUP BY d.person_id
 ), deliveries AS (
  SELECT b.person_id, count(*) AS quantity FROM bills b JOIN sales_order o ON o.id = b.sales_order_id
  WHERE o.is_door_delivery IS TRUE GROUP BY b.person_id
@@ -71,6 +74,8 @@ WITH bills AS (
  SELECT person_id, count(*) AS quantity FROM record_revision
  WHERE target_table_code = 'sales_order' AND after_image->>'status' = 'cancelled'
  AND before_image->>'status' <> 'cancelled' AND revised_at >= $1::text::date AND revised_at < ($2::text::date + 1)
+ -- Đơn chuyển vào bàn ăn tiếp ở quán, không phải khách mất (ADR-192 điểm 8).
+ AND NOT EXISTS (SELECT 1 FROM sales_order_seating s WHERE s.from_sales_order_id = target_row)
  GROUP BY person_id
 ), refunds AS (
  SELECT person_id, count(*) AS quantity FROM period_refunds GROUP BY person_id

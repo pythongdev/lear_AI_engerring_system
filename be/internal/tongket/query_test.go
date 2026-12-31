@@ -144,6 +144,45 @@ func TestQC14_StaffBayTruongKhoangTrucVaNguoiBam(t *testing.T) {
 	}
 }
 
+// VDB-13 (ADR-192 điểm 8): đơn quầy chuyển vào bàn không tính vào số đơn huỷ của người bấm, và là một đơn chứ không phải hai; huỷ thường vẫn tính.
+func TestQC14_StaffHuyKhongDemDonVaoBan(t *testing.T) {
+	tx := fixtureTx(t)
+	runFixture(t, tx, revenueFixture)
+	runFixture(t, tx, `
+DO $$
+DECLARE p bigint; o bigint; moi bigint; s bigint; b bigint; vao boolean;
+BEGIN
+ INSERT INTO person(display_name) VALUES ('test-vdb13-vao-ban') RETURNING id INTO p;
+ UPDATE counter_duty SET ended_at=greatest(now(),started_at+interval '1 second') WHERE ended_at IS NULL;
+ INSERT INTO counter_duty(person_id,started_at,ended_at) VALUES (p,'2186-06-05T07:00+07','2186-06-05T10:00+07');
+ INSERT INTO dining_table(label) VALUES ('test-vdb13 bàn') RETURNING id INTO b;
+ INSERT INTO table_session(status) VALUES ('serving') RETURNING id INTO s;
+ INSERT INTO table_session_member(table_session_id,dining_table_id) VALUES (s,b);
+ INSERT INTO sales_order(channel_code,status,table_session_id,dining_table_id,submission_code,created_at)
+ VALUES ('staff_pos','confirmed',s,b,gen_random_uuid()::text,'2186-06-05 09:00') RETURNING id INTO moi;
+ FOREACH vao IN ARRAY ARRAY[true, false] LOOP
+  o := pg_temp.t_order('2186-06-05','pickup','cancelled');
+  IF vao THEN INSERT INTO sales_order_seating(from_sales_order_id,to_sales_order_id,person_id) VALUES (o,moi,p); END IF;
+  INSERT INTO record_revision(target_table_code,target_row,before_image,after_image,reason,person_id,revised_at)
+  VALUES ('sales_order',o,jsonb_build_object('id',o,'status','in_progress'),jsonb_build_object('id',o,'status','cancelled'),'test-vdb13',p,'2186-06-05 09:00');
+ END LOOP;
+END $$;
+SET CONSTRAINTS ALL IMMEDIATE;`)
+	var huy, dungQuay int64
+	for _, staff := range readSummary(t, tx, "2186-06-05").Staff {
+		if staff.DisplayName == "test-vdb13-vao-ban" {
+			huy += staff.Cancellations
+			dungQuay += staff.CounterOrders
+		}
+	}
+	if huy != 1 {
+		t.Fatalf("một đơn vào bàn, một đơn huỷ thường mà đếm %d lần huỷ", huy)
+	}
+	if dungQuay != 2 {
+		t.Fatalf("hai đơn khách đặt, một đơn chuyển vào bàn, mà đếm %d đơn lúc đứng quầy", dungQuay)
+	}
+}
+
 func TestQC14_StaffHuyDonRanhNgayVet(t *testing.T) {
 	tx := fixtureTx(t)
 	runFixture(t, tx, revenueFixture)

@@ -49,3 +49,21 @@ WHERE l.priced_at > l.created_at
 SELECT l.id AS dong, l.item_name AS mon, l.priced_at AS moc_khoa, m.discontinued_at AS luc_ngung
 FROM order_line l JOIN menu_item m ON m.id = l.menu_item_id
 WHERE m.discontinued_at IS NOT NULL AND m.discontinued_at <= l.priced_at
+
+-- @@ I-009/5 — lượt chuyển vào bàn mà món, số suất, giá, mốc khoá giá, thành phần hay lựa chọn khác lúc khách đặt
+-- ADR-192 điểm 4: khách trả đúng số đã thấy lúc đặt. Dòng khớp theo thứ tự ghi; suất bớt sau khi vào bàn nằm ở order_line_cut, không đổi dòng.
+WITH d AS (
+  SELECT l.sales_order_id AS don, row_number() OVER (PARTITION BY l.sales_order_id ORDER BY l.id) AS so,
+         jsonb_build_array(l.menu_item_id, l.menu_combo_id, l.item_name, l.quantity, l.unit_price_vnd, l.priced_at,
+           (SELECT count(*) FROM order_line p WHERE p.sales_order_id = l.sales_order_id AND p.id <= l.parent_order_line_id),
+           (SELECT jsonb_agg(jsonb_build_array(c.position, c.menu_component_id, c.component_name, c.quantity, c.takes_filling, c.base_price_vnd) ORDER BY c.position)
+              FROM order_line_component c WHERE c.order_line_id = l.id),
+           (SELECT jsonb_agg(jsonb_build_array(o.menu_option_id, o.option_group_name, o.option_name, o.surcharge_vnd) ORDER BY o.menu_option_id)
+              FROM order_line_option o WHERE o.order_line_id = l.id)) AS anh
+  FROM order_line l
+  WHERE l.sales_order_id IN (SELECT from_sales_order_id FROM sales_order_seating UNION ALL SELECT to_sales_order_id FROM sales_order_seating))
+SELECT s.from_sales_order_id AS don_cu, s.to_sales_order_id AS luot_moi, coalesce(a.so, b.so) AS dong_thu, a.anh AS luc_dat, b.anh AS o_ban
+FROM sales_order_seating s
+CROSS JOIN LATERAL generate_series(1, (SELECT count(*) FROM d WHERE d.don IN (s.from_sales_order_id, s.to_sales_order_id))) AS g(so)
+LEFT JOIN d a ON a.don = s.from_sales_order_id AND a.so = g.so LEFT JOIN d b ON b.don = s.to_sales_order_id AND b.so = g.so
+WHERE a.anh IS DISTINCT FROM b.anh

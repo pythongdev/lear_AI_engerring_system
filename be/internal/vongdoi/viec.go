@@ -18,6 +18,11 @@ func CapViec() [][2]string {
 // CapNhaBot là cặp §5.4 chỉ đi được khi có vết chuyển cho bàn khác (NhaNguonChuyen); CapViec không có nó nên cửa thường bị từ chối.
 var CapNhaBot = [2]string{"discarded", "cancelled"}
 
+// CapVaoBan là các cặp §5.4 chỉ đi được khi thứ đã làm vừa theo khách sang lượt ở bàn (NhaViecVaoBan); cửa thường bị từ chối.
+func CapVaoBan() [][2]string {
+	return [][2]string{{"made", "cancelled"}, {"served", "cancelled"}}
+}
+
 func KiemChuyenViec(tu, den string) error {
 	if !coCap(CapViec(), tu, den) {
 		return apierr.Error{Code: apierr.CodeStationJobTransitionNotAllowed}
@@ -42,6 +47,26 @@ func LuiViecCuaMe(ctx context.Context, tx pgx.Tx, id int64) error {
 // nhả nó thì về cancelled, vì không ai còn chờ nó để làm lại (ADR-191 điểm 4).
 func NhaNguonChuyen(ctx context.Context, tx pgx.Tx, id, transferID int64) error {
 	return doiViec(ctx, tx, id, "pending", transferID, false)
+}
+
+// NhaViecVaoBan nhả việc của đơn đặt trước sau khi thứ đã làm, kể cả đã đem ra, sang việc tương ứng của lượt ở bàn (ADR-192 điểm 5).
+// Chỉ mở khi có cả vết chuyển còn hiệu lực lẫn dòng nối hai đơn. Về cancelled: không ai còn chờ nó.
+func NhaViecVaoBan(ctx context.Context, tx pgx.Tx, id, transferID int64) error {
+	repo := newRepository(tx)
+	tu, _, err := repo.khoaViec(ctx, id)
+	if err != nil {
+		return err
+	}
+	co, err := repo.coVetVaoBan(ctx, transferID, id)
+	if err != nil {
+		return err
+	}
+	if !co || !coCap(CapVaoBan(), tu, "cancelled") {
+		return apierr.Error{Code: apierr.CodeStationJobTransitionNotAllowed}
+	}
+	return CoVet(ctx, tx, CuaChuyenViec.Code+": vào bàn, "+tu+" → cancelled", func() error {
+		return repo.chuyenViec(ctx, id, "cancelled")
+	})
 }
 
 func doiViec(ctx context.Context, tx pgx.Tx, id int64, den string, transferID int64, luiMe bool) error {

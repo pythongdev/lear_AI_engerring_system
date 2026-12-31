@@ -39,7 +39,7 @@ function DongDon({ d, chonDuoc, dangChon, chon }: { d: Don; chonDuoc: boolean; d
       <span className="truncate text-muted-foreground">{tenKenh(d.channel_code)} · {ngayGio(d.created_at)}</span>
       <span className="truncate text-muted-foreground">{tomTatMon(d)}</span>
     </span>
-    <span className="grid shrink-0 justify-items-end gap-1"><strong className="tabular-nums">{tien(d.total_vnd)}</strong><NhanTrangThai st={d.status} /></span>
+    <span className="grid shrink-0 justify-items-end gap-1"><strong className="tabular-nums">{tien(d.total_vnd)}</strong><NhanTrangThai st={d.status} ban={d.seated_table_label} /></span>
   </button></li>;
 }
 

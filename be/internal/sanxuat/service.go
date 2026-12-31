@@ -120,6 +120,64 @@ func NoDon(ctx context.Context, tx pgx.Tx, id int64) error {
 	return repo.noNuocCham(ctx, id)
 }
 
+// KhoaMeCuaDon khoá các mẻ đang giữ thứ đã làm của đơn, trước phiên và đơn; MeCuaDon đọc lại tập ấy sau khi đã khoá đơn.
+func KhoaMeCuaDon(ctx context.Context, tx pgx.Tx, don int64) ([]int64, error) {
+	return newRepository(tx).khoaMeCuaDon(ctx, don)
+}
+
+func MeCuaDon(ctx context.Context, tx pgx.Tx, don int64) ([]int64, error) {
+	return newRepository(tx).meCuaDon(ctx, don)
+}
+
+// NoDonTheo thay NoDon khi đơn moi chép từ đơn cu đang làm (VDB-13, ADR-192 điểm 5): moi nhận đúng tập việc của cu, thứ đã làm hay đã ra sang
+// việc tương ứng bằng vết chuyển, mọi việc của cu về cancelled. Cửa gọi đã khoá mẻ, phiên, đơn và đã ghi dòng nối hai đơn. Trả true khi không còn gì phải ra.
+func NoDonTheo(ctx context.Context, tx pgx.Tx, cu, moi int64) (bool, error) {
+	if err := vongdoi.ChuyenDon(ctx, tx, moi, "in_progress"); err != nil {
+		return false, err
+	}
+	repo := newRepository(tx)
+	if err := repo.chepViec(ctx, cu, moi); err != nil {
+		return false, err
+	}
+	caps, err := repo.capViec(ctx, cu, moi)
+	if err != nil {
+		return false, err
+	}
+	for _, cap := range caps {
+		if cap.Status == "pending" {
+			if err := vongdoi.ChuyenViec(ctx, tx, cap.Tu, "cancelled"); err != nil {
+				return false, err
+			}
+			continue
+		}
+		vat, err := repo.khoaPhanSong(ctx, cap.Tu)
+		if err != nil {
+			return false, err
+		}
+		lan, err := repo.themChuyen(ctx, vat, cap.Tu, cap.Den)
+		if err != nil {
+			return false, err
+		}
+		if err := vongdoi.CoVet(ctx, tx, Chuyen.Code+": vào bàn", func() error {
+			return repo.doiChu(ctx, vat, cap.Den)
+		}); err != nil {
+			return false, err
+		}
+		if err := vongdoi.NhaViecVaoBan(ctx, tx, cap.Tu, lan); err != nil {
+			return false, err
+		}
+		if err := vongdoi.ChuyenViec(ctx, tx, cap.Den, "made"); err != nil {
+			return false, err
+		}
+		if cap.Status == "served" {
+			if err := vongdoi.ChuyenViec(ctx, tx, cap.Den, "served"); err != nil {
+				return false, err
+			}
+		}
+	}
+	return repo.daRaHet(ctx, moi)
+}
+
 // DocGom đọc bảng nhu cầu (nguon nil, lọc theo trạm nếu có) hoặc ứng viên chuyển của nguon.
 func (s *Service) DocGom(ctx context.Context, tram string, nguon *int64) (json.RawMessage, error) {
 	var out json.RawMessage

@@ -53,8 +53,9 @@ func (r repository) danhDauGapDocDau(ctx context.Context, id int64) (time.Time, 
 	return row.MarkedAt.Time, err
 }
 
-func (r repository) danhDauGapThemDau(ctx context.Context, id int64, reason string) (time.Time, error) {
-	markedAt, err := r.q.DanhDauGapThemDau(ctx, sqlcgen.DanhDauGapThemDauParams{SalesOrderID: id, ReasonCode: reason})
+// danhDauGapThemDau: mốc rỗng là bấm lúc này.
+func (r repository) danhDauGapThemDau(ctx context.Context, id int64, reason string, at pgtype.Timestamptz) (time.Time, error) {
+	markedAt, err := r.q.DanhDauGapThemDau(ctx, sqlcgen.DanhDauGapThemDauParams{SalesOrderID: id, ReasonCode: reason, Column3: at})
 	return markedAt.Time, err
 }
 
@@ -401,4 +402,8 @@ func (r repository) botMonThem(ctx context.Context, g dongGocBot, yc YeuCauBot) 
 
 func (r repository) doiMangVe(ctx context.Context, dong int64, mang bool) error {
 	return r.q.MangVeDoi(ctx, sqlcgen.MangVeDoiParams{ID: dong, IsTakeaway: mang})
+}
+
+func (r repository) vaoBanThem(ctx context.Context, tu, den int64) error {
+	return r.q.VaoBanThem(ctx, sqlcgen.VaoBanThemParams{FromSalesOrderID: tu, ToSalesOrderID: den})
 }

@@ -99,6 +99,10 @@ tiền chưa** (§6.3, chủ quán chốt 2026-08-30): đơn **chưa** trả —
 hết, không có tiền nào phải trả lại; đơn khách **đã chọn trả trước** thì huỷ **có** sinh việc hoàn
 tiền, xử theo §6.4 (quầy quyết từng ca, ghi vết).
 
+**Từ 2026-12-30 (`VDB-13`) quầy bấm một nút, khách không phải gọi lại:** máy huỷ đơn đặt trước và chép đúng các món ấy thành một lượt gọi mới ở bàn, cho cả ba kênh không gắn bàn. Luật trên không đổi: đơn cũ vẫn
+bị huỷ, không nối vào phiên. **Món chuyển vào bàn tính theo giá lúc khách đặt**, kể cả khi quán đã đổi giá; món gọi thêm sau đó theo giá mới (chủ repo chọn trong câu hỏi có sẵn phương án 2026-12-30: *"Giá lúc đặt"*;
+chưa có xác nhận lời đến từ chủ quán). Khách đã trả trước thì quầy trả lại tiền rồi mới chuyển, vì ăn tại bàn không có trả trước (§6.3). Cơ chế: **ADR-192**.
+
 **Định danh khách:** hai kênh gắn bàn là **ẩn danh theo bàn** — quán chỉ cần biết "bàn 5", không
 cần biết tên ai. Ba kênh còn lại phải có thông tin để gọi lại được — danh sách trường tối thiểu ở
 §6.5.
@@ -1043,6 +1047,9 @@ phiên nào bắc qua 00:00 — `docs/product/1-system-design/02-thoi-gian-ngay-
    Lúc quán đang tạm dừng, web hiện *"Quán đang tạm dừng nhận đơn. Bạn vui lòng quay lại sau ít phút
    hoặc gọi hotline 0382688666 để đặt."* (2026-10-21, chủ repo chọn trong hội thoại, `P4-10`. *Lời
    chọn:* câu là chữ Claude viết sẵn trong phương án *"Câu trung tính + hotline"*; số hotline lấy ở §1.)
+   **Đơn đã đặt trước đó thì vẫn chuyển được vào bàn** (§2, `VDB-13`), cả lúc đang tạm dừng lẫn sau giờ bán: quán nhận đơn ấy rồi,
+   khách chỉ đổi chỗ ăn. Gọi thêm món mới thì vẫn bị chặn (chủ repo chọn trong câu hỏi có sẵn phương án 2027-01-01: *"Cho phép"*;
+   chưa có xác nhận lời đến từ chủ quán).
 9. **Một khoản tiền gắn với đúng MỘT đơn vị tính tiền** — hoặc một phiên bàn, hoặc một đơn lẻ,
    không bao giờ cả hai. ⇒ **báo cáo doanh thu phải cộng từ CẢ HAI nguồn**; bỏ sót một nguồn là
    báo cáo thiếu tiền.

@@ -739,6 +739,83 @@ BEGIN
   PERFORM set_config('shop.revision_reason', coalesce(old_reason, ''), true);
 END $$;
 
+-- VDB-13 (ADR-192): khách đặt trước tới ngồi ăn. bc_dat_truoc dựng một đơn tới lấy đang làm: một cái đã ra, một cái đã làm, còn lại đang chờ;
+-- bc_vao_ban ĐỨNG THAY cửa don/vao_ban: chép món và việc sang một đơn quầy ở phiên, thứ đã làm theo sang bằng vết chuyển, đơn cũ huỷ.
+CREATE FUNCTION pg_temp.bc_dat_truoc(p_so_dt text) RETURNS bigint LANGUAGE plpgsql AS $f$
+DECLARE o bigint; v bigint[];
+BEGIN
+  INSERT INTO sales_order (channel_code, status, handover_code, customer_phone, customer_needed_at, submission_code, created_at)
+  VALUES ('pickup', 'new', 'shop_pickup', p_so_dt, pg_temp.bc_luc('10:40'), gen_random_uuid()::text, pg_temp.bc_luc('10:20')) RETURNING id INTO o;
+  PERFORM pg_temp.bc_mon(o, 'Đầy đủ trứng chín', 2, ARRAY['Thịt', 'Thường']);
+  PERFORM pg_temp.bc_mon(o, 'Mẫu combo đang bán', 1, ARRAY['Chay']);
+  UPDATE sales_order SET status = 'pending_confirmation' WHERE id = o;
+  UPDATE sales_order SET status = 'confirmed' WHERE id = o;
+  PERFORM pg_temp.bc_no(o);
+  v := ARRAY(SELECT id FROM station_job WHERE sales_order_id = o ORDER BY id LIMIT 2);
+  PERFORM pg_temp.bc_me(v);
+  UPDATE station_job SET status = 'served' WHERE id = v[1];
+  RETURN o;
+END $f$;
+
+CREATE FUNCTION pg_temp.bc_vao_ban(p_cu bigint, p_phien bigint, p_ban bigint, p_luc timestamptz) RETURNS bigint LANGUAGE plpgsql AS $f$
+DECLARE o bigint; l record; cu bigint[] := '{}'; moi bigint[] := '{}'; d bigint; j record; t bigint; x bigint;
+BEGIN
+  o := pg_temp.bc_don('staff_pos', p_phien, p_ban, p_luc);
+  FOR l IN SELECT * FROM order_line WHERE sales_order_id = p_cu ORDER BY id LOOP
+    INSERT INTO order_line (sales_order_id, quantity, menu_item_id, menu_combo_id, item_name, unit_price_vnd, component_count, parent_order_line_id, priced_at, created_at)
+    VALUES (o, l.quantity, l.menu_item_id, l.menu_combo_id, l.item_name, l.unit_price_vnd, l.component_count, moi[array_position(cu, l.parent_order_line_id)], l.priced_at, p_luc)
+    RETURNING id INTO d;
+    cu := cu || l.id; moi := moi || d;
+    INSERT INTO order_line_component (order_line_id, position, line_component_count, menu_component_id, component_name, quantity, takes_filling, base_price_vnd)
+    SELECT d, position, line_component_count, menu_component_id, component_name, quantity, takes_filling, base_price_vnd FROM order_line_component WHERE order_line_id = l.id;
+    INSERT INTO order_line_option (order_line_id, menu_option_id, option_group_name, option_name, surcharge_vnd)
+    SELECT d, menu_option_id, option_group_name, option_name, surcharge_vnd FROM order_line_option WHERE order_line_id = l.id;
+  END LOOP;
+  UPDATE sales_order SET status = 'confirmed' WHERE id = o;
+  INSERT INTO sales_order_seating (from_sales_order_id, to_sales_order_id) VALUES (p_cu, o);
+  UPDATE table_session SET status = 'serving' WHERE id = p_phien AND status <> 'serving';
+  UPDATE sales_order SET status = 'in_progress' WHERE id = o;
+  FOR j IN SELECT s.*, c.position AS vi_tri FROM station_job s LEFT JOIN order_line_component c ON c.id = s.order_line_component_id
+           WHERE s.sales_order_id = p_cu AND s.status IN ('pending', 'made', 'served') ORDER BY s.id LOOP
+    INSERT INTO station_job (sales_order_id, order_line_id, order_line_component_id, station_code, line_quantity, component_quantity, position)
+    VALUES (o, moi[array_position(cu, j.order_line_id)], (SELECT id FROM order_line_component WHERE order_line_id = moi[array_position(cu, j.order_line_id)] AND position = j.vi_tri),
+            j.station_code, j.line_quantity, j.component_quantity, j.position) RETURNING id INTO x;
+    IF j.status <> 'pending' THEN
+      INSERT INTO station_job_transfer (production_batch_item_id, from_station_job_id, to_station_job_id)
+      SELECT id, j.id, x FROM production_batch_item WHERE live_station_job_id = j.id RETURNING production_batch_item_id INTO t;
+      UPDATE production_batch_item SET station_job_id = x WHERE id = t;
+      UPDATE station_job SET status = 'made' WHERE id = x;
+      IF j.status = 'served' THEN UPDATE station_job SET status = 'served' WHERE id = x; END IF;
+    END IF;
+    UPDATE station_job SET status = 'cancelled' WHERE id = j.id;
+  END LOOP;
+  UPDATE sales_order SET status = 'cancelled' WHERE id = p_cu;
+  RETURN o;
+END $f$;
+
+-- Bàn 9 vừa dọn: khách đặt lúc 10:20, tới ngồi lúc 11:05, ăn hết rồi trả chuyển khoản. Giá là giá lúc đặt.
+-- 11:05 đã hết giờ bán và quán đang tạm dừng nhận đơn: đơn nhận từ 10:20 nên I-008/1, I-008/2 không được kêu.
+DO $$
+DECLARE s bigint; cu bigint; o bigint; actor_truoc text := current_setting('shop.actor_person_id', true); ly_do_truoc text := current_setting('shop.revision_reason', true);
+BEGIN
+  INSERT INTO order_intake_pause (started_at, started_by_person_id, ended_at, ended_by_person_id)
+  VALUES (pg_temp.bc_luc('11:00'), pg_temp.bc_nguoi('Chủ quán'), pg_temp.bc_luc('11:30'), pg_temp.bc_nguoi('Chủ quán'));
+  PERFORM set_config('shop.actor_person_id', pg_temp.bc_nguoi('Người đứng quầy')::text, true);
+  PERFORM set_config('shop.revision_reason', 'ngày mẫu: đơn đặt trước chuyển vào bàn', true);
+  cu := pg_temp.bc_dat_truoc('0900000013');
+  s := pg_temp.bc_phien(ARRAY[pg_temp.bc_ban('9')]);
+  -- Giờ ngồi đứng sau lúc bàn 9 được dọn (10:45): I-003/2 so hai mốc ấy.
+  UPDATE table_session_member SET created_at = pg_temp.bc_luc('11:05') WHERE table_session_id = s;
+  o := pg_temp.bc_vao_ban(cu, s, pg_temp.bc_ban('9'), pg_temp.bc_luc('11:05'));
+  PERFORM pg_temp.bc_lam_het(o);
+  UPDATE sales_order SET status = 'completed' WHERE id = o;
+  PERFORM pg_temp.bc_dong(s, pg_temp.bc_luc('11:20'), 0, pg_temp.bc_tong_phien(s));
+  UPDATE table_session_member SET cleaned_at = pg_temp.bc_luc('11:21') WHERE table_session_id = s;
+  INSERT INTO bc VALUES ('don_vao_ban', cu), ('luot_vao_ban', o);
+  PERFORM set_config('shop.actor_person_id', coalesce(actor_truoc, ''), true);
+  PERFORM set_config('shop.revision_reason', coalesce(ly_do_truoc, ''), true);
+END $$;
+
 -- Ngày mẫu phải qua MỌI ràng buộc hoãn, như lúc COMMIT.
 SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS ALL DEFERRED;

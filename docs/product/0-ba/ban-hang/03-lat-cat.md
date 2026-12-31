@@ -374,7 +374,8 @@ Bốn câu dưới đây là luật (§5 quy tắc 8 của kế hoạch gốc ·
 
 - **Đơn mang đi không thuộc phiên bàn nào.** Cả ba kênh, không có ngoại lệ. Không có đường nối một
   đơn Delivery, Pickup hay đặt trước qua hotline vào một phiên bàn — kể cả khi khách đổi ý và tới
-  quán ngồi ăn; ca đó là **huỷ rồi gọi lại** (§2.4).
+  quán ngồi ăn; ca đó là **huỷ rồi gọi lại**, từ 2026-12-31 máy làm cả hai
+  bằng một nút của quầy (§2.4).
 - **Mỗi đơn được thanh toán độc lập.** Hai đơn của **cùng một khách**, đặt cách nhau mười phút,
   vẫn là hai đơn vị tính tiền và hai lần thu tiền. Không có chỗ nào gộp chúng lại — cái gộp duy
   nhất trong sản phẩm này là phiên bàn, và ba kênh này không có phiên bàn.

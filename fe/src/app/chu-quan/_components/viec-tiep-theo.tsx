@@ -87,6 +87,7 @@ export function ViecTiepTheo({ data, thu, chonDon, doiDon, duocGhi, laChu }: {
   const coThe = new Set(data?.sessions.flatMap((p) => p.tables.map((b) => b.dining_table_id)));
   const don = (hang.data?.orders ?? []).filter((d) => d.dining_table_id === null || !coThe.has(d.dining_table_id)).sort(theoGioNhan);
   const dangLam = hang.data?.active_orders ?? [];
+  const boQuen = data ? new Set(chiaBoQuen(data).cu.flatMap((x) => x.phien.tables.map((b) => b.dining_table_id))) : null;
   const coThu = (d: DonCho) => !!data && d.dining_table_id != null;
   const nutThu = (d: DonCho) => {
     const id = d.sales_order_id, bat = chonDon.includes(id);
@@ -131,7 +132,7 @@ export function ViecTiepTheo({ data, thu, chonDon, doiDon, duocGhi, laChu }: {
             <li className="cuoi"><Button ref={nutChiTiet} variant="outline" className="vh-sm" onClick={() => setMoNgan(true)}>Xem chi tiết từng đơn</Button></li>
           </ul>
         </li>}
-        {hang.data && dangLam.length > 0 && <NhomDonDangLam don={dangLam} readAt={hang.data.read_at} duocGhi={duocGhi} laChu={laChu} bao={setBao} mo={moLam} vung="vh-viec-lam"
+        {hang.data && dangLam.length > 0 && <NhomDonDangLam don={dangLam} boQuen={boQuen} readAt={hang.data.read_at} duocGhi={duocGhi} laChu={laChu} bao={setBao} mo={moLam} vung="vh-viec-lam"
           anHien={<NutAnHien mo={moLam} doi={() => setMoLam(!moLam)} ten="các đơn đang làm" vung="vh-viec-lam" />} />}
       </ul>}
     </div>

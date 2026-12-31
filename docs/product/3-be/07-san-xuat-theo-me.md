@@ -37,6 +37,7 @@ hoặc cần Claude/chủ quán quyết tiếp, được giữ tên ở §6. H�
 | `sanxuat/huy_ghi_lam_sai` | sửa `wrong_make_note.cancelled_at`, `cancelled_by_person_id` | `quay_hoac_chu_quan` (T-525, 2026-12-22) |
 | `don/huy` | không ô riêng; gọi chuyển đơn | `quay` |
 | `don/bot_mon` | thêm `order_line_cut`; gọi chuyển việc và chuyển đơn | `quay` (VDB-12, 2026-12-30) |
+| `don/vao_ban` | thêm `sales_order_seating`, đơn và dòng đơn của lượt mới; gọi thêm việc, chuyển việc, chuyển đơn, chuyển phiên | `quay` (VDB-13, 2026-12-31) |
 | `vongdoi/chuyen_viec` | sửa `station_job.status` | `theo_cua_goi` |
 
 `sanxuat.Routes` đăng ký các đường sản xuất; huỷ đơn đăng ký trong `don.Routes`.
@@ -64,7 +65,7 @@ tạo nên không nổ lần hai. Giữ bước phiên Mở → Đang phục v�
 trả `station_job_transition_not_allowed`. Đóng huỷ cả việc của đơn đã huỷ từ trước.
 `NhaNguonChuyen` là ngoại lệ trong cùng cửa chuyển việc: chỉ nguồn `made` của đơn huỷ, có lần
 chuyển đã ghi và vật đã đổi đúng chủ, được nhả về `pending`. Cái đã `served` không đổi chủ — nó đã
-ra tới bàn khách (ADR-090 điểm 3; sửa lúc duyệt 2026-10-09, bản thi công nhận cả `served`). Nguồn `discarded` của phần khách vừa bớt thì nhả về `cancelled` (VDB-12). Vết sửa mang người quầy và lý do chuyển trạng thái.
+ra tới bàn khách (ADR-090 điểm 3; sửa lúc duyệt 2026-10-09, bản thi công nhận cả `served`). Nguồn `discarded` của phần khách vừa bớt thì nhả về `cancelled` (VDB-12). `CapVaoBan` là ngoại lệ thứ hai (VDB-13): nguồn `made` hay `served` về `cancelled`, chỉ khi có cả vết chuyển lẫn dòng nối hai đơn ở `sales_order_seating`. Vết sửa mang người quầy và lý do chuyển trạng thái.
 
 ## 3. Giao dịch của quầy
 
@@ -96,6 +97,9 @@ Huỷ đơn khoá phiên trước đơn theo cùng thứ tự. Các danh sách �
   đích khác nguồn, `pending`, đơn `in_progress`. Mỗi cặp ghi lần chuyển → đổi chủ vật → nguồn
   về `pending` (phần khách bớt thì về `cancelled`) → đích sang `made`. Không so khoá gom hai bên; quầy chịu lựa chọn (I-004 tầng 4).
   Danh sách sai ở cặp sau lùi cả các cặp trước.
+- **Chuyển đơn đặt trước vào bàn** (VDB-13, ADR-192 điểm 5): khoá mẻ của đơn, phiên của bàn, đơn, rồi việc. Mẻ của đơn đổi trong lúc chờ khoá thì cả giao dịch chạy lại. Lượt mới nhận đúng tập
+  việc đơn cũ đã nổ, kể cả trạm lúc ấy, không nổ lại theo thực đơn hôm nay. Thứ đã làm hay đã ra sang việc tương ứng bằng vết `station_job_transfer`, mục mẻ đi theo nên mẻ vẫn lùi được khi
+  chưa có gì ra bàn. Mọi việc của đơn cũ về `cancelled`. Mọi thứ đã ra rồi thì lượt mới sang `completed`. Đơn hẹn giờ chưa nổ thì lượt mới nổ như mọi đơn.
 - **Bớt món** (VDB-12, ADR-191): khoá phiên, đơn, rồi mọi việc của các dòng được chọn. Mỗi thành phần nhả đúng số cái của phần bớt, ít tiến độ nhất trước; một
   cái qua nhiều trạm thì ra ở một trạm là đã ra. Đơn hết suất thì nước chấm nhả theo và đơn sang `cancelled`; đơn mà việc còn lại đã ra hết thì sang `completed`.
 - **Ghi chú bánh làm sai:** chỉ việc `made`/`served` của đơn huỷ; không ghi chú sống thứ hai.

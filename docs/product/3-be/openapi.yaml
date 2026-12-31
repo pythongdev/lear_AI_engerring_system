@@ -6,7 +6,7 @@
 openapi: 3.1.0
 info:
   title: Bánh cuốn Bà Thanh — API
-  version: 0.184.0
+  version: 0.185.0
   description: >-
     Nguồn duy nhất cho FE (pha 4 sinh type từ file này). Rỗng đường gọi ở P3-04;
     mỗi lát P3-05…P3-12 thêm đường gọi của mình cùng lượt dựng cửa.
@@ -9400,6 +9400,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /orders/{sales_order_id}/seating:
+    post:
+      operationId: seatOrder
+      tags: [don]
+      summary: Chuyển một đơn đặt trước thành lượt gọi ở bàn khi khách tới nơi muốn ngồi ăn.
+      description: >-
+        VDB-13, ADR-192: lớp quay. Chỉ đơn delivery, pickup, phone_preorder đang confirmed hay in_progress; trạng thái hay kênh khác, kể cả đơn đã
+        chuyển rồi, trả order_transition_not_allowed (409). Trong một giao dịch: đơn cũ sang cancelled, một đơn staff_pos đã duyệt được tạo ở
+        phiên của bàn (chưa có phiên thì mở; phiên đang chờ thanh toán thì quay lại phục vụ). Món, lựa chọn và giá chép nguyên từ lúc khách đặt, không
+        tính lại; is_takeaway của mọi dòng là false. Phần bếp đã làm hay đã đem ra đi theo sang lượt mới, đơn cũ không còn việc nào.
+        Đơn không vào order-callbacks và không tính là đơn huỷ ở tổng kết. Còn tiền trả trước chưa trả lại thì trả
+        order_prepayment_not_refunded (409): trả lại hết bằng POST /prepayments/{prepayment_id}/returns rồi gọi lại. Bàn chờ dọn trả dining_table_needs_cleaning (409), bàn không có
+        trả dining_table_not_found (404), đơn không có trả sales_order_not_found (404). Cùng submission_code, cùng đơn và bàn trả 200 với lượt đã tạo;
+        khác nội dung trả submission_code_conflict (409). Tạm dừng nhận đơn và ngoài giờ bán không chặn.
+      parameters:
+        - name: sales_order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderSeatingRequest'
+      responses:
+        '200':
+          description: Lượt đã tạo từ lần gửi trước, với trạng thái hiện tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableOrder'
+        '201':
+          description: Đã chuyển; sales_order_id là mã của lượt mới ở bàn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableOrder'
+        default:
+          description: Lời từ chối theo ErrorCode và x-http-status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /counter/station-jobs:
     get:
       operationId: counterStationJobs
@@ -11189,7 +11236,7 @@ components:
     CustomerOrder:
       type: object
       additionalProperties: false
-      required: [sales_order_id, created_at, channel_code, status, total_vnd, lines, orders_ahead]
+      required: [sales_order_id, created_at, channel_code, status, total_vnd, lines, orders_ahead, seated_table_label]
       properties:
         sales_order_id:
           type: integer
@@ -11217,6 +11264,11 @@ components:
             TableProgressSession (ADR-153 điểm 3), mốc là khoá xếp hàng chung của chính đơn. Đếm đơn khác, mọi kênh,
             đã duyệt, không cancelled/delivering/completed, còn việc pending hoặc made, có khoá nhỏ hơn và thuộc ngày
             bán hiện tại. Dấu gấp còn sống làm đơn đứng theo marked_at; null khi đơn không đủ điều kiện hoặc khác ngày bán.
+        seated_table_label:
+          type: [string, 'null']
+          description: >-
+            VDB-13 · ADR-192 điểm 10: nhãn bàn mà quầy đã chuyển món của đơn này vào, như label của dining-tables; đơn khi ấy là cancelled
+            nhưng không phải quán bỏ đơn. null khi đơn không chuyển vào bàn nào.
     OnlineOrderLookupRequest:
       type: object
       required: [submission_codes]
@@ -19480,6 +19532,16 @@ components:
           type: [string, 'null']
         contact_note:
           type: [string, 'null']
+    OrderSeatingRequest:
+      type: object
+      required: [submission_code, dining_table_id]
+      properties:
+        submission_code:
+          $ref: '#/components/schemas/SubmissionCode'
+        dining_table_id:
+          type: integer
+          format: int64
+          minimum: 1
     TableOrderLineRequest:
       allOf:
         - $ref: '#/components/schemas/PriceLineRequest'
@@ -20463,6 +20525,7 @@ components:
         - debt_already_settled
         - debt_overpaid
         - order_not_prepayable
+        - order_prepayment_not_refunded
         - prepayment_already_received
         - opening_float_already_declared
         - cash_count_already_recorded
@@ -20605,6 +20668,7 @@ components:
         debt_already_settled: 409
         debt_overpaid: 409
         order_not_prepayable: 409
+        order_prepayment_not_refunded: 409
         prepayment_already_received: 409
         opening_float_already_declared: 409
         cash_count_already_recorded: 409
@@ -21416,6 +21480,15 @@ components:
 # internal (không bao giờ là luật người dùng chạm tới) hoặc unreviewed (chưa lát nào xét — chạy như
 # internal_error). Lát dựng cửa chạm một bảng thì xét lại dòng của bảng ấy (01-hop-dong-api.md §4).
 x-constraint-errors:
+  # VDB-13 (ADR-192): cửa khoá và xét trạng thái đơn cũ trước; khoá duy nhất ở vế đơn cũ là lưới cuối.
+  sales_order_id_if_in_session_key: internal
+  sales_order_seating_from_cancelled_fkey: internal
+  sales_order_seating_from_key: order_transition_not_allowed
+  sales_order_seating_from_standalone_fkey: internal
+  sales_order_seating_person_fkey: internal
+  sales_order_seating_pkey: internal
+  sales_order_seating_to_in_session_fkey: internal
+  sales_order_seating_to_key: internal
   # VDB-12 (ADR-191): cửa bớt món kiểm hình và số còn lại trước; hai dòng mang mã công khai là lưới cuối.
   order_line_cut_order_line_fkey: internal
   order_line_cut_person_fkey: internal

@@ -11498,3 +11498,44 @@ Cùng ngày, chủ repo nhận hai điểm ấy trong hội thoại (*"làm theo
 gọi lại.
 
 **Applies to:** `VDB-12` · ADR-090 · ADR-117 · ADR-125 · ADR-188 · I-002 · I-004 · I-009 · I-018 · I-020 · I-034 · U-026 · U-179.
+
+## ADR-192 — Đơn ngoài bàn chuyển thành lượt ở bàn: một giao dịch huỷ đơn cũ và chép sang đơn quầy mới, giữ giá và giờ lúc đặt, phần bếp đã làm đi theo
+
+**Status:** **Đã chốt** 2026-12-30 (Claude Code, `VDB-13`, mức L2, viết trước code). Lời chủ repo cùng ngày, chọn trong câu hỏi có sẵn phương án: *"Giá lúc đặt"* (`master_plan/shop-facts.md` §2). Việc có nút này, món giữ chỗ theo giờ đặt,
+trả lại tiền trả trước rồi mới chuyển và chỉ người đang đứng quầy bấm là lời nhận đề xuất ở **ADR-188**. Mọi điểm còn lại là thiết kế của Claude.
+
+**Context:** Luật không cho nối đơn ngoài bàn vào phiên (§2, §6.15, I-007), nên khách đặt trước rồi muốn ngồi thì quầy huỷ đơn, gõ lại từng món, bếp làm lại từ đầu, và đơn huỷ rơi vào *Cần gọi lại*. Bản chụp giá nằm ở dòng đơn (I-009); hàm giá
+chỉ biết giá đang hiệu lực.
+
+**Decision:**
+1. **Một cửa, `don/vao_ban`,** `POST /orders/{sales_order_id}/seating`, thân là dấu gửi và bàn. Lớp quyền `quay`, như `don/huy`. Trong một giao dịch: huỷ đơn cũ, tạo một đơn `staff_pos` đã duyệt ở phiên của bàn (chưa có phiên thì mở). Lỗi ở bước nào thì đơn cũ
+   còn nguyên.
+2. **Đơn cũ không vào phiên nào.** Nó sang `cancelled` với `table_session_id` rỗng, nên I-007 giữ nguyên chữ. Bảng `sales_order_seating`, chỉ thêm, nối đơn cũ với đơn mới: mỗi đơn đứng ở mỗi vế nhiều nhất một lần, có người và giờ bấm. Database buộc vế cũ là đơn
+   ngoài bàn đã huỷ và vế mới là đơn của một phiên, bằng ba khoá ngoại; vế *đã huỷ* xét lúc COMMIT và còn giữ về sau, nên đơn đã chuyển không sống lại được.
+3. **Đơn nào chuyển được:** ba kênh ngoài bàn, đang `confirmed` hoặc `in_progress`. Đơn chờ duyệt thì duyệt hay từ chối trước; đơn đang giao, đã trao, đã huỷ thì bị từ chối. Đơn hẹn giờ chưa xuống bếp thì xuống bếp ngay, vì khách đã ở quán.
+4. **Giá, tên món, thành phần, lựa chọn chép nguyên từ ảnh chụp của đơn cũ, kể cả mốc khoá giá.** Không gọi hàm giá: tính lại sẽ ra giá hôm nay. Món vừa ngừng bán vẫn chuyển được. Dấu *gói mang về* của mọi dòng mới là không, vì khách ngồi ăn; muốn gói thì dùng nút của
+   `VDB-12`.
+5. **Phần bếp đã làm đi theo.** Lượt mới nhận đúng tập việc đơn cũ đã nổ, không nổ lại theo trạm hôm nay: trạm có thể đổi giữa lúc đặt và lúc chuyển (ADR-190 điểm 11), nổ lại thì thứ đã làm không có việc nào để về
+   *(chi tiết kỹ thuật sửa lúc thi công 2026-12-31)*. Đơn hẹn giờ chưa nổ thì lượt mới nổ như mọi đơn. Rồi từng việc `made` hay `served` của đơn cũ giao thứ đã làm cho đúng việc tương ứng (cùng dòng, thành phần, trạm, vị trí; nước chấm sang nước chấm) bằng vết `station_job_transfer` đang có, và việc mới mang đúng
+   trạng thái ấy. Mọi việc của đơn cũ về `cancelled`: không ai còn chờ chúng, và chúng không hiện như bánh thừa mời chuyển cho bàn khác.
+6. **Giờ khách tới của lượt mới là giờ đặt của đơn cũ,** đọc qua bảng nối trong chính hai hàm `table_session_arrived_at` và `sales_order_arrived_at`; `created_at` của đơn mới vẫn là lúc chuyển. Đơn đặt từ ngày bán khác thì tính từ lúc chuyển, cùng luật *chỉ kể đơn cùng ngày bán*
+   của ADR-188 điểm 3. Dấu *Gấp* đang sống đi theo.
+7. **Trả trước:** còn đồng nào chưa trả lại thì từ chối 409 có tên. Quầy trả bằng cửa `hoadon/tra_lai`, rồi bấm lại. Máy không tự trả và không mang tiền sang bàn (§6.3).
+8. **Không vào *Cần gọi lại*.** Trigger của ADR-159 bỏ qua đơn đã có dòng ở `sales_order_seating`; dòng ấy được ghi trước lúc huỷ. Huỷ thường và từ chối vẫn vào. Số đơn huỷ ở tổng kết và ở từng người cũng không đếm đơn này: quán không mất khách.
+   *Số đơn lúc đứng quầy* đếm nó một lần, theo lúc khách đặt. Lượt mới không vào thống kê thời gian đợi: khách đặt từ xa, máy không biết họ ngồi đợi từ lúc nào *(hai câu này thêm lúc duyệt 2027-01-01)*.
+9. **Bấm lại:** cùng dấu, cùng đơn và bàn thì trả đúng lượt cũ; cùng dấu khác nội dung thì 409; dấu khác mà đơn đã chuyển thì 409 *đơn đã đổi trạng thái*. Tạm dừng nhận đơn và ngoài giờ bán **không** chặn: quán đã nhận đơn này rồi.
+   Chủ repo chọn *"Cho phép"* 2027-01-01 (`master_plan/shop-facts.md` §6.8), khớp I-008: *đơn đã tạo trước đó không bị chạm tới*. I-008/1, I-008/2 xét lượt mới theo giờ đặt của đơn gốc *(2027-01-01)*.
+10. **Điện thoại khách** đang theo dõi đơn cũ được báo món đã chuyển vào bàn nào, thay cho câu quán huỷ đơn; lượt ở bàn mà bị huỷ thì trở lại câu huỷ. Không trả tên người bấm.
+11. **Liên hệ và ghi chú của khách ở lại đơn cũ.** Phiên bàn không mang danh tính khách (YC-11), mà ghi chú là chữ tự do có thể chứa tên hay địa chỉ. Ngăn chọn bàn hiện ghi chú trước lúc bấm để quầy đọc *(2027-01-01)*.
+
+**Why:** khách trả đúng số đã thấy lúc đặt, bếp không làm lại, và mọi đồng của bữa ăn nằm ở đúng một hoá đơn bàn. Đơn cũ vẫn là một đơn huỷ thật nên không câu đọc tiền nào phải học loại đơn mới.
+
+**Rejected alternatives:**
+- *Gắn phiên và bàn vào chính đơn cũ.* Trái I-007 và luật §2; đơn đổi nguồn doanh thu giữa đường, vết đơn web biến mất.
+- *FE gọi cửa huỷ rồi cửa gọi hộ.* Đứt giữa chừng thì khách mất đơn; giá bị tính lại; bếp làm lại.
+- *Gọi hàm giá với mốc là giờ đặt.* Phải dò lại mọi lịch sử giá để ra đúng con số đã chụp sẵn.
+- *Tự trả tiền trả trước trong cùng nút.* Máy không biết trả tiền mặt hay chuyển khoản; đó là việc tay của quầy.
+
+**Consequences:** hợp đồng thêm một đường ghi, một mã lỗi và một trường ở trang theo dõi đơn. Trong một hoá đơn bàn, cùng một món có thể mang hai giá. Khách đặt từ sáng sớm rồi tới ngồi thì đứng trước bàn tới sau giờ đặt ấy; người đứng quầy vẫn quyết bưng cho ai (§6.24).
+
+**Applies to:** `VDB-13` · ADR-015 · ADR-090 · ADR-159 · ADR-188 · ADR-191 · I-001 · I-004 · I-007 · I-008 · I-009 · I-014 · I-020.
