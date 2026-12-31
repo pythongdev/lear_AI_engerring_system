@@ -1,16 +1,50 @@
 # Lệnh chạy lại các bài kiểm
 
-Các lệnh đã dùng khi đi thử bốn mươi kịch bản ở [README.md](../README.md) và khi sửa mười một lỗi của [báo cáo 2026-12-30](../bao-cao-2026-12-30.md).
+Lệnh để máy tự bấm bốn mươi kịch bản ở [README.md](../README.md), và các lệnh đã dùng khi sửa mười một lỗi của [báo cáo 2026-12-30](../bao-cao-2026-12-30.md).
 Mọi lệnh gõ ở thư mục gốc của repo, và cần Docker Desktop đang mở. Lệnh ở mục 2 và mục 3 đã chạy lại ngày 2026-12-31, riêng máy sạch chạy ở cổng 3295 thay cho 3000. `make dev-iphone`, lệnh bật luật giờ bán và lệnh dọn dẹp chưa chạy lại hôm ấy.
 
 ## Chọn lệnh nào
 
 | Muốn biết | Mục | Mất khoảng |
 |---|---|---|
+| Một kịch bản có còn đúng như bảng không, mà không phải tự bấm | [0](#0-máy-tự-bấm-từng-kịch-bản) | 1 tới 2 phút một kịch bản, khoảng 10 phút cho cả bốn mươi |
 | Tự bấm thử trên máy đang dùng | [1](#1-bấm-thử-bằng-tay) | tuỳ bạn |
 | Bấm thử từ đầu mà giữ nguyên dữ liệu đang có | [2](#2-máy-sạch-để-bấm-thử) | 1 phút để dựng |
 | Mười một lỗi cũ có quay lại không | [3](#3-mười-một-lỗi-cũ) | 1 phút |
 | Cả hệ thống có hỏng chỗ nào không | [4](#4-kiểm-cả-hệ-thống) | 20 tới 40 phút |
+
+## 0. Máy tự bấm từng kịch bản
+
+Mỗi kịch bản một thư mục mang đúng mã của nó, trong đó có `chay.sh`. Lệnh mở trình duyệt thật, đóng đủ vai khách, quầy và chủ quán, bấm từng bước theo bảng rồi so với cột *Phải thấy gì*:
+
+```bash
+docs/product/test-senerio/test-command/KTQ-1/chay.sh
+```
+
+Mỗi bước đúng in một dòng `PASS` mang đúng số bước trong bảng. Bước nào sai thì lệnh dừng ở đó, in chờ thấy gì, thấy gì, và chỗ để ảnh chụp màn.
+
+| Muốn | Lệnh |
+|---|---|
+| Xem máy bấm | `docs/product/test-senerio/test-command/KTQ-1/chay.sh --xem` |
+| Để máy bấm tới hết bước 4 rồi tự mình bấm tiếp | `docs/product/test-senerio/test-command/KTQ-1/chay.sh --den 4` |
+| Chạy cả một nhóm (`KTQ`, `KOL`, `QUAY`, `CHU`) | `docs/product/test-senerio/test-command/chay.sh KTQ` |
+| Chạy đủ bốn mươi | `docs/product/test-senerio/test-command/chay.sh tat-ca` |
+
+Lệnh tự dựng một máy sạch riêng rồi tự dọn, nên `make dev` cứ để chạy, và database đang dùng không bị đụng. Kịch bản nào cũng bắt đầu từ bàn trống, không cần làm kịch bản khác trước.
+
+**Chạy nhiều lần liền nhau** thì bật sẵn một máy để khỏi chờ dựng lại. Để nguyên cửa sổ này, gõ các lệnh trên ở cửa sổ thứ hai:
+
+```bash
+docs/product/test-senerio/test-command/bat-may.sh
+```
+
+Lệnh in địa chỉ trang khách, trang quầy, trang chủ quán và tài khoản, nên đây cũng là cách nhanh nhất để có máy sạch mà tự bấm tay. Gõ lại lệnh ấy ở cửa sổ khác thì máy trở về sạch như mới. Tắt bằng Ctrl+C. Vừa sửa mã thì tắt đi bật lại, vì máy chạy bản lúc bật.
+
+Ba điều cần biết:
+
+- KOL-9 và bước 7 của CHU-13 cần ngoài giờ bán. Chạy từ 6 giờ tới 11 giờ thì lệnh ghi `SKIP` và tính là **bỏ qua**, không phải đạt.
+- Số tiền trong các bước chép từ bảng, theo giá của quán. Quán đổi giá thì các bước ấy đỏ; sửa bảng và `buoc.mjs` cùng lúc.
+- Màn đổi chữ hay đổi nút thì kịch bản cũng đỏ. Quán đổi cách làm thì sửa bảng và `buoc.mjs`; không thì là máy sai.
 
 ## 1. Bấm thử bằng tay
 
@@ -39,6 +73,8 @@ Hai trường hợp phải bật máy khác đi:
 | Cầm iPhone thật | `make dev-iphone`, xem [ket-boi-iphone.md](../../../command/ket-boi-iphone.md) |
 
 ## 2. Máy sạch để bấm thử
+
+Cách nhanh là `bat-may.sh` ở [mục 0](#0-máy-tự-bấm-từng-kịch-bản). Cách dưới đây dùng khi muốn sửa mã và thấy trang đổi ngay.
 
 Dựng một database mới bên cạnh, nên đơn, tài khoản và số liệu đang có không bị đụng. Bấm Ctrl+C ở cửa sổ `make dev` đang chạy, mở **cửa sổ lệnh mới** rồi chạy:
 

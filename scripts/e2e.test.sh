@@ -7,7 +7,8 @@
 #
 # Điều phải giữ: mọi lệnh docker compose (kể cả của db/seed/tai-khoan-dev.sh) đi vào project riêng của lượt, không
 # bao giờ vào `banhcuon`; biến của make dev không lọt vào; cổng do máy cấp; xanh, đỏ, hỏng lúc chuẩn bị, backend
-# chết hay bị TERM đều gỡ project, dừng mọi tiến trình đã tạo và xoá thư mục tạm.
+# chết hay bị TERM đều gỡ project, dừng mọi tiến trình đã tạo và xoá thư mục tạm. Gọi kèm một file (T-609) thì chạy file
+# ấy thay cho ba luồng, và backend file ấy tự bật lại cũng bị dừng lúc dọn.
 
 set -uo pipefail
 
@@ -75,6 +76,11 @@ case "$*" in
       hang) trap 'kill -0 "$(head -1 "$FAKE/pids")" 2>/dev/null && : > "$FAKE/luong-dung-truoc"; exit 143' TERM
             sleep 300 & printf '%s\n%s\n' "$$" "$!" >> "$FAKE/pids"; : > "$FAKE/dang-chay"; wait ;;
     esac ;;
+  kich-ban.mjs*)
+    printf 'file %s url=%s be_pid=%s\n' "$*" "$E2E_URL" "$(cat "$E2E_RUN/be.pid")" >> "$FAKE/log"
+    # Như may.mjs: bật một backend ở nhóm tiến trình riêng rồi khai PID để e2e.sh dừng cùng.
+    set -m; sleep 300 & echo "$!" >> "$FAKE/pids"; echo "$!" >> "$E2E_RUN/nhom"
+    exit "${FILE_RC:-0}" ;;
 esac
 exit 0
 EOS
@@ -91,12 +97,13 @@ EOS
   git -C "$d" init -q
 }
 
+doi_so=()   # đối số đưa cho e2e.sh, rỗng là ba luồng
 # Chạy e2e.sh giả lập người đang để biến của make dev trong shell. exec: PID của hàm chạy nền chính là e2e.sh.
 e2e() { # e2e <thư mục> [BIẾN=giá trị...]
   local d="$1"; shift
   cd "$d" || return 1
   exec env FAKE="$d" PATH="$d/bin:$PATH" TMPDIR="$d/tmp" COMPOSE_PROJECT_NAME=banhcuon DB_PORT=5433 \
-    BANHCUON_ADDR=:8080 BANHCUON_ORIGIN=http://localhost:3000 NEXT_PUBLIC_DEV_VAO_THANG=1 "$@" ./scripts/e2e.sh
+    BANHCUON_ADDR=:8080 BANHCUON_ORIGIN=http://localhost:3000 NEXT_PUBLIC_DEV_VAO_THANG=1 "$@" ./scripts/e2e.sh ${doi_so[@]+"${doi_so[@]}"}
 }
 
 # Tiến trình giả ngủ 300 giây, lâu hơn hẳn hạn chờ ở đây: e2e.sh không tự dừng chúng thì ca phải đỏ ngay, không
@@ -152,6 +159,17 @@ expect "luồng đỏ: thoát khác 0 và báo FAIL" test "$rc:$(grep -c '^e2e: 
 expect "luồng đỏ: log backend còn lại ở e2e/ket-qua" bash -c 'grep -q "server chạy" "$1"/e2e/ket-qua/*/backend.log' _ "$d"
 clean "luồng đỏ" "$d"
 
+doi_so=(kich-ban.mjs KTQ-1 KTQ-2)
+for file_rc in 0 1; do
+  d="$TMPROOT/file$file_rc"; mkcase "$d"
+  run "gọi kèm file thoát $file_rc" "$d" FILE_RC="$file_rc"
+  expect "gọi kèm file thoát $file_rc: mã thoát theo file" test "$rc" = "$file_rc"
+  expect "gọi kèm file thoát $file_rc: file nhận đủ đối số, địa chỉ và PID backend" grep -Eq '^file kich-ban.mjs KTQ-1 KTQ-2 url=http://localhost:42424 be_pid=[0-9]+$' "$d/log"
+  expect "gọi kèm file thoát $file_rc: không chạy ba luồng" test -z "$(grep '^flows' "$d/log")"
+  clean "gọi kèm file thoát $file_rc" "$d"
+done
+doi_so=()
+
 d="$TMPROOT/migrate"; mkcase "$d"
 run "migrate hỏng" "$d" FAIL_AT="migrate up"
 expect "migrate hỏng: đỏ, nêu bước, không chạy luồng" test "$rc:$(grep -c "bước chuẩn bị 'database' hỏng" "$d/out"):$(grep -c '^flows' "$d/log")" = "1:1:0"
@@ -193,10 +211,12 @@ pid=$!
 for _ in $(seq 1 100); do grep -q "giữ môi trường" "$d/out" && break; sleep 0.1; done
 sleep 0.3
 expect "E2E_GIU: chạy xong luồng thì đứng lại, chưa gỡ gì" bash -c 'kill -0 "$1" && grep -q "^flows" "$2" && ! grep -q " down -v " "$2"' _ "$pid" "$d/log"
+expect "E2E_GIU: ghi lại địa chỉ và project cho cửa sổ khác" test "$(grep -cE '^declare -x (E2E_URL="http://localhost:42424"|COMPOSE_PROJECT_NAME="banhcuon_e2e_[0-9_]+")$' "$d/e2e/ket-qua/may-dang-bat.env")" = 2
 # Cả lệnh ngủ giữ môi trường cũng phải bị dừng: ghi PID con cháu trước khi TERM.
 descendants "$pid" >> "$d/pids"
 kill -TERM "$pid" 2>/dev/null
 finish E2E_GIU "$d" "$pid"
+expect "E2E_GIU: tắt lúc đang giữ thì báo theo kết quả của lượt chạy" test "$rc:$(grep -c '^e2e: PASS' "$d/out")" = "0:1"
 clean E2E_GIU "$d"
 
 if [ "$fails" -eq 0 ]; then

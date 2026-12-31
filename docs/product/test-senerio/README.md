@@ -13,7 +13,11 @@ làm đúng hay sai. Không cần biết code: mỗi bước nói bấm gì và 
 Phía quán chỉ dùng các trang dưới `/chu-quan/`. Chỗ nào buộc phải ra ngoài thì kịch bản nói rõ. Thư mục này không đặt ra luật
 nào: giá và luật của quán đọc ở `master_plan/shop-facts.md`. Các bước đã đi thử ngày 2026-12-30 trên commit `04ca2522`.
 
-Kết quả lần đi thử ấy, chỗ sai, chỗ thiếu và chỗ nên đổi thiết kế: [bao-cao-2026-12-30.md](bao-cao-2026-12-30.md).
+Không muốn tự bấm thì để máy bấm thay: mỗi kịch bản có một lệnh ở [test-command](test-command/README.md), ví dụ
+`docs/product/test-senerio/test-command/KTQ-1/chay.sh --xem`. Ngày 2027-01-01 máy đã tự đi hết bốn mươi kịch bản, và bảng nào khác máy thì đã sửa
+theo máy.
+
+Kết quả lần đi thử 2026-12-30, chỗ sai, chỗ thiếu và chỗ nên đổi thiết kế: [bao-cao-2026-12-30.md](bao-cao-2026-12-30.md).
 
 ## 1. Bật máy
 
@@ -65,7 +69,8 @@ ai: xanh dương là khách, cam là quầy, xanh lá là chủ quán. Hai nút 
 che chữ.
 
 Hình chụp trước khi sửa `T-595`, nên vài chỗ khác máy bây giờ: menu khách nay để combo **dưới** món lẻ, sao đã chấm thì sáng, và
-có thêm các câu nói ở KOL-6, KOL-9, QUAY-4, QUAY-6. Chữ trong bảng là chữ mới; hình khác chữ thì tin chữ.
+có thêm các câu nói ở KOL-6, KOL-9, QUAY-4, QUAY-6. Thanh giỏ trong hình nay là một nút tròn ở góc dưới bên phải (`T-613`), chạm vào là mở
+ngăn **Xem lại**. Chữ trong bảng là chữ mới; hình khác chữ thì tin chữ.
 
 Giờ, ngày và số đơn trên máy bạn sẽ khác. Bàn nào đang có khách từ kịch bản trước thì dùng bàn khác, số bàn không quan trọng.
 
@@ -85,7 +90,7 @@ chữ *chưa có* là chỗ máy chưa làm được, thử để thấy tận m
 | [KTQ-7](01-khach-tai-quan.md#ktq-7) | Khách phàn nàn | ☐ | |
 | [KTQ-8](01-khach-tai-quan.md#ktq-8) | Quầy gọi hộ | ☐ | |
 | [KTQ-9](01-khach-tai-quan.md#ktq-9) | Mất mạng lúc gửi món | ☐ | |
-| [KTQ-10](01-khach-tai-quan.md#ktq-10) | Bỏ món, đổi bàn (*chưa có*) | ☐ | |
+| [KTQ-10](01-khach-tai-quan.md#ktq-10) | Bỏ món, đổi bàn (*đổi bàn chưa có*) | ☐ | |
 | [KOL-1](02-khach-online.md#kol-1) ★ | Giao tận nơi | ☐ | |
 | [KOL-2](02-khach-online.md#kol-2) | Tự đến lấy | ☐ | |
 | [KOL-3](02-khach-online.md#kol-3) | Khách đổi ý | ☐ | |
@@ -120,29 +125,30 @@ chữ *chưa có* là chỗ máy chưa làm được, thử để thấy tận m
 <a id="chua-lam-duoc"></a>
 ## 5. Chỗ máy chưa làm được
 
-Tính tới 2026-12-30, khi chỉ dùng các trang dưới `/chu-quan/`. Gặp những chuyện này thì không phải bạn bấm sai.
+Tính tới 2027-01-01, khi chỉ dùng các trang dưới `/chu-quan/`. Gặp những chuyện này thì không phải bạn bấm sai.
 
 | Chuyện ngoài đời | Máy hôm nay | Việc đang giữ |
 |---|---|---|
 | Bếp làm xong một đơn web | Phải ghi ở `/quay/san-xuat` | [T-597](../../../work/backlog.md#t-597) |
 | Xem địa chỉ giao, ghi chú của khách | Phải mở `/quay` | [T-597](../../../work/backlog.md#t-597) |
 | Nhập đơn khách gọi điện | Phải mở `/quay/dien-thoai` | [T-597](../../../work/backlog.md#t-597) |
-| Khách bỏ một món đã duyệt | Không có nút | [VDB-12](../../../work/backlog-vong-doi-ban.md#vdb-12), bớt món sau khi gọi |
 | Khách đặt web tới ngồi ăn | Huỷ đơn, gọi hộ lại | [VDB-13](../../../work/backlog-vong-doi-ban.md#vdb-13), đưa đơn web vào bàn |
 | Hai bàn ngồi chung | Không có nút | [VDB-17](../../../work/backlog-vong-doi-ban.md#vdb-17), ghép bàn |
 | Khách đổi bàn | Không có nút | [VDB-18](../../../work/backlog-vong-doi-ban.md#vdb-18), đổi bàn |
-| Khách bỏ về khi đã duyệt mà chưa món nào ra | Không đóng được bàn | [T-598](../../../work/backlog.md#t-598) |
+| Khách bỏ về khi đã duyệt mà chưa món nào ra | Bỏ hết món được, nhưng bàn vẫn mở | [T-598](../../../work/backlog.md#t-598) |
 | Hoàn tiền, khách trả nợ cũ, trả trước | Không có màn | [P4-08](../../../work/backlog_FE.md#p4-08), màn tiền của quầy |
 | Đếm két, đối soát ngày | Trang Hôm nay chỉ sang Tổng kết, ở đó không có nút | [T-599](../../../work/backlog.md#t-599) |
 | Khách online chấm sao, báo món hỏng | Chỉ còn cách gọi hotline | [T-600](../../../work/backlog.md#t-600) |
-| Hiện lại combo đã ẩn | Không có nút | [SMN-13](../../../work/backlog-soan-menu.md#smn-13), hiện lại combo và danh mục |
 
 ## 6. Lỗi đã thấy khi đi thử
 
-Mười một lỗi thấy ngày 2026-12-30 đã sửa cùng ngày (`T-595`), nên bảng này đang trống. Thấy lỗi mới thì thêm một dòng.
+Mười một lỗi thấy ngày 2026-12-30 đã sửa cùng ngày (`T-595`). Bảng dưới là lỗi thấy ngày 2027-01-01, chưa sửa. Thấy lỗi mới thì thêm một dòng.
 
-| Thấy gì | Ở kịch bản |
-|---|---|
+| Thấy gì | Ở kịch bản | Việc đang giữ |
+|---|---|---|
+| Đang mất kết nối mà quay lại cửa sổ quầy thì cả trang Vận hành biến mất, có mạng lại cũng không tự về | QUAY-7 | [T-615](../../../work/backlog.md#t-615) |
+| Quầy duyệt rồi bỏ hết món thì máy khách ghi *Quầy không nhận lượt gọi của bàn*, và bàn không đóng được | KTQ-10 | [T-598](../../../work/backlog.md#t-598) |
+| `/dat-mon` báo lỗi trong trình duyệt mỗi lần mở; khách vẫn đặt được | KOL-1 | [T-614](../../../work/backlog.md#t-614) |
 
 ## 7. Thấy sai thì ghi lại
 

@@ -1,5 +1,7 @@
 // Khung chung của ba luồng (T-540): mở trang, gọi tên bước, chờ điều người dùng thấy, và báo lỗi đủ bốn thứ —
 // luồng · bước · mong đợi · thấy — cùng ảnh chụp mọi trang đang mở. scripts/e2e.sh truyền E2E_URL · E2E_GIA · E2E_OUT.
+// Bốn mươi kịch bản đi thử (T-609) dùng chung khung này và thêm hai biến: E2E_XEM=1 mở trình duyệt cho người xem,
+// E2E_DEN=<n> dừng sau bước n.
 import { mkdir } from "node:fs/promises";
 
 import { chromium } from "playwright";
@@ -7,7 +9,10 @@ import { chromium } from "playwright";
 export const URL_QUAN = process.env.E2E_URL;
 export const GIA = JSON.parse(process.env.E2E_GIA ?? "null");
 const OUT = process.env.E2E_OUT;
-const CHO_MS = 15_000;
+const CHO_MS = 20_000; // trang khách đọc lại mỗi 15 giây, nên phải chờ hơn một nhịp
+const XEM = process.env.E2E_XEM === "1";
+const DEN = Number(process.env.E2E_DEN ?? 0);
+const MA_BO_QUA = 3; // mã thoát: luồng không chạy được lúc này, không phải hỏng
 
 export const tien = (so) => `${new Intl.NumberFormat("vi-VN").format(so)}đ`;
 // Một phần bánh cuốn nhân thịt = giá bánh + phụ thu nhân (shop-facts §4.6); số đọc từ database vừa mồi.
@@ -21,6 +26,9 @@ class Hong extends Error {
   }
 }
 
+class DungLai extends Error {}
+class BoQua extends Error {}
+
 const gon = (s) => s.replace(/\s+/g, " ").trim();
 const cat = (s, n = 400) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
@@ -32,7 +40,7 @@ let buocDangChay = { ten: "chưa vào bước nào", mong: "" };
 let soBuoc = 0;
 
 export async function moTrang(ten) {
-  browser ??= await chromium.launch();
+  browser ??= await chromium.launch(XEM ? { headless: false, slowMo: 350 } : {});
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "vi-VN", timezoneId: "Asia/Ho_Chi_Minh" });
   context.setDefaultTimeout(CHO_MS);
   const page = await context.newPage();
@@ -42,6 +50,12 @@ export async function moTrang(ten) {
     const than = await r.text().catch(() => "");
     loiMang.push(`${ten}: ${r.request().method()} ${new URL(r.url()).pathname} → ${r.status()} ${cat(gon(than), 160)}`);
   });
+  if (XEM) {
+    // Xếp các cửa sổ cạnh nhau, không thì cửa sổ sau che cửa sổ trước.
+    const cdp = await context.newCDPSession(page);
+    const { windowId } = await cdp.send("Browser.getWindowForTarget");
+    await cdp.send("Browser.setWindowBounds", { windowId, bounds: { left: trang.length * 410, top: 0 } });
+  }
   trang.push({ ten, page });
   return page;
 }
@@ -55,7 +69,21 @@ export async function buoc(ten, mong, lam) {
   const tu = Date.now();
   const ket = await lam();
   console.log(`  PASS ${buocDangChay.ten} — ${mong} (${((Date.now() - tu) / 1000).toFixed(1)}s)`);
+  if (soBuoc === DEN) throw new DungLai();
   return ket;
+}
+
+/** Việc dọn sẵn trước bước 1: không tính vào số bước, để số in ra khớp số trong bảng kịch bản. */
+export async function chuanBi(ten, lam) {
+  buocDangChay = { ten: `Chuẩn bị: ${ten}`, mong: "chuẩn bị được" };
+  const ket = await lam();
+  console.log(`  PASS Chuẩn bị: ${ten}`);
+  return ket;
+}
+
+/** Luồng không chạy được lúc này (ví dụ đang trong giờ bán): báo SKIP kèm lý do, mã thoát 3. */
+export function boQua(lyDo) {
+  throw new BoQua(lyDo);
 }
 
 async function chuCua(locator) {
@@ -146,11 +174,24 @@ export async function chayCacLuong(cacLuong) {
       await chay();
     }
   } catch (e) {
-    if (!biNgat) await baoHong(e);
-    process.exitCode = 1;
+    if (e instanceof DungLai) await dungLai();
+    else if (e instanceof BoQua) {
+      console.log(`  SKIP ${e.message}`);
+      process.exitCode = MA_BO_QUA;
+    } else {
+      if (!biNgat) await baoHong(e);
+      process.exitCode = 1;
+    }
   } finally {
     await browser?.close();
   }
+}
+
+async function dungLai() {
+  if (!XEM) return console.log(`  DỪNG sau bước ${DEN}`);
+  console.log(`  DỪNG sau bước ${DEN} — các cửa sổ vẫn mở để bấm tiếp; đóng hết cửa sổ là xong`);
+  const dongHet = Promise.all(trang.map(({ page }) => page.isClosed() || page.waitForEvent("close", { timeout: 0 })));
+  await Promise.race([dongHet, new Promise((xong) => browser.once("disconnected", xong))]);
 }
 
 async function baoHong(e) {

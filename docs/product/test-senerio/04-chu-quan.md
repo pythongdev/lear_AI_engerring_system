@@ -35,7 +35,7 @@ trong các kịch bản khác sẽ lệch.
 | 1 | Chủ quán | Mở `/chu-quan/hom-nay`. | Năm ô: **Mua ngay**, **Người**, **Bán**, **Lãi**, **Cuối buổi**. |
 | 2 | Chủ quán | Ở khối **Nguyên liệu**, bấm **Hiện**. | Danh sách thứ phải mua, mỗi thứ ghi còn bao nhiêu. |
 | 3 | Chủ quán | Mở khối **Người và việc**. | Ai có mặt, ai **Chưa tick**, còn việc nào đã giao. |
-| 4 | Chủ quán | Mở khối **Cuối buổi, ngày mai**. | Các bước đóng ngày, bước xong ghi **Đã xong**, bước chưa có nút **Làm** hoặc **Mở**. |
+| 4 | Chủ quán | Mở khối **Cuối buổi, ngày mai**, rồi mở phần **Đóng ngày**. | Các bước đóng ngày, bước xong ghi **Đã xong**, bước chưa có nút **Làm** hoặc **Mở**. |
 
 Việc **Đếm két và đối soát ngày** ghi là ở trang Tổng kết, nhưng trang ấy hôm nay chưa có nút đếm két.
 
@@ -55,11 +55,8 @@ Việc **Đếm két và đối soát ngày** ghi là ở trang Tổng kết, nh
 | 1 | Khách | Xem thực đơn ở `/ban/5`. | Có **Giò bán rời** và các suất có giò. |
 | 2 | Chủ quán | Mở `/chu-quan/san-pham`, chạm **Giò bán rời**, bấm **Ngừng bán món này**. | Máy chưa ngừng ngay mà hỏi lại. |
 | 3 | Chủ quán | Đọc danh sách, điền **Lý do ngừng bán**, bấm **Ngừng bán**. | **4 combo nghỉ theo, khách không thấy nữa:** ba suất Đầy đủ và Suất giò. Xong ghi **Đã ngừng bán Giò bán rời.** |
-| 4 | Khách | Tải lại trang. | Số món giảm đúng 5: giò và bốn combo có giò. |
+| 4 | Khách | Tải lại trang. Khách nào đã bỏ giò vào giỏ từ trước bước 3 thì bấm gửi. | Số món giảm đúng 5: giò và bốn combo có giò. Khách bấm gửi thì máy gọi đúng tên: **Giò bán rời đã hết bán. Bạn bỏ món này khỏi giỏ rồi gửi lại.** |
 | 5 | Chủ quán | Bấm ô **Ngừng bán**, chạm Giò bán rời, **Bán lại món này**, điền **Lý do bán lại**, bấm **Bán lại**. | **Đã bán lại Giò bán rời.** Khách tải lại thì đủ món như cũ. |
-
-Khách đã bỏ giò vào giỏ từ trước bước 3 mà bấm gửi thì máy gọi đúng tên: **Giò bán rời đã hết bán. Bạn bỏ món này khỏi giỏ rồi gửi
-lại.**
 
 ![Ngừng bán, máy kể combo nghỉ theo, khách hết thấy](hinh/chu-2.webp)
 
@@ -206,7 +203,7 @@ Ngăn giao việc trên máy bạn có thêm ô **Bài học kèm theo**, để 
 **Bạn đóng vai:** chủ quán sáng hôm sau thấy Bàn 13 vẫn đang mở.
 
 **Chuẩn bị:** tối hôm trước cho Bàn 13 gọi **Suất giò** và một bát canh, phục vụ xong, rồi để yên không thu. Kịch bản này
-phải chờ qua một đêm. Muốn thử ngay thì dùng máy sạch và `ban-bo-quen.sh` ở [test-command](test-command/README.md#2-máy-sạch-để-bấm-thử).
+phải chờ qua một đêm. Muốn thử ngay thì để máy tự bấm: `test-command/CHU-10/chay.sh --den 2`, nó giả luôn một đêm. Tự bấm tay thì xem `ban-bo-quen.sh` ở [test-command](test-command/README.md).
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
@@ -232,11 +229,13 @@ Lúc đi thử, qua đêm được làm giả bằng cách lùi ngày trong dữ
 |---|---|---|---|
 | 1 | Chủ quán | Mở `/chu-quan/san-pham`, bấm **Thêm món**. **Tên món** gõ *Món thử*, **Danh mục** chọn **Món lẻ**, bấm **Tiếp**. | Sang phần **Bếp làm**. |
 | 2 | Chủ quán | Bấm **Thứ mới**, gõ tên, giá gốc 5000, đánh dấu trạm **Gấp bánh**, bấm **Tiếp**. | Sang phần **Soát lại**. Bỏ trống trạm thì máy không cho qua. |
-| 3 | Chủ quán | Đọc lại, bấm **Lưu món**, rồi **Xong**. | **Đã thêm món Món thử. Khách đã thấy món này trên menu.** Giá khách trả 5.000đ. |
+| 3 | Chủ quán | Đọc lại, bấm **Lưu món**. Xem giá khách sẽ trả, bấm **Bắt đầu bán**, rồi **Xong**. | Lưu xong khách chưa thấy, món nằm ở ô **Chưa bán**, giá 5.000đ. Bấm bán thì ghi **Khách đã thấy Món thử trên menu.** |
 | 4 | Chủ quán | Bấm **Xếp thứ tự**, bấm mũi tên lên cho tới khi Món thử đứng đầu, bấm **Lưu thứ tự**. | **Đã lưu thứ tự menu. Khách thấy đúng thứ tự này.** |
 | 5 | Khách | Mở `/ban/8`, gọi 2 **Món thử** và một bát canh, gửi. | Món thử đứng đầu các món lẻ. Tổng 10.000đ. |
 | 6 | Quầy | Duyệt, bấm **Bắt đầu phục vụ**. | Trong ngăn có dòng **Món thử**, trạm **Gấp bánh**. |
-| 7 | Chủ quán | Phục vụ và thu Bàn 8 xong thì vào Sản phẩm, **Ngừng bán món này** cho Món thử. | Khách hết thấy. Món đã thêm thì không xoá được, chỉ ngừng bán. |
+| 7 | Quầy, chủ quán | Phục vụ và thu Bàn 8 xong. Chủ quán vào Sản phẩm, ô **Đang bán**, chạm Món thử, bấm **Ngừng bán món này**. | Khách hết thấy. Món đã thêm thì không xoá được, chỉ ngừng bán. |
+
+Hai hình dưới chụp trước `SMN-14`, khi món mới lên menu khách ngay lúc lưu, nên chưa có nút **Bắt đầu bán**.
 
 ![Khai món, khai thứ bếp làm, xếp thứ tự](hinh/chu-11a.webp)
 
@@ -275,10 +274,10 @@ Cùng một thứ nhưng chủ quán đọc là *Thường*, *Nhiều nhân*, c�
 |---|---|---|---|
 | 1 | Chủ quán | Mở `/chu-quan/combo`, bấm **Lập combo**. **Tên combo** gõ *Suất thử nghiệm*, chọn 2 Bánh cuốn và 1 Bánh trứng tái, bấm **Tiếp**. | Sang phần **Giá**. |
 | 2 | Chủ quán | Gõ giá 13000, bấm **Tiếp**. | Máy cho biết mua rời từng món là 14.000đ để so. |
-| 3 | Chủ quán | Xem phần **Phụ thu** đã điền sẵn, bấm **Lưu combo**. | **Đã lập combo Suất thử nghiệm, kèm phụ thu. Khách gọi được ngay.** |
-| 4 | Khách | Mở `/dat-mon`. | Có Suất thử nghiệm, 13.000đ. |
+| 3 | Chủ quán | Xem phần **Phụ thu** đã điền sẵn, bấm **Lưu combo**. | **Đã lập combo Suất thử nghiệm, kèm phụ thu. Khách chưa thấy.** Combo nằm ở ô **Chưa bán**. |
+| 4 | Chủ quán, khách | Chủ quán chạm combo ấy, bấm **Bắt đầu bán**. Khách mở `/dat-mon`. | **Khách đã thấy Suất thử nghiệm trên menu.** Khách thấy 13.000đ. |
 | 5 | Chủ quán | Chạm combo ấy, bấm **Sửa combo**. | **Đang giờ bán. Tên, giá, món và phụ thu sửa được sau 11:00. Ảnh thì sửa lúc nào cũng được.** Nút lưu bị khoá. |
-| 6 | Chủ quán | Đóng ngăn sửa, bấm **Ẩn combo**, điền lý do. | **Đã ẩn combo Suất thử nghiệm.** Khách tải lại thì hết thấy. Chưa có nút hiện lại, nên chỉ thử với combo tự lập. |
+| 6 | Chủ quán | Đóng ngăn sửa, bấm **Ẩn combo**, điền lý do. | **Đã ẩn combo Suất thử nghiệm.** Khách tải lại thì hết thấy. Combo sang ô **Đã ẩn**, ở đó có nút **Hiện lại combo**. |
 | 7 | Chủ quán | Chạy `make dev BANHCUON_DEV_BO_GIO_BAN=0` ngoài giờ bán. Sửa Suất giò từ 21000 thành 22000, điền lý do, bấm **Lưu tên, giá và món**. | **Đã lưu**. Khách thấy 22.000đ. Xong sửa về 21000. |
 
 Với `make dev` thường, câu ở bước 5 hiện suốt cả ngày, kể cả sau 11 giờ, vì bản chạy thử coi lúc nào cũng là giờ bán.
@@ -289,4 +288,4 @@ Với `make dev` thường, câu ở bước 5 hiện suốt cả ngày, kể c�
 
 ![Ngoài giờ bán thì sửa được giá combo](hinh/chu-13c.webp)
 
-**Đạt khi:** combo mới bán được ngay, và giá combo không đổi được giữa giờ bán.
+**Đạt khi:** combo mới chỉ bán khi chủ quán bấm **Bắt đầu bán**, và giá combo không đổi được giữa giờ bán.

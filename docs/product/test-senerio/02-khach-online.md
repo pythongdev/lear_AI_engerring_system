@@ -28,9 +28,9 @@ Số đơn trong bảng (đơn 1, đơn 2…) là số lúc đi thử. Trên má
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/dat-mon`. Ở **Đầy đủ trứng chín**, bấm dấu **+**. | Thanh giỏ ở đáy màn ghi **1 món**. |
-| 2 | Khách | Kéo xuống **Bánh cuốn**, bấm **+** một lần. | Thanh giỏ ghi **2 món**, **34.000đ**. |
-| 3 | Khách | Bấm **Xem lại**, đọc lại món. | **Tổng tạm tính 34.000đ**, kèm câu nhắc **Chưa chọn canh.** |
+| 1 | Khách | Mở `/dat-mon`. Ở **Đầy đủ trứng chín**, bấm dấu **+**. | Nút giỏ tròn ở góc dưới bên phải ghi số món là **1**. |
+| 2 | Khách | Kéo xuống **Bánh cuốn**, bấm **+** một lần. | Nút giỏ ghi **34k**, số món là **2**. |
+| 3 | Khách | Chạm nút giỏ, đọc lại món trong ngăn **Xem lại đơn**. | **Tổng tạm tính 34.000đ**, kèm câu nhắc **Chưa chọn canh.** |
 | 4 | Khách | Bấm **Không lấy canh, tiếp tục**. Chọn **Giao tận nơi**, điền **Số điện thoại** và **Địa chỉ giao**. **Tên**, **Ghi chú** có thì tốt. | Nút **Đặt đơn** từ mờ thành sáng. |
 | 5 | Khách | Bấm **Đặt đơn**. | Máy tự chuyển sang trang **Đơn của bạn**. |
 | 6 | Khách | Đọc trang ấy, để nguyên không đóng. | **Đã gửi đơn cho quán**, nhãn **Chờ xác nhận**, câu **Quán đang xem đơn của bạn**. |
@@ -63,18 +63,15 @@ Bước 9 là bước duy nhất phải ra ngoài các trang `/chu-quan/`: trang
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/dat-mon`, chọn 2 **Bánh trứng chín** và một bát canh **Ít rau**. | Thanh giỏ ghi **2 món · 1 bát canh**. |
-| 2 | Khách | Bấm **Xem lại**, **Tiếp tục**, chọn **Đến lấy**, điền **Số điện thoại**, ở **Giờ cần hàng** chọn khoảng 15 phút nữa. | Nút **Đặt đơn** sáng lên, tổng 18.000đ. |
+| 1 | Khách | Mở `/dat-mon`, chọn 2 **Bánh trứng chín** và một bát canh **Ít rau**. | Nút giỏ ghi **18k**, số món là **2**, không đếm canh. Mở giỏ thì ghi **2 món · 1 bát canh**. |
+| 2 | Khách | Chạm nút giỏ, bấm **Tiếp tục**, chọn **Đến lấy**, điền **Số điện thoại**, ở **Giờ cần hàng** chọn khoảng 15 phút nữa. | Nút **Đặt đơn** sáng lên, tổng 18.000đ. |
 | 3 | Khách | Bấm **Đặt đơn**. | Trang **Đơn của bạn** ghi **Đến lấy** và **Chờ xác nhận**. |
 | 4 | Quầy | Bấm **Duyệt**. | Đơn ghi giờ hẹn. Nút **Trao và thu tiền** còn khoá vì bếp chưa xong. |
 | 5 | Quầy | Ghi bếp làm xong ở `/quay/san-xuat`, như bước 9 của KOL-1. | Về Vận hành, đơn ghi **bếp đã xong**. |
 | 6 | Quầy | Khách tới, xếp đủ món đưa khách rồi bấm **Đã đưa đủ món**. | **Đã đưa đủ món đơn 2. Giờ thu tiền được.** |
 | 7 | Quầy | Bấm **Trao và thu tiền**, **Tất cả tiền mặt**, **Xác nhận đã thu**. | **Đã trao đơn 2, hoá đơn 18.000đ.** |
 | 8 | Khách | Nhìn lại trang. | Nhãn **Hoàn tất**, câu **Bạn đã nhận món**. |
-
-Làm thêm một lần với giờ hẹn là 9:30 sáng mai. Duyệt xong, đơn ghi **chưa xuống bếp** và có nút **Đổi giờ hẹn**. Bấm nút
-ấy, chọn **Giờ hẹn mới** 8:30, bấm **Lưu giờ hẹn**: đơn đổi sang 08:30, còn trang khách ghi **Quán sẽ làm đơn theo giờ bạn
-hẹn.**
+| 9 | Khách, quầy | Đặt thêm một đơn, hẹn 9:30 sáng mai. Quầy bấm **Duyệt**, **Đổi giờ hẹn**, chọn **Giờ hẹn mới** 8:30, bấm **Lưu giờ hẹn**. | Duyệt xong, đơn ghi **chưa xuống bếp**. Đổi xong, đơn ghi 08:30, trang khách ghi **Quán sẽ làm đơn theo giờ bạn hẹn.** |
 
 ![Khách chờ quán xác nhận, nút trao còn khoá](hinh/kol-2a.webp)
 
@@ -115,8 +112,7 @@ hẹn.**
 | 3 | Quầy | Bấm **Huỷ đơn**, đọc kỹ câu cảnh báo, bấm **Huỷ đơn này**. | Máy kể đủ món đã làm và nói **Huỷ thì phần ấy không thu được tiền.** |
 | 4 | Quầy | Ở nhóm **1 đơn cần gọi lại**, bấm số điện thoại để gọi, xong bấm **Đã gọi** và chọn kết quả. | Đơn rời danh sách, kể cả khi chọn **Không nghe máy**. |
 | 5 | Khách | Nhìn lại trang. | **Đơn đã huỷ**. |
-
-Làm lại một lần, huỷ ngay sau khi duyệt: câu cảnh báo đổi thành **Bếp chưa làm món nào của đơn này.**
+| 6 | Khách, quầy | Làm lại một lần, huỷ ngay sau khi duyệt. | Câu cảnh báo đổi thành **Bếp chưa làm món nào của đơn này.** |
 
 ![Máy kể món đã làm, đơn sang Cần gọi lại, khách thấy đã huỷ](hinh/kol-4.webp)
 
@@ -138,8 +134,8 @@ Làm lại một lần, huỷ ngay sau khi duyệt: câu cảnh báo đổi thà
 | 3 | Khách | Bấm **Chat** ở thanh dưới cùng. | Chỉ là **Trợ lý bánh cuốn**, tự nói là chỉ trả lời về món và giá. Lời khách gõ ở đây không tới quán. |
 | 4 | Quầy | Mở trang Vận hành, kéo xuống **Nhận xét hôm nay**. | Chỉ có khách ngồi bàn. Lời phàn nàn của khách online không có chỗ ghi. |
 
-Hôm nay khách online chỉ còn cách gọi hotline, và số ấy không nằm trên trang đơn. Chưa có việc nào trong
-sổ giữ chỗ này.
+Hôm nay khách online chỉ còn cách gọi hotline, và số ấy không nằm trên trang đơn. Việc đang giữ chỗ này:
+[T-600](../../../work/backlog.md#t-600).
 
 ![Trang đơn đã xong không có chỗ phàn nàn, Chat chỉ là trợ lý](hinh/kol-5.webp)
 
@@ -154,7 +150,7 @@ sổ giữ chỗ này.
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Chọn 3 **Bánh cuốn**, bấm **Xem lại**, rồi **Không lấy canh, tiếp tục**. | Tổng tạm tính 12.000đ. |
+| 1 | Khách | Chọn 3 **Bánh cuốn**, chạm nút giỏ, rồi **Không lấy canh, tiếp tục**. | Tổng tạm tính 12.000đ. |
 | 2 | Khách | Chọn **Giao tận nơi**, để trống số điện thoại và địa chỉ. | Nút **Đặt đơn** mờ, ngay dưới ghi **Còn thiếu: số điện thoại, địa chỉ giao.** Gõ số *12* thì ghi **số điện thoại đủ số để quán gọi lại**. |
 | 3 | Khách | Điền đủ số điện thoại và địa chỉ. | Nút **Đặt đơn** sáng lên. |
 | 4 | Khách | Đổi sang **Đến lấy**, để trống **Giờ cần hàng**. | Nút lại mờ, ghi **Còn thiếu: giờ cần hàng.** Chọn giờ thì sáng. |

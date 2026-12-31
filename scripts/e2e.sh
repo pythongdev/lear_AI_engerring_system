@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Ba luồng bán chạy bằng trình duyệt trên backend và database thật (T-540). Chạy tay: ./scripts/e2e.sh
+#   ./scripts/e2e.sh <file.mjs> [đối số...]   dựng đúng môi trường ấy rồi chạy file này thay cho ba luồng. Bốn mươi kịch
+#   bản đi thử dùng cách này (T-609): docs/product/test-senerio/test-command/README.md.
 #
 # VÌ SAO CÓ: trước 2026-12-24 mỗi lần nghiệm thu một phiên lại viết kịch bản trình duyệt mới rồi để ngoài repo, không
 # cái nào chạy lại được; T-517 và T-518 là lỗi chỉ lộ ra khi đi trọn một luồng.
@@ -18,10 +20,20 @@
 #   thư mục tạm của nó. Bị SIGKILL thì không dọn được: docker compose -p banhcuon_e2e_… down -v (tên in ở đầu lượt).
 # Không dùng khoá lượt Docker của verify.sh (F-088): chạy cùng lúc với be-check hay db-check thì máy chậm, có thể đỏ
 #   vì hết giờ.
-# BIẾN: E2E_GIU=1 — chạy xong (xanh hay đỏ) thì giữ môi trường tới khi Ctrl+C, để viết hay gỡ lỗi một luồng.
+# BIẾN: E2E_GIU=1 — chạy xong (xanh hay đỏ) thì giữ môi trường tới khi Ctrl+C, để viết hay gỡ lỗi một luồng. Lúc ấy
+#   e2e/ket-qua/may-dang-bat.env ghi các biến để lệnh ở cửa sổ khác chạy trên chính máy này. File không bị xoá khi dọn,
+#   nên người đọc nó phải tự hỏi E2E_URL còn trả lời không.
+# FILE ĐƯỢC CHẠY tắt, bật lại backend được (thử mất kết nối, thử luật giờ bán): PID đang chạy ở $E2E_RUN/be.pid; nhóm tiến
+#   trình nó tạo thì ghi thêm vào $E2E_RUN/nhom, mỗi dòng một PID trưởng nhóm, để lúc dọn được dừng cùng.
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
 cd "$ROOT" || exit 1
+if [ $# -gt 0 ]; then
+  what="$(basename "$1")"
+else
+  what='ba luồng'
+  set -- e2e/chay.mjs
+fi
 
 PROJECT="banhcuon_e2e_$$_$(date +%s)_${RANDOM}"
 export COMPOSE_PROJECT_NAME="$PROJECT"
@@ -31,6 +43,8 @@ unset COMPOSE_FILE COMPOSE_PROFILES PGTZ PGOPTIONS
 for name in $(compgen -e); do
   case "$name" in BANHCUON_* | NEXT_PUBLIC_*) unset "$name" ;; esac
 done
+# Kịch bản đi thử bấm cả nút Chat, nên bật chat như make dev; câu trả lời vẫn là bản giả (CHAT_MODEL_PROVIDER=gia).
+[ "$what" = 'ba luồng' ] || export NEXT_PUBLIC_CHAT_ENABLED=true
 
 RUN=''
 OUT="$ROOT/e2e/ket-qua/$(date +%Y%m%d-%H%M%S)-$$"
@@ -51,8 +65,11 @@ cleanup_on_exit() {
   local status=$? pid log
   trap - EXIT
   trap '' INT TERM
+  # Ctrl+C lúc đang giữ môi trường là cách tắt bình thường, không phải hỏng: báo theo kết quả của lượt chạy trước đó.
+  status="${held_status:-$status}"
   # Dừng cái tạo sau cùng trước: bộ chạy luồng không được thấy backend chết dưới chân nó rồi báo luồng hỏng.
   local newest_first=''
+  [ -n "$RUN" ] && [ -f "$RUN/nhom" ] && pids="$(tr '\n' ' ' < "$RUN/nhom") $pids"
   for pid in $pids; do newest_first="$pid $newest_first"; done
   for pid in $newest_first; do stop_group "$pid"; done
   wait 2>/dev/null || :
@@ -68,7 +85,7 @@ cleanup_on_exit() {
     rm -rf "$RUN"
   fi
   if [ "$status" = 0 ]; then
-    echo "e2e: PASS — ba luồng xanh (${SECONDS} giây)"
+    echo "e2e: PASS — $what xanh (${SECONDS} giây)"
   else
     echo "e2e: FAIL (${SECONDS} giây)"
   fi
@@ -179,6 +196,7 @@ build_be() { (cd be && go build -o "$RUN/server" ./cmd/server); }
 step build-backend build_be
 spawn "$RUN/log/backend.log" "$RUN/server"
 be_pid=$SPAWNED
+echo "$be_pid" > "$RUN/be.pid"
 be_address=''
 for _ in $(seq 1 150); do
   be_address="$(sed -n 's/.*server chạy ở \([0-9.]*:[0-9]*\).*/\1/p' "$RUN/log/backend.log" | head -1)"
@@ -230,16 +248,22 @@ for _ in $(seq 1 150); do
 done
 [ "$ready" = 1 ] || { tail -20 "$RUN/log/frontend.log"; die "frontend không lên ở cổng $fe_port"; }
 
-# --- ba luồng ----------------------------------------------------------------
+# --- ba luồng, hay file được gọi ----------------------------------------------
 echo "[e2e] frontend http://localhost:$fe_port · backend $BANHCUON_BE_URL · database cổng $db_port"
-run_flows() { E2E_URL="http://localhost:$fe_port" E2E_GIA="$gia" E2E_OUT="$OUT" exec node e2e/chay.mjs; }
+export E2E_URL="http://localhost:$fe_port" E2E_GIA="$gia" E2E_OUT="$OUT" E2E_RUN="$RUN"
+if [ "${E2E_GIU:-}" = 1 ]; then
+  mkdir -p "$ROOT/e2e/ket-qua"
+  export -p | grep -E '^declare -x (E2E_(URL|GIA|OUT|RUN)|BANHCUON_[A-Z_]+|CHAT_MODEL_PROVIDER|COMPOSE_PROJECT_NAME|DB_PORT)=' \
+    > "$ROOT/e2e/ket-qua/may-dang-bat.env"
+fi
 status=0
-spawn - run_flows
+spawn - node "$@"
 wait "$SPAWNED" || status=$?
 stop_group "$SPAWNED"
 forget "$SPAWNED"
 if [ "${E2E_GIU:-}" = 1 ]; then
   echo "[e2e] E2E_GIU=1 — giữ môi trường ở http://localhost:$fe_port; Ctrl+C để dọn"
+  held_status=$status
   spawn - sleep 86400
   wait "$SPAWNED" || :
 fi

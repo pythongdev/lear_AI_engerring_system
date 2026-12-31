@@ -28,9 +28,9 @@ Trong file này, **quầy phục vụ xong một lượt** nghĩa là làm ba b�
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/ban/3`, giống như quét mã dán ở bàn. Ở **Đầy đủ trứng chín**, bấm dấu **+**. | Đầu trang ghi **Bàn 3**. Thanh dưới cùng ghi **1 món**, **30.000đ**. |
+| 1 | Khách | Mở `/ban/3`, giống như quét mã dán ở bàn. Ở **Đầy đủ trứng chín**, bấm dấu **+**. | Đầu trang ghi **Bàn 3**. Nút giỏ tròn ở góc dưới bên phải ghi **30k**, huy hiệu nhỏ trên nút ghi số món là **1**. |
 | 2 | Khách | Kéo xuống **Canh bánh cuốn**, bấm **+** ở dòng **Ít rau**. | Số cạnh **Ít rau** lên 1. Tiền không đổi, vì canh 0đ. |
-| 3 | Khách | Bấm **Xem lại**, đọc giỏ, bấm **Gửi bếp**. | Giỏ ghi **Tổng tạm tính** 30.000đ. Gửi xong, trang ghi **Bàn 3 đã gọi 1 lượt** và **Đang chờ quầy duyệt lượt vừa gửi**. |
+| 3 | Khách | Chạm nút giỏ, đọc ngăn **Xem lại**, bấm **Gửi bếp**. | Giỏ ghi **Tổng tạm tính** 30.000đ. Gửi xong, trang ghi **Bàn 3 đã gọi 1 lượt** và **Đang chờ quầy duyệt lượt vừa gửi**. |
 | 4 | Quầy | Ở thẻ **Bàn 03**, bấm **Duyệt**. | **Đã duyệt lượt 1 của Bàn 03.** Thẻ sang bước **Ra món**. |
 | 5 | Quầy | Bấm **Bắt đầu phục vụ**, rồi bấm **Xong** ở từng dòng, giống như bếp vừa báo làm xong. Hết dòng thì đóng ngăn. | **Bếp không còn việc chờ của bàn này.** |
 | 6 | Quầy | Bấm **Đem ra 7**. Bảy thứ là 5 cái bánh, trứng, giò, cộng canh và nước chấm. | Thẻ ghi **5/5**. Máy khách ghi **Bàn bạn đã nhận đủ món**, **Tạm tính cả bữa** 30.000đ. |
@@ -59,8 +59,8 @@ Thẻ món ghi 26.000đ mà giỏ ghi 30.000đ là đúng: 26.000đ là giá khi
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
 | 1 | Cả ba | Mở `/ban/5` trên ba máy. | Cả ba đều ghi **Bàn 5**. |
-| 2 | An | Chọn **Suất giò** và một bát canh **Ít rau**, bấm **Xem lại**, **Gửi bếp**. | Giỏ của An 25.000đ. |
-| 3 | Bình | Chọn 5 **Bánh cuốn**, cố ý quên canh, bấm **Xem lại**. | Máy nhắc **Chưa chọn canh. Canh bánh cuốn miễn phí — bạn có muốn lấy không?** Bấm **Không lấy canh, vẫn gửi**. Giỏ của Bình 20.000đ. |
+| 2 | An | Chọn **Suất giò** và một bát canh **Ít rau**, chạm nút giỏ, **Gửi bếp**. | Giỏ của An 25.000đ. |
+| 3 | Bình | Chọn 5 **Bánh cuốn**, cố ý quên canh, chạm nút giỏ. | Máy nhắc **Chưa chọn canh. Canh bánh cuốn miễn phí — bạn có muốn lấy không?** Bấm **Không lấy canh, vẫn gửi**. Giỏ của Bình 20.000đ. |
 | 4 | Chi | Chọn **Suất trứng tái** và một bát canh **Nhiều rau**, gửi. | Giỏ của Chi 25.000đ. |
 | 5 | Quầy | Ở thẻ **Bàn 05**, bấm **Duyệt** ba lần. | Một bàn, ba lượt riêng. Duyệt đủ thì thẻ ghi **Cả đơn 70.000đ**. |
 | 6 | Cả ba | Nhìn lại trang của mình. | Cả ba máy ghi **Bàn 5 đã gọi 3 lượt** và tạm tính 70.000đ. |
@@ -84,7 +84,7 @@ Thẻ món ghi 26.000đ mà giỏ ghi 30.000đ là đúng: 26.000đ là giá khi
 |---|---|---|---|
 | 1 | Khách, quầy | Khách gọi **Suất giò** và một bát canh. Quầy phục vụ xong lượt ấy. | Máy khách ghi **Bàn bạn đã nhận đủ món**, tạm tính 25.000đ. |
 | 2 | Khách | Bấm **Gọi thêm**. | Trang chạy xuống thực đơn. |
-| 3 | Khách | Chọn 2 **Bánh cuốn**, bấm **Xem lại**, **Không lấy canh, vẫn gửi**. | **Bàn 6 đã gọi 2 lượt**. Tạm tính vẫn 25.000đ, kèm câu **Chưa gồm lượt đang chờ quầy duyệt.** |
+| 3 | Khách | Chọn 2 **Bánh cuốn**, chạm nút giỏ, **Không lấy canh, vẫn gửi**. | **Bàn 6 đã gọi 2 lượt**. Tạm tính vẫn 25.000đ, kèm câu **Chưa gồm lượt đang chờ quầy duyệt.** |
 | 4 | Quầy | Ở thẻ **Bàn 06**, bấm **Duyệt**. | Lượt 2 mang nhãn **Gọi thêm**, 8.000đ, vẫn nằm trong thẻ Bàn 06. |
 | 5 | Quầy | Bấm **Báo bếp xong**, bấm **Xong** ở từng dòng, đóng ngăn, bấm **Đem ra**. | Thẻ ghi **7/7**. |
 | 6 | Khách | Nhìn lại trang. | **Bàn bạn đã nhận đủ món**, tạm tính 33.000đ. |
@@ -108,8 +108,7 @@ Thẻ món ghi 26.000đ mà giỏ ghi 30.000đ là đúng: 26.000đ là giá khi
 | 3 | Quầy | Bấm **Tính tiền** lần nữa, rồi chọn **Duyệt rồi chờ ra món**. | Máy không tính ngay mà hỏi: **Còn 1 lượt khách gửi mà quán chưa trả lời.** Chọn xong, máy ghi **Bàn 02 chờ ra món, chưa tính tiền.** |
 | 4 | Quầy | Bấm **Báo bếp xong**, bấm hết **Xong**, đóng ngăn, bấm **Đem ra**. | Thẻ ghi **7/7**. |
 | 5 | Quầy | Bấm **Tính tiền**. | Phải thu 38.000đ. |
-
-Làm lại một lần nữa, đến bước 3 thì chọn **Không nhận, tính tiền luôn**: bàn trở về số tiền cũ, máy khách chỉ còn lượt cũ.
+| 6 | Khách, quầy | Làm lại một lần ở bàn khác, đến bước 3 thì chọn **Không nhận, tính tiền luôn**. | Bàn trở về số tiền cũ, máy khách chỉ còn lượt cũ. |
 
 ![Khách gửi thêm, máy hỏi quầy, tiền tính lại](hinh/ktq-4.webp)
 
@@ -147,7 +146,7 @@ KTQ-1.
 | 1 | Quầy | Nhìn thẻ **Bàn 04**, khoan bấm **Đã dọn**. | **Chờ dọn**, **Đã thu tiền · bàn chờ dọn.** |
 | 2 | Khách mới | Mở `/ban/4`, chọn 1 **Bánh cuốn**, gửi. | **Bàn vừa thanh toán xong, quán đang dọn. Muốn gọi thêm, bạn vui lòng báo nhân viên.** Giỏ còn nguyên. |
 | 3 | Quầy | Bấm **Đã dọn**. | **Bàn 04 đã dọn, bàn trống lại.** |
-| 4 | Khách mới | Bấm **Xem lại** rồi gửi lại. | Lần này gửi được. Quầy thấy Bàn 04 có **Lượt 1** mới, 4.000đ. |
+| 4 | Khách mới | Chạm nút giỏ rồi gửi lại. | Lần này gửi được. Quầy thấy Bàn 04 có **Lượt 1** mới, 4.000đ. |
 
 ![Bàn chờ dọn, khách mới bị chặn, dọn xong thì gửi được](hinh/ktq-6.webp)
 
@@ -203,7 +202,7 @@ làm tiếp [CHU-6](04-chu-quan.md#chu-6).
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách | Mở `/ban/12`, chọn **Suất giò** và một bát canh, bấm **Xem lại**. | Giỏ 25.000đ. |
+| 1 | Khách | Mở `/ban/12`, chọn **Suất giò** và một bát canh, chạm nút giỏ. | Giỏ 25.000đ. |
 | 2 | Khách | Tắt mạng. Trên điện thoại thì bật chế độ máy bay. Trên máy tính thì bấm phím F12, mở thẻ *Network*, chọn *Offline*. | Trang vẫn đứng yên, giỏ vẫn còn. |
 | 3 | Khách | Bấm **Gửi bếp**. | **Chưa xác nhận được kết quả. Bạn có thể bấm Gửi lại.** |
 | 4 | Khách | Bật mạng lại. | Giỏ còn nguyên. |
@@ -217,21 +216,25 @@ làm tiếp [CHU-6](04-chu-quan.md#chu-6).
 <a id="ktq-10"></a>
 ## KTQ-10. Khách muốn bỏ món, đổi bàn
 
-Đây là chỗ máy **chưa làm được**. Kịch bản này để bạn thấy đúng chỗ nhân viên sẽ bí.
+Bỏ một món đã duyệt thì quầy làm được từ `VDB-12` (2026-12-30). Đổi bàn, ghép bàn và đóng bàn khi khách bỏ về thì máy **chưa làm
+được**; hai bước cuối để bạn thấy đúng chỗ nhân viên sẽ bí.
 
-**Bạn đóng vai:** khách ở Bàn 4 đổi ý sau khi quầy đã duyệt.
+**Bạn đóng vai:** khách ở Bàn 4 đổi ý sau khi quầy đã duyệt, rồi bỏ về.
 
 **Chuẩn bị:** Bàn 4 trống.
 
 | Bước | Ai | Bấm gì | Phải thấy gì |
 |---|---|---|---|
-| 1 | Khách, quầy | Khách gọi **Suất giò** và một bát canh. Quầy bấm **Duyệt** rồi dừng lại. | Thẻ **Bàn 04** ở bước **Ra món**, chưa món nào ra. |
+| 1 | Khách, quầy | Khách gọi **Suất giò**, 2 **Bánh cuốn** và một bát canh. Quầy bấm **Duyệt** rồi dừng lại. | Thẻ **Bàn 04** ở bước **Ra món**, cả đơn 33.000đ, chưa món nào ra. |
 | 2 | Khách | Tìm chỗ bỏ món hoặc đổi bàn. | Không có nút, chỉ có câu **Muốn bỏ món, đổi bàn hay tính tiền, bạn gọi nhân viên.** |
-| 3 | Quầy | Ở thẻ Bàn 04, bấm **Việc khác**. | Chỉ có **Chọn số đem ra**, **Gọi hộ thêm món**, **Làm gấp lượt 1**. |
+| 3 | Quầy | Ở thẻ Bàn 04, bấm **Việc khác**, **Bỏ hoặc bớt món**. Ở dòng Bánh cuốn bấm **+** hai lần, chọn **Khách đổi ý**, bấm **Bỏ 2 suất**. | **Đã bỏ 2 suất của Bàn 04.** Cả đơn còn 25.000đ, máy khách cũng đổi theo. |
+| 4 | Quầy | Mở lại **Việc khác**, tìm chỗ đổi bàn hay ghép bàn. | Không có. Chỉ có **Chọn số đem ra**, **Gọi hộ thêm món**, **Bỏ hoặc bớt món**, **Gói mang về**, **Làm gấp lượt 1**. |
+| 5 | Khách, quầy | Khách bỏ về. Quầy bỏ nốt Suất giò và bát canh, rồi tìm cách đưa Bàn 04 về trống. | Thẻ ghi **Đã mở bàn, chưa có món đã duyệt.** và chỉ còn nút **Gọi hộ**. Bàn chưa đóng được. |
 
-Vậy hôm nay quầy chưa bỏ được một món, chưa đổi bàn, chưa ghép bàn, và cũng chưa đóng được bàn khi khách bỏ về trước lúc
-món ra. Việc nào đang giữ từng chỗ này: xem [README.md](README.md#chua-lam-duoc).
+Việc nào đang giữ từng chỗ chưa làm được: xem [README.md](README.md#chua-lam-duoc). Hình dưới chụp trước `VDB-12`, lúc quầy chưa bỏ được
+món.
 
-![Khách chỉ có một câu, quầy chỉ có ba việc](hinh/ktq-10.webp)
+![Khách chỉ có một câu, quầy khi ấy chỉ có ba việc](hinh/ktq-10.webp)
 
-**Đạt khi:** hai màn hiện đúng như bảng. Nếu quầy đã có nút bỏ món hay đổi bàn thì kịch bản này cũ rồi, cần viết lại.
+**Đạt khi:** món đã bỏ không còn trong tiền của bàn, và hai bước cuối hiện đúng như bảng. Nếu quầy đã có nút đổi bàn hay đóng bàn thì
+kịch bản này cũ rồi, cần viết lại.

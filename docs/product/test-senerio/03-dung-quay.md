@@ -156,6 +156,9 @@ Lúc khách quay lại trả nợ thì chưa có màn nào để ghi, xem [READM
 | 2 | Quầy | Ở cửa sổ đang chạy `make dev`, bấm Ctrl+C. Thử bằng điện thoại thì tắt Wi-Fi. | **Đang nối lại…**, kèm câu **Máy tự nối lại. Số trên màn có thể đã cũ.** Bàn vẫn còn trên màn. |
 | 3 | Quầy | Chạy lại `make dev`, hoặc bật lại Wi-Fi. Không tải lại trang. | Màn tự về **Đang nhận tín hiệu**. |
 
+Đang mất kết nối mà chuyển sang cửa sổ khác rồi quay lại thì có thể cả trang biến mất, chỉ còn câu **Không nối được máy chủ**. Đó là lỗi, đã có
+[T-615](../../../work/backlog.md#t-615); tải lại trang là về.
+
 Chế độ *Offline* trong công cụ F12 của trình duyệt không cắt được kết nối đang mở, nên đừng dùng nó cho kịch bản này.
 
 ![Mất kết nối và tự nối lại](hinh/quay-7.webp)

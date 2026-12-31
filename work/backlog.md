@@ -114,11 +114,14 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-597 **Làm một đơn web hay đơn gọi điện phải đi qua ba trang** — L2 · Opus high (FE), sau T-595, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-597)
 - [ ] T-599 **Trang Hôm nay bảo đếm két mà không trang nào đếm được** — L2 · Opus high (tiền, FE), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-599)
 - [ ] T-598 **Khách bỏ về khi chưa món nào ra thì bàn không đóng được** — L2 · Opus high (tiền), sau VDB-12, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-598)
+- [ ] T-615 **Mất kết nối rồi quay lại cửa sổ thì cả trang của quán biến mất, có mạng lại cũng không tự về** — L2 · Opus high (FE, phiên đăng nhập), làm được ngay, nên làm trước T-614, mở 2027-01-01 ở T-609 · [chi tiết](#t-615)
+- [ ] T-614 **Trang `/dat-mon` ráp lại từ đầu mỗi lần mở vì React báo lỗi #418** — L1 · Opus medium (FE), làm được ngay, mở 2027-01-01 ở T-609 · [chi tiết](#t-614)
 - [ ] T-601 **Quản lý hôm nay báo trùng, báo đỏ cả thứ chưa nhập kho, và đếm cuối buổi ba kiểu** — L1 · Sonnet high (FE; đổi hợp đồng thì lên L2), làm được ngay, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-601)
 - [ ] T-600 **Khách online không chấm sao, không báo được món hỏng** — L2 · Opus high (DB + BE + hợp đồng, rồi FE), chờ **U-180**, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-600)
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-609 **Bốn mươi kịch bản bấm thử chỉ có chữ, muốn đi lại phải bấm tay từng bước** — L1 · Opus high, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-609); **xong 2027-01-01**: mỗi kịch bản một thư mục có `chay.sh`, máy tự bấm trên trình duyệt; mở thêm T-614, T-615 vì thấy lỗi màn
 - [x] T-613 **Nút giỏ có món còn hình xe thừa, chưa đẹp** — L1 · Opus medium, Claude, chủ repo yêu cầu 2027-01-01 · [chi tiết](#t-613); **xong 2027-01-01**: nút tròn, số tiền ở giữa, số món nhỏ ở trên
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
 - [x] T-608 **`scripts/e2e.sh` đỏ ngay ở bước đăng nhập, nên ba luồng bán không ai kiểm bằng trình duyệt** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-608); **xong 2026-12-31**
@@ -430,6 +433,30 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 - F2 — Có món: cao 52 px ở 390 và 320 px, chạm chỗ nào trên thanh cũng mở ngăn. Đo bằng trình duyệt thật.
 - F3 — Trình đọc màn hình chỉ gặp một nút, vẫn tên *Xem lại* / *Gửi lại* / *Đang gửi…*; Enter ở ô tìm khi giỏ trống không bật ngăn.
 - F4 — Sáng, tối đều đọc được; `./scripts/gate.sh --full` xanh.
+<a id="t-609"></a>
+### T-609 — Mỗi kịch bản một thư mục, một lệnh đi hết các bước
+
+**Vì sao.** Chủ repo 2026-12-31, nói về `docs/product/test-senerio`: *"với mỗi senerio hãy tạo 1 folder và các câu lệnh để thực hiện các bước trong senerio"*.
+
+**Cách hiểu** (Claude suy ra): *senerio* là từng kịch bản có mã, tức bốn mươi thư mục; *thực hiện các bước* là máy tự bấm trên trình duyệt thật và so với cột *Phải thấy gì*, không phải gọi thẳng cửa API.
+
+**Không đụng.** `fe/`, `be/`, database làm việc. Ba luồng của `./scripts/e2e.sh` giữ nguyên cách chạy và phép kiểm.
+
+**Acceptance** (viết 2026-12-31, trước khi viết code):
+- C1 — `docs/product/test-senerio/test-command/<MÃ>/` có đủ cho bốn mươi mã trong phiếu kiểm; `chay.sh` ở mỗi thư mục đi các bước của kịch bản ấy theo đúng số bước trong bảng, in từng bước đạt hay hỏng, hỏng thì thoát khác 0.
+- C2 — Mỗi lượt chạy trên máy sạch riêng và mỗi kịch bản bắt đầu từ dữ liệu mới, nên chạy lẻ, chạy lại hay đổi thứ tự đều cho cùng kết quả; không lệnh nào đụng database làm việc.
+- C3 — Xem được trình duyệt đang bấm, và dừng được ở một bước để tự bấm tiếp.
+- C4 — Cả bốn mươi kịch bản đã chạy thật. Bước nào máy không tự làm được, hoặc màn nay khác bảng, thì nói rõ; bảng cũ vì quán đã đổi cách làm thì sửa bảng, còn màn sai thì thành finding hoặc việc mới, không nới phép kiểm.
+- C5 — `./scripts/e2e.sh` vẫn xanh ba luồng, `./scripts/e2e.test.sh` và `./scripts/gate.sh` xanh.
+
+**Bằng chứng** (Claude, 2027-01-01, trên `22858467`; nhật ký `../lean_wt/_claude_logs/T-609/`):
+- C1 — bốn mươi thư mục, số bước trong `buoc.mjs` khớp số dòng của bảng ở cả bốn mươi mã. Bước hỏng thì thoát 1: đã thấy ở QUAY-7, CHU-1, CHU-7 lúc còn sai.
+- C2 — mỗi kịch bản chép một database mới từ bản gốc rồi bật lại backend trên bản chép. Lệnh đi vào project `banhcuon_e2e_…` riêng, `scripts/e2e.test.sh` giữ điều này và giữ việc dọn.
+- C3 — `KTQ-5/chay.sh --den 2` mở trình duyệt, dừng sau bước 2, cửa sổ còn đó tới khi đóng.
+- C4 — chạy hết bốn mươi trên bản gộp: 40 đạt, 0 hỏng, 0 bỏ qua. Lượt trước đó có ba cái hỏng: CHU-1 và CHU-7 vì viết theo buổi chiều mà chạy buổi sáng, QUAY-7 vì gặp lỗi `T-615`; đã sửa kịch bản, QUAY-7 nay chờ trang đọc xong rồi mới tắt máy chủ, còn lỗi thì `T-615` giữ. CHU-1, CHU-5, CHU-7, CHU-10 còn chạy với giờ đọc giả 8:30 và 14:00. KOL-9 và bước 7 của CHU-13 đã chạy thật ngoài giờ bán; nhánh *bỏ qua* trong khung 6 giờ tới 11 giờ thử với giờ giả, thoát mã 3. Bảng sửa theo máy: KTQ-1, KTQ-10, KOL-1, KOL-2, KOL-5, CHU-1, CHU-11, CHU-13 và README §5, §6.
+- C5 — `./scripts/e2e.sh`: ba luồng xanh; `./scripts/e2e.test.sh`: PASS, thêm ca gọi kèm file; `./scripts/gate.sh --full`: PASS.
+- Lỗi màn thấy được, không sửa ở đây: `T-615`, `T-614`, và `T-598` đã có lời giải cho câu *chưa ai thử*.
+
 <a id="t-608"></a>
 ### T-608 — Sửa ba luồng trình duyệt cho khớp màn hiện nay
 
@@ -490,7 +517,9 @@ màn Vận hành thay cho gọi thẳng cửa API, vì màn ấy đã có nút (
 <a id="t-598"></a>
 ### T-598 — Khách bỏ về khi chưa món nào ra
 
-**Vì sao.** Đi thử 2026-12-30, trước `VDB-12`: đơn đã duyệt mà chưa món nào ra thì không đóng được bàn. ADR-191 điểm 7 (`VDB-12`) cho đơn bớt hết suất sang *đã huỷ*, nên có thể đã gỡ được; chưa ai thử.
+**Vì sao.** Đi thử 2026-12-30, trước `VDB-12`: đơn đã duyệt mà chưa món nào ra thì không đóng được bàn. ADR-191 điểm 7 (`VDB-12`) cho đơn bớt hết suất sang *đã huỷ*, nên có thể đã gỡ được.
+
+**Đã thử 2027-01-01** (`T-609`, code có `VDB-12`): chưa gỡ. Bỏ hết suất xong, thẻ bàn ghi *Đã mở bàn, chưa có món đã duyệt.* và chỉ còn nút **Gọi hộ**, bàn không về trống. Máy khách thì ghi *Quầy không nhận lượt gọi của bàn*, sai với chuyện vừa xảy ra vì quầy đã duyệt rồi mới bỏ. Lệnh thấy lại: `docs/product/test-senerio/test-command/KTQ-10/chay.sh --den 5`; sửa xong thì bước 5 ấy đỏ, phải viết lại.
 
 **Làm.** Đi thử trước trên code đã có `VDB-12`: duyệt một lượt, bớt hết các suất, rồi tìm cách đưa bàn về trống. Đi được thì chỉ thêm test, kịch bản và câu chỉ đường ở thẻ bàn. Không đi được thì tìm chỗ chặn, viết lại Acceptance rồi mới sửa.
 
@@ -562,6 +591,38 @@ trứng còn lại vì nhãn ấy dùng ở nhiều màn (`tenThu`, `cotVanHanh`
 - A1 — Món ngừng mười ngày rồi bán lại: mẫu số bỏ đúng những ngày ấy. Combo ẩn rồi hiện lại, và combo nghỉ theo món, cũng vậy. Test đỏ trước khi sửa.
 - A2 — Ngừng rồi bán lại trong một ngày thì ngày ấy vẫn tính; nhiều lần nghỉ thì trừ đủ từng khoảng.
 - A3 — Món chưa nghỉ lần nào thì mọi số giữ nguyên. F-098 chuyển sang Fixed.
+
+<a id="t-615"></a>
+### T-615 — Mất kết nối thì cả trang của quán biến mất
+
+**Vì sao.** Thấy khi chạy QUAY-7 ngày 2027-01-01. Đo trên bản build production: tắt máy chủ, trang Vận hành vẫn còn và ghi *Đang nối lại…*; rồi báo cho trang biết người dùng vừa quay lại cửa sổ (`visibilitychange`, như iPad mở khoá hay chuyển thẻ) thì cả trang mất, chỉ còn *Không nối được máy chủ — chưa rõ yêu cầu đã tới chưa*. Máy chủ sống lại 20 giây trang vẫn trống; quay lại cửa sổ lần nữa hoặc tải lại mới về. Lúc trống thì quầy không thấy bàn nào, và trang không còn báo là quán đang nhìn đơn.
+
+**Nguyên nhân** (đọc mã). `usePhien` ở `fe/src/lib/auth/session.ts` trả lời hỏng như một kết quả bình thường, nên một lần đọc lại hỏng đè mất phiên đang tốt. `KhungTheoVai` ở `fe/src/components/tai-khoan/khung-theo-vai.tsx` thấy phiên hỏng thì thay cả trang bằng câu báo. Sau mỗi lần ghi, trang cũng đọc lại mọi thứ kể cả phiên, nên mạng rớt đúng lúc ấy cũng bị.
+
+**Đọc.** Hai file trên; `fe/src/lib/api/client.ts` (`no_response` khác `rejected`); skill `fe-nhat-quan`; ADR-102.
+
+**Không đụng.** Phiên hết hạn hay bị khoá thật (`unauthenticated`, bị từ chối) thì vẫn phải rời trang như hôm nay.
+
+**Acceptance** (viết 2027-01-01):
+- A1 — Đang mở trang của quán mà đọc lại phiên không tới được máy chủ thì trang giữ nguyên, dòng báo kết nối vẫn do *Đang nối lại…* nói. Có test cho `/chu-quan/van-hanh` và `/quay`.
+- A2 — Máy chủ sống lại thì trang tự về *Đang nhận tín hiệu*, không phải bấm gì.
+- A3 — Phiên hết hạn hay bị khoá vẫn đưa về trang đăng nhập; mở trang lần đầu mà không nối được thì vẫn báo như hôm nay. Có test.
+- A4 — QUAY-7 thêm bước *quay lại cửa sổ lúc đang mất kết nối*, ở cả bảng lẫn `buoc.mjs`, và bỏ câu ghi chú về lỗi này.
+- A5 — Người không viết đã duyệt diff (L2).
+
+<a id="t-614"></a>
+### T-614 — `/dat-mon` báo lỗi React #418 mỗi lần mở
+
+**Vì sao.** Thấy khi chạy CHU-13 ngày 2027-01-01, bản build production ở `252d0d07~1`: lần nào mở hay tải lại `/dat-mon` trình duyệt cũng báo *Minified React error #418*, nghĩa là HTML máy chủ gửi khác HTML trình duyệt dựng, nên React bỏ bản máy chủ và dựng lại. Khách vẫn đặt được món. `/ban/8`, `/khach/don`, `/gioi-thieu` không bị.
+
+**Nguyên nhân** (đã đo). `DatMonKhach` bày khung chờ khi `phien.isPending`. Từ khi có `fe/src/app/dat-mon/loading.tsx` (`T-603`), phần trang được ráp sau, lúc ấy lời đọc phiên đã về nên trình duyệt dựng luôn phiếu món trong khi HTML máy chủ là khung chờ. Làm chậm `GET /customer-sessions/current` 1,5 giây thì ba lần mở không lần nào lỗi; để thường thì cả ba lần đều lỗi.
+
+**Đọc.** `fe/src/app/dat-mon/dat-mon-khach.tsx`, `loading.tsx`; `fe/src/lib/khach/session.ts`; skill `fe-nhat-quan`.
+
+**Acceptance** (viết 2027-01-01):
+- A1 — Mở và tải lại `/dat-mon` mười lần trên bản build production, không lần nào có lỗi #418, cả khi chưa đăng nhập lẫn khi đã đăng nhập.
+- A2 — Địa chỉ mặc định vẫn điền sẵn cho khách đã đăng nhập (`tkk05.test.tsx`), và nháp khách đang gõ không bị ghi đè.
+- A3 — Rà các trang khác vừa thêm `loading.tsx` ở `T-603` mà có khung chờ kiểu này, kể cả trang của quán.
 
 <a id="t-601"></a>
 ### T-601 — Quản lý hôm nay báo gọn và đúng
