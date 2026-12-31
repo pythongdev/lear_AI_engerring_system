@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
 - [x] T-603 **Mở hay chuyển trang thì màn trắng hoặc trơ một dòng chữ, và nút N của Next che góc màn khi chạy dev** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-603); **xong 2026-12-31**
 - [x] T-606 **Thanh giỏ nằm bên trái, không có số món trên biểu tượng** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-606); **xong 2026-12-31**: giỏ sát phải, biểu tượng có huy hiệu số món
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
@@ -350,6 +351,16 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-607"></a>
+### T-607 — Thanh giỏ chỉ có số
+
+**Vì sao.** Chủ repo 2026-12-31, sau T-606: *"không cần chữ chỉ cần số là khách đã hiểu là sản phẩm trông. nếu có sản phẩm thì hãy hiên số sản phầm và số tiền dc. số tiền sẽ dc viết với K ví duj 20k"*.
+
+**Acceptance** (viết 2026-12-31):
+- F1 — Giỏ trống: chỉ biểu tượng giỏ và số 0. Có món: số món và tiền viết gọn, 60.000đ là *60k*; tiền lẻ dưới nghìn không bị làm tròn. Test `qr-xem-lai.test.tsx`.
+- F2 — Chạm thanh vẫn mở ngăn *Xem lại*; trình đọc màn hình vẫn nghe đủ. Vùng chạm từ 44 px, đo bằng trình duyệt thật ở `/ban/[ma]` và `/dat-mon`, 390 và 320 px, sáng và tối.
+- F3 — `./scripts/gate.sh --full` xanh.
 
 <a id="t-603"></a>
 ### T-603 — Trạng thái đang tải cho mọi trang

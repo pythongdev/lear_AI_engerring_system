@@ -107,3 +107,20 @@ it("T-606: huy hiệu trên biểu tượng giỏ là số món, không tính b�
   expect(within(thanh()).getByText("2 món · 1 bát canh")).toBeTruthy();
   expect(dem()).toBe("2");
 });
+
+it("T-607: thanh chỉ hiện số — giỏ trống là 0 không có tiền; có món là số món và tiền viết k; chữ chỉ cho trình đọc màn hình", async () => {
+  moMenu({ tinhThu: () => baoGia(1170000) });
+  const tienHien = () => thanh().querySelector(".thanh-gio__tien")?.textContent;
+  expect(tienHien()).toBeUndefined();
+  expect(within(thanh()).getByText("Giỏ đang trống").closest(".sr-only")).not.toBeNull();
+  expect(within(thanh()).getByText("Xem lại").className).toBe("sr-only");
+  themBanhCuonKemCanh();
+  await waitFor(() => expect(tienHien()).toBe("1.170k"));
+  expect(within(thanh()).getByText("1.170.000đ").closest(".sr-only")).not.toBeNull();
+});
+
+it("T-607: tiền lẻ dưới nghìn giữ đủ số, không làm tròn", async () => {
+  moMenu({ tinhThu: () => baoGia(26500) });
+  themBanhCuonKemCanh();
+  await waitFor(() => expect(thanh().querySelector(".thanh-gio__tien")?.textContent).toBe("26.500đ"));
+});

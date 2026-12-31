@@ -144,22 +144,18 @@
 
 /* QR-07: thanh giỏ dính ngay trên ThanhTabKhach (cố định đáy, cao 3.5rem + vùng an toàn); giỏ trống là viên nhỏ (T-602); cả hai sát phải, rộng theo chữ (T-606). */
 /* QR-15: thanh giỏ có món theo bản thiết kế — nền đảo màu chữ (tối ở sáng, sáng ở tối), biểu tượng giỏ, số món nhỏ ở trên, tổng to ở dưới. */
-.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; gap: 16px; width: fit-content; max-width: 100%; min-height: 52px; margin: 12px 0 0 auto; padding: 4px 6px 4px 14px; border: 1px solid transparent; border-radius: 16px; background: var(--text); color: var(--bg); box-shadow: 0 12px 30px var(--shadow); }
+.khach-menu .thanh-gio { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px); z-index: 6; display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; min-height: 48px; margin: 12px 0 0 auto; padding: 5px 18px 5px 16px; border: 1px solid transparent; border-radius: 999px; background: var(--text); color: var(--bg); box-shadow: 0 12px 30px var(--shadow); }
 .khach-menu .thanh-gio__ic { position: relative; flex: none; }
 .khach-menu .thanh-gio__dem { position: absolute; top: -9px; right: -11px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .khach-menu .thanh-gio--trong .thanh-gio__dem { background: var(--muted); color: var(--bg); }
-.khach-menu .qr-loi-gui { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px + 60px); z-index: 6; display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--destructive) 10%, var(--card)); color: var(--text); font-size: 14px; box-shadow: 0 8px 20px var(--shadow); }
+.khach-menu .qr-loi-gui { position: sticky; bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px + 56px); z-index: 6; display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--destructive) 10%, var(--card)); color: var(--text); font-size: 14px; box-shadow: 0 8px 20px var(--shadow); }
 .khach-menu .qr-loi-gui > svg { flex: none; margin-top: 2px; color: var(--destructive); }
-/* T-602: giỏ trống — viên 44 px. */
-.khach-menu .thanh-gio--trong { min-height: 44px; gap: 14px; padding: 0 10px 0 14px; border-color: var(--line); border-radius: 999px; background: var(--card); color: var(--text); box-shadow: 0 6px 16px var(--shadow); }
-.khach-menu .thanh-gio__tom { display: grid; flex: 1; min-width: 0; margin: 0; }
-.khach-menu .thanh-gio__tom b { overflow: hidden; font-size: 13px; font-weight: 500; line-height: 1.25; opacity: .8; text-overflow: ellipsis; white-space: nowrap; }
-.khach-menu .thanh-gio--trong .thanh-gio__tom b { font-size: 14px; opacity: 1; }
-.khach-menu .thanh-gio__tom small { font-size: 17px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.khach-menu .thanh-gio__tom small.thanh-gio__cho { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.khach-menu .thanh-gio__tom small:empty { display: none; }
-.khach-menu .thanh-gio__nut { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 10px 0 14px; border: 0; border-radius: 11px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
-.khach-menu .thanh-gio--trong .thanh-gio__nut { min-height: 0; padding: 0; background: transparent; color: var(--muted); }
+/* T-602: giỏ trống — nền thẻ, huy hiệu 0. */
+.khach-menu .thanh-gio--trong { min-width: 60px; border-color: var(--line); background: var(--card); color: var(--text); box-shadow: 0 6px 16px var(--shadow); }
+/* T-607: chỉ số, không chữ. */
+.khach-menu .thanh-gio__tien { display: grid; margin-left: 18px; place-items: center; min-width: 28px; font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.khach-menu .thanh-gio__nut { padding: 0; border: 0; border-radius: inherit; background: transparent; }
+.khach-menu .thanh-gio__chu { display: inline-flex; margin-left: 14px; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* T-602: vùng chạm phủ cả thanh. Nút không được có filter, transform hay position: ::after sẽ co về đúng cái nút. */
 .khach-menu .thanh-gio__nut::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; }
 .khach-menu .thanh-gio button.thanh-gio__nut:hover:not(:disabled) { filter: none; }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bike, Calculator, ChevronDown, ChevronRight, CircleAlert, Clock, Minus, Plus, QrCode, ShoppingBag, ShoppingCart, Store, Trash2 } from "lucide-react";
+import { Bike, Calculator, ChevronDown, CircleAlert, Clock, Minus, Plus, QrCode, ShoppingBag, ShoppingCart, Store, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { dongGui, giaDong, useGiaCombo } from "@/components/shared/bo-soan-mon";
 import { tien } from "@/components/shared/dong-mon-da-ghi";
@@ -50,6 +50,9 @@ function DieuHuong({ toi }: { toi: string }) {
   }, [router, toi]);
   return null;
 }
+
+// T-607 (chủ repo: "số tiền sẽ dc viết với K ví duj 20k"): chỉ đổi cách viết, 60.000đ thành 60k; tiền lẻ dưới nghìn giữ đủ số.
+const tienK = (so: number) => tien(so).replace(/\.000đ$/, "k");
 
 export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
   ma?: string; nhan?: string; initialMenu: components["schemas"]["Menu"];
@@ -277,11 +280,12 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
       <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
         {/* T-602: cả thanh là một vùng chạm — nút trải ::after phủ thanh; giỏ trống thu thành viên nhỏ, chạm vẫn mở ngăn.
             Giỏ trống thì nút không phải submit, để Enter ở ô tìm không bật ngăn trống. */}
-        {/* T-606: số món trên biểu tượng; chữ bên cạnh đã đọc cùng số nên huy hiệu ẩn với trình đọc màn hình. */}
-        <span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={20} /><i className="thanh-gio__dem">{soMon}</i></span>
-        <p id="thanh-gio-tom" className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
-          <small className={tong.isSuccess && !tong.isFetching ? undefined : "thanh-gio__cho"}>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
-        <button type={moGioTrong ? "button" : "submit"} onClick={moGioTrong ? moXemLai : undefined} className="thanh-gio__nut" aria-describedby="thanh-gio-tom" disabled={dangGui}><span className={moGioTrong ? "sr-only" : undefined}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</span><ChevronRight size={18} aria-hidden="true" /></button>
+        {/* T-607: mắt chỉ thấy số món và tiền gọn (60k); chữ đầy đủ để cho trình đọc màn hình. Đang gửi và Gửi lại vẫn hiện chữ. */}
+        <span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={22} /><i className="thanh-gio__dem">{soMon || soCanh}</i></span>
+        {duMon && <span className="thanh-gio__tien" aria-hidden="true">{tong.isFetching ? "…" : tong.isSuccess ? tienK(tong.data.total_vnd) : tong.isError ? <CircleAlert size={20} /> : ""}</span>}
+        <p id="thanh-gio-tom" className="thanh-gio__tom sr-only"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>{" "}
+          <small>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
+        <button type={moGioTrong ? "button" : "submit"} onClick={moGioTrong ? moXemLai : undefined} className="thanh-gio__nut" aria-describedby="thanh-gio-tom" disabled={dangGui}><span className={dangGui || choGuiLai ? "thanh-gio__chu" : "sr-only"}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</span></button>
       </div>
     </form>
     <NganDay open={xacNhan} onOpenChange={setXacNhan} className="khach-menu xem-lai" tieuDe={web ? (nhanHang ? "Nhận hàng" : "Xem lại đơn") : <>Xem lại · <span>{nhanBan}</span></>} nhanChan={web ? "Đặt đơn" : "Gửi lượt gọi"}

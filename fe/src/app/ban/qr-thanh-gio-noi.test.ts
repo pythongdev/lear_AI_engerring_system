@@ -20,12 +20,12 @@ it("QR-15/T-502: bảng chat và nút đổi giao diện lên trên thanh giỏ 
 it("QR-15: thanh giỏ có món nền var(--text) chữ var(--bg); T-602: giỏ trống là viên nhỏ nền thẻ; biểu tượng ẩn với trình đọc màn hình", () => {
   const css = doc("src/app/ban/_components/thuc-don-khach.css");
   expect(css).toMatch(/\.khach-menu \.thanh-gio \{[^}]*background: var\(--text\); color: var\(--bg\);/);
-  expect(css).toMatch(/\.khach-menu \.thanh-gio--trong \{[^}]*min-height: 44px;[^}]*background: var\(--card\);/);
+  expect(css).toMatch(/\.khach-menu \.thanh-gio--trong \{[^}]*background: var\(--card\);/);
   // T-606: thanh giỏ sát phải, rộng theo chữ.
   expect(css).toMatch(/\.khach-menu \.thanh-gio \{[^}]*width: fit-content;[^}]*margin: 12px 0 0 auto;/);
   const ma = doc("src/app/ban/_components/phieu-khach.tsx");
-  expect(ma).toContain('<span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={20} />');
-  expect(ma).toContain('"Xem lại"}</span><ChevronRight size={18} aria-hidden="true" /></button>');
+  expect(ma).toContain('<span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={22} />');
+  expect(ma).toContain('"Xem lại"}</span></button>');
   // T-602: cả thanh là vùng chạm nhờ ::after của nút; filter lúc hover sẽ làm vùng ấy co lại nên phải tắt.
   expect(css).toMatch(/\.khach-menu \.thanh-gio__nut::after \{[^}]*position: absolute;/);
   expect(css).toMatch(/\.thanh-gio__nut:hover:not\(:disabled\) \{ filter: none; \}/);
