@@ -117,6 +117,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 
 <a id="in-progress"></a>
 ## In Progress
+- [x] T-606 **Thanh giỏ nằm bên trái, không có số món trên biểu tượng** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-606); **xong 2026-12-31**: giỏ sát phải, biểu tượng có huy hiệu số món
 - [x] T-604 **Trang `/dat-mon` còn giao diện cũ, dài gấp đôi trang bàn, form nhận hàng nằm tận cuối** — L1 · Opus medium (chỉ FE), Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-604) · **xong 2026-12-31**, chủ repo chưa thử trên máy thật
 - [x] T-605 **Chủ repo muốn tự chạy lại các bài kiểm mà lệnh nằm rải rác** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-605); **xong 2026-12-31**
 - [x] T-602 **Thanh giỏ trang gọi món to, giỏ trống thì chạm không ra gì** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-602); **xong 2026-12-31**: chạm cả thanh mở ngăn Xem lại, giỏ trống chỉ còn viên 44 px bên trái
@@ -348,6 +349,16 @@ Các dòng *Done* cũ hơn và mọi hồ sơ đã xong: [`work/backlog_archive.
 
 <a id="chi-tiet-can-lam"></a>
 ## Chi tiết — việc cần làm
+
+<a id="t-606"></a>
+### T-606 — Giỏ bên phải, có số món
+
+**Vì sao.** Chủ repo 2026-12-31, sau khi xem T-602: *"vị trí giỏ để bên phải có sô lương sản phẩm"*.
+
+**Acceptance** (viết 2026-12-31):
+- F1 — Giỏ trống hay có món đều sát mép phải vùng nội dung, rộng theo chữ, không cuộn ngang ở 390 và 320 px, ở `/ban/[ma]` và `/dat-mon` (dùng chung thanh từ T-604). Đo bằng trình duyệt thật.
+- F2 — Biểu tượng giỏ có huy hiệu bằng số món đang hiện ở chữ bên cạnh; giỏ trống là 0. Test `qr-xem-lai.test.tsx`.
+- F3 — Chạm cả thanh vẫn mở ngăn như T-602; `./scripts/gate.sh --full` xanh.
 
 <a id="t-604"></a>
 ### T-604 — Thiết kế lại `/dat-mon` theo trang bàn

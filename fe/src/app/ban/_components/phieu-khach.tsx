@@ -277,7 +277,8 @@ export function PhieuKhach({ ma, nhan, initialMenu, soDiaChi, thongBao }: {
       <div data-component="ThanhGio" className={`thanh-gio${lines.length ? "" : " thanh-gio--trong"}`}>
         {/* T-602: cả thanh là một vùng chạm — nút trải ::after phủ thanh; giỏ trống thu thành viên nhỏ, chạm vẫn mở ngăn.
             Giỏ trống thì nút không phải submit, để Enter ở ô tìm không bật ngăn trống. */}
-        <ShoppingCart className="thanh-gio__ic" size={20} aria-hidden="true" />
+        {/* T-606: số món trên biểu tượng; chữ bên cạnh đã đọc cùng số nên huy hiệu ẩn với trình đọc màn hình. */}
+        <span className="thanh-gio__ic" aria-hidden="true"><ShoppingCart size={20} /><i className="thanh-gio__dem">{soMon}</i></span>
         <p id="thanh-gio-tom" className="thanh-gio__tom"><b>{lines.length ? `${soMon} món${soCanh ? ` · ${soCanh} bát canh` : ""}` : "Giỏ đang trống"}</b>
           <small className={tong.isSuccess && !tong.isFetching ? undefined : "thanh-gio__cho"}>{!duMon ? "" : tong.isFetching ? "Đang tính…" : tong.isSuccess ? tien(tong.data.total_vnd) : tong.isError ? "Chưa tính được tổng" : ""}</small></p>
         <button type={moGioTrong ? "button" : "submit"} onClick={moGioTrong ? moXemLai : undefined} className="thanh-gio__nut" aria-describedby="thanh-gio-tom" disabled={dangGui}><span className={moGioTrong ? "sr-only" : undefined}>{dangGui ? "Đang gửi…" : choGuiLai ? "Gửi lại" : "Xem lại"}</span><ChevronRight size={18} aria-hidden="true" /></button>

@@ -98,3 +98,12 @@ it("T-602: giỏ trống chạm vẫn mở ngăn nói giỏ trống, không nh�
   themBanhCuonKemCanh();
   expect(nutXem().type).toBe("submit");
 });
+
+it("T-606: huy hiệu trên biểu tượng giỏ là số món, không tính bát canh; giỏ trống là 0", () => {
+  moMenu();
+  const dem = () => thanh().querySelector(".thanh-gio__dem")!.textContent;
+  expect(dem()).toBe("0");
+  themBanhCuonKemCanh();
+  expect(within(thanh()).getByText("2 món · 1 bát canh")).toBeTruthy();
+  expect(dem()).toBe("2");
+});
