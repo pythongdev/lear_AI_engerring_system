@@ -90,12 +90,21 @@ python3 camera.py dem 20
 Lệnh này cần cài thêm gói `ultralytics`. Nó in ra **số miếng giò đang thấy trên bàn**, chưa phải tổng số đã bán. Lần thử trên
 chỉ đo tốc độ: lúc đó là buổi chiều, camera không chĩa vào bàn nên không có giò để đếm.
 
-**Về độ chính xác: chưa được.** Đã thử trên hai buổi sáng model chưa học (30 và 31-12): thật có 42 miếng mà model bản 2 đếm ra 55.
-Chi tiết ở [báo cáo đếm giò](../dem-gio/BAO-CAO.md). Trước khi dùng thật còn bốn việc:
+**Về độ chính xác: gần được.** Lệnh trên vẫn dùng model bản 2. Model mới hơn là bản lần 3, hiện đếm trên video đã tải về. Ngày 29-12 không
+dùng để train, thật có 41 miếng, bản lần 3 đếm 39: đúng 36, sót 5, thừa 3. Chi tiết ở [báo cáo đếm giò](../dem-gio/BAO-CAO.md).
 
-1. **Train thêm** bằng video nhiều ngày lấy từ thẻ nhớ, nhất là bát chỉ có rau, bát thịt khác, cốc mang về và bát đã chan canh.
+Đếm một video đã tải:
+
+```bash
+cd ../dem-gio
+python3 script/lan-3/dem-video.py ../video/29-12-2026_0730.mp4
+```
+
+Trước khi đếm trực tiếp để dùng thật còn bốn việc:
+
+1. **Train thêm** nhiều buổi có bát hai miếng và cốc mang về, là hai loại máy còn hay sót.
 2. **Chấm lại** trên một ngày chưa dùng để train.
-3. **Làm cách đếm theo từng bát**, mỗi bát chỉ tính một lần khi rời bàn. Cách hiện nay đếm sai khi đông khách.
+3. **Nối bản lần 3 vào luồng camera.** Cách đếm theo từng bát đã có, nhưng mới chạy trên video có sẵn.
 4. **Giữ camera đứng yên.** Camera này xoay được, và chiều 02-01 nó đã ngẩng lên khỏi bàn. Giờ bán phải luôn ở góc buổi sáng.
 
 Khi bốn việc đó đạt, cho máy chạy song song với người đếm tay vài ngày, khớp rồi mới tin số của máy.

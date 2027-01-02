@@ -1,0 +1,17 @@
+== 1229-0730: thật 22 miếng = 18 trong 16 bát + 4 trong 4 cốc; gắp mang đi riêng 0
+  bản 1: cộng ra 26; thấy 16/16 bát có giò; 2 đợt báo giò khi không có bát hay cốc nào có giò (2 miếng)
+     khung đếm đúng: 
+     các đợt: 208-237s:2 258-271s:1 323-329s:2 343-366s:3 501-514s:1 521-540s:3 580-601s:2 636-644s:1 769-932s:2 970-976s:1 992-1023s:4 1129-1134s:1 1149-1213s:2 1257-1268s:1
+  bản 2: cộng ra 27; thấy 16/16 bát có giò; 3 đợt báo giò khi không có bát hay cốc nào có giò (4 miếng)
+     khung đếm đúng: 
+     các đợt: 210-236s:2 258-271s:1 319-366s:4 501-540s:3 572-601s:2 636-643s:2 771-778s:1 783-795s:1 810-910s:1 982-1022s:4 1122-1183s:2 1189-1202s:1 1211-1216s:1 1256-1268s:2
+== 1229-0800: thật 19 miếng = 17 trong 15 bát + 2 trong 2 cốc; gắp mang đi riêng 0
+  bản 1: cộng ra 31; thấy 14/15 bát có giò; 7 đợt báo giò khi không có bát hay cốc nào có giò (8 miếng)
+     khung đếm đúng: 
+     các đợt: 48-55s:1 74-85s:2 187-202s:2 358-443s:4 470-513s:3 532-540s:1 552-553s:1 568-576s:1 600-604s:1 631-640s:1 681-734s:2 742-751s:1 793-795s:1 1076-1083s:1 1088-1163s:3 1183-1249s:4 1334-1356s:2
+  bản 2: cộng ra 25; thấy 14/15 bát có giò; 5 đợt báo giò khi không có bát hay cốc nào có giò (5 miếng)
+     khung đếm đúng: 
+     các đợt: 50-55s:1 71-85s:2 185-191s:1 394-437s:4 471-513s:2 701-752s:2 793-795s:1 802-803s:1 1057-1080s:1 1096-1097s:1 1116-1118s:1 1131-1163s:3 1182-1211s:2 1233-1248s:1 1260-1265s:1 1339-1356s:1
+== Cộng cả 2 video: thật 41, bản 1 ra 57, bản 2 ra 52
+   bản 1, khung đếm đúng: 
+   bản 2, khung đếm đúng: 
