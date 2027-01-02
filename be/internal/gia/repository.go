@@ -15,20 +15,64 @@ type repository struct{ q *sqlcgen.Queries }
 
 func newRepository(q Querier) repository { return repository{q: sqlcgen.New(q)} }
 
-// Một câu đọc giữ tên, thành phần, nhóm và lựa chọn cùng phiên bản của dòng menu.
-// Mốc nil dùng now() của giao dịch; mọi bảng menu đọc cùng mốc. Bảng vết không có chỉ mục theo dòng,
-// nên câu quét nó MỘT lần (CTE vet) rồi nối — quét theo từng dòng làm GET /menu quá hạn (T-174).
-func (r repository) docMon(ctx context.Context, id int64, ids []int64, moc *time.Time) (string, bool, []byte, []byte, []byte, error) {
+// monDaDoc là một món đọc ở một mốc, đủ cho tinhMon kiểm tổ hợp và cộng giá mà không hỏi database nữa.
+type monDaDoc struct {
+	Ten       string
+	Ngung     bool
+	ThanhPhan []ThanhPhan
+	Nhom      []nhomMenu
+	LuaChon   map[int64]luaChonDaDoc
+}
+
+// docMon đọc các món cùng những lựa chọn được hỏi trong một câu, nên tên, thành phần, nhóm và lựa chọn cùng phiên bản.
+// Món không có tại mốc thì không có trong map. Mốc nil dùng now() của giao dịch; mọi bảng menu đọc cùng mốc.
+// Câu quét bảng vết MỘT lần (CTE vet) rồi nối — quét theo từng dòng làm GET /menu quá hạn (T-174).
+func (r repository) docMon(ctx context.Context, mon, luaChon []int64, moc *time.Time) (map[int64]monDaDoc, error) {
 	var at pgtype.Timestamptz
 	if moc != nil {
 		at = pgtype.Timestamptz{Time: *moc, Valid: true}
 	}
-	row, err := r.q.DocMon(ctx, sqlcgen.DocMonParams{Column1: id, Column2: ids, Column3: at})
-	return row.Name, row.Ngung, row.ThanhPhan, row.Nhom, row.LuaChon, err
+	rows, err := r.q.DocMon(ctx, sqlcgen.DocMonParams{Column1: mon, Column2: luaChon, Column3: at})
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]monDaDoc, len(rows))
+	for _, row := range rows {
+		m := monDaDoc{Ten: row.Name, Ngung: row.Ngung}
+		var luaChons []luaChonDaDoc
+		if err := json.Unmarshal(row.ThanhPhan, &m.ThanhPhan); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(row.Nhom, &m.Nhom); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(row.LuaChon, &luaChons); err != nil {
+			return nil, err
+		}
+		m.LuaChon = make(map[int64]luaChonDaDoc, len(luaChons))
+		for _, o := range luaChons {
+			m.LuaChon[o.MenuOptionID] = o
+		}
+		out[row.ID] = m
+	}
+	return out, nil
 }
 
-func (r repository) docNhom(ctx context.Context, id int64) ([]byte, error) {
-	return r.q.DocNhom(ctx, id)
+// docNhom đọc nhóm lựa chọn khách thấy của các món; món không mang nhóm nào thì không có trong map.
+func (r repository) docNhom(ctx context.Context, mon []int64) (map[int64][]nhomMenu, error) {
+	rows, err := r.q.DocNhom(ctx, mon)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64][]nhomMenu, len(rows))
+	for _, row := range rows {
+		var nhom []nhomMenu
+		if err := json.Unmarshal(row.Nhom, &nhom); err != nil {
+			return nil, err
+		}
+		out[row.MenuItemID] = nhom
+	}
+	return out, nil
 }
 
 func (r repository) docMonDangBan(ctx context.Context, chuaBan bool) ([]monMenu, error) {

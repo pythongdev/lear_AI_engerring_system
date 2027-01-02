@@ -80,7 +80,7 @@ mốc** với menu (`be/internal/gia/sql/doc_combo.sql`), nên nhập bù ăn gi
 | Đường | Là gì | Ghi gì |
 |---|---|---|
 | `POST /price-quotes` | **tính thử** — khách, quầy, ai cũng gọi được; trường giá gửi kèm bị bỏ (`I-013`) | không |
-| `GET /menu` | món đang bán, nhóm tuỳ chọn (mỗi lựa chọn mang cờ **mặc định** để chọn sẵn — **ADR-094**), và **giá của mọi tổ hợp hợp lệ** — mỗi giá tính bằng `gia.Tinh`. FE nhận kết quả, không nhận công thức (`01-hop-dong-api.md` §5). Thêm **combo đang bán** (chưa ẩn, mọi món còn bán): giá combo, món kèm số phần, nhóm và mức từng lựa chọn — không kê giá mọi tổ hợp của combo vì số tổ hợp nhân theo số suất; con số cuối lấy từ tính thử (**ADR-117** điểm 5). Menu mang danh mục để màn khách nhóm món; giá không đổi (2026-11-04, theo phiếu Claude, T-237) | không |
+| `GET /menu` | món đang bán, nhóm tuỳ chọn (mỗi lựa chọn mang cờ **mặc định** để chọn sẵn — **ADR-094**), và **giá của mọi tổ hợp hợp lệ** — mỗi giá tính bằng `tinhMon`, đúng hàm kiểm tổ hợp và cộng giá mà `gia.Tinh` gọi cho từng dòng món, trên dữ liệu đọc một lượt cho cả menu: năm câu dù menu có bao nhiêu món (2027-01-01, Claude, T-610). FE nhận kết quả, không nhận công thức (`01-hop-dong-api.md` §5). Thêm **combo đang bán** (chưa ẩn, mọi món còn bán): giá combo, món kèm số phần, nhóm và mức từng lựa chọn — không kê giá mọi tổ hợp của combo vì số tổ hợp nhân theo số suất; con số cuối lấy từ tính thử (**ADR-117** điểm 5). Menu mang danh mục để màn khách nhóm món; giá không đổi (2026-11-04, theo phiếu Claude, T-237) | không |
 | cửa `don/tao_luot_goi` | **ghi một lượt gọi** — gọi `gia.Tinh` trong giao dịch của cửa **trước** mọi câu ghi đơn và dòng đơn, rồi chép đúng kết quả vào dòng đơn và ảnh chụp | `sales_order` · `order_line` · `order_line_component` · `order_line_option` |
 
 Vì cả ba gọi cùng một hàm, con số khách thấy ở tính thử và con số quầy ghi vào đơn chỉ khác được khi
@@ -110,6 +110,7 @@ Ca của test sửa menu dùng menu **giả** riêng (`test-…`), không chạm
 | `be/internal/don/don_test.go` | §4.8 qua cửa ghi đơn = con số tính thử; quyền của quầy; một dòng sai ⇒ cả lượt gọi bị từ chối; sửa menu sau khi đặt ⇒ đơn cũ đứng nguyên, lượt gọi mới cùng phiên ăn giá mới; món ngừng bán bị cửa từ chối |
 | `be/internal/don/gia_tai_moc_test.go` | `TestI009_GiaTaiMocDungVetSomNhat`: hai lần sửa dùng bản trước sớm nhất, đơn mới dùng giá mới, ngừng bán sau mốc và món chưa tạo; `TestI009_GiaMacDinhDungMocGiaoDich`: mặc định giữ `now()` của giao dịch dù menu được sửa giữa giao dịch |
 | `be/internal/gia/combo_test.go` | combo: giá theo từng suất, mức mỗi suất một lần, chưa đặt mức 0đ, giá gửi kèm bị bỏ; mười một lời từ chối đúng thứ tự; đọc tại mốc trước lần sửa giá và mức; menu bày combo đang bán kèm mức, bỏ combo có món ngừng bán |
+| `be/internal/gia/menu_nhieu_mon_test.go` | số câu đọc menu không tăng khi thêm món và combo; mọi giá trên menu bằng con số tính thử của đúng tổ hợp ấy; `BenchmarkMenu40Mon25Combo` đo tốc độ (T-610) |
 | `be/internal/menu/menu_test.go` | bốn cửa của chủ quán: chỉ chủ quán, bắt buộc lý do, mỗi lần sửa một vết mang người và lý do, không đường gọi nào nhận giá suất |
 
 ## 4. Chỗ trống có tên

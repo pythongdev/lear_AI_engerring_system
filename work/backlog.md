@@ -106,7 +106,6 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 - [ ] T-109 **ĐANG CHỜ mở pha 5 — không nhặt theo thứ tự trên xuống** (chủ repo chọn chờ, 2026-09-28). **Pha 5 — triển khai và nghiệm thu bảo toàn, khôi phục dữ liệu** — L2, giao 2026-09-27 theo ADR-057. Yêu cầu và tiêu chí: `docs/product/1-system-design/04-yeu-cau-du-lieu.md` §8 (YC-21). Thực hiện khi mở pha vận hành; phải xong trước bán thật. Ba tiêu chí nghiệm thu **đã chốt 2026-09-28** (chủ repo, ghi ở YC-21 §8: mất tối đa 1 giờ bán · phục hồi trước ca bán kế tiếp · giữ bản sao lưu 1 năm); cùng ngày chủ repo chọn **chờ mở pha 5** mới làm phần cơ chế, không dựng thử trên database máy phát triển. Pha vận hành chỉ định người phụ trách, mở owner đúng quy tắc pha, thiết kế sao lưu/phục hồi, chạy phục hồi thử và lưu bằng chứng đối chiếu. RR-9 còn chưa được chặn cho tới khi nghiệm thu đạt; không mở lại quyết định chọn owner của F-034.
 
 [↑ đầu file](#top)
-- [ ] T-610 **Menu 40 món thì khách chờ cả giây, máy bận thì báo lỗi** — L2 · Opus high (đường giá, BE), làm được ngay, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-610)
 - [ ] T-611 **Trứng ở bếp không nói nhân gì, món mới không được đếm** — L1 · Opus medium (FE), phần nhãn làm được ngay, phần đếm chờ **U-181**, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-611)
 - [ ] T-612 **Món bán lại bị chia số suất cho cả ngày đã nghỉ** — L2 · Opus high (BE, số liệu báo cáo), làm được ngay, F-098, mở 2026-12-31 ở SMN-19 · [chi tiết](#t-612)
 - [ ] T-597 **Làm một đơn web hay đơn gọi điện phải đi qua ba trang** — L2 · Opus high (FE), sau T-595, mở 2026-12-30 ở T-596 theo lời chủ repo · [chi tiết](#t-597)
@@ -119,6 +118,7 @@ Mỗi mục có link `↑ đầu file` ở cuối để quay lại bảng này.
 <a id="in-progress"></a>
 ## In Progress
 - [x] T-615 **Mất kết nối rồi quay lại cửa sổ thì cả trang của quán biến mất, có mạng lại cũng không tự về** — L2 · Opus high (FE, phiên đăng nhập), Claude, chủ repo giao 2027-01-01, mở ở T-609 · [chi tiết](#t-615); **xong 2027-01-01**: máy chủ không trả lời thì giữ trang, có lại tự về; phiên hết hạn trong lúc ấy thì về trang đăng nhập
+- [x] T-610 **Menu 40 món thì khách chờ cả giây, máy bận thì báo lỗi** — L2 · Opus high (đường giá, BE), Claude, chủ repo giao 2027-01-01, mở ở SMN-19 · [chi tiết](#t-610); **xong 2027-01-02**: cả menu đọc bằng năm câu, 40 món 25 combo một lượt dưới 0,12 giây, mười lượt cùng lúc dưới 0,25 giây
 - [x] T-609 **Bốn mươi kịch bản bấm thử chỉ có chữ, muốn đi lại phải bấm tay từng bước** — L1 · Opus high, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-609); **xong 2027-01-01**: mỗi kịch bản một thư mục có `chay.sh`, máy tự bấm trên trình duyệt; mở thêm T-614, T-615 vì thấy lỗi màn
 - [x] T-613 **Nút giỏ có món còn hình xe thừa, chưa đẹp** — L1 · Opus medium, Claude, chủ repo yêu cầu 2027-01-01 · [chi tiết](#t-613); **xong 2027-01-01**: nút tròn, số tiền ở giữa, số món nhỏ ở trên
 - [x] T-607 **Thanh giỏ còn nhiều chữ** — L1 · Opus medium, Claude, chủ repo yêu cầu 2026-12-31 · [chi tiết](#t-607); **xong 2026-12-31**: chỉ còn số món và số tiền kiểu 60k
@@ -570,6 +570,13 @@ hỏi database một câu cho **mỗi** tổ hợp lựa chọn, câu ấy còn 
 - A1 — Với 40 món, 6 danh mục, 25 combo: một lượt dưới 200 ms, mười lượt cùng lúc không lượt nào quá một giây; ghi lệnh đo và số trước, sau.
 - A2 — Thân trả lời giống hệt bản cũ trên dữ liệu ấy và trên menu thật; giá vẫn do hàm giá tính, không có bản luật thứ hai.
 - A3 — Số câu hỏi database không tăng theo số tổ hợp; có test đếm câu.
+
+**Kết quả** (2027-01-01, Claude Code · Opus, worktree `../lean_wt/T-610`, nhánh `T-610`). `docMenu` đọc cả menu bằng năm câu rồi đưa mọi tổ hợp qua `tinhMon`, hàm mà tính thử và cửa ghi đơn cũng dùng. `doc_mon.sql` nhận nhiều món, tính mỗi bảng tại mốc một lần.
+- A1 — 40 món, mỗi món 30 giá, 6 danh mục, 25 combo, máy đang tải nặng (load khoảng 28–36). Trước: 14,6–39,8 giây một lượt, tức luôn quá hạn 5 giây. Sau, ba lần đo 50 vòng: một lượt trung bình 27–50 ms, chậm nhất 115 ms; mười lượt cùng lúc chậm nhất 241 ms. Menu giả này nhiều tổ hợp hơn menu đo ở SMN-19, nên số *trước* lớn hơn 0,8–1,4 giây. Lệnh đo: đầu `BenchmarkMenu40Mon25Combo`.
+- A2 — so từng byte `GET /menu` và món chưa bán giữa code cũ và mới: menu máy dev 6 món 7 combo; thêm 40 món 25 combo có lựa chọn ẩn, thành phần và nhóm đã rút, món ngừng; thêm 6 món 5 combo chưa bán. Giống hết. Câu đọc món cũ và mới cũng giống nhau ở mọi mốc quanh từng lần sửa.
+- A3 — `TestI013_MenuNhieuMonVanDocBangSoCauCoDinh`; chạy với code cũ thì đỏ: 93 câu thành 1.089.
+- Đường tính một món của tính thử và cửa ghi đơn không chậm đi: 1,0 còn 0,9 ms trên menu máy dev, 5,5 còn 3,5 ms trên menu 120 món (`pgbench`).
+- Duyệt (2027-01-02, subagent `duyet`, không viết diff này): không lỗi chặn. So lại độc lập 21 vòng sửa menu ngẫu nhiên và 3.150 lượt `gia.Tinh`, không lượt thành công nào khác. Đo lại: một lượt chậm nhất 60 ms, mười lượt cùng lúc 182 ms; có một lần máy tải 35–48 thì một lượt lên 280 ms. Thân *lỗi* của `GET /menu` nay nêu `menu_item_id` thay vì `lines[0].menu_item_id`. Lỗi có từ trước, chưa sửa: `F-100`.
 
 <a id="t-611"></a>
 ### T-611 — Bếp thấy trứng nhân gì

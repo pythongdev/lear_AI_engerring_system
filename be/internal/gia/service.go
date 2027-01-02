@@ -4,7 +4,6 @@ package gia
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -102,11 +101,6 @@ type luaChonDaDoc struct {
 // Không truyền mốc thì SQL dùng now() của giao dịch; nhập bù truyền sold_at (ADR-099).
 // Mọi tổ hợp phải do người gọi chọn đủ, không có đường tự điền lựa chọn mặc định.
 func Tinh(ctx context.Context, q Querier, lines []DongYeuCau, taiMoc ...time.Time) (KetQua, error) {
-	return tinh(ctx, q, lines, false, taiMoc...)
-}
-
-// tinh với soat = true chỉ bỏ lời từ chối món đang ngừng, để chủ quán soát giá món chưa bán (GET /menu-drafts); phép tính là một.
-func tinh(ctx context.Context, q Querier, lines []DongYeuCau, soat bool, taiMoc ...time.Time) (KetQua, error) {
 	if len(taiMoc) > 1 {
 		return KetQua{}, fmt.Errorf("gia: chỉ nhận một mốc tính giá")
 	}
@@ -131,7 +125,7 @@ func tinh(ctx context.Context, q Querier, lines []DongYeuCau, soat bool, taiMoc 
 			if len(yc.Portions) > 0 {
 				return KetQua{}, apierr.Error{Code: apierr.CodeInvalidRequest, Field: truong("portions")}
 			}
-			d, err = tinhMon(ctx, q, SuatYeuCau{MenuItemID: yc.MenuItemID, Quantity: yc.Quantity, OptionIDs: yc.OptionIDs}, moc, soat, truong)
+			d, err = docVaTinhMon(ctx, q, SuatYeuCau{MenuItemID: yc.MenuItemID, Quantity: yc.Quantity, OptionIDs: yc.OptionIDs}, moc, truong)
 		}
 		if err != nil {
 			return KetQua{}, err
@@ -145,39 +139,30 @@ func tinh(ctx context.Context, q Querier, lines []DongYeuCau, soat bool, taiMoc 
 	return out, nil
 }
 
-// tinhMon là bước 3–6 và công thức của MỘT dòng món (§4.6 luật 1 · 5); truong đặt tiền tố field của lời từ chối.
-func tinhMon(ctx context.Context, q Querier, yc SuatYeuCau, moc *time.Time, soat bool, truong func(string) string) (Dong, error) {
-	tuChoi := func(code apierr.Code, field string) (Dong, error) {
-		return Dong{}, apierr.Error{Code: code, Field: truong(field)}
-	}
-	d := Dong{MenuItemID: yc.MenuItemID, Quantity: yc.Quantity, Options: []LuaChon{}}
-	var ngung bool
-	var tpJSON, nhomJSON, chonJSON []byte
-	var err error
-	d.ItemName, ngung, tpJSON, nhomJSON, chonJSON, err = newRepository(q).docMon(ctx, yc.MenuItemID, yc.OptionIDs, moc)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return tuChoi(apierr.CodeMenuItemNotFound, "menu_item_id")
-	}
+// docVaTinhMon đọc một món tại mốc rồi đưa qua tinhMon.
+func docVaTinhMon(ctx context.Context, q Querier, yc SuatYeuCau, moc *time.Time, truong func(string) string) (Dong, error) {
+	daDoc, err := newRepository(q).docMon(ctx, []int64{yc.MenuItemID}, yc.OptionIDs, moc)
 	if err != nil {
 		return Dong{}, err
 	}
-	if ngung && !soat {
+	return tinhMon(daDoc, yc, false, truong)
+}
+
+// tinhMon là bước 3–6 và công thức của MỘT dòng món (§4.6 luật 1 · 5), trên dữ liệu đã đọc; truong đặt tiền tố field của lời
+// từ chối. Menu gọi thẳng hàm này cho mọi tổ hợp sau một lượt đọc (T-610), nên không hỏi database ở đây.
+// soat = true chỉ bỏ lời từ chối món đang ngừng, để chủ quán soát giá món chưa bán (GET /menu-drafts); phép tính là một.
+func tinhMon(daDoc map[int64]monDaDoc, yc SuatYeuCau, soat bool, truong func(string) string) (Dong, error) {
+	tuChoi := func(code apierr.Code, field string) (Dong, error) {
+		return Dong{}, apierr.Error{Code: code, Field: truong(field)}
+	}
+	m, co := daDoc[yc.MenuItemID]
+	if !co {
+		return tuChoi(apierr.CodeMenuItemNotFound, "menu_item_id")
+	}
+	d := Dong{MenuItemID: yc.MenuItemID, ItemName: m.Ten, Quantity: yc.Quantity, Components: m.ThanhPhan, Options: []LuaChon{}}
+	nhoms, theoMa := m.Nhom, m.LuaChon
+	if m.Ngung && !soat {
 		return tuChoi(apierr.CodeMenuItemDiscontinued, "menu_item_id")
-	}
-	var nhoms []nhomMenu
-	var luaChons []luaChonDaDoc
-	if err := json.Unmarshal(tpJSON, &d.Components); err != nil {
-		return Dong{}, err
-	}
-	if err := json.Unmarshal(nhomJSON, &nhoms); err != nil {
-		return Dong{}, err
-	}
-	if err := json.Unmarshal(chonJSON, &luaChons); err != nil {
-		return Dong{}, err
-	}
-	theoMa := make(map[int64]luaChonDaDoc, len(luaChons))
-	for _, o := range luaChons {
-		theoMa[o.MenuOptionID] = o
 	}
 	// Kiểm tồn tại toàn bộ lựa chọn TRƯỚC khi xét tổ hợp (kể cả mã lặp và mã lạ cùng dòng).
 	for _, id := range yc.OptionIDs {
@@ -221,6 +206,7 @@ func tinhMon(ctx context.Context, q Querier, yc SuatYeuCau, moc *time.Time, soat
 	}
 	// Số nguyên đồng xuyên suốt. Tràn int64 là lỗi hệ thống, không được quấn về một giá thấp hơn.
 	var giaGoc, soNhan, phuThu int64
+	var err error
 	for _, c := range d.Components {
 		tien, err := nhan(int64(c.Quantity), c.BasePriceVnd)
 		if err != nil {
@@ -315,7 +301,7 @@ func tinhCombo(ctx context.Context, q Querier, yc DongYeuCau, moc *time.Time, tr
 		return Dong{}, err
 	}
 	for j, p := range yc.Portions {
-		s, err := tinhMon(ctx, q, p, moc, false, func(f string) string { return truong(fmt.Sprintf("portions[%d].%s", j, f)) })
+		s, err := docVaTinhMon(ctx, q, p, moc, func(f string) string { return truong(fmt.Sprintf("portions[%d].%s", j, f)) })
 		if err != nil {
 			return Dong{}, err
 		}
@@ -430,7 +416,8 @@ func (s *Service) DocChuaBan(ctx context.Context, nguoi int64) (out menuKetQua, 
 	return
 }
 
-// docMenu chạy hàng trăm câu, nên người gọi phải mở giao dịch bằng postgres.SnapshotContext.
+// docMenu đọc bằng năm câu dù menu có bao nhiêu món, combo hay tổ hợp (T-610). Các câu ấy phải khớp nhau, nên người gọi
+// mở giao dịch bằng postgres.SnapshotContext (F-099).
 func docMenu(ctx context.Context, tx pgx.Tx, chuaBan bool) (menuKetQua, error) {
 	out := menuKetQua{Items: []monMenu{}, Combos: []comboMenu{}, Categories: []danhMucMenu{}}
 	err := func() error {
@@ -442,34 +429,57 @@ func docMenu(ctx context.Context, tx pgx.Tx, chuaBan bool) (menuKetQua, error) {
 		if out.Categories, err = repo.docDanhMucMenu(ctx, items); err != nil {
 			return err
 		}
-		for _, m := range items {
-			raw, err := repo.docNhom(ctx, m.MenuItemID)
-			if err != nil {
-				return err
-			}
-			if err := json.Unmarshal(raw, &m.OptionGroups); err != nil {
-				return err
-			}
-			// Mỗi nhóm ứng viên: không chọn, hoặc chọn một lựa chọn. Tinh là chỗ duy nhất quyết
-			// nhóm có mặt và tổ hợp có hợp lệ không; không mang một bản luật khác vào đường menu.
-			if err := keGia(ctx, tx, &m, chuaBan, 0, nil); err != nil {
-				return err
-			}
-			out.Items = append(out.Items, m)
-		}
 		if out.Combos, err = repo.docComboDangBan(ctx, chuaBan); err != nil {
 			return err
 		}
+		maMon := make([]int64, 0, len(items))
+		for _, m := range items {
+			maMon = append(maMon, m.MenuItemID)
+		}
+		canNhom := append([]int64{}, maMon...)
+		for _, c := range out.Combos {
+			for _, it := range c.Items {
+				canNhom = append(canNhom, it.MenuItemID)
+			}
+		}
+		nhomCua, err := repo.docNhom(ctx, canNhom)
+		if err != nil {
+			return err
+		}
+		nhomHoacRong := func(mon int64) []nhomMenu {
+			if nhom, co := nhomCua[mon]; co {
+				return nhom
+			}
+			return []nhomMenu{}
+		}
+		var luaChon []int64
+		daCo := map[int64]bool{}
+		for i := range items {
+			items[i].OptionGroups = nhomHoacRong(items[i].MenuItemID)
+			for _, g := range items[i].OptionGroups {
+				for _, o := range g.Options {
+					if !daCo[o.MenuOptionID] {
+						daCo[o.MenuOptionID] = true
+						luaChon = append(luaChon, o.MenuOptionID)
+					}
+				}
+			}
+		}
+		daDoc, err := repo.docMon(ctx, maMon, luaChon, nil)
+		if err != nil {
+			return err
+		}
+		// Mỗi nhóm ứng viên: không chọn, hoặc chọn một lựa chọn. tinhMon là chỗ duy nhất quyết
+		// nhóm có mặt và tổ hợp có hợp lệ không; không mang một bản luật khác vào đường menu.
+		for i := range items {
+			if err := keGia(daDoc, &items[i], chuaBan, 0, nil); err != nil {
+				return err
+			}
+		}
+		out.Items = items
 		for i := range out.Combos {
 			for j := range out.Combos[i].Items {
-				it := &out.Combos[i].Items[j]
-				raw, err := repo.docNhom(ctx, it.MenuItemID)
-				if err != nil {
-					return err
-				}
-				if err := json.Unmarshal(raw, &it.OptionGroups); err != nil {
-					return err
-				}
+				out.Combos[i].Items[j].OptionGroups = nhomHoacRong(out.Combos[i].Items[j].MenuItemID)
 			}
 		}
 		return nil
@@ -477,11 +487,11 @@ func docMenu(ctx context.Context, tx pgx.Tx, chuaBan bool) (menuKetQua, error) {
 	return out, err
 }
 
-func keGia(ctx context.Context, q Querier, m *monMenu, soat bool, nhom int, ids []int64) error {
+func keGia(daDoc map[int64]monDaDoc, m *monMenu, soat bool, nhom int, ids []int64) error {
 	if nhom == len(m.OptionGroups) {
 		chon := append([]int64{}, ids...)
 		sort.Slice(chon, func(i, j int) bool { return chon[i] < chon[j] })
-		kq, err := tinh(ctx, q, []DongYeuCau{{MenuItemID: m.MenuItemID, Quantity: 1, OptionIDs: chon}}, soat)
+		d, err := tinhMon(daDoc, SuatYeuCau{MenuItemID: m.MenuItemID, Quantity: 1, OptionIDs: chon}, soat, func(f string) string { return f })
 		if err != nil {
 			var e apierr.Error
 			if errors.As(err, &e) && e.Code == apierr.CodeOptionCombinationInvalid {
@@ -489,14 +499,14 @@ func keGia(ctx context.Context, q Querier, m *monMenu, soat bool, nhom int, ids 
 			}
 			return err
 		}
-		m.Prices = append(m.Prices, giaMenu{OptionIDs: chon, UnitPriceVnd: kq.Lines[0].UnitPriceVnd})
+		m.Prices = append(m.Prices, giaMenu{OptionIDs: chon, UnitPriceVnd: d.UnitPriceVnd})
 		return nil
 	}
-	if err := keGia(ctx, q, m, soat, nhom+1, ids); err != nil {
+	if err := keGia(daDoc, m, soat, nhom+1, ids); err != nil {
 		return err
 	}
 	for _, o := range m.OptionGroups[nhom].Options {
-		if err := keGia(ctx, q, m, soat, nhom+1, append(ids, o.MenuOptionID)); err != nil {
+		if err := keGia(daDoc, m, soat, nhom+1, append(ids, o.MenuOptionID)); err != nil {
 			return err
 		}
 	}

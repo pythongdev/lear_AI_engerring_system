@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const docMon = `-- name: DocMon :one
+const docMon = `-- name: DocMon :many
 WITH vet AS MATERIALIZED (
  SELECT DISTINCT ON (r.target_table_code, r.target_row) r.target_table_code, r.target_row, r.before_image
  FROM record_revision r
@@ -20,70 +20,70 @@ WITH vet AS MATERIALIZED (
                                'menu_option', 'menu_item_option_group', 'option_group_prerequisite')
  ORDER BY r.target_table_code, r.target_row, r.revised_at, r.id
 ),
-menu_item_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'name')::text AS name,
- (COALESCE(v.before_image, to_jsonb(goc))->>'discontinued_at')::timestamptz AS discontinued_at
- FROM menu_item goc
- LEFT JOIN vet v ON v.target_table_code = 'menu_item' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+menu_item_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'name')::text AS name,
+ (x.ban->>'discontinued_at')::timestamptz AS discontinued_at
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM menu_item goc
+  LEFT JOIN vet v ON v.target_table_code = 'menu_item' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-menu_component_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'name')::text AS name,
- (COALESCE(v.before_image, to_jsonb(goc))->>'takes_filling')::boolean AS takes_filling,
- (COALESCE(v.before_image, to_jsonb(goc))->>'base_price_vnd')::bigint AS base_price_vnd
- FROM menu_component goc
- LEFT JOIN vet v ON v.target_table_code = 'menu_component' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+menu_component_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'name')::text AS name,
+ (x.ban->>'takes_filling')::boolean AS takes_filling,
+ (x.ban->>'base_price_vnd')::bigint AS base_price_vnd
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM menu_component goc
+  LEFT JOIN vet v ON v.target_table_code = 'menu_component' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-menu_item_component_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'menu_item_id')::bigint AS menu_item_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'menu_component_id')::bigint AS menu_component_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'quantity')::integer AS quantity,
- (COALESCE(v.before_image, to_jsonb(goc))->>'retired_at')::timestamptz AS retired_at
- FROM menu_item_component goc
- LEFT JOIN vet v ON v.target_table_code = 'menu_item_component' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+menu_item_component_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'menu_item_id')::bigint AS menu_item_id,
+ (x.ban->>'menu_component_id')::bigint AS menu_component_id,
+ (x.ban->>'quantity')::integer AS quantity,
+ (x.ban->>'retired_at')::timestamptz AS retired_at
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM menu_item_component goc
+  LEFT JOIN vet v ON v.target_table_code = 'menu_item_component' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-option_group_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'name')::text AS name
- FROM option_group goc
- LEFT JOIN vet v ON v.target_table_code = 'option_group' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+option_group_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'name')::text AS name
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM option_group goc
+  LEFT JOIN vet v ON v.target_table_code = 'option_group' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-menu_option_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'option_group_id')::bigint AS option_group_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'name')::text AS name,
- (COALESCE(v.before_image, to_jsonb(goc))->>'surcharge_vnd')::bigint AS surcharge_vnd,
- (COALESCE(v.before_image, to_jsonb(goc))->>'is_default')::boolean AS is_default,
+menu_option_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'option_group_id')::bigint AS option_group_id,
+ (x.ban->>'name')::text AS name,
+ (x.ban->>'surcharge_vnd')::bigint AS surcharge_vnd,
+ (x.ban->>'is_default')::boolean AS is_default,
  -- T-210: đã ẩn TẠI MỐC tính (ảnh trước bước 34 không có khoá hidden_at ⇒ chưa ẩn).
- COALESCE((COALESCE(v.before_image, to_jsonb(goc))->>'hidden_at')::timestamptz <= COALESCE($3::timestamptz, now()), false) AS an
- FROM menu_option goc
- LEFT JOIN vet v ON v.target_table_code = 'menu_option' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+ COALESCE((x.ban->>'hidden_at')::timestamptz <= COALESCE($3::timestamptz, now()), false) AS an
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM menu_option goc
+  LEFT JOIN vet v ON v.target_table_code = 'menu_option' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-menu_item_option_group_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'menu_item_id')::bigint AS menu_item_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'option_group_id')::bigint AS option_group_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'retired_at')::timestamptz AS retired_at
- FROM menu_item_option_group goc
- LEFT JOIN vet v ON v.target_table_code = 'menu_item_option_group' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+menu_item_option_group_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'menu_item_id')::bigint AS menu_item_id,
+ (x.ban->>'option_group_id')::bigint AS option_group_id,
+ (x.ban->>'retired_at')::timestamptz AS retired_at
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM menu_item_option_group goc
+  LEFT JOIN vet v ON v.target_table_code = 'menu_item_option_group' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 ),
-option_group_prerequisite_tai_moc AS (
- SELECT (COALESCE(v.before_image, to_jsonb(goc))->>'id')::bigint AS id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'option_group_id')::bigint AS option_group_id,
- (COALESCE(v.before_image, to_jsonb(goc))->>'menu_option_id')::bigint AS menu_option_id
- FROM option_group_prerequisite goc
- LEFT JOIN vet v ON v.target_table_code = 'option_group_prerequisite' AND v.target_row = goc.id
- WHERE goc.created_at <= COALESCE($3::timestamptz, now())
+option_group_prerequisite_tai_moc AS MATERIALIZED (
+ SELECT (x.ban->>'id')::bigint AS id,
+ (x.ban->>'option_group_id')::bigint AS option_group_id,
+ (x.ban->>'menu_option_id')::bigint AS menu_option_id
+ FROM (SELECT COALESCE(v.before_image, to_jsonb(goc)) AS ban FROM option_group_prerequisite goc
+  LEFT JOIN vet v ON v.target_table_code = 'option_group_prerequisite' AND v.target_row = goc.id
+  WHERE goc.created_at <= COALESCE($3::timestamptz, now()) OFFSET 0) x
 )
-SELECT m.name, COALESCE(m.discontinued_at <= COALESCE($3::timestamptz, now()), false)::boolean AS ngung,
+SELECT m.id, m.name, COALESCE(m.discontinued_at <= COALESCE($3::timestamptz, now()), false)::boolean AS ngung,
  (SELECT COALESCE(jsonb_agg(jsonb_build_object(
    'menu_component_id', c.id, 'component_name', c.name, 'quantity', ic.quantity,
    'takes_filling', c.takes_filling, 'base_price_vnd', c.base_price_vnd) ORDER BY ic.id), '[]'::jsonb)
@@ -97,21 +97,22 @@ SELECT m.name, COALESCE(m.discontinued_at <= COALESCE($3::timestamptz, now()), f
    'menu_option_id', o.id, 'option_name', o.name, 'is_default', o.is_default) ORDER BY o.id), '[]'::jsonb)
    FROM menu_option_tai_moc o WHERE o.option_group_id = g.id AND NOT o.an)) ORDER BY g.id), '[]'::jsonb)
  FROM menu_item_option_group_tai_moc ig JOIN option_group_tai_moc g ON g.id = ig.option_group_id
- WHERE ig.menu_item_id = $1::bigint AND (ig.retired_at IS NULL OR ig.retired_at > COALESCE($3::timestamptz, now())))::jsonb AS nhom,
+ WHERE ig.menu_item_id = m.id AND (ig.retired_at IS NULL OR ig.retired_at > COALESCE($3::timestamptz, now())))::jsonb AS nhom,
  (SELECT COALESCE(jsonb_agg(jsonb_build_object(
    'menu_option_id', o.id, 'option_group_id', g.id, 'option_group_name', g.name,
    'option_name', o.name, 'surcharge_vnd', o.surcharge_vnd, 'hidden', o.an) ORDER BY o.id), '[]'::jsonb)
   FROM menu_option_tai_moc o JOIN option_group_tai_moc g ON g.id = o.option_group_id WHERE o.id = ANY($2::bigint[]))::jsonb AS lua_chon
- FROM menu_item_tai_moc m WHERE m.id = $1::bigint
+ FROM menu_item_tai_moc m WHERE m.id = ANY($1::bigint[])
 `
 
 type DocMonParams struct {
-	Column1 int64
+	Column1 []int64
 	Column2 []int64
 	Column3 pgtype.Timestamptz
 }
 
 type DocMonRow struct {
+	ID        int64
 	Name      string
 	Ngung     bool
 	ThanhPhan []byte
@@ -119,15 +120,32 @@ type DocMonRow struct {
 	LuaChon   []byte
 }
 
-func (q *Queries) DocMon(ctx context.Context, arg DocMonParams) (DocMonRow, error) {
-	row := q.db.QueryRow(ctx, docMon, arg.Column1, arg.Column2, arg.Column3)
-	var i DocMonRow
-	err := row.Scan(
-		&i.Name,
-		&i.Ngung,
-		&i.ThanhPhan,
-		&i.Nhom,
-		&i.LuaChon,
-	)
-	return i, err
+// $1 là các món cần đọc: một món cho tính thử và cửa ghi đơn, mọi món của menu cho GET /menu (T-610). $2 là các lựa chọn cần tra.
+// MATERIALIZED để mỗi bảng tại mốc chỉ tính một lần, không tính lại cho từng món. OFFSET 0 giữ cột ban là một lần đổi dòng sang
+// jsonb; bỏ đi thì PostgreSQL chép biểu thức ấy vào từng cột và câu một món chậm gấp hai, ba lần (T-610).
+func (q *Queries) DocMon(ctx context.Context, arg DocMonParams) ([]DocMonRow, error) {
+	rows, err := q.db.Query(ctx, docMon, arg.Column1, arg.Column2, arg.Column3)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DocMonRow
+	for rows.Next() {
+		var i DocMonRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Ngung,
+			&i.ThanhPhan,
+			&i.Nhom,
+			&i.LuaChon,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

@@ -5721,3 +5721,21 @@ SMN-19 (sửa); liên quan `T-610`
 
 **Status:**
 Fixed
+
+### F-100 — `GET /menu` còn một khe rất hẹp trả 409 khi chủ quán vừa bán lại món
+
+**Problem:**
+2027-01-02 (Claude Code, lượt duyệt T-610; có từ trước T-610). `record_revision.revised_at` ghi bằng `clock_timestamp()`, còn `doc_mon.sql` lấy mốc là `now()`, tức lúc mở giao dịch. Chủ quán bán lại món và lưu xong đúng vào khe giữa lúc
+lượt đọc mở giao dịch và câu đọc đầu tiên thì danh sách thấy món đang bán, hàm giá lại thấy món đang ngừng. Đã dựng lại khi sửa menu trong cùng giao dịch; ca hai kết nối thật là suy từ code, chưa dựng lại.
+
+**Impact:**
+Một khách mở menu đúng khe ấy nhận 409 `menu_item_discontinued`, mã mà hợp đồng của cửa không có; mở lại là được. Không sai tiền.
+
+**Decision / Fix:**
+Chưa sửa. Hướng đề nghị: chốt bản dữ liệu ngay khi mở giao dịch, hoặc lấy mốc đọc sau câu đầu tiên.
+
+**Related task:**
+T-610 (thấy); liên quan F-099
+
+**Status:**
+Open
