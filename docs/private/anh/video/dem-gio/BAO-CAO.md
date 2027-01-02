@@ -5,11 +5,54 @@ chưa nối vào hệ thống của quán và không đổi dòng code nào củ
 
 ## Kết luận
 
-- **Nhận ra miếng giò: có cơ sở, chưa ổn định.** Bản 1 gặp ngày khác thì sót gần hết giò bị rau phủ. Bản 2 học thêm video
-  ngày ấy nên đã nhận ra, nhưng lại kém đi ở giò đã chan canh và ở video đầu (xem mục *Train lại lần 2*).
-- **Cộng ra tổng số giò đã bán: chưa được.** Ở video ngày 01-01, thật là 4 thì bản 1 ra 8, bản 2 ra 6.
-- **Bản 2 chưa được thử trên ngày nào nó chưa học.** Cần video ngày thứ ba mới biết nó có dùng được sang ngày mới không.
-- **Chưa có con số độ chính xác thật.** Hai video cộng lại mới có 7 bát có giò.
+- **Chưa dùng để đếm được.** Trên hai buổi sáng model chưa từng thấy, thật là 42 miếng thì bản 1 cộng ra 63, bản 2 ra 55.
+- **Nguyên nhân chính: model báo có giò ở bát không có giò.** Bản 2 hay khoanh bát chỉ có rau, tức là nó học nhầm "có rau"
+  thành "có giò". Vì vậy điểm 298/310 ở mục *Train lại lần 2* cao hơn khả năng thật.
+- **Camera thì đủ dùng.** Mắt người xem video phân biệt được gần như mọi bát, nên việc còn lại là dữ liệu train và cách cộng.
+- **Việc nên làm tiếp:** train lần 3 có nhiều bát không có giò, và đổi sang đếm theo từng bát (xem *Kế hoạch tiếp theo*).
+
+## Thử trên hai ngày mới: 30-12 và 31-12 (chấm 2027-01-02)
+
+Bốn video tải từ thẻ nhớ camera, mỗi ngày từ 07:30 đến 08:30. Claude đếm bằng mắt và khoá đáp án trước khi chạy model trên từng
+video (`ket-qua/dap-an-nhieu-ngay.json`). Model, ngưỡng và luật cộng giữ nguyên như lần trước. Chủ quán chưa đếm lại để đối chiếu.
+
+| Video | Thật | Bản 1 | Bản 2 |
+|---|---|---|---|
+| 30-12, 07:30–08:00 | 7 | 12 | 11 |
+| 30-12, 08:00–08:30 | 11 | 15 | 12 |
+| 31-12, 07:30–08:00 | 14 | 25 | 21 |
+| 31-12, 08:00–08:30 | 10 | 11 | 11 |
+| **Cộng** | **42** | **63** | **55** |
+
+42 miếng gồm 38 miếng trong 33 bát và 4 miếng trong 4 cốc mang về. Có 5 bát đựng 2 miếng. Ngoài ra có 18 bát và cốc không có giò.
+
+Ba số gần đúng (bản 2 ở video 30-12 lúc 08:00, cả hai bản ở video 31-12 lúc 08:00) là do lỗi thừa và lỗi thiếu bù cho nhau,
+không phải vì máy đếm đúng. Tính theo khung hình, ở những đoạn mắt người nhìn rõ:
+
+| Khung hình | Bản 1 đúng | Bản 2 đúng |
+|---|---|---|
+| Có giò, chưa chan canh | 284/1422 (20%) | 594/1422 (42%) |
+| Có giò, đã chan canh | 339/725 (47%) | 325/725 (45%) |
+| Bát không có giò | 876/1106 (79%) | 473/1106 (43%) |
+| Bát đựng thịt khác | 107/253 (42%) | 72/253 (28%) |
+| Bàn trống | 14376/14414 (99,7%) | 14414/14414 (100%) |
+
+Vì sao sai:
+
+- **Bát chỉ có rau bị báo là có giò.** Video 30-12 lúc 07:30, phần cộng thừa của bản 2 rơi vào các đợt có bát như vậy.
+- **Bát có 2 miếng sát nhau chỉ được một ô**, nên bị tính là 1.
+- **Bát thịt khác và cốc mang về** bị nhận nhầm, vì bộ dữ liệu train chưa có.
+- **Luật cộng theo đợt** tính một bát thành hai khi máy mất dấu quá 5 giây.
+
+Cả hai bản đều báo có giò ít nhất 1 giây trong lúc có mặt từng bát của cả 33 bát. Con số này dễ dãi, vì ô báo có thể nằm ở bát bên cạnh.
+
+Những cách làm ở quán mà bản thử trước chưa biết:
+
+- Giò được thả vào nồi cho nóng, khoảng một phút sau mới múc ra bát (2 lần, mỗi lần 2 miếng).
+- Giò đã nằm trong bát rồi mới đổ sang cốc mang về.
+- Miếng đã gắp đôi khi được bỏ lại vào âu.
+- Ngày 31-12, lúc 07:35:59 có người dùng đũa đen gắp 1 miếng rồi mang đi luôn. Miếng này không nằm trong số 42. Cần chủ quán cho
+  biết có tính là bán không.
 
 ## Train lại lần 2 (2027-01-02)
 
@@ -102,15 +145,17 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 
 ## Kế hoạch tiếp theo
 
-1. **Chủ quán giảm độ sáng hoặc che bớt đèn** trên bàn, vì giò cháy trắng thì mắt người cũng khó thấy.
-2. **Chủ quán quay video giờ đông** từ đúng camera này, trước mắt 2 buổi khác ngày, mỗi buổi khoảng 1 giờ. Nên có đủ: bát 0,
-   1, 2, 3 giò; giò trên đĩa; giò bị rau che hoặc chìm trong canh; hai bát sát nhau; hộp mang về.
-3. **Chủ quán đếm tay số giò** của buổi dùng để kiểm.
-4. **Claude gắn nhãn nháp bằng VLM 4B, soát lại, rồi train YOLO** với khoảng 500 khung hình đầu. Buổi kiểm phải khác ngày
-   với buổi train, vì các khung liền nhau gần như giống hệt và cho điểm cao giả.
-5. **Làm lại cách cộng** cho lúc đông: theo từng bát và chỉ tính một lần khi bát rời bàn.
-6. **Chạy song song với người đếm tay.** Mục tiêu đề xuất là đúng ít nhất 95% số bát. Để tin được mức đó, kiểm trên 200 bát của
-   một ngày riêng và sai không quá 4 bát.
+1. **Train lần 3**, lấy dữ liệu từ ngày 01-01, 02-01 và 30-12. Thêm nhiều bát chỉ có rau, bát thịt khác, cốc mang về, và bát 2
+   miếng có gắn nhãn từng miếng.
+2. **Đổi cách cộng sang từng bát:** theo dõi mỗi bát từ lúc đặt xuống tới lúc rời bàn và chỉ tính một lần. Cách khác cần thử là
+   đếm lúc giò rời âu, vì giò vào bát, vào cốc hay vào nồi đều qua đó.
+3. **Chấm trên ngày chưa dùng.** Để riêng ngày 31-12, không đưa vào train. Vì lỗi của ngày này đã được xem, cần tải thêm một ngày
+   nữa cho lần chấm cuối.
+4. **Tự tìm âu giò.** Mỗi ngày âu nằm một chỗ khác, hiện Claude phải đặt tay vùng che cho từng ngày.
+5. **Chủ quán đếm tay** một buổi để kiểm lại cách đếm bằng mắt của Claude.
+6. **Chủ quán giảm độ sáng hoặc che bớt đèn** trên bàn, vì giò cháy trắng lẫn vào bát.
+7. **Chạy song song với người đếm tay.** Mục tiêu đề xuất là đúng ít nhất 95% số bát, kiểm trên 200 bát của một ngày riêng và sai
+   không quá 4 bát.
 
 ## Máy chủ và chi phí
 
@@ -133,7 +178,7 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 | Tên | Nội dung | Có trong git |
 |---|---|---|
 | `script/` | Các script đã dùng, đánh số theo thứ tự chạy | có |
-| `ket-qua/` | Kết quả chấm, kết quả thô của VLM, nhãn nháp, nhật ký train | có |
+| `ket-qua/` | Kết quả chấm, đáp án đếm bằng mắt, kết quả thô của VLM, nhãn nháp, nhật ký train | có |
 | `nhan/labels/` | Nhãn đã duyệt của 40 khung hình | có |
 | `nhan/labels-lan-2/` | Nhãn đã duyệt của 95 khung hình lần 2 | có |
 | `gio-thu-yolo26n.pt` | Model bản 1 | có |
@@ -149,5 +194,12 @@ mục `dem-gio`, chạy `bash script/0-cat-khung.sh` trước để tạo thư m
 `python3 script/8-dem-theo-dot.py`. Muốn xem lại điểm của VLM mà không gửi ảnh đi đâu:
 `python3 script/9-cham-vlm.py --cham-lai`. Khoá API nằm ngoài repo, ở `~/.config/ultralytics/api_key`.
 
+Chấm lại hai ngày 30-12 và 31-12 cần video trong thư mục `../video`, mỗi video mất hơn 2 phút:
+
+```bash
+python3 script/16-chay-hai-ban.py 1230-0730 ../video/30-12-2026_0730.mp4
+python3 script/17-cham-nhieu-ngay.py 1230-0730
+```
+
 `script/1`, `2`, `3`, `5` và `script/11` đến `15` đã chạy ở thư mục tạm; sau khi chuyển về đây mới kiểm cú pháp, chưa chạy lại.
-Các script từ 11 trở đi còn trỏ tới thư mục tạm đó nên phải sửa đường dẫn trước khi chạy.
+Các script từ 11 đến 15 còn trỏ tới thư mục tạm đó nên phải sửa đường dẫn trước khi chạy. `script/16` và `17` đã chạy ngay tại đây.

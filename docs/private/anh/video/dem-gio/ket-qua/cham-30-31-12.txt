@@ -1,0 +1,31 @@
+== 1230-0730: thật 7 miếng = 7 trong 7 bát + 0 trong 0 cốc; gắp mang đi riêng 0
+  bản 1: cộng ra 12; thấy 7/7 bát có giò; 1 đợt báo giò khi không có bát hay cốc nào có giò (1 miếng)
+     khung đếm đúng: chua chan 37/211 (17.5%); da chan 142/216 (65.7%); bat khong gio 64/86 (74.4%); ban trong 3843/3846 (99.9%)
+     các đợt: 24-31s:1 40-46s:1 93-113s:2 238-245s:1 252-268s:1 530-548s:1 586-601s:1 805-841s:2 1115-1145s:2
+  bản 2: cộng ra 11; thấy 7/7 bát có giò; 1 đợt báo giò khi không có bát hay cốc nào có giò (1 miếng)
+     khung đếm đúng: chua chan 108/211 (51.2%); da chan 127/216 (58.8%); bat khong gio 48/86 (55.8%); ban trong 3846/3846 (100.0%)
+     các đợt: 24-46s:1 89-113s:2 235-268s:2 526-548s:1 585-610s:1 805-841s:2 1110-1145s:2
+== 1230-0800: thật 11 miếng = 10 trong 8 bát + 1 trong 1 cốc; gắp mang đi riêng 0
+  bản 1: cộng ra 15; thấy 8/8 bát có giò; 3 đợt báo giò khi không có bát hay cốc nào có giò (4 miếng)
+     khung đếm đúng: chua chan 221/317 (69.7%); da chan 65/212 (30.7%); bat khong gio 410/479 (85.6%); ban trong 2822/2829 (99.8%)
+     các đợt: 164-180s:1 264-270s:1 320-379s:1 470-480s:1 508-521s:1 641-657s:1 664-675s:1 838-856s:1 862-892s:2 979-980s:1 1058-1090s:2 1162-1188s:2
+  bản 2: cộng ra 12; thấy 8/8 bát có giò; 2 đợt báo giò khi không có bát hay cốc nào có giò (2 miếng)
+     khung đếm đúng: chua chan 240/317 (75.7%); da chan 91/212 (42.9%); bat khong gio 175/479 (36.5%); ban trong 2829/2829 (100.0%)
+     các đợt: 158-180s:1 253-276s:1 318-380s:1 428-480s:1 508-522s:1 638-656s:1 664-677s:1 838-892s:2 1058-1090s:2 1161-1187s:1
+== 1231-0730: thật 14 miếng = 11 trong 9 bát + 3 trong 3 cốc; gắp mang đi riêng 1
+  bản 1: cộng ra 25; thấy 9/9 bát có giò; 8 đợt báo giò khi không có bát hay cốc nào có giò (9 miếng)
+     khung đếm đúng: chua chan 12/833 (1.4%); da chan 52/181 (28.7%); bat khong gio 182/308 (59.1%); bat thit khac 56/147 (38.1%); ban trong 2622/2649 (99.0%)
+     các đợt: 20-44s:1 52-68s:1 85-88s:1 192-216s:2 240-255s:1 266-270s:1 302-314s:1 397-400s:1 407-429s:1 496-498s:1 566-574s:1 637-639s:1 680-695s:1 851-966s:2 1010-1019s:1 1070-1088s:1 1096-1127s:1 1214-1216s:1 1359-1367s:1 1449-1460s:1 1468-1476s:1 1515-1554s:2
+  bản 2: cộng ra 21; thấy 9/9 bát có giò; 4 đợt báo giò khi không có bát hay cốc nào có giò (5 miếng)
+     khung đếm đúng: chua chan 215/833 (25.8%); da chan 83/181 (45.9%); bat khong gio 104/308 (33.8%); bat thit khac 0/147 (0.0%); ban trong 2649/2649 (100.0%)
+     các đợt: 26-42s:1 53-80s:2 179-216s:2 243-246s:1 256-262s:1 301-314s:1 397-430s:1 631-648s:1 671-695s:1 754-966s:3 1010-1019s:1 1066-1088s:1 1096-1101s:1 1109-1114s:1 1449-1476s:1 1513-1554s:2
+== 1231-0800: thật 10 miếng = 10 trong 9 bát + 0 trong 0 cốc; gắp mang đi riêng 0
+  bản 1: cộng ra 11; thấy 9/9 bát có giò; 2 đợt báo giò khi không có bát hay cốc nào có giò (2 miếng)
+     khung đếm đúng: chua chan 14/61 (23.0%); da chan 80/116 (69.0%); bat khong gio 220/233 (94.4%); bat thit khac 51/106 (48.1%); ban trong 5089/5090 (100.0%)
+     các đợt: 269-275s:1 294-299s:1 373-429s:2 617-625s:1 909-936s:3 1071-1085s:1 1294-1335s:2
+  bản 2: cộng ra 11; thấy 9/9 bát có giò; 2 đợt báo giò khi không có bát hay cốc nào có giò (2 miếng)
+     khung đếm đúng: chua chan 31/61 (50.8%); da chan 24/116 (20.7%); bat khong gio 146/233 (62.7%); bat thit khac 72/106 (67.9%); ban trong 5090/5090 (100.0%)
+     các đợt: 292-299s:1 373-394s:1 401-430s:2 607-625s:1 898-937s:3 1069-1085s:1 1292-1335s:2
+== Cộng cả 4 video: thật 42, bản 1 ra 63, bản 2 ra 55
+   bản 1, khung đếm đúng: chua chan 284/1422 (20.0%); da chan 339/725 (46.8%); bat khong gio 876/1106 (79.2%); ban trong 14376/14414 (99.7%); bat thit khac 107/253 (42.3%)
+   bản 2, khung đếm đúng: chua chan 594/1422 (41.8%); da chan 325/725 (44.8%); bat khong gio 473/1106 (42.8%); ban trong 14414/14414 (100.0%); bat thit khac 72/253 (28.5%)

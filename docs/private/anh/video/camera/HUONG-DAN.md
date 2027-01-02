@@ -63,7 +63,7 @@ python3 camera.py tai 2026-12-30T07:30 30
 Video nằm ở thư mục `docs/private/anh/video/video`, tên theo ngày giờ, ví dụ `30-12-2026_0730.mp4`, mở được bằng QuickTime.
 
 - **Thời gian tải:** từ nửa thời lượng video tới bằng thời lượng video. Máy Mac phải mở và nối Wi-Fi suốt lúc đó.
-- **Dung lượng:** khoảng 0,8 GB cho một giờ.
+- **Dung lượng:** khoảng 0,5 đến 0,7 GB cho một giờ.
 - **Thẻ nhớ giữ được bao lâu:** ngày 02-01-2027 còn video từ 26-12, không còn video 23-12. Cần ngày nào thì tải trong vòng một
   tuần.
 - **Đồng hồ trên hình có chỗ nhảy cóc** vài chục giây. Camera không ghi lúc đó, có lẽ vì nó chỉ ghi khi có chuyển động.
@@ -90,11 +90,11 @@ python3 camera.py dem 20
 Lệnh này cần cài thêm gói `ultralytics`. Nó in ra **số miếng giò đang thấy trên bàn**, chưa phải tổng số đã bán. Lần thử trên
 chỉ đo tốc độ: lúc đó là buổi chiều, camera không chĩa vào bàn nên không có giò để đếm.
 
-**Về độ chính xác: chưa được.** Ở video ngày 01-01, thật có 4 miếng mà model bản 2 đếm ra 6. Chi tiết ở
-[báo cáo đếm giò](../dem-gio/BAO-CAO.md). Trước khi dùng thật còn bốn việc:
+**Về độ chính xác: chưa được.** Đã thử trên hai buổi sáng model chưa học (30 và 31-12): thật có 42 miếng mà model bản 2 đếm ra 55.
+Chi tiết ở [báo cáo đếm giò](../dem-gio/BAO-CAO.md). Trước khi dùng thật còn bốn việc:
 
-1. **Chấm trên ngày model chưa học.** Video sáng 30 và 31-12 dùng cho việc này.
-2. **Train thêm** bằng video nhiều ngày lấy từ thẻ nhớ, nhất là bát đã chan canh và bát không có giò.
+1. **Train thêm** bằng video nhiều ngày lấy từ thẻ nhớ, nhất là bát chỉ có rau, bát thịt khác, cốc mang về và bát đã chan canh.
+2. **Chấm lại** trên một ngày chưa dùng để train.
 3. **Làm cách đếm theo từng bát**, mỗi bát chỉ tính một lần khi rời bàn. Cách hiện nay đếm sai khi đông khách.
 4. **Giữ camera đứng yên.** Camera này xoay được, và chiều 02-01 nó đã ngẩng lên khỏi bàn. Giờ bán phải luôn ở góc buổi sáng.
 
