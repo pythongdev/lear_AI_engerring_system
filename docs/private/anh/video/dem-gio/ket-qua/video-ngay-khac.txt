@@ -1,0 +1,5 @@
+4 bát, rau phủ trên giò, chưa chan, giây 52-98: 230 khung, số miếng máy thấy: {0: 216, 1: 13, 2: 1}
+4 bát, phần lớn đã chan canh, giây 124-134: 50 khung, số miếng máy thấy: {0: 1, 2: 5, 3: 27, 4: 17}
+bàn không có bát giò, giây 142-178: 180 khung, số miếng máy thấy: {0: 180}
+2 bát không có giò, giây 238-257: 95 khung, số miếng máy thấy: {0: 66, 1: 26, 2: 3}
+cộng theo đợt (luật giữ nguyên từ script 8): [('43-57s', 2), ('79-80s', 0), ('100-139s', 4), ('197-197s', 0), ('239-245s', 1), ('251-257s', 1)] TỔNG 8 | thật 4

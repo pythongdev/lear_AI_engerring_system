@@ -5,10 +5,30 @@ chưa nối vào hệ thống của quán và không đổi dòng code nào củ
 
 ## Kết luận
 
-- **Nhận ra miếng giò trong bát: khả thi.** Trên một bát model chưa từng thấy, máy đúng 26–27 trong 30 khung hình.
-- **Cộng ra tổng số giò đã bán: chưa chắc.** Có một cách ra đúng 3/3 trên video này, nhưng cách đó được chọn sau khi
-  đã biết đáp án và sẽ đếm thiếu lúc đông.
-- **Chưa có con số độ chính xác thật.** Cả bài kiểm chỉ có một bát, một buổi, một kiểu ánh sáng.
+- **Nhận ra miếng giò: có cơ sở, nhưng model train thử chưa dùng được sang ngày khác.** Cùng buổi với lúc train, máy đúng
+  26 trong 30 khung hình. Sang video ngày khác, máy bỏ sót gần hết giò bị rau phủ (xem mục *Video ngày khác*).
+- **Cộng ra tổng số giò đã bán: chưa được.** Cách cộng ra đúng 3/3 ở video đầu cho ra 8 ở video sau, trong khi thật là 4.
+- **Chưa có con số độ chính xác thật.** Hai video cộng lại mới có 7 bát có giò.
+
+## Video ngày khác (quay 01-01-2027, chấm 2027-01-02)
+
+Video dài 4 phút 18 giây, 1280 × 720. Đếm bằng mắt: 4 bát có giò, mỗi bát 1 miếng; 2 bát cuối không có giò. Chấm bằng đúng
+model và đúng luật cộng đã có từ trước, không chỉnh gì (`script/10`, `ket-qua/video-ngay-khac.txt`).
+
+| Đoạn | Thật | Máy thấy |
+|---|---|---|
+| 4 bát, rau phủ trên giò, chưa chan canh | 4 | 216/230 khung không thấy miếng nào |
+| 4 bát, phần lớn đã chan canh | 4 | 44/50 khung thấy 3 hoặc 4 miếng |
+| Bàn không có bát giò | 0 | 180/180 khung đúng |
+| 2 bát không có giò | 0 | 29/95 khung báo nhầm có giò |
+| Cộng cả video | 4 | 8 |
+
+- **Nguyên nhân rõ nhất là cách bày.** Video đầu cho rau trước, giò nằm trên rau. Video này cho giò trước, rau phủ lên trên.
+  Model chưa từng thấy kiểu này. Chan canh xong giò nổi lên thì máy lại nhận ra.
+- **Không phải do video kém nét.** Hạ video đầu xuống cùng độ nét 720p rồi chấm lại, điểm vẫn là 71/79 khung.
+- **Báo nhầm ở bát không có giò** vì bộ dữ liệu train chưa có bát nào như vậy sau khi chan canh.
+- **Tình huống mới:** khoảng giây 181 có người đặt lên bàn một đĩa nhiều miếng kèm đũa đen. Cần chủ quán cho biết đĩa này là gì
+  và có tính vào số giò bán không.
 
 ## Chủ repo đã chốt (2027-01-02)
 
@@ -31,7 +51,7 @@ chưa nối vào hệ thống của quán và không đổi dòng code nào củ
    vùng bàn và 30 khung ở đoạn bát thứ ba đã che phần đầu người. Đã soát lại 30 khung này, không khung nào lộ mặt.
 8. **Thử hai cách cộng số giò** (`script/7`, `script/8`).
 
-## Kết quả
+## Kết quả trên video đầu
 
 Số khung hình đếm đúng số giò, trên cùng 30 khung của bát thứ ba:
 
@@ -48,7 +68,7 @@ Số khung hình đếm đúng số giò, trên cùng 30 khung của bát thứ 
 - YOLO không nhận ra giò ở ảnh điện thoại nào trong 4 ảnh, kể cả giò trên đĩa. Video không có miếng giò nào loại trên
   đĩa nên model chưa được học loại đó.
 
-Cộng số giò cả video, đáp án đúng là 3:
+Cộng số giò cả video đầu, đáp án đúng là 3:
 
 | Cách cộng | Máy ra | Nhận xét |
 |---|---|---|
