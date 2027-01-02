@@ -117,7 +117,8 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 - **Train:** máy Mac đủ cho bản nhỏ. Bản lớn hơn có thể thuê RTX 4090 của Ultralytics, 0,89 USD/giờ, tài khoản mới được
   tặng 5 USD ([bảng giá](https://www.ultralytics.com/pricing), xem ngày 2027-01-02).
 - **Chạy hằng ngày:** một máy tính nhỏ đặt tại quán, nối camera qua mạng nội bộ. Chỉ gửi con số về máy chủ, không gửi
-  video. Camera đang dùng đã mở cổng RTSP và đòi mật khẩu thiết bị (dò ngày 2027-01-02), chưa thử lấy hình.
+  video. Ngày 2027-01-02 đã nối thẳng được vào camera: xem trực tiếp, tải video cũ
+  từ thẻ nhớ, và chạy model kịp 5 khung mỗi giây. Cách làm: [hướng dẫn camera](../camera/HUONG-DAN.md).
 - **VLM:** đang miễn phí có thời hạn. Hợp để gắn nhãn hơn là chạy hằng ngày, vì phải gửi hình lên mạng.
 
 ## Rủi ro
