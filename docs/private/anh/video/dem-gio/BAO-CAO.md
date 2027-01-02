@@ -5,26 +5,86 @@ chưa nối vào hệ thống của quán và không đổi dòng code nào củ
 
 ## Kết luận
 
-- **Lần 3 đã đếm gần đúng, nhưng chưa đủ tin để đối soát tiền.** Ngày 29-12 không dùng để train, thật có 41 miếng và máy đếm 39.
-  Cùng ngày đó bản 1 đếm 57, bản 2 đếm 52.
-- **Tính từng miếng:** máy bắt đúng 36/41, sót 5 và đếm thừa 3. Tổng 39 đẹp hơn thực tế vì lỗi sót và lỗi thừa bù cho nhau.
-- **Không cần đổi sang model lớn hơn, cũng chưa cần thuê máy.** Ba model từ 2,5 đến 28,6 triệu tham số cho điểm gần như nhau.
-- **Thứ đang thiếu là ví dụ.** Phần lớn miếng sót nằm ở bát có 2 miếng và ở cốc mang về, hai loại này còn rất ít trong dữ liệu train.
+- **Ở bài thi ngày 28-12, lần 4 chưa hơn lần 3.** Ngày này không bản nào được học, thật có 23 miếng. Lần 3 đếm 23: đúng 20, sót 3, thừa 3.
+  Lần 4 đếm 20: đúng 17, sót 6, thừa 3.
+- **Trên năm ngày lần lượt bị giấu thì lần 4 ít lỗi hơn**, 45 so với 58 lỗi trên 191 miếng. Nhưng luật cộng của lần 4 được chỉnh trên chính năm
+  ngày đó. Gộp cả hai phép đo thì hai bản gần ngang nhau, nên **vẫn giữ lần 3 làm bản chính**.
+- **Cả hai bản chưa đủ tin để đối soát tiền.** Cứ 100 miếng thật thì còn khoảng 25 đến 30 lỗi sót hoặc thừa.
+- **Chỗ đáng sửa tiếp là phần theo dõi bát, không phải model to hơn.** DINOv2 nhìn số miếng trong từng bát tốt hơn rõ, nhưng máy vẫn nhầm bát
+  này với bát kia khi có bát đi ngang qua, và vẫn yếu ở cốc mang về.
 
-## Ba lần train, tóm tắt
+## Bốn lần train, tóm tắt
 
-| | Lần 1 | Lần 2 | Lần 3 |
-|---|---|---|---|
-| Máy học gì | Khoanh từng miếng giò | Khoanh từng miếng giò | Tìm bát, rồi xem bát có 0, 1 hay 2 miếng |
-| Dữ liệu | 40 khung, 59 miếng, 1 ngày | 95 khung, 165 miếng, 2 ngày | 154 khung để tìm bát; 9241 ảnh bát, 4 ngày |
-| Thời gian train trên máy Mac | 350 giây | 438 giây | 575 + 94 + 89 giây |
-| Cách cộng | Số lớn nhất trong mỗi đợt | Như lần 1 | Theo từng bát, mỗi miếng tính một lần |
-| 30-12 và 31-12, thật 42 | 63 | 55 | 37 (khi chưa học ngày đang chấm) |
-| 29-12, thật 41 | 57 | 52 | **39** |
-| Học được gì | Rau phủ lên giò là không thấy | Học nhầm "có rau" thành "có giò" | Bát chỉ có rau gần như hết bị nhầm |
+| | Lần 1 | Lần 2 | Lần 3 | Lần 4 |
+|---|---|---|---|---|
+| Máy học gì | Khoanh từng miếng giò | Khoanh từng miếng giò | Tìm bát, rồi xem bát có 0, 1 hay 2 miếng | Như lần 3, đổi phần nhìn số miếng sang DINOv2 |
+| Dữ liệu | 40 khung, 59 miếng, 1 ngày | 95 khung, 165 miếng, 2 ngày | 154 khung để tìm bát; 9241 ảnh bát, 4 ngày | 33 596 ảnh bát, 7 ngày; bộ tìm bát giữ của lần 3 |
+| Thời gian train trên máy Mac | 350 giây | 438 giây | 575 + 94 + 89 giây | 169 giây |
+| Cách cộng | Số lớn nhất trong mỗi đợt | Như lần 1 | Theo từng bát, mỗi miếng tính một lần | Theo từng bát, xét cả đời bát một lượt |
+| 30-12 và 31-12, thật 42 | 63 | 55 | 37 (khi chưa học ngày đang chấm) | xem bảng năm ngày ở mục lần 4 |
+| 29-12, thật 41 | 57 | 52 | 39 | 36 (khi chưa học ngày này) |
+| **28-12, thật 23** | chưa chấm | chưa chấm | 23 | **20** |
+| Học được gì | Rau phủ lên giò là không thấy | Học nhầm "có rau" thành "có giò" | Bát chỉ có rau gần như hết bị nhầm | Nhìn giỏi hơn chưa đủ, còn phải theo đúng bát |
 
 Lần 1 và lần 2 từng có điểm đẹp vì được chấm trên chính những buổi đã học. Sang ngày khác thì hỏng. Từ lần 3, phần
 nhìn số miếng luôn được chấm trên ngày nó chưa học.
+
+## Train lại lần 4 (2027-01-02)
+
+**Dữ liệu thêm.** Video 07:30–08:30 của các ngày 26, 27, 28, 29-12, 01-01 và 02-01 tải từ thẻ nhớ camera. Ngày 28-12 để riêng làm bài
+thi, bảy ngày còn lại đem train, tổng cộng khoảng 255 miếng giò. Claude xem hình và gắn nhãn trên máy này, không gửi hình đi đâu.
+
+**Hai thay đổi.**
+
+- **Phần nhìn số miếng** đổi từ hai model nhỏ (ResNet18 và MobileNetV3-small) sang DINOv2 ViT-S/14 của Meta: 22 triệu tham số, đã tự học
+  sẵn từ 142 triệu ảnh, giấy phép Apache 2.0 nên dùng tự do.
+- **Luật cộng** trước đây cộng từng đoạn nhìn thấy bát rồi nối lại, nên bát mất dấu một lúc dễ bị tính hai lần. Nay nối các đoạn thành
+  một bát trước, rồi mới xét số miếng một lượt cho cả đời bát đó.
+
+**Giấu từng ngày để so.** Mỗi lần giấu hẳn một ngày, học các ngày còn lại, rồi đếm ngày bị giấu. Lần 3 chưa học ngày 26, 27 và 29-12; với ngày
+30 và 31-12 cũng dùng bản đã giấu ngày đó.
+
+| Ngày bị giấu | Thật | Lần 3 đếm | Lần 3: đúng / sót / thừa | Lần 4 đếm | Lần 4: đúng / sót / thừa |
+|---|---|---|---|---|---|
+| 26-12 | 48 | 51 | 44 / 4 / 7 | 50 | 45 / 3 / 5 |
+| 27-12 | 59 | 56 | 44 / 15 / 12 | 51 | 45 / 14 / 6 |
+| 29-12 | 41 | 39 | 36 / 5 / 3 | 36 | 33 / 8 / 3 |
+| 30-12 | 18 | 17 | 16 / 2 / 1 | 19 | 17 / 1 / 2 |
+| 31-12 | 25 | 20 | 18 / 7 / 2 | 24 | 23 / 2 / 1 |
+| **Cộng** | **191** | **183** | **158 / 33 / 25** | **180** | **163 / 28 / 17** |
+
+Tổng lỗi giảm từ 58 xuống 45 miếng, tức khoảng một phần năm. Ba điều cần biết khi đọc bảng này:
+
+- **Luật cộng của lần 4 được chọn trên chính năm ngày này**, nên điểm của lần 4 hơi dễ. Chọn luật mà không nhìn ngày đang chấm thì được 49 lỗi.
+- **Ngày 29-12 lần 4 kém lần 3** ba lỗi. Lần 4 không hơn ở mọi ngày.
+- **Ngày 26 và 27-12** Claude đếm trên tờ ảnh có in sẵn số máy đoán, nên đáp án hai ngày này có thể hơi nghiêng về phía máy.
+
+**Bài thi 28-12.** Đáp án đếm bằng mắt khoá lúc 20:41, cấu hình lần 4 khoá lúc 21:29, sau đó mới chạy model trên ngày này, chấm một lần
+(`ket-qua/cham-lan-4.txt`).
+
+| Video 28-12 | Thật | Lần 3 đếm | Lần 3: đúng / sót / thừa | Lần 4 đếm | Lần 4: đúng / sót / thừa |
+|---|---|---|---|---|---|
+| 07:30–08:00 | 6 | 5 | 4 / 2 / 1 | 3 | 3 / 3 / 0 |
+| 08:00–08:30 | 17 | 18 | 16 / 1 / 2 | 17 | 14 / 3 / 3 |
+| **Cộng** | **23** | **23** | **20 / 3 / 3** | **20** | **17 / 6 / 3** |
+
+Lần 4 sai ở đâu:
+
+- **Sót 3 miếng trong 2 cốc mang về.** Giò chỉ lộ ra một hai giây rồi bị nước canh che. Cốc thứ hai thì thấy một trong hai miếng.
+- **Sót 2 miếng không đi vào bát canh thường:** một miếng có người lấy bằng tay không rồi mang đi, một miếng gắp vào bát đồ ăn đang cầm trên tay.
+- **Sót 1 bát vì máy thấy bát quá muộn.** Lúc bát hiện ra thì giò đã nằm trong, mà luật chỉ cộng khi thấy số miếng tăng lên.
+- **Thừa 2 miếng vì nhầm bát.** Bát có giò được đưa ngang qua bát chỉ có canh, máy tưởng bát canh vừa có thêm giò.
+- **Miếng "thừa" còn lại là máy đúng, Claude đếm sót.** Ở phút 04:00 của video 08:00, một miếng nằm sẵn trong nồi từ trước được múc ra bát
+  rồi bưng đi. Cả hai bản đều đếm được miếng này. Đáp án đã khoá nên giữ 23, nhưng thật ra ngày này có 24 miếng; tính theo 24 thì mỗi bản
+  thêm một miếng đúng và bớt một miếng thừa, thứ hạng không đổi.
+
+Chỉ 23 miếng nên chênh nhau ba miếng có thể là may rủi. Vì vậy kết luận dựa vào cả hai bảng, không dựa riêng vào bảng này.
+
+**Đã thử mà không dùng:**
+
+- **Model nhận động tác gắp khỏi rổ.** Chạy riêng thì sai 24 đến 27 miếng trên 48. Ghép với cách xem bát thì sai 12, kém hơn chỉ xem bát (8).
+- **Ghép DINOv2 với hai model cũ.** Cũng 45 lỗi nhưng sót nhiều hơn (đúng 158 so với 163), lại phải chạy ba model.
+- **Tính luôn miếng có sẵn khi bát vừa hiện ra.** Lỗi tăng thêm 1 đến 9 miếng, vì phần lớn là bát cũ quay lại.
 
 ## Train lại lần 3 (2027-01-02)
 
@@ -63,7 +123,8 @@ Vì sao sai:
 - **Thừa 1 miếng** vì bát đi ra nồi rồi quay lại bị coi là bát mới.
 - **Thừa 1 miếng** vì miếng đã bưng đi được mang trở lại bàn, sau đó bỏ lại vào rổ (phút 13:12 của video 08:00).
 - **Miếng "thừa" còn lại là máy đúng, Claude đếm sót.** Ở phút 20:42 của video 08:00 có người gắp giò vào bát, thả vào nồi rồi
-  múc ra mang đi. Đáp án đã khoá nên vẫn giữ 41, nhưng thật ra ngày này có ít nhất 42 miếng.
+  múc ra mang đi. Chủ quán chốt sau đó: miếng này tính là bán, còn miếng mang về bỏ lại rổ ở trên thì không. Một thêm một bớt nên ngày
+  29-12 vẫn là 41 miếng.
 
 **Hai cách chấm.** Cách khoá từ đầu so cả khoảng thời gian của bát, cho 26/37 bát và cốc đúng, sót 9, thừa 7. Xem lại hình thì cách này
 ghép nhầm khi máy nối hai bát khác nhau thành một vệt dài. Số 36/5/3 dùng cách so đúng lúc từng miếng được đếm, viết **sau khi** đã xem
@@ -74,11 +135,13 @@ không giống thật.
 
 ## Có nên đổi model, có cần thuê máy không
 
-- **Model lớn hơn: chưa.** Model lớn gấp 11 lần không đếm đúng hơn. Sẽ thử lại khi có nhiều ví dụ hơn.
-- **Thuê máy: chưa.** Train lại toàn bộ mất khoảng 13 phút trên máy Mac. Thuê máy còn phải gửi hình của quán ra ngoài, việc này chủ
-  quán chưa đồng ý.
-- **Nên đổi về sau: bộ tìm bát.** Hai model nhìn bát dùng giấy phép BSD, dùng tự do. Riêng bộ tìm bát vẫn là YOLO của Ultralytics, bị
-  ràng buộc như ở mục *Rủi ro*.
+- **DINOv2 nhìn tốt hơn khi thử riêng.** Giấu ngày 26-12 rồi hỏi từng đoạn bát có mấy miếng: với đoạn có một miếng, DINOv2 đúng 94%, ResNet18
+  đúng 72%. Giấu ngày 27-12 thì là 92% và 81%. Đoạn có hai miếng thì cả hai còn yếu, từ 14% đến 57%.
+- **Nhìn tốt hơn chưa thành đếm tốt hơn.** Số đếm còn phụ thuộc việc theo đúng bát, và lần 4 thua ở bài thi vì phần đó cùng với cốc mang về.
+  Nên đổi tiếp sang model to hơn lúc này sẽ không giúp nhiều.
+- **Thuê máy: chưa cần.** Train lần 4 mất 169 giây trên máy Mac. Thuê máy còn phải gửi hình của quán ra ngoài, việc này chủ quán chưa đồng ý.
+- **Nên đổi về sau: bộ tìm bát.** DINOv2 dùng giấy phép Apache 2.0, hai model nhỏ dùng giấy phép BSD, đều dùng tự do. Riêng bộ tìm bát vẫn là
+  YOLO của Ultralytics, bị ràng buộc như ở mục *Rủi ro*.
 
 ## Thử trên hai ngày mới: 30-12 và 31-12 (chấm 2027-01-02)
 
@@ -121,7 +184,7 @@ Những cách làm ở quán mà bản thử trước chưa biết:
 - Giò đã nằm trong bát rồi mới đổ sang cốc mang về.
 - Miếng đã gắp đôi khi được bỏ lại vào âu.
 - Ngày 31-12, lúc 07:35:59 có người dùng đũa đen gắp 1 miếng rồi mang đi luôn. Miếng này không nằm trong số 42.
-  Chủ quán chốt sau đó: tính là bán.
+  Chủ quán chốt sau đó: tính là bán, nên từ lần 4 ngày 31-12 được tính là 25 miếng, hai ngày cộng lại là 43.
 
 ## Train lại lần 2 (2027-01-02)
 
@@ -218,17 +281,20 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 
 ## Kế hoạch tiếp theo
 
-1. **Train lần 4, nhắm vào bát hai miếng và cốc mang về.** Dùng thêm ngày 29-12 và tải thêm vài buổi sáng từ thẻ nhớ camera. Mỗi buổi
-   một tiếng chỉ có khoảng 2 đến 4 bát hai miếng, nên cần nhiều ngày. Cần chủ quán đồng ý tải thêm.
-2. **Chấm trên một ngày mới khác.** Ngày 29-12 đã xem lỗi rồi nên không còn là bài thi công bằng nữa.
-3. **Chủ quán đếm tay một buổi** để kiểm lại cách đếm bằng mắt của Claude, vì Claude đã sót ít nhất một miếng.
-4. **Nối cách đếm mới vào camera trực tiếp.** Hiện lần 3 mới đếm trên video đã tải về.
-5. **Chạy song song với người đếm tay.** Mục tiêu đề xuất là đúng ít nhất 95% số bát, kiểm trên 200 bát của một ngày riêng và sai
-   không quá 4 bát.
+1. **Sửa phần theo dõi bát.** Cho máy so hình của từng bát chứ không chỉ so vị trí, để bát đi ngang không bị nhận nhầm. Dùng luôn bảy ngày đã
+   có nhãn, không cần tải thêm video.
+2. **Dạy riêng cốc mang về và bát vừa hiện ra đã có giò.** Hai loại này chiếm 4 trong 6 miếng sót của bài thi.
+3. **Chấm trên một buổi sáng mới, từ 03-01 trở đi.** Ngày 28-12 đã xem lỗi rồi nên không còn là bài thi công bằng nữa.
+4. **Chủ quán đếm tay một buổi** để kiểm lại cách đếm bằng mắt của Claude. Claude đã đếm sót một miếng ở ngày 29-12 và một miếng ở ngày 28-12.
+5. **Nối vào camera trực tiếp và chạy song song với người đếm tay.** Mục tiêu đề xuất là đúng ít nhất 95% số bát, kiểm trên 200 bát của một
+   ngày riêng và sai không quá 4 bát.
+
+Cần chủ quán trả lời: ngày 28-12, video 07:30, khoảng phút 15:58 có người áo đen lấy một miếng bằng tay không rồi mang đi. Claude đang tính là
+bán, suy ra từ câu trả lời về miếng gắp bằng đũa đen.
 
 ## Máy chủ và chi phí
 
-- **Train:** máy Mac đủ cho cả ba lần train. Khi nào thật sự cần thì có thể thuê RTX 4090 của Ultralytics, 0,89 USD/giờ, tài khoản mới được
+- **Train:** máy Mac đủ cho cả bốn lần train. Khi nào thật sự cần thì có thể thuê RTX 4090 của Ultralytics, 0,89 USD/giờ, tài khoản mới được
   tặng 5 USD ([bảng giá](https://www.ultralytics.com/pricing), xem ngày 2027-01-02).
 - **Chạy hằng ngày:** một máy tính nhỏ đặt tại quán, nối camera qua mạng nội bộ. Chỉ gửi con số về máy chủ, không gửi
   video. Ngày 2027-01-02 đã nối thẳng được vào camera: xem trực tiếp, tải video cũ
@@ -254,6 +320,10 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 | `script/lan-3/` | Toàn bộ script lần 3; nhãn số miếng nằm trong `gan-nhan.py` và `gan-nhan-31.py` | có |
 | `gio-lan-3-bat-yolo26n.pt` | Model lần 3, phần tìm bát | có |
 | `gio-lan-3-resnet18.pt`, `gio-lan-3-mobilenet.pt` | Model lần 3, phần nhìn số miếng trong bát | có |
+| `script/lan-4/` | Script lần 4. Chỉ `dem-video.py`, `noi.py` và `vit.py` cần để đếm, còn lại dùng khi gắn nhãn, train và chấm | có |
+| `gio-lan-4-dinov2.pt` | Model lần 4, phần nhìn số miếng trong bát. Phần tìm bát dùng chung file của lần 3 | có |
+| `nhan/nhan-lan-4.json` | Nhãn số miếng của lần 4, ghi theo từng đoạn nhìn thấy bát | có |
+| `ket-qua/dap-an-lan-4.json`, `ket-qua/dap-an-28-12.json` | Đáp án đếm bằng mắt của các ngày mới và của ngày thi | có |
 | `gio-thu-yolo26n.pt` | Model bản 1 | có |
 | `gio-thu-2-yolo26n.pt` | Model bản 2 | có |
 | `nhan/images/` | 40 khung hình để train | không, là ảnh |
@@ -262,15 +332,17 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 
 ## Chạy lại
 
-**Đếm một video bằng bản lần 3.** Lệnh này chạy hoàn toàn trên máy, in từng bát có giò theo phút:giây rồi tổng số miếng. Đứng ở thư mục
-`dem-gio`:
+**Đếm một video.** Hai lệnh này chạy hoàn toàn trên máy, in lúc từng bát hay từng miếng được đếm rồi tổng số miếng. Đứng ở thư mục `dem-gio`:
 
 ```bash
-python3 script/lan-3/dem-video.py ../video/29-12-2026_0730.mp4
+python3 script/lan-3/dem-video.py ../video/28-12-2026_0730.mp4     # bản chính
+python3 script/lan-4/dem-video.py ../video/28-12-2026_0730.mp4     # bản thử DINOv2
 ```
 
-Cần `ffmpeg` và các gói `ultralytics`, `torch`, `torchvision`, `opencv-python`, `scipy`. Đã thử trên một đoạn 50 giây có 3 miếng, máy ra
-đúng 3. Các script train trong `script/lan-3/` chạy ở một thư mục tạm chứa ảnh đã cắt; sau khi chép về đây chỉ mới kiểm cú pháp.
+Cần `ffmpeg` và các gói `ultralytics`, `torch`, `torchvision`, `opencv-python`, `scipy`. Lệnh lần 3 đã thử trên một đoạn 50 giây có 3 miếng, máy ra
+đúng 3. Lệnh lần 4 đã chạy trọn video trên và ra đúng con số trong bảng chấm. Các script train trong `script/lan-3/` và `script/lan-4/` chạy ở một
+thư mục tạm chứa ảnh đã cắt; bản chép về đây để xem lại cách làm, chưa chạy lại tại chỗ. Train lại lần 4 còn cần mã và trọng số gốc DINOv2 ViT-S/14
+của Meta (github.com/facebookresearch/dinov2), đặt ở `../dino` cạnh thư mục tạm đó.
 
 **Chạy lại bản 1 và bản 2.** Cần `ffmpeg`, Python và các gói `ultralytics`, `requests`; riêng `script/1` cần thêm gói CLIP của Ultralytics. Đứng ở thư
 mục `dem-gio`, chạy `bash script/0-cat-khung.sh` trước để tạo thư mục `tam/` (xoá được), rồi chạy script cần xem, ví dụ

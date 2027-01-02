@@ -1,0 +1,63 @@
+== Cau hinh, khoa truoc khi chay model tren 28-12
+Cau hinh lan 4, khoa 2027-01-02 21:29:19, TRUOC khi chay bat ky model nao tren video 28-12.
+Tim bat: bo tim cua lan 3 (gio-lan-3-bat-yolo26n.pt), khong hoc lai.
+Nhin so mieng: DINOv2 ViT-S/14, mot model, seed 41, 300 buoc, hoc tren moi ngay trong y4 (26, 27, 29, 30, 31-12, 01-01, 02-01; khong co 28-12).
+Luat cong: noi.py, b2=1, lam=3, len_=2, xuong=25, he=.25, san=.02, som=0.
+Cham: thu_quytac.cham (ghep tung mieng theo luc, [dat xuong - 3 giay, roi ban + 1 giay]), dap an cham-28-12/dap-an-28-12.json da khoa 20:41:27.
+So voi: lan 3 nguyen ban (resnet18-1-khong + mobilenet-1-khong, luat manh.bat mac dinh). Moi ben cham dung mot lan.
+Tren 5 ngay lan luot giau (191 mieng): dem 180, dung 163, loi 45.
+df5023ead92b56c884d3f4952ad24ed0e44a503f34a763a6c9f806270c55e4d7  noi.py
+90886a74ac089060b28dee5d8456ab5f6609ec7fa7ffa5d981c8e371a691af7a  manh.py
+ca620c0cd3bdaea100e4ab8b3be1b926012a4052e0cc65c91b33f2da1a302ce9  hoc-cuoi.py
+
+== Nam ngay lan luot bi giau khi hoc (script/lan-4/bang5.py). Luat cong duoc chon tren chinh nam ngay nay
+lan 3 nguyen ban
+   1226 that 48 may 51 dung 44 sot 4 thua 7
+   1227 that 59 may 56 dung 44 sot 15 thua 12
+   1229 that 41 may 39 dung 36 sot 5 thua 3
+   1230 that 18 may 17 dung 16 sot 2 thua 1
+   1231 that 25 may 20 dung 18 sot 7 thua 2
+   CONG that 191 may 183 dung 158 sot 33 thua 25
+model lan 3 + luat moi
+   1226 that 48 may 43 dung 41 sot 7 thua 2
+   1227 that 59 may 46 dung 41 sot 18 thua 5
+   1229 that 41 may 33 dung 31 sot 10 thua 2
+   1230 that 18 may 15 dung 15 sot 3 thua 0
+   1231 that 25 may 19 dung 19 sot 6 thua 0
+   CONG that 191 may 156 dung 147 sot 44 thua 9
+lan 4
+   1226 that 48 may 50 dung 45 sot 3 thua 5
+   1227 that 59 may 51 dung 45 sot 14 thua 6
+   1229 that 41 may 36 dung 33 sot 8 thua 3
+   1230 that 18 may 19 dung 17 sot 1 thua 2
+   1231 that 25 may 24 dung 23 sot 2 thua 1
+   CONG that 191 may 180 dung 163 sot 28 thua 17
+
+== Chon luat ma khong nhin ngay dang cham (script/lan-4/chon.py): chi DINOv2, roi DINOv2 ghep hai model lan 3
+dino-20 {'b2': 1.0, 'lam': 3.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi 47 {'1226': 10, '1227': 20, '1229': 9, '1230': 5, '1231': 3} that/dem/dung [191, 184, 164]
+dino-20 {'b2': 1.0, 'lam': 3.0, 'len_': 2.0, 'xuong': 25.0, 'he': 0.25, 'san': 0.02, 'som': 0} loi 45 {'1226': 8, '1227': 20, '1229': 11, '1230': 3, '1231': 3} that/dem/dung [191, 180, 163]
+  giau 1226 chon {'b2': 0.5, 'len_': 2.0, 'xuong': 16.0, 'he': 0.25, 'san': 0.1, 'som': 4} loi ngay giau 9
+  giau 1227 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 25.0, 'he': 0.25, 'san': 0.02, 'som': 0} loi ngay giau 20
+  giau 1229 chon {'b2': 0.5, 'len_': 2.0, 'xuong': 16.0, 'he': 0.25, 'san': 0.1, 'som': 4} loi ngay giau 11
+  giau 1230 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 5
+  giau 1231 chon {'b2': 0.5, 'len_': 2.0, 'xuong': 16.0, 'he': 0.25, 'san': 0.1, 'som': 4} loi ngay giau 4
+  tong loi khi chon khong nhin ngay giau: 49
+dino-20@2,L3 {'b2': 1.0, 'lam': 3.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi 45 {'1226': 8, '1227': 22, '1229': 7, '1230': 2, '1231': 6} that/dem/dung [191, 170, 158]
+dino-20@2,L3 {'b2': 1.0, 'lam': 3.0, 'len_': 2.0, 'xuong': 25.0, 'he': 0.25, 'san': 0.02, 'som': 0} loi 48 {'1226': 7, '1227': 23, '1229': 10, '1230': 2, '1231': 6} that/dem/dung [191, 167, 155]
+  giau 1226 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 8
+  giau 1227 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 22
+  giau 1229 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 7
+  giau 1230 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 2
+  giau 1231 chon {'b2': 1.0, 'len_': 2.0, 'xuong': 6.0, 'he': 0.25, 'san': 0.02, 'som': 4} loi ngay giau 6
+  tong loi khi chon khong nhin ngay giau: 45
+
+== Ngay thi 28-12, cham mot lan (script/lan-4/cham-28.py)
+Cham 2027-01-02 21:38:33
+1228a lan 4: that 6, may 3, dung 3, sot 3 [(294, 313, 'coc'), (294, 313, 'coc'), (959, 961, 'khong_trong_bat')], thua 0 []
+1228a lan 3: that 6, may 5, dung 4, sot 2 [(294, 313, 'coc'), (959, 961, 'khong_trong_bat')], thua 1 [767.2]
+1228b lan 4: that 17, may 17, dung 14, sot 3 [(884.3, 905, 'bat'), (137.8, 190, 'coc'), (638.4, 640, 'khong_trong_bat')], thua 3 [86.4, 240.4, 445.8]
+1228b lan 3: that 17, may 18, dung 16, sot 1 [(137.8, 190, 'coc')], thua 2 [240.2, 445.8]
+CONG lan 4: that 23, may 20, dung 17, sot 6, thua 3
+CONG lan 3: that 23, may 23, dung 20, sot 3, thua 3
+
+Sau khi cham, xem lai hinh: mieng may bao o 1228b giay 240 la that (mieng nam san trong noi duoc muc ra bat roi bung di). Dap an khoa giu nguyen 23; dung ra la 24.
