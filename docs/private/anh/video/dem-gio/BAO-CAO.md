@@ -120,8 +120,8 @@ Những cách làm ở quán mà bản thử trước chưa biết:
 - Giò được thả vào nồi cho nóng, khoảng một phút sau mới múc ra bát (2 lần, mỗi lần 2 miếng).
 - Giò đã nằm trong bát rồi mới đổ sang cốc mang về.
 - Miếng đã gắp đôi khi được bỏ lại vào âu.
-- Ngày 31-12, lúc 07:35:59 có người dùng đũa đen gắp 1 miếng rồi mang đi luôn. Miếng này không nằm trong số 42. Cần chủ quán cho
-  biết có tính là bán không.
+- Ngày 31-12, lúc 07:35:59 có người dùng đũa đen gắp 1 miếng rồi mang đi luôn. Miếng này không nằm trong số 42.
+  Chủ quán chốt sau đó: tính là bán.
 
 ## Train lại lần 2 (2027-01-02)
 
@@ -145,7 +145,7 @@ Bài chấm viết trước khi xem kết quả (`script/14`, `ket-qua/so-hai-ba
 - **Chan canh và video đầu kém đi.** Suy đoán: dữ liệu mới nghiêng về bát có rau phủ, còn bát đã chan canh thì ít.
 - **Báo nhầm một món đồ cố định ở mép phải bàn** suốt cả đoạn. Sau khi xem kết quả, thử bỏ dải mép đó (`script/15`) thì bản
   2 thấy đủ 4 bát ở 49/50 khung và cộng cả video ra 5. Miếng thừa còn lại là bát không có giò ở giây 251.
-- Phép cộng ngày 01-01 đã bỏ vùng đĩa lạ từ giây 181, vì chưa biết đĩa đó có tính không.
+- Phép cộng ngày 01-01 đã bỏ vùng đĩa lạ từ giây 181, vì lúc chấm chưa biết đĩa đó có tính không. Chủ quán chốt sau đó: tính là bán.
 
 ## Video ngày khác (quay 01-01-2027, chấm 2027-01-02)
 
@@ -164,14 +164,18 @@ model và đúng luật cộng đã có từ trước, không chỉnh gì (`scri
   Model chưa từng thấy kiểu này. Chan canh xong giò nổi lên thì máy lại nhận ra.
 - **Không phải do video kém nét.** Hạ video đầu xuống cùng độ nét 720p rồi chấm lại, điểm vẫn là 71/79 khung.
 - **Báo nhầm ở bát không có giò** vì bộ dữ liệu train chưa có bát nào như vậy sau khi chan canh.
-- **Tình huống mới:** khoảng giây 181 có người đặt lên bàn một đĩa nhiều miếng kèm đũa đen. Cần chủ quán cho biết đĩa này là gì
-  và có tính vào số giò bán không.
+- **Tình huống mới:** khoảng giây 181 có người đặt lên bàn một đĩa nhiều miếng kèm đũa đen. Chủ quán chốt sau đó: tính
+  là bán.
 
 ## Chủ repo đã chốt (2027-01-02)
 
 1. Đếm số giò trước, để xem có khả thi không. Chưa đếm bánh và trứng.
 2. Ảnh `giò-dia.HEIC` là giò.
 3. Mọi miếng giò đều đi qua bàn này, nên một camera là đủ.
+4. **Tính là bán:** miếng gắp bằng đũa đen rồi mang đi luôn (31-12, lúc 07:35:59); đĩa nhiều miếng ở giây 181 ngày 01-01; bát giò hâm
+   trong nồi rồi bưng đi (29-12, video 08:00, phút 20:42).
+5. **Không tính là bán:** miếng đã bưng đi rồi mang về bỏ lại rổ (29-12, video 08:00, phút 13:12).
+6. Đồng ý tải thêm video 07:30–08:30 các buổi sáng khác còn trong thẻ nhớ camera bàn canh về máy Mac, để train lần 4.
 
 ## Đã làm gì
 
@@ -221,12 +225,6 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 4. **Nối cách đếm mới vào camera trực tiếp.** Hiện lần 3 mới đếm trên video đã tải về.
 5. **Chạy song song với người đếm tay.** Mục tiêu đề xuất là đúng ít nhất 95% số bát, kiểm trên 200 bát của một ngày riêng và sai
    không quá 4 bát.
-
-Cần chủ quán cho biết ba trường hợp sau có tính là bán không:
-
-- Miếng đã bưng đi rồi mang trở lại, bỏ vào rổ (29-12, video 08:00, phút 13:12).
-- Miếng gắp bằng đũa đen rồi mang đi luôn (31-12, lúc 07:35:59), và đĩa nhiều miếng ở giây 181 ngày 01-01.
-- Bát giò hâm trong nồi rồi bưng đi (29-12, video 08:00, phút 20:42), có phải suất của nhân viên không.
 
 ## Máy chủ và chi phí
 
