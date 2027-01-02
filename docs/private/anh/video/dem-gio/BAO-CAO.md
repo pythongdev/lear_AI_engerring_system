@@ -5,10 +5,35 @@ chưa nối vào hệ thống của quán và không đổi dòng code nào củ
 
 ## Kết luận
 
-- **Nhận ra miếng giò: có cơ sở, nhưng model train thử chưa dùng được sang ngày khác.** Cùng buổi với lúc train, máy đúng
-  26 trong 30 khung hình. Sang video ngày khác, máy bỏ sót gần hết giò bị rau phủ (xem mục *Video ngày khác*).
-- **Cộng ra tổng số giò đã bán: chưa được.** Cách cộng ra đúng 3/3 ở video đầu cho ra 8 ở video sau, trong khi thật là 4.
+- **Nhận ra miếng giò: có cơ sở, chưa ổn định.** Bản 1 gặp ngày khác thì sót gần hết giò bị rau phủ. Bản 2 học thêm video
+  ngày ấy nên đã nhận ra, nhưng lại kém đi ở giò đã chan canh và ở video đầu (xem mục *Train lại lần 2*).
+- **Cộng ra tổng số giò đã bán: chưa được.** Ở video ngày 01-01, thật là 4 thì bản 1 ra 8, bản 2 ra 6.
+- **Bản 2 chưa được thử trên ngày nào nó chưa học.** Cần video ngày thứ ba mới biết nó có dùng được sang ngày mới không.
 - **Chưa có con số độ chính xác thật.** Hai video cộng lại mới có 7 bát có giò.
+
+## Train lại lần 2 (2027-01-02)
+
+Gắn nhãn thêm video ngày 01-01 rồi train lại từ đầu: 95 khung, 165 miếng giò, gồm 59 miếng ngày 02-01 và 106 miếng ngày
+01-01; 18 khung ngày 01-01 không có giò. VLM 4B vẽ nhãn nháp, Claude soát và sửa (`script/11` đến `script/13`). Đã gửi lên
+Ultralytics 83 khung, cắt vùng bàn và che phần đầu người. Train 36 vòng, 438 giây trên máy Mac.
+
+Bài chấm viết trước khi xem kết quả (`script/14`, `ket-qua/so-hai-ban.txt`). Dòng "giữ riêng" là bát không đưa vào train.
+
+| Phép chấm | Bản 1 | Bản 2 |
+|---|---|---|
+| Bát giữ riêng ngày 01-01, rau phủ trên giò | 0/310 khung đúng | **298/310** |
+| Cùng bát đó, đã chan canh | **36/38** | 16/38 |
+| Bát thứ ba ngày 02-01, giữ riêng | **71/79** | 54/79 |
+| Bát không có giò, giữ riêng: khung báo nhầm | 13/28 | 10/28 |
+| Cộng cả video 01-01 (thật 4) | 8 | 6 |
+| Cộng cả video 02-01 (thật 3) | 3 | 3 |
+
+- **Rau phủ giò thì đã nhận ra**, nhưng bát giữ riêng vẫn cùng video, cùng lúc với các bát đã học. Điểm này chưa chứng minh
+  được cho ngày mới.
+- **Chan canh và video đầu kém đi.** Suy đoán: dữ liệu mới nghiêng về bát có rau phủ, còn bát đã chan canh thì ít.
+- **Báo nhầm một món đồ cố định ở mép phải bàn** suốt cả đoạn. Sau khi xem kết quả, thử bỏ dải mép đó (`script/15`) thì bản
+  2 thấy đủ 4 bát ở 49/50 khung và cộng cả video ra 5. Miếng thừa còn lại là bát không có giò ở giây 251.
+- Phép cộng ngày 01-01 đã bỏ vùng đĩa lạ từ giây 181, vì chưa biết đĩa đó có tính không.
 
 ## Video ngày khác (quay 01-01-2027, chấm 2027-01-02)
 
@@ -92,7 +117,7 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 - **Train:** máy Mac đủ cho bản nhỏ. Bản lớn hơn có thể thuê RTX 4090 của Ultralytics, 0,89 USD/giờ, tài khoản mới được
   tặng 5 USD ([bảng giá](https://www.ultralytics.com/pricing), xem ngày 2027-01-02).
 - **Chạy hằng ngày:** một máy tính nhỏ đặt tại quán, nối camera qua mạng nội bộ. Chỉ gửi con số về máy chủ, không gửi
-  video. Cần kiểm mẫu camera có hỗ trợ RTSP không.
+  video. Camera đang dùng đã mở cổng RTSP và đòi mật khẩu thiết bị (dò ngày 2027-01-02), chưa thử lấy hình.
 - **VLM:** đang miễn phí có thời hạn. Hợp để gắn nhãn hơn là chạy hằng ngày, vì phải gửi hình lên mạng.
 
 ## Rủi ro
@@ -109,7 +134,9 @@ Cộng số giò cả video đầu, đáp án đúng là 3:
 | `script/` | Các script đã dùng, đánh số theo thứ tự chạy | có |
 | `ket-qua/` | Kết quả chấm, kết quả thô của VLM, nhãn nháp, nhật ký train | có |
 | `nhan/labels/` | Nhãn đã duyệt của 40 khung hình | có |
-| `gio-thu-yolo26n.pt` | Model train thử | có |
+| `nhan/labels-lan-2/` | Nhãn đã duyệt của 95 khung hình lần 2 | có |
+| `gio-thu-yolo26n.pt` | Model bản 1 | có |
+| `gio-thu-2-yolo26n.pt` | Model bản 2 | có |
 | `nhan/images/` | 40 khung hình để train | không, là ảnh |
 | `anh-kiem/` | Ảnh ghép để xem lại nhãn và kết quả | không, là ảnh |
 | `gio-nhan-dien.mp4` | Video có vẽ ô quanh giò | không, là video |
@@ -121,4 +148,5 @@ mục `dem-gio`, chạy `bash script/0-cat-khung.sh` trước để tạo thư m
 `python3 script/8-dem-theo-dot.py`. Muốn xem lại điểm của VLM mà không gửi ảnh đi đâu:
 `python3 script/9-cham-vlm.py --cham-lai`. Khoá API nằm ngoài repo, ở `~/.config/ultralytics/api_key`.
 
-`script/1`, `2`, `3`, `5` đã chạy ở thư mục tạm; sau khi chuyển về đây mới kiểm cú pháp, chưa chạy lại.
+`script/1`, `2`, `3`, `5` và `script/11` đến `15` đã chạy ở thư mục tạm; sau khi chuyển về đây mới kiểm cú pháp, chưa chạy lại.
+Các script từ 11 trở đi còn trỏ tới thư mục tạm đó nên phải sửa đường dẫn trước khi chạy.

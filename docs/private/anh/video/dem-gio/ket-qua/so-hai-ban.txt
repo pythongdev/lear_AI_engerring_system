@@ -1,0 +1,23 @@
+== BẢN 1
+1. bát thứ ba, ngày 2/1: đúng 71 /79; sót 8 thừa 0
+2. bát giữ riêng, ngày 1/1, rau phủ giò: thấy đúng 1 miếng 0 / 310 sót 310
+   bát giữ riêng, đã chan canh: 36 / 38
+3. bát không giò giữ riêng (giây 251,5-257): khung báo nhầm 13 / 28
+   4 bát cùng lúc (giây 62-72): đúng 4 miếng 0 / 50
+4. cộng video ngày 1/1 (thật 4, đã bỏ vùng đĩa lạ): 8 [('43-57s', 2), ('79-80s', 0), ('100-139s', 4), ('197-197s', 0), ('239-245s', 1), ('252-257s', 1)]
+   số khung có ô ở vùng đĩa lạ: 1 / 378
+5. cộng video ngày 2/1 (thật 3): 3 [('23-65s', 2), ('99-126s', 1)]
+== BẢN 2
+1. bát thứ ba, ngày 2/1: đúng 54 /79; sót 23 thừa 2
+2. bát giữ riêng, ngày 1/1, rau phủ giò: thấy đúng 1 miếng 298 / 310 sót 12
+   bát giữ riêng, đã chan canh: 16 / 38
+3. bát không giò giữ riêng (giây 251,5-257): khung báo nhầm 10 / 28
+   4 bát cùng lúc (giây 62-72): đúng 4 miếng 1 / 50
+4. cộng video ngày 1/1 (thật 4, đã bỏ vùng đĩa lạ): 6 [('0-139s', 5), ('251-256s', 1)]
+   số khung có ô ở vùng đĩa lạ: 9 / 378
+5. cộng video ngày 2/1 (thật 3): 3 [('14-64s', 2), ('96-126s', 1)]
+
+
+-- Tính thêm sau khi đã xem kết quả trên: bỏ dải mép phải bàn (script/15) --
+BẢN 1: 4 bát cùng lúc đúng 0/50; cộng cả video 8 (thật 4); bàn trống giây 0-40 báo nhầm 0/200
+BẢN 2: 4 bát cùng lúc đúng 49/50; cộng cả video 5 (thật 4); bàn trống giây 0-40 báo nhầm 0/200
